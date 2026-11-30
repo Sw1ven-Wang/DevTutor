@@ -1,0 +1,18 @@
+[
+  {
+    "id": "agent-development",
+    "jd": "JD：Agent 开发工程师，要求熟悉 Python，能够设计函数工具调用，能区分模型提出补丁、用户批准应用和命令执行。",
+    "source_files": {
+      "src/careerforge/services/coding.py": "d6451daf0c4aaa679c9aa210c33286e7cea8ad23d86a819827665551f6706fb8"
+    },
+    "learner_answer": "模型只能提出补丁。应用前要检查工作区版本并由用户确认，运行命令还需要独立授权。"
+  },
+  {
+    "id": "ai-application",
+    "jd": "JD：AI 应用开发工程师，要求熟悉 Python，能够融合模型分类和规则信号，在学习意图不明确时请求澄清。",
+    "source_files": {
+      "src/careerforge/learning_intent.py": "8efa9cea4199d0d435814e3ae47f9ef6ca6d571f70e79ddb52d18201c11d22a6"
+    },
+    "learner_answer": "系统综合模型分类、字符相似度和规则信号。融合分数低、领先幅度小或模型置信度低时返回 unknown。"
+  }
+]

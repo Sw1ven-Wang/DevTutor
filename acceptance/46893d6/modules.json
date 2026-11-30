@@ -1,0 +1,17 @@
+{
+  "导入岗位并保留分组、否定和版本关系": ["jd_atomic", "jd_lineage_v166", "dialogue_workflow_e2e"],
+  "根据目标调研项目并读取固定来源": ["research_query_contract_v166", "github_v16", "ingestion_build_v163"],
+  "构建知识并经独立审核发布": ["build_v16_integration", "curation_publication"],
+  "按问题检索证据并隔离私有资料": ["retrieval_v16", "retrieval_native_v16", "retrieval_privacy_guard_v16"],
+  "制定学习计划并在确认后开始教学": ["session_plans_v166", "session_tutor_binding_v166", "desk_learning_flow"],
+  "解释源码并恢复经过验证的流式回答": ["atomic_streaming_v16", "answer_completion_v166"],
+  "练习、提交、评估并记录学习进展": ["learning_loop_v16", "practice_domain_m5", "assessment_graph_m5"],
+  "调整目标、暂停和恢复会话": ["goal_amendments_v1", "session_controls_m3"],
+  "审核补丁、批准执行并验收提交": ["coding", "coding_security", "pi_runtime"],
+  "反馈、回放、晋升与回滚": ["evolution_feedback_v16", "evolution_commands_m6"],
+  "治理分类并增量维护知识": ["taxonomy_governance_v16", "incremental_maintenance_v16"],
+  "共享构建、预算、缓存和撤销依赖": ["shared_builds", "funding_source_scope", "cache_resilience", "dependency_pagination"],
+  "导出隐私数据与导入旧版档案": ["privacy_v16", "legacy_compatibility"],
+  "通过 API、CLI 和工作台执行请求": ["api", "integration_cli_v166", "local_web", "model_safety"],
+  "部署、迁移与失败恢复": ["deployment", "v16_migrations", "session_graph_recovery"]
+}

@@ -1,0 +1,238 @@
+{
+  "commit": "46893d6907a7305f986ab214bbd53f3a7d6f3e5b",
+  "python": "3.12.16",
+  "suites": {
+    "offline": {
+      "exit_code": 0,
+      "counts": {
+        "导入岗位并保留分组、否定和版本关系": {
+          "passed": 52
+        },
+        "根据目标调研项目并读取固定来源": {
+          "passed": 53
+        },
+        "构建知识并经独立审核发布": {
+          "passed": 23
+        },
+        "按问题检索证据并隔离私有资料": {
+          "skipped": 3,
+          "passed": 21
+        },
+        "制定学习计划并在确认后开始教学": {
+          "passed": 46
+        },
+        "解释源码并恢复经过验证的流式回答": {
+          "passed": 37
+        },
+        "练习、提交、评估并记录学习进展": {
+          "passed": 43
+        },
+        "调整目标、暂停和恢复会话": {
+          "passed": 43
+        },
+        "审核补丁、批准执行并验收提交": {
+          "passed": 79,
+          "skipped": 2
+        },
+        "反馈、回放、晋升与回滚": {
+          "passed": 25
+        },
+        "治理分类并增量维护知识": {
+          "passed": 46
+        },
+        "共享构建、预算、缓存和撤销依赖": {
+          "passed": 59,
+          "skipped": 1
+        },
+        "导出隐私数据与导入旧版档案": {
+          "passed": 22
+        },
+        "通过 API、CLI 和工作台执行请求": {
+          "passed": 73
+        },
+        "部署、迁移与失败恢复": {
+          "passed": 73
+        }
+      },
+      "failures": [],
+      "skip_reasons": {
+        "requires explicit disposable native PostgreSQL/Redis harness": 3,
+        "requires dedicated local Redis via integration harness": 1,
+        "Install frozen coding-agent npm dependencies; no fixture SDK substitution.": 2
+      },
+      "live_cases": []
+    },
+    "live": {
+      "exit_code": 1,
+      "counts": {
+        "真实模型工作台": {
+          "passed": 5,
+          "failure": 1
+        }
+      },
+      "failures": [
+        {
+          "module": "test_requirements_live_46893d6",
+          "test": "test_source_to_reviewed_plan",
+          "status": "failure"
+        }
+      ],
+      "skip_reasons": {},
+      "live_cases": [
+        {
+          "test": "test_live_request[confirm]",
+          "status": "passed",
+          "model": "gpt-6.2-sol",
+          "reasoning_effort": "low",
+          "receipts": [
+            {
+              "role": "coordinator",
+              "status": "completed",
+              "usage": {
+                "prompt_tokens": 1232,
+                "completion_tokens": 66,
+                "total_tokens": 1298
+              }
+            }
+          ],
+          "http_errors": []
+        },
+        {
+          "test": "test_live_request[submit]",
+          "status": "passed",
+          "model": "gpt-6.2-sol",
+          "reasoning_effort": "low",
+          "receipts": [
+            {
+              "role": "coordinator",
+              "status": "completed",
+              "usage": {
+                "prompt_tokens": 1241,
+                "completion_tokens": 71,
+                "total_tokens": 1312
+              }
+            }
+          ],
+          "http_errors": []
+        },
+        {
+          "test": "test_live_request[pause]",
+          "status": "passed",
+          "model": "gpt-6.2-sol",
+          "reasoning_effort": "low",
+          "receipts": [
+            {
+              "role": "coordinator",
+              "status": "completed",
+              "usage": {
+                "prompt_tokens": 1231,
+                "completion_tokens": 54,
+                "total_tokens": 1285
+              }
+            }
+          ],
+          "http_errors": []
+        },
+        {
+          "test": "test_live_request[jd]",
+          "status": "passed",
+          "model": "gpt-6.2-sol",
+          "reasoning_effort": "low",
+          "receipts": [
+            {
+              "role": "extract",
+              "status": "completed",
+              "usage": {
+                "prompt_tokens": 3866,
+                "completion_tokens": 668,
+                "total_tokens": 4534
+              }
+            }
+          ],
+          "http_errors": []
+        },
+        {
+          "test": "test_reviewed_material_to_learning_progress",
+          "status": "passed",
+          "model": "gpt-6.2-sol",
+          "reasoning_effort": "low",
+          "receipts": [
+            {
+              "role": "learning_planner",
+              "status": "completed",
+              "usage": {
+                "prompt_tokens": 6561,
+                "completion_tokens": 169,
+                "total_tokens": 6730
+              }
+            },
+            {
+              "role": "tutor",
+              "status": "completed",
+              "usage": {
+                "prompt_tokens": 3886,
+                "completion_tokens": 211,
+                "total_tokens": 4097
+              }
+            },
+            {
+              "role": "answer_checker",
+              "status": "completed",
+              "usage": {
+                "prompt_tokens": 1833,
+                "completion_tokens": 177,
+                "total_tokens": 2010
+              }
+            },
+            {
+              "role": "answer_checker",
+              "status": "completed",
+              "usage": {
+                "prompt_tokens": 1260,
+                "completion_tokens": 271,
+                "total_tokens": 1531
+              }
+            },
+            {
+              "role": "evaluation",
+              "status": "completed",
+              "usage": {
+                "prompt_tokens": 2327,
+                "completion_tokens": 315,
+                "total_tokens": 2642
+              }
+            }
+          ],
+          "http_errors": []
+        },
+        {
+          "test": "test_source_to_reviewed_plan",
+          "status": "failure",
+          "model": "gpt-6.2-sol",
+          "reasoning_effort": "low",
+          "receipts": [
+            {
+              "role": "analysis",
+              "status": "unknown",
+              "usage": null
+            }
+          ],
+          "http_errors": [
+            {
+              "role": "analysis",
+              "status": 400
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "diagnosis": {
+    "test": "test_source_to_reviewed_plan",
+    "role": "analysis",
+    "http_status": 400,
+    "endpoint": "/v1/chat/completions",
+    "parameter": "reasoning_effort",
+    "provider_error": "Function tools with reasoning_effort are not supported for gpt-6.2-sol in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'."
+  }
+}

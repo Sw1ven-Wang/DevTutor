@@ -1,0 +1,89 @@
+{
+  "commit": "46893d6907a7305f986ab214bbd53f3a7d6f3e5b",
+  "suite": {
+    "counts": {
+      "岗位端到端": {
+        "failure": 2
+      }
+    },
+    "failures": [
+      {
+        "module": "test_requirements_live_46893d6",
+        "test": "test_job_workflow[agent-development]",
+        "status": "failure"
+      },
+      {
+        "module": "test_requirements_live_46893d6",
+        "test": "test_job_workflow[ai-application]",
+        "status": "failure"
+      }
+    ],
+    "skip_reasons": {},
+    "live_cases": [
+      {
+        "test": "test_job_workflow[agent-development]",
+        "status": "failure",
+        "model": "gpt-6.2-sol",
+        "reasoning_effort": "low",
+        "receipts": [
+          {
+            "role": "extract",
+            "status": "completed",
+            "usage": {
+              "prompt_tokens": 3896,
+              "completion_tokens": 819,
+              "total_tokens": 4715
+            }
+          },
+          {
+            "role": "analysis",
+            "status": "unknown",
+            "usage": null
+          }
+        ],
+        "http_errors": [
+          {
+            "role": "analysis",
+            "status": 400
+          }
+        ],
+        "completed_stages": [
+          "source_import",
+          "jd_extracted"
+        ]
+      },
+      {
+        "test": "test_job_workflow[ai-application]",
+        "status": "failure",
+        "model": "gpt-6.2-sol",
+        "reasoning_effort": "low",
+        "receipts": [
+          {
+            "role": "extract",
+            "status": "completed",
+            "usage": {
+              "prompt_tokens": 3860,
+              "completion_tokens": 493,
+              "total_tokens": 4353
+            }
+          },
+          {
+            "role": "analysis",
+            "status": "unknown",
+            "usage": null
+          }
+        ],
+        "http_errors": [
+          {
+            "role": "analysis",
+            "status": 400
+          }
+        ],
+        "completed_stages": [
+          "source_import",
+          "jd_extracted"
+        ]
+      }
+    ]
+  }
+}
