@@ -27,6 +27,7 @@ from ..services.runtime import (
     lock_run,
 )
 from ..util import canonical, fingerprint, uid
+from . import responses
 from .request_contract import (
     CONTEXT_ONCE_CONTRACT,
     LEGACY_REQUEST_CONTRACT,
@@ -84,6 +85,10 @@ class OpenAICompatibleProvider:
                 "rerank_url": s.rerank_url,
             }
         )
+        if s.model_reasoning_effort:
+            profile = fingerprint(
+                {"base_profile": profile, "reasoning_effort": s.model_reasoning_effort}
+            )
         if s.model_streaming:
             profile = fingerprint({"base_profile": profile, "transport": "chat-sse-complete-v1"})
         if self.request_contract == CONTEXT_ONCE_CONTRACT:
@@ -131,6 +136,9 @@ class OpenAICompatibleProvider:
         ):
             raise DomainError("MODEL_NOT_CONFIGURED", "尚未配置真实模型，未自动使用模拟结果。", 503)
         body = self._chat_body(request)
+        responses_api = self._uses_responses(body)
+        if responses_api:
+            body = responses.request_body(body)
         wire = (
             self.request_wire_bytes(request)
             if self.request_contract == CONTEXT_ONCE_CONTRACT
@@ -144,7 +152,8 @@ class OpenAICompatibleProvider:
                     **({"Content-Type": "application/json"} if wire is not None else {}),
                 }
                 payload = {"content": wire} if wire is not None else {"json": body}
-                url = s.model_base_url.rstrip("/") + "/chat/completions"
+                endpoint = "/responses" if responses_api else "/chat/completions"
+                url = s.model_base_url.rstrip("/") + endpoint
 
                 def check_status(response):
                     if response.status_code != 200:
@@ -175,13 +184,19 @@ class OpenAICompatibleProvider:
                                     "中转站未返回约定的模型流，未自动重试。",
                                     502,
                                 )
-                            raw = await collect_chat_stream(response)
+                            raw = (
+                                await responses.collect_stream(response)
+                                if responses_api
+                                else await collect_chat_stream(response)
+                            )
                 else:
                     response = await client.post(
                         url, headers=headers, **payload, timeout=s.model_timeout
                     )
                     check_status(response)
                     raw = response.json()
+                if responses_api:
+                    return responses.parse_response(raw, bool(request.get("schema")))
                 choice = raw["choices"][0]
                 message = choice["message"]
                 usage = raw.get("usage") or {}
@@ -237,6 +252,14 @@ class OpenAICompatibleProvider:
         ) as client:
             return await send(client)
 
+    def _uses_responses(self, chat):
+        return (
+            self.settings.model_base_url.rstrip("/") == "https://api.openai.com/v1"
+            and chat["model"].startswith("gpt-6.2-sol")
+            and bool(chat.get("tools"))
+            and bool(chat.get("reasoning_effort"))
+        )
+
     def _chat_body(self, request: dict[str, Any]) -> dict[str, Any]:
         s = self.settings
         body = {
@@ -244,6 +267,8 @@ class OpenAICompatibleProvider:
             "messages": request["messages"],
             "max_completion_tokens": request["max_output_tokens"],
         }
+        if s.model_reasoning_effort:
+            body["reasoning_effort"] = s.model_reasoning_effort
         if s.model_streaming:
             body.update(stream=True, stream_options={"include_usage": True})
         if request.get("tools"):
@@ -309,6 +334,8 @@ class OpenAICompatibleProvider:
             )
         else:
             body = self._chat_body(request)
+            if self._uses_responses(body):
+                body = responses.request_body(body)
         try:
             wire = httpx.Request("POST", "https://wire-budget.invalid/", json=body).content
         except (TypeError, ValueError, UnicodeError) as exc:

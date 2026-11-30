@@ -28,6 +28,7 @@ class Settings:
     model_request_contract: str = "legacy-v1"
     max_output_tokens: int = 8192
     model_timeout: int = 120
+    model_reasoning_effort: str = ""
     model_streaming: bool = False
     sandbox_image: str = ""
     state_dir: Path = Path.home() / ".careerforge"
@@ -73,6 +74,7 @@ class Settings:
             github_token=os.getenv("GITHUB_TOKEN", ""),
             max_output_tokens=int(os.getenv("CAREERFORGE_MAX_OUTPUT_TOKENS", "8192")),
             model_timeout=int(os.getenv("CAREERFORGE_MODEL_TIMEOUT", "120")),
+            model_reasoning_effort=os.getenv("CAREERFORGE_MODEL_REASONING_EFFORT", ""),
             model_streaming=os.getenv("CAREERFORGE_MODEL_STREAMING", "0") == "1",
             sandbox_image=os.getenv("CAREERFORGE_SANDBOX_IMAGE", ""),
             state_dir=Path(os.getenv("CAREERFORGE_STATE_DIR", str(Path.home() / ".careerforge"))),

@@ -242,3 +242,73 @@ def test_source_input_preserves_exact_crlf_and_outer_whitespace(env):
     identifier = env["app"].sources.import_source(env["actor"], body)
     with env["app"].db.read() as db:
         assert SourceService.get(db, env["actor"], identifier).files["main.py"] == raw
+
+
+@pytest.mark.parametrize("streaming", [False, True])
+async def test_official_reasoning_tool_uses_responses_and_keeps_call_identity(
+    monkeypatch, streaming
+):
+    import json
+
+    monkeypatch.setenv("CAREERFORGE_MODEL_REASONING_EFFORT", "low")
+    settings = replace(
+        Settings.from_env(),
+        model_name="gpt-6.2-sol",
+        model_streaming=streaming,
+        model_api_key="test",
+        model_base_url="https://api.openai.com/v1",
+    )
+
+    def respond(req):
+        assert req.url.path == "/v1/responses"
+        body = json.loads(req.content)
+        assert body["reasoning"] == {"effort": "low"} and body["store"] is False
+        assert body["tools"][0]["name"] == "read_span"
+        assert [item.get("call_id") for item in body["input"][-2:]] == ["c1", "c1"]
+        result = {
+            "id": "resp_test",
+            "status": "completed",
+            "output": [
+                {
+                    "type": "function_call",
+                    "call_id": "c2",
+                    "name": "read_span",
+                    "arguments": "{}",
+                }
+            ],
+            "usage": {"input_tokens": 10, "output_tokens": 5, "total_tokens": 15},
+        }
+        if streaming:
+            assert body["stream"] is True
+            event = json.dumps({"type": "response.completed", "response": result})
+            return httpx.Response(
+                200, text="data: " + event + "\n\n", headers={"content-type": "text/event-stream"}
+            )
+        return httpx.Response(200, json=result)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(respond)) as client:
+        provider = OpenAICompatibleProvider(settings, client)
+        output = await provider.complete(
+            {
+                "role": "analysis",
+                "max_output_tokens": 512,
+                "tools": [
+                    {
+                        "type": "function",
+                        "function": {"name": "read_span", "parameters": {"type": "object"}},
+                    }
+                ],
+                "messages": [
+                    {"role": "user", "content": "Inspect the next span."},
+                    {
+                        "role": "assistant",
+                        "tool_calls": [
+                            {"id": "c1", "function": {"name": "read_span", "arguments": "{}"}}
+                        ],
+                    },
+                    {"role": "tool", "tool_call_id": "c1", "content": "first span"},
+                ],
+            }
+        )
+    assert output.tool_calls[0].id == "c2"
+    assert output.usage == {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15}
