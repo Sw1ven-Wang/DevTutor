@@ -50,6 +50,14 @@ async def test_local_boundary_rejects_cross_origin_and_hides_credentials(env):
                 headers={"Content-Type": "application/x-www-form-urlencoded"},
             )
         ).status_code == 415
+        for media_type, expected in [
+            ("application/json-extra", 415),
+            ("Application/JSON; charset=UTF-8", 422),
+        ]:
+            response = await client.post(
+                "/desk/messages", content="{}", headers={"Content-Type": media_type}
+            )
+            assert response.status_code == expected
         assert (await client.get("/assets/../../private/client.json")).status_code != 200
 
 
@@ -177,3 +185,27 @@ async def test_desk_navigation_reads_snapshot_and_rejects_invalid_evidence(env):
         with app.db.transaction() as db:
             invalidate(db, env["actor"], target["source_id"], "revoked", "navigation_test")
         assert (await client.get(path)).status_code != 200
+
+
+@pytest.mark.asyncio
+async def test_restart_revokes_unsettled_funding_for_completed_job(env):
+    from careerforge.models import FundingAgreement
+
+    service = env["app"]
+    journal = service.settings.state_dir / "web-jobs.json"
+    job = {"status": "completed", "actor": env["actor"], "funding_id": env["funding"]}
+    journal.write_text(json.dumps({"finished": job}))
+    desk_app = create_local_web(service)
+    async with desk_app.router.lifespan_context(desk_app):
+        with service.db.read() as db:
+            assert db.get(FundingAgreement, env["funding"]).status == "revoked"
+        assert json.loads(journal.read_text())["finished"]["funding_revoked"]
+        assert journal.stat().st_mode & 0o077 == 0
+
+
+@pytest.mark.asyncio
+async def test_extraction_requires_request_id_before_allocating_funding(env):
+    async with desk(env) as client:
+        response = await client.post("/desk/goals/unknown/extract", json={"confirm": "AUTHORIZE"})
+        assert response.status_code == 422
+        assert response.json()["detail"][0]["loc"] == ["body", "request_id"]

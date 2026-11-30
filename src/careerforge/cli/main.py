@@ -197,6 +197,19 @@ def init(development: bool = False, name: str = "owner"):
 
 
 @app.command()
+def desk(port: int = 8001):
+    """启动本机 DevTutor 学习工作台和可安装应用。"""
+    import uvicorn
+
+    from ..application import Application
+    from ..local_web import create_local_web
+
+    if not config_path().is_file():
+        raise typer.BadParameter("请先运行 careerforge init --development 初始化本机工作台。")
+    uvicorn.run(create_local_web(Application(run_settings(True))), host="127.0.0.1", port=port)
+
+
+@app.command()
 def serve(development: bool = False, host: str = "127.0.0.1", port: int = 8000):
     """启动API。默认仅监听回环地址；生产须自行配置TLS与可信反向代理。"""
     import uvicorn

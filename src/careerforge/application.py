@@ -23,7 +23,7 @@ from .services.retrieval import RetrievalService
 from .services.runtime import Runtime
 from .services.security import create_principal, private_namespace
 from .services.sources import SourceService
-from .services.taxonomy import seed
+from .services.taxonomy import seed_in
 
 log = logging.getLogger(__name__)
 
@@ -157,7 +157,7 @@ class Application:
                 "public_namespace_id": public.id,
                 "token": token,
             }
-        seed(self.db, result["principal_id"], result["public_namespace_id"])
+            seed_in(db, principal.id, public.id)
         return result
 
     async def execute(self, run_id: str, worker: str | None = None) -> None:

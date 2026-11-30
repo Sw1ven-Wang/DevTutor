@@ -126,7 +126,7 @@ npm install --prefix coding-agent --ignore-scripts --no-audit --no-fund
 # 设置 CAREERFORGE_PI_RUNTIME_DIR 为该 coding-agent 目录的绝对路径
 ```
 
-Pi SDK 版本1.3.0与 Node 至少22.19，建议使用镜像中的 Node24；本次已执行 clean npm ci 与真实 SDK 循环；推理为明确合成fixture，不是付费模型质量验收。
+Pi SDK 版本1.7.0与 Node 至少22.19，建议使用镜像中的 Node24；本次已执行 clean npm ci 与真实 SDK 循环；推理为明确合成fixture，不是付费模型质量验收。
 
 ## 6. 新控制面与真实回放
 

@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "DevTutor · 源码学习手记",
+  "short_name": "DevTutor",
+  "lang": "zh-CN",
+  "start_url": "/#chat",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f7ef",
+  "theme_color": "#f7f7ef",
+  "icons": [
+    {"src": "/assets/desk-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/assets/desk-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

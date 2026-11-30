@@ -16,7 +16,7 @@ from careerforge.application import Application
 from careerforge.config import Settings
 from careerforge.db import SCHEMA_REVISION, Database
 from careerforge.errors import DomainError
-from careerforge.models import Base
+from careerforge.models import Base, Principal
 from careerforge.util import digest
 
 
@@ -126,3 +126,11 @@ async def test_ready_and_bootstrap_refuse_untrusted_schema_stamp(env, revision):
     with pytest.raises(DomainError) as exc:
         env["app"].db.create_schema()
     assert exc.value.code == "MIGRATION_REQUIRED"
+
+
+def test_failed_bootstrap_does_not_leave_an_admin(env):
+    app = env["app"]
+    with pytest.raises(DomainError):
+        app.bootstrap("second-bootstrap")
+    with app.db.read() as db:
+        assert db.scalar(select(Principal.id).where(Principal.name == "second-bootstrap")) is None

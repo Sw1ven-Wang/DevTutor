@@ -47,7 +47,7 @@ if ($Action -eq 'Status') {
     exit 0
 }
 if (!(Test-Path -LiteralPath (Join-Path $runtimeDir 'client.json'))) {
-    throw 'Run run-local.ps1 Start first to restore the local delivery instance.'
+    throw 'Initialize the local workspace first. Follow the Windows setup commands in README.md.'
 }
 if (Get-NetTCPConnection -State Listen -LocalPort 8001 -ErrorAction SilentlyContinue) {
     if (Test-Path -LiteralPath $pidFile) {

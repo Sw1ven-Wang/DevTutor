@@ -9,10 +9,13 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 import re
+import tempfile
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
+from threading import Lock
 from typing import Literal
 from uuid import uuid4
 
@@ -61,6 +64,11 @@ class Message(BaseModel):
     source_ids: list[str] = Field(default_factory=list, max_length=2)
 
 
+class ExtractionRequest(BaseModel):
+    request_id: str = Field(min_length=1, max_length=100)
+    confirm: Literal["AUTHORIZE"]
+
+
 def create_local_web(service: Application | None = None) -> FastAPI:
     injected = service is not None
     service = service or Application(Settings.from_env())
@@ -75,11 +83,21 @@ def create_local_web(service: Application | None = None) -> FastAPI:
     tasks: set[asyncio.Task] = set()
     admission = asyncio.Lock()
 
+    journal_lock = Lock()
+
     def persist():
         state_dir.mkdir(parents=True, exist_ok=True)
-        tmp = journal_path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(jobs, ensure_ascii=False, indent=2), encoding="utf-8")
-        tmp.replace(journal_path)
+        with journal_lock:
+            descriptor, name = tempfile.mkstemp(prefix=".web-jobs-", dir=state_dir)
+            tmp = Path(name)
+            try:
+                with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+                    handle.write(json.dumps(jobs, ensure_ascii=False))
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                tmp.replace(journal_path)
+            finally:
+                tmp.unlink(missing_ok=True)
 
     def identity():
         config = json.loads((state_dir / "client.json").read_text(encoding="utf-8"))
@@ -150,7 +168,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         except Exception as exc:
             job["status"] = "interrupted"
             job["error"] = getattr(exc, "code", type(exc).__name__)
-            log.error("Desk run %s stopped: %s", job["run_id"], job["error"])
+            log.error("Desk job %s stopped: %s", key, job["error"])
         finally:
             if job.get("funding_id"):
                 service.runtime.revoke_funding(job["actor"], job["funding_id"])
@@ -419,9 +437,9 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                         if job.get("workflow_id")
                         else (run.status if run and run.status in TERMINAL else "interrupted")
                     )
-                if job.get("funding_id"):
-                    service.runtime.revoke_funding(job["actor"], job["funding_id"])
-                    job["funding_revoked"] = True
+            if job.get("funding_id") and not job.get("funding_revoked"):
+                service.runtime.revoke_funding(job["actor"], job["funding_id"])
+                job["funding_revoked"] = True
         if jobs:
             persist()
         yield
@@ -441,9 +459,8 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             expected = f"{request.url.scheme}://{request.headers.get('host')}"
             if (origin and origin != expected) or request.headers.get("x-careerforge-desk") != "1":
                 return JSONResponse({"detail": "仅接受本机工作台请求。"}, status_code=403)
-            if request.method not in {"GET", "HEAD"} and not request.headers.get(
-                "content-type", ""
-            ).startswith("application/json"):
+            media_type = request.headers.get("content-type", "").partition(";")[0].strip().lower()
+            if request.method not in {"GET", "HEAD"} and media_type != "application/json":
                 return JSONResponse({"detail": "需要 JSON 请求。"}, status_code=415)
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
@@ -773,33 +790,38 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             funding_id = funding["funding_id"]
         try:
             result = await operation(funding_id)
-        except Exception:
+            if result.get("conversation_id"):
+                detail = service.conversations.detail(user["id"], result["conversation_id"])
+                if detail["preferences"].get("renewal_notice"):
+                    result["renewal_notice"] = detail["preferences"]["renewal_notice"]
+                    result["predecessor_conversation_id"] = detail["preferences"][
+                        "predecessor_conversation_id"
+                    ]
+            job = {
+                **result,
+                "actor": user["id"],
+                "funding_id": funding_id,
+                "request_hash": request_hash,
+                "status": "running"
+                if result.get("run_id") or result.get("run_refs")
+                else "completed",
+                "created_at": datetime.now(UTC).isoformat(),
+            }
+            jobs[key] = job
+            persist()
+        except (Exception, asyncio.CancelledError):
+            jobs.pop(key, None)
             if funding_id:
                 service.runtime.revoke_funding(user["id"], funding_id)
             raise
-        if result.get("conversation_id"):
-            detail = service.conversations.detail(user["id"], result["conversation_id"])
-            if detail["preferences"].get("renewal_notice"):
-                result["renewal_notice"] = detail["preferences"]["renewal_notice"]
-                result["predecessor_conversation_id"] = detail["preferences"][
-                    "predecessor_conversation_id"
-                ]
-        job = {
-            **result,
-            "actor": user["id"],
-            "funding_id": funding_id,
-            "request_hash": request_hash,
-            "status": "running" if result.get("run_id") or result.get("run_refs") else "completed",
-            "created_at": datetime.now(UTC).isoformat(),
-        }
-        jobs[key] = job
-        persist()
         if job.get("run_id") or job.get("run_refs"):
             task = asyncio.create_task(execute(key))
             tasks.add(task)
             task.add_done_callback(tasks.discard)
         elif funding_id:
             service.runtime.revoke_funding(user["id"], funding_id)
+            job["funding_revoked"] = True
+            persist()
         return public_job(job)
 
     @app.post("/desk/messages", status_code=202)
@@ -1169,9 +1191,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         )
 
     @app.post("/desk/goals/{identifier}/extract", status_code=202)
-    async def extract(identifier: str, body: dict, user=Depends(identity)):
-        if body.get("confirm") != "AUTHORIZE":
-            raise HTTPException(422, "请确认使用模型提取岗位要求。")
+    async def extract(identifier: str, body: ExtractionRequest, user=Depends(identity)):
         async with admission:
 
             async def operation(funding_id):
@@ -1183,18 +1203,22 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                         "namespace_id": user["namespace_id"],
                         "funding_id": funding_id,
                         "jd_revision_id": identifier,
-                        "idempotency_key": "web-extract:" + body["request_id"],
+                        "idempotency_key": "web-extract:" + body.request_id,
                         "max_attempts": 3,
                     },
                 )
 
             return await start_job(
                 user,
-                "extract:" + body["request_id"],
+                "extract:" + body.request_id,
                 operation,
                 True,
-                fingerprint({"jd": identifier, **body}),
+                fingerprint({"jd": identifier, **body.model_dump()}),
             )
+
+    @app.get("/desk-worker.js")
+    def desk_worker():
+        return FileResponse(STATIC / "desk-worker.js", media_type="text/javascript")
 
     @app.get("/")
     def index():

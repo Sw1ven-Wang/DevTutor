@@ -27,6 +27,11 @@ def facet_object_id(key: str, version: int = 1) -> str:
 
 
 def seed(db: Database, admin: str, public_namespace: str) -> None:
+    with db.transaction() as session:
+        seed_in(session, admin, public_namespace)
+
+
+def seed_in(s: Session, admin: str, public_namespace: str) -> None:
     raw_seed = files("careerforge").joinpath("data/topics.json").read_text(encoding="utf-8")
     data = json.loads(raw_seed)
     seed_provenance = {
@@ -37,36 +42,35 @@ def seed(db: Database, admin: str, public_namespace: str) -> None:
         "approved_by": admin,
         "approval_operation": "explicit_namespace_admin_bootstrap",
     }
-    with db.transaction() as s:
-        namespace_admin(s, admin, public_namespace)
-        for item in data:
-            row = s.scalar(select(Topic).where(Topic.key == item["key"]))
-            if row:
-                continue
-            row = Topic(
-                id=str(uuid5(NAMESPACE_URL, "careerforge:topic:" + item["key"])),
-                key=item["key"],
-                title=item["title"],
-                aliases=item["aliases"],
-                facet_schema=item["facets"],
-            )
-            s.add(row)
-            register(
-                s,
-                admin,
-                public_namespace,
-                "topic_version",
-                {**item, "seed_provenance": seed_provenance},
-                topic_object_id(item["key"]),
-            )
-            register(
-                s,
-                admin,
-                public_namespace,
-                "facet_schema",
-                item["facets"],
-                facet_object_id(item["key"]),
-            )
+    namespace_admin(s, admin, public_namespace)
+    for item in data:
+        row = s.scalar(select(Topic).where(Topic.key == item["key"]))
+        if row:
+            continue
+        row = Topic(
+            id=str(uuid5(NAMESPACE_URL, "careerforge:topic:" + item["key"])),
+            key=item["key"],
+            title=item["title"],
+            aliases=item["aliases"],
+            facet_schema=item["facets"],
+        )
+        s.add(row)
+        register(
+            s,
+            admin,
+            public_namespace,
+            "topic_version",
+            {**item, "seed_provenance": seed_provenance},
+            topic_object_id(item["key"]),
+        )
+        register(
+            s,
+            admin,
+            public_namespace,
+            "facet_schema",
+            item["facets"],
+            facet_object_id(item["key"]),
+        )
 
 
 def require_topic(

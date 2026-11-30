@@ -38,6 +38,12 @@ $env:CAREERFORGE_STATE_DIR = Join-Path $PWD 'private\local-runtime'
 
 `init` 仅用于首次初始化，不覆盖已有账号。本仓库包含源码和文档，不包含开发者的密钥、会话、知识库数据库或模型调用日志。首次启动的知识库为空，需通过对话导入项目。已有数据库请沿用自己的运行目录并遵循迁移说明，不要用旧快照覆盖运行库。
 
+## 安装为桌面应用
+
+在已安装 DevTutor 的 Python 环境中，首次运行 `careerforge init --development` 初始化本机账号，以后运行 `careerforge desk` 启动服务。已有账号请沿用初始化时的 `CAREERFORGE_STATE_DIR`。Windows 也可继续使用上面的启动脚本。
+
+在 Chrome 或 Edge 打开 <http://127.0.0.1:8001/>，点击侧栏的「安装 DevTutor」，或使用浏览器菜单中的安装选项。安装后可从系统应用菜单打开独立窗口。学习数据保存在本机服务中，使用时请保持服务运行。
+
 ## 目录
 
 - `src/careerforge/`：API、协调和教学工作流、检索、审核及知识发布。

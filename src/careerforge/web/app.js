@@ -27,7 +27,7 @@ const titles = {chat:"学习对话", knowledge:"项目知识库", plans:"我的�
 const statusName = {succeeded:"已完成", completed:"已完成", failed:"失败", partially_succeeded:"部分完成", budget_stopped:"额度用尽", cancelled:"已取消", running:"正在执行", queued:"等待执行", pending:"待执行", interrupted:"已中断", blocked:"不可用", attempted:"调用中"};
 const workflowName = {chat:"学习问答", jd_extract:"岗位要求提取", knowledge_build:"知识构建", project_discovery:"项目调研", learning_plan:"学习计划", project_analysis:"项目分析"};
 const state = {view:"chat", data:null, cid:null, conversation:null, selected:new Set(), filter:"all", search:"", draft:"", useModel:true, agent:"auto", sending:false, polling:false, goals:null, runs:[], dialogPub:null, requestId:null, source:null};
-let pollTimer, toastTimer;
+let toastTimer, conversationRevision = 0;
 const requests = new Map();
 
 function hydrate(root = document) { root.querySelectorAll("[data-icon]").forEach(node => { node.innerHTML = icon(node.dataset.icon); }); }
@@ -46,7 +46,7 @@ function toast(text) { clearTimeout(toastTimer); $("#toast").textContent = text;
 function error(text) { const box = $("#global-error"); box.textContent = text; box.hidden = false; }
 function clearError() { $("#global-error").hidden = true; }
 function badge(status) { return `<span class="badge ${["completed","succeeded"].includes(status)?"ok":["failed","cancelled","interrupted","blocked"].includes(status)?"fail":["running","queued"].includes(status)?"running":""}">${esc(statusName[status] || status)}</span>`; }
-function heading(eyebrow, title, description, action = "") { return `<div class="page-header"><div><div class="eyebrow">${eyebrow}</div><h2>${title}</h2><p class="page-subtitle">${description}</p></div>${action}</div>`; }
+function heading(eyebrow, title, description, action = "") { return `<div class="page-header"><div><h2>${title}</h2><p class="page-subtitle">${description}</p></div>${action}</div>`; }
 function empty(title, description, action = "", name = "book") { return `<div class="empty"><div class="empty-icon">${icon(name)}</div><h3>${title}</h3><p>${description}</p>${action}</div>`; }
 function pubById(id) { return state.data?.publications.find(p => p.publication_id === id); }
 function planById(id) { return state.data?.plans.find(p => p.plan_id === id); }
@@ -55,6 +55,7 @@ function preserveDraft() { const input = $("#question"); if (input) state.draft 
 
 async function loadOverview() {
   state.data = await api("/overview");
+  if (!state.data.model_configured) state.useModel = false;
   $("#knowledge-count").textContent = state.data.publications.length;
   $("#model-name").textContent = state.data.model_configured ? state.data.model : "模型未配置";
   $("#connection-label").textContent = "本地服务已连接";
@@ -64,9 +65,10 @@ async function loadOverview() {
 function renderHistory() {
   $("#history").innerHTML = state.data.conversations.slice(0,12).map(c => `<button data-conversation="${esc(c.id)}" class="${c.id===state.cid?"selected":""}" title="${esc(c.title)}">${esc(c.title)}</button>`).join("") || '<p class="history-empty">从第一个问题开始。</p>';
 }
-async function navigate(view) {
-  if (!titles[view]) view = "chat";
-  preserveDraft(); clearError(); state.view = view;
+async function navigate(view, {keepDraft = true} = {}) {
+  if (!Object.hasOwn(titles, view)) view = "chat";
+  if (keepDraft) preserveDraft();
+  clearError(); state.view = view;
   history.replaceState(null, "", "#" + view);
   $("#page-name").textContent = titles[view];
   document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === view));
@@ -92,20 +94,20 @@ function rail() {
   const active = plans.find(p => p.active_version_id);
   const version = active?.versions.find(v => v.version_id === active.active_version_id);
   const projects = new Set(pubs.map(p => p.repository)).size;
-  return `<aside class="chat-rail"><div class="rail-heading">${icon("target")} 我的学习方向</div>
-    <div class="rail-card"><div class="overline">YOUR NEXT CHAPTER</div><h3>${esc(version?.title || "从真实项目，理解 AI 工程")}</h3><p>${version ? `已启用 ${version.modules.length} 个学习模块，随时继续。` : "把岗位要求拆成具体知识，再用源码、练习和反馈逐步掌握。"}</p><div class="stats"><div><b>${pubs.length}</b><small>已发布知识</small></div><div><b>${projects}</b><small>关联项目</small></div></div><button data-action="go-plans">${version ? "查看我的学习计划" : "创建我的第一份计划"} ↗</button></div>
-    <div class="rail-heading">${icon("book")} 可以开始的材料</div>${pubs.slice(0,3).map((p,i) => `<div class="resource-item"><div class="resource-icon">${String(i+1).padStart(2,"0")}</div><div class="resource-copy"><button data-action="publication" data-id="${p.publication_id}">${esc(p.title)}</button><small>${esc(p.repository)}</small><span class="mini-tag">${p.unit_type === "architecture"?"架构理解":"实现细节"}</span></div></div>`).join("")}
-    <button class="text-button" data-view="knowledge">浏览全部知识 ${icon("arrow")}</button><div class="rail-bottom">${icon("shield")}<span>讲解保留证据边界。阅读过材料，并不意味着已经掌握。</span></div></aside>`;
+  return `<aside class="chat-rail"><h3 class="rail-heading">学习记录</h3>
+    <dl class="desk-counts"><div><dt>已审核材料</dt><dd>${pubs.length}</dd></div><div><dt>关联项目</dt><dd>${projects}</dd></div></dl>
+    <h3 class="rail-heading">当前计划</h3><div class="rail-card"><h3>${esc(version?.title || "尚未启用计划")}</h3><p>${version ? `共 ${version.modules.length} 个学习模块` : "从知识库挑选材料，即可编排学习模块。"}</p><button data-view="${version?"plans":"knowledge"}">${version?"继续学习":"选择学习材料"} →</button></div>
+    ${pubs.length?`<h3 class="rail-heading">源码材料</h3>${pubs.slice(0,3).map(p=>`<div class="resource-item"><div class="resource-copy"><button data-action="publication" data-id="${esc(p.publication_id)}">${esc(p.title)}</button><small>${esc(p.repository)}</small></div></div>`).join("")}`:""}</aside>`;
 }
 function welcome() {
-  return `<section class="welcome"><span class="welcome-pill">${icon("spark")} 你的项目学习伙伴</span><h1>把岗位要求，<br>变成<em>真正掌握的能力。</em></h1><p class="welcome-intro">从一个问题开始，在真实项目中理解技术。<br>一起读源码、拆解设计，让每一步学习都有迹可循。</p>
-    <div class="learning-path"><span><b>1</b>明确目标</span><i></i><span class="path-current"><b>2</b>探索项目</span><i></i><span><b>3</b>深入学习</span><i></i><span><b>4</b>练习与反馈</span></div>
-    <div class="section-heading"><h3>今天，想从哪里开始？</h3><small>选择一个方向，或直接提问</small></div><div class="prompt-grid">
-    <button class="prompt-card" data-view="goals"><span class="prompt-icon">${icon("target")}</span><span class="card-arrow">↗</span><strong>从目标岗位出发</strong><p>导入你的 JD，梳理岗位需要的技术与能力。</p></button>
-    <button class="prompt-card" data-view="knowledge"><span class="prompt-icon green">${icon("layers")}</span><span class="card-arrow">↗</span><strong>探索真实项目</strong><p>浏览已审核的架构、Python 实现与源码证据。</p></button>
-    <button class="prompt-card" data-action="suggest" data-question="请解释RRF排名融合和候选裁剪各自的作用"><span class="prompt-icon orange">${icon("code")}</span><span class="card-arrow">↗</span><strong>讲透一个技术问题</strong><p>RRF 是怎样融合检索结果的？从代码里找答案。</p></button>
-    <button class="prompt-card" data-view="plans"><span class="prompt-icon blue">${icon("route")}</span><span class="card-arrow">↗</span><strong>规划下一步学习</strong><p>选择学习材料，安排模块，再动手验证理解。</p></button></div>
-    <div class="welcome-foot">${icon("shield")} 已连接 ${state.data.publications.length} 个已发布知识单元 · 回答可追溯到源码</div></section>`;
+  return `<section class="work-cover"><div class="cover-copy"><h1>源码学习手记</h1><p>贴入项目地址，或写下想弄懂的一段实现。</p></div>
+    <div class="book-art" aria-hidden="true"><div class="book-page left"><i></i><i></i><i></i><i></i></div><div class="book-page right"><span>&lt;/&gt;</span><i></i><i></i></div></div></section>`;
+}
+function startingPoints() {
+  return `<section class="desk-start"><h2>学习入口</h2><div class="desk-links">
+  <button data-view="goals">${icon("target")}<span><strong>导入岗位要求</strong><small>从 JD 确定学习目标</small></span><b>↗</b></button>
+  <button data-view="knowledge">${icon("book")}<span><strong>阅读项目材料</strong><small>查看审核事实与源码引用</small></span><b>↗</b></button>
+  <button data-view="plans">${icon("route")}<span><strong>打开学习计划</strong><small>继续模块阅读与练习</small></span><b>↗</b></button></div></section>`;
 }
 function blockList(turn) {
   const blocks = new Map();
@@ -169,20 +171,20 @@ function flowHTML() {
 }
 function renderChat() {
   const busy = state.sending;
-  return `<div class="chat-layout ${state.source?"with-source":""}"><section class="chat-center">${state.cid ? `<section class="conversation"><div class="conversation-top"><h2>${esc(state.conversation?.actions?.[0]?.question || state.conversation?.turns[0]?.question || "学习对话")}</h2><button class="text-button" data-action="new-chat">新对话 ＋</button></div><div id="turns">${state.conversation ? turnsHTML() : '<div class="loading-page"><span class="spinner"></span>正在读取会话</div>'}</div></section>`:welcome()+flowHTML()}
-    <div class="composer-area"><form id="chat-form" class="composer"><label for="question" class="sr-only" hidden>学习问题</label><textarea id="question" maxlength="10000" rows="2" aria-label="输入学习问题" placeholder="说“开始学习”，或随时问我进度；教学运行时也可以继续聊天">${esc(state.draft)}</textarea><div class="composer-toolbar"><select id="agent-mode" aria-label="对话对象"><option value="auto" ${state.agent==="auto"?"selected":""}>自动分工</option><option value="dialogue" ${state.agent==="dialogue"?"selected":""}>对话协调 Agent</option><option value="tutor" ${state.agent==="tutor"?"selected":""}>源码教学 Agent</option></select><label class="mode-control"><input id="use-model" type="checkbox" ${state.useModel?"checked":""} ${state.data.model_configured?"":"disabled"}>${icon("spark")}启用 AI <span>· 学习含按需补充最多 40 次 · 手动对话 1 次</span></label><button class="send" type="submit" aria-label="发送学习问题" ${busy?"disabled":""}>${busy?'<span class="spinner"></span>':icon("send")}</button></div></form><div class="composer-hint">Enter 发送 · Shift + Enter 换行　｜　协调 Agent 负责交流和进度，教学 Agent 负责源码与练习。后台运行时可继续聊天。</div></div></section>${state.source?sourcePanel():rail()}</div>`;
+  return `<div class="chat-layout ${state.source?"with-source":""}"><section class="chat-center ${state.cid?"":"fresh-desk"}">${state.cid ? `<section class="conversation"><div class="conversation-top"><h2>${esc(state.conversation?.actions?.[0]?.question || state.conversation?.turns[0]?.question || "学习对话")}</h2><button class="text-button" data-action="new-chat">新对话 ＋</button></div><div id="turns">${state.conversation ? turnsHTML() : '<div class="loading-page"><span class="spinner"></span>正在读取会话</div>'}</div></section>`:welcome()}
+    <div class="composer-area"><form id="chat-form" class="composer"><label for="question" class="sr-only" hidden>学习问题</label><textarea id="question" maxlength="10000" rows="2" aria-label="输入学习问题" placeholder="想读哪个项目？输入 GitHub 地址或学习问题…">${esc(state.draft)}</textarea><div class="composer-toolbar"><select id="agent-mode" aria-label="对话对象"><option value="auto" ${state.agent==="auto"?"selected":""}>自动分工</option><option value="dialogue" ${state.agent==="dialogue"?"selected":""}>对话协调 Agent</option><option value="tutor" ${state.agent==="tutor"?"selected":""}>源码教学 Agent</option></select><label class="mode-control"><input id="use-model" type="checkbox" ${state.useModel?"checked":""} ${state.data.model_configured?"":"disabled"}>${icon("spark")}启用 AI <span>· 学习含按需补充最多 40 次 · 手动对话 1 次</span></label><button class="send" type="submit" aria-label="发送学习问题" ${busy?"disabled":""}>${busy?'<span class="spinner"></span>':icon("send")}</button></div></form><div class="composer-hint">Enter 发送　·　Shift + Enter 换行</div></div>${state.cid?"":startingPoints()}</section>${state.source?sourcePanel():rail()}</div>`;
 }
 function renderKnowledge() {
   const all = state.data.publications;
   const filtered = all.filter(p => (state.filter === "all" || (state.filter === "architecture" ? p.unit_type === "architecture" : p.unit_type !== "architecture")) && `${p.title} ${p.repository} ${p.topic_links.map(t=>t.topic_key).join(" ")}`.toLowerCase().includes(state.search.toLowerCase()));
-  return `<div class="page">${heading("EVIDENCE LIBRARY", "把知识放回真实项目里", "已发布、已审核的学习材料，每条事实都能回到固定版本的源码。", `<span class="count-note">${all.length} 个知识单元 · ${new Set(all.map(p=>p.repository)).size} 个项目</span>`)}
+  return `<div class="page">${heading("EVIDENCE LIBRARY", "项目知识库", "已发布、已审核的学习材料，每条事实都能回到固定版本的源码。", `<span class="count-note">${all.length} 个知识单元 · ${new Set(all.map(p=>p.repository)).size} 个项目</span>`)}
     <div class="toolbar"><div class="search">${icon("search")}<input id="knowledge-search" aria-label="搜索知识或项目" placeholder="搜索知识、项目或技术主题…" value="${esc(state.search)}"></div><div class="filter-tabs"><button data-filter="all" class="${state.filter==="all"?"active":""}">全部材料</button><button data-filter="architecture" class="${state.filter==="architecture"?"active":""}">架构理解</button><button data-filter="implementation" class="${state.filter==="implementation"?"active":""}">实现细节</button></div></div>
     <div class="knowledge-grid">${filtered.map(p=>`<article class="knowledge-card"><div class="knowledge-card-top"><span class="prompt-icon ${p.unit_type==="architecture"?"":"green"}">${icon(p.unit_type==="architecture"?"layers":"code")}</span><label><input type="checkbox" data-select="${p.publication_id}" ${state.selected.has(p.publication_id)?"checked":""}>加入计划</label></div><div><div class="repo">${esc(p.repository)}</div><h3>${esc(p.title)}</h3></div><p>${esc(p.facts[0]?.text || "打开查看已审核材料")}</p><div class="card-tags"><span class="tag green">已发布</span><span class="tag">${p.unit_type==="architecture"?"架构理解":"实现细节"}</span><span class="tag">${p.citations.length} 处源码引用</span></div><div class="card-actions"><button class="text-button" data-action="publication" data-id="${p.publication_id}">阅读材料 ${icon("arrow")}</button><button class="secondary" data-action="ask-publication" data-id="${p.publication_id}">请教助手</button></div></article>`).join("")}</div>
     ${!filtered.length?empty("没有找到匹配材料","试试项目名称或更简短的技术关键词。","","search"):""}
     ${state.selected.size?`<div class="selection-bar"><span>已选择 <strong>${state.selected.size}</strong> 个知识单元</span><button class="primary" data-action="propose-plan">生成学习计划 ${icon("arrow")}</button></div>`:""}</div>`;
 }
 function renderPlans() {
-  return `<div class="page">${heading("YOUR LEARNING PATH", "让学习有一条清晰的路线", "从已审核材料生成模块，确认后开始。练习记录会保留你的思考过程。", '<button class="primary" data-view="knowledge">＋ 选择材料创建计划</button>')}
+  return `<div class="page">${heading("YOUR LEARNING PATH", "我的学习计划", "从已审核材料生成模块，确认后开始。练习记录会保留你的思考过程。", '<button class="primary" data-view="knowledge">＋ 选择材料创建计划</button>')}
     ${state.data.plans.length ? state.data.plans.map(p => {const v=p.versions.at(-1);return `<article class="plan-card"><div class="plan-head"><div><span class="tag ${v.accepted?"green":"amber"}">${v.accepted?"学习中":"草稿 · 待你确认"}</span><h3>${esc(v.title)}</h3><small>${v.modules.length} 个模块 · 第 ${v.version} 版</small></div>${v.accepted?'<span class="badge ok">已启用</span>':`<button class="primary" data-action="accept-plan" data-id="${p.plan_id}">确认并开始学习</button>`}</div><div class="plan-modules">${v.modules.map((m,i)=>`<section class="module"><span class="module-number">${String(i+1).padStart(2,"0")}</span><div class="module-body"><h4>${esc(m.content.title || "材料当前不可用")}</h4>${(m.content.steps || []).map(s=>`<p>· ${esc(typeof s==="string"?s:s.title||s.description||"学习步骤")}</p>`).join("")}<div class="module-actions">${m.available?`<button class="text-button" data-action="publication" data-id="${m.content.publication_id}">阅读源码材料</button><button class="text-button" data-action="ask-module" data-plan="${p.plan_id}" data-id="${m.module_id}">向助手提问</button>${v.accepted?`<button class="secondary" data-action="practice" data-plan="${p.plan_id}" data-id="${m.module_id}">记录练习与反思</button>`:""}`:'<span class="tag amber">依赖证据不可用</span>'}${state.data.observations.some(o=>o.module_id===m.module_id)?'<span class="tag green">已有练习记录</span>':""}</div></div></section>`).join("")}</div><div class="plan-note">计划根据所选知识编排；尚未验证的能力保持未知。提问使用普通学习问答，不自动完成模块。</div></article>`;}).join("") : empty("你的第一份学习计划，从这里开始", "选出想学习的架构或实现材料，系统会按顺序生成可确认的学习模块。现有交付尚未创建学习计划。", '<button class="primary" data-view="knowledge">选择学习材料 '+icon("arrow")+'</button>', "route")}</div>`;
 }
 function requirementItems(value) {
@@ -247,11 +249,13 @@ function openPublication(id) {
   openDialog(esc(p.title), `<div class="card-tags"><span class="tag green">已发布</span><span class="tag">${esc(p.unit_type==="architecture"?"架构理解":"实现细节")}</span></div><h3>已审核的核心事实</h3>${p.facts.map(f=>`<section class="fact"><p>${esc(f.text)}</p>${f.conditions?.length?`<div class="condition">${f.conditions.map(esc).join("<br>")}</div>`:""}</section>`).join("")}<h3>源码依据 · ${p.citations.length} 处</h3>${p.citations.map(sourceHTML).join("")}<h3>证据边界</h3>${p.limitations.map(l=>`<p>${esc(l)}</p>`).join("")}<div class="dialog-actions"><button class="secondary" data-action="select-dialog" data-id="${id}">${state.selected.has(id)?"已加入计划选择":"加入计划选择"}</button><button class="primary" data-action="ask-publication" data-id="${id}">围绕材料提问</button></div>`, `${esc(p.repository)} · ${esc(p.commit.slice(0,12))}`);
 }
 function moduleFor(planId,moduleId) { return planById(planId)?.versions.at(-1)?.modules.find(m=>m.module_id===moduleId); }
-async function suggest(question) { $("#detail-dialog").close(); state.draft=question; await navigate("chat"); $("#question").focus(); }
-async function newChat() { state.source=null;state.selected.clear();state.cid=null;state.conversation=null;state.draft="";state.requestId=null;await navigate("chat");renderHistory();$("#question").focus(); }
+async function suggest(question) { $("#detail-dialog").close(); state.draft=question; await navigate("chat", {keepDraft:false}); $("#question").focus(); }
+async function newChat() { conversationRevision++;state.source=null;state.selected.clear();state.cid=null;state.conversation=null;state.draft="";state.requestId=null;await navigate("chat", {keepDraft:false});renderHistory();$("#question").focus(); }
 async function openConversation(id) {
-  preserveDraft();state.source=null;state.cid=id;state.conversation=null;await navigate("chat");
-  try{const result=await api("/conversations/"+id);if(state.cid===id){state.conversation=result;render();renderHistory();}}catch(e){error(e.message);}
+  conversationRevision++;
+  state.source=null;state.cid=id;state.conversation=null;state.draft="";
+  await navigate("chat", {keepDraft:false});
+  if(state.cid===id)renderHistory();
 }
 async function sendQuestion(event, extra = {}) {
   event.preventDefault();
@@ -260,13 +264,21 @@ async function sendQuestion(event, extra = {}) {
   state.draft=text;state.useModel=$("#use-model").checked;
   state.sending=true;clearError();$(".send").disabled=true;
   // Retain the same ID after a network error so a retry cannot duplicate spend.
-  const signature=JSON.stringify([state.cid,text,state.useModel,state.agent,extra]);
+  const revision=conversationRevision;
+  const signature=JSON.stringify([state.cid ?? revision,text,state.useModel,state.agent,extra]);
   if(!requests.has(signature))requests.set(signature,crypto.randomUUID());
   try{
     const job=await post("/messages",{question:text,conversation_id:state.cid,request_id:requests.get(signature),use_model:state.useModel,agent:state.agent,...extra});
     requests.delete(signature);
-    state.cid=job.conversation_id;state.draft="";
-    await loadOverview();state.conversation=await api("/conversations/"+state.cid);
+    if (revision === conversationRevision) {
+      state.cid = job.conversation_id;
+      if (state.draft.trim() === text) state.draft = "";
+    }
+    await loadOverview();
+    if (revision !== conversationRevision) return;
+    const conversation = await api("/conversations/" + job.conversation_id);
+    if (revision !== conversationRevision) return;
+    state.conversation = conversation;
     toast(job.status==="running"?"已提交，正在执行学习任务。":"学习动作已处理，请查看对话回执。");
   }catch(e){error(e.message);}finally{state.sending=false;render();if(state.cid)$(".composer-area")?.scrollIntoView({block:"end",behavior:"smooth"});}
 }
@@ -359,4 +371,27 @@ $("#profile").addEventListener("click",()=>{if(state.data)openDialog("我的学�
 window.addEventListener("hashchange",()=>navigate(location.hash.slice(1)));
 hydrate();
 $("#main-content").innerHTML='<div class="loading-page"><span class="spinner"></span>正在打开你的学习空间…</div>';
-(async()=>{try{await loadOverview();if(!state.data.model_configured)state.useModel=false;await navigate(location.hash.slice(1)||"chat");pollTimer=setInterval(poll,2500);}catch(e){$("#connection-label").textContent="服务连接失败";$("#connection-dot").classList.add("offline");error("连接工作台失败："+e.message);$("#main-content").innerHTML=empty("学习空间暂时无法连接","检查本地服务后，点击右上角刷新重试。","","activity");}})();
+setInterval(poll,2500);
+(async()=>{try{await loadOverview();await navigate(location.hash.slice(1)||"chat");}catch(e){$("#connection-label").textContent="服务连接失败";$("#connection-dot").classList.add("offline");error("连接工作台失败："+e.message);$("#main-content").innerHTML=empty("学习空间暂时无法连接","检查本地服务后，点击右上角刷新重试。","","activity");}})();
+
+const installButton = document.querySelector("#install-desk");
+let installPrompt;
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  installPrompt = event;
+  installButton.hidden = false;
+});
+installButton.addEventListener("click", async () => {
+  const prompt = installPrompt;
+  if (!prompt) return;
+  installPrompt = null;
+  installButton.hidden = true;
+  try { await prompt.prompt(); } catch { toast("请从浏览器菜单安装 DevTutor。"); }
+});
+window.addEventListener("appinstalled", () => {
+  installButton.hidden = true;
+  installPrompt = null;
+});
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/desk-worker.js").catch(() => {});
+}
