@@ -1133,14 +1133,13 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 from .services.dialogue_routing import _ASSESS_SUFFIX, _MATERIAL_PLAN
 
                 # Reserve one directed evidence retry inside the same fixed source and grant.
-                if (
-                    funding_id
-                    and len(body.source_ids) == 1
-                    and known == [("start_build", {})]
-                    and service.workflows.status(user["id"], cid)["milestone"]
-                    == "awaiting_goal_confirmation"
-                ):
-                    payload["auto_evidence_retry"] = True
+                if funding_id and len(body.source_ids) == 1 and known == [("start_build", {})]:
+                    scope = service.workflows.status(user["id"], cid)
+                    if (
+                        scope.get("goal_version_id")
+                        and scope["milestone"] == "awaiting_goal_confirmation"
+                    ):
+                        payload["auto_evidence_retry"] = True
                 selection = _MATERIAL_PLAN.fullmatch(text)
                 if selection and not body.publication_ids:
                     repository = selection.group("repo").casefold()
