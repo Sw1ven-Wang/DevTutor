@@ -15,7 +15,7 @@ from ..errors import DomainError
 from ..models import StageArtifact
 from ..services.runtime import Runtime
 from ..util import fingerprint
-from . import call_input_navigation
+from . import call_input_navigation, claim_navigation
 from .dependencies import check_closure
 from .runtime import leased
 from .sources import READ_MAX_CHARACTERS, READ_MAX_LINES, SOURCE_READ_CONTRACT, SourceService
@@ -988,11 +988,26 @@ class Investigation:
                 }
             )
         gap_strategy = context.get("answer_gap_investigation", {}).get("search_read")
-        trace_inputs = self.role == "analysis" and gap_strategy == call_input_navigation.CONTRACT
+        if self.role == "reviewer" and gap_strategy == claim_navigation.CONTRACT:
+            claims = context.get("review_subject", {}).get("claims", [])
+            with self.runtime.db.read() as db:
+                source = self.sources.get(db, self.actor, self.source_id)
+                windows = claim_navigation.claim_windows(
+                    source.files, claims, min(8, self.contract["max_reads"] // 2)
+                )
+            for index, (path, start, end) in enumerate(windows):
+                self._read_search_hit(
+                    f"claim.read.{index}", [{"path": path, "start_line": start, "end_line": end}]
+                )
+        traces_call_inputs = gap_strategy in (
+            call_input_navigation.CONTRACT,
+            claim_navigation.CONTRACT,
+        )
+        trace_inputs = self.role == "analysis" and traces_call_inputs
         batch_reads = trace_inputs or (
             self.role == "analysis" and gap_strategy == "read-distinct-search-windows-v2"
         )
-        extra_reads = 0
+        extra_reads = loop_reads = 0
         if batch_reads:
             self._bootstrap_bounded(question, allow_fallback=False)
         else:
@@ -1022,7 +1037,7 @@ class Investigation:
                 + (
                     "对于生产到消费的断言，独立核对同一运行模式下的变量转换、调用实参及其进入消费函数的位置，"
                     "仅核实了收集或存储时，限定范围并记录缺失的连接。"
-                    if self.role == "reviewer" and gap_strategy == call_input_navigation.CONTRACT
+                    if self.role == "reviewer" and traces_call_inputs
                     else ""
                 )
                 + (
@@ -1103,6 +1118,15 @@ class Investigation:
                         windows = call_input_navigation.call_input_windows(
                             source.files[hit["path"]], hit["start_line"], query
                         )
+                        loop_windows = (
+                            call_input_navigation.loop_input_windows(
+                                source.files, hit["path"], windows[0]
+                            )
+                            if windows
+                            and gap_strategy == claim_navigation.CONTRACT
+                            and loop_reads < 3
+                            else []
+                        )
                     for i, (start, end) in enumerate(windows):
                         if extra_reads >= 3:
                             break
@@ -1112,6 +1136,15 @@ class Investigation:
                             [{"path": hit["path"], "start_line": start, "end_line": end}],
                         )
                         extra_reads += self.read_attempts - before
+                    for i, (path, start, end) in enumerate(loop_windows):
+                        if loop_reads >= 3:
+                            break
+                        before = self.read_attempts
+                        self._read_search_hit(
+                            f"{search_key}.loop.{i}",
+                            [{"path": path, "start_line": start, "end_line": end}],
+                        )
+                        loop_reads += self.read_attempts - before
         self._fence()
         return {
             "session_key": self.session_key,

@@ -235,13 +235,13 @@ def schedule_gap(
         # Reuse the product's policy, source, namespace, taxonomy and planning
         # admission. No model request occurs in prepare_in or create_in.
         manifest = service.app.build.prepare_in(db, actor, body)
-        from . import call_input_navigation
+        from . import claim_navigation
         from .gap_research_context import capture
 
         investigation_gap = capture(db, actor, origin["turn_id"])
         if investigation_gap:
             manifest["answer_gap_investigation"] = investigation_gap
-            manifest["gap_search_read"] = call_input_navigation.CONTRACT
+            manifest["gap_search_read"] = claim_navigation.CONTRACT
         assert_personal_access(db, actor, expected_generation=generation)
         contract = {
             "version": GAP_SCHEDULE_CONTRACT,

@@ -1,6 +1,7 @@
 """Bounded Python source navigation. Proposed windows are not data-flow proofs."""
 
 import ast
+from pathlib import PurePosixPath
 
 CONTRACT = "read-call-input-windows-v3"
 _FUNCTION = (ast.FunctionDef, ast.AsyncFunctionDef)
@@ -114,3 +115,119 @@ def call_input_windows(text, line, symbol):
                 result.append((helpers[0].lineno, helpers[0].end_lineno))
             return result
     return []
+
+
+def loop_input_windows(files, path, prepared):
+    """Locate loop-carried arguments of a directly imported Python function."""
+    module = ast.parse(files[path])
+    func = next(
+        (
+            f
+            for f in module.body
+            if isinstance(f, _FUNCTION) and f.lineno <= prepared[0] <= prepared[1] <= f.end_lineno
+        ),
+        None,
+    )
+    if func is None:
+        return []
+    params = [p.arg for p in (*func.args.posonlyargs, *func.args.args)]
+    used = _names(
+        [
+            n
+            for n in _body_nodes(func)
+            if isinstance(n, ast.Name) and prepared[0] <= n.lineno <= prepared[1]
+        ]
+    )
+    leads = []
+    for other, source in sorted(files.items()):
+        if not other.endswith(".py") or other == path or func.name not in source:
+            continue
+        try:
+            tree = ast.parse(source)
+        except (SyntaxError, ValueError, RecursionError):
+            continue
+        aliases = set()
+        for imp in tree.body:
+            if not isinstance(imp, ast.ImportFrom) or not imp.module:
+                continue
+            suffix = imp.module.replace(".", "/") + ".py"
+            if imp.level:
+                parents = PurePosixPath(other).parents
+                matches = imp.level <= len(parents) and str(parents[imp.level - 1] / suffix) == path
+            else:
+                matches = [p for p in files if p == suffix or p.endswith("/" + suffix)] == [path]
+            if not matches:
+                continue
+            aliases.update(a.asname or a.name for a in imp.names if a.name == func.name)
+        if not aliases:
+            continue
+        for loop in ast.walk(tree):
+            if not isinstance(loop, (ast.For, ast.While, ast.AsyncFor)):
+                continue
+            # Keep each assignment in its own loop and lexical scope.
+            stack = list(reversed(loop.body))
+            assignments = []
+            while stack:
+                node = stack.pop()
+                if isinstance(node, (*_FUNCTION, ast.ClassDef, ast.For, ast.While, ast.AsyncFor)):
+                    continue
+                if (
+                    isinstance(node, ast.Assign)
+                    and len(node.targets) == 1
+                    and isinstance(node.targets[0], ast.Name)
+                ):
+                    assignments.append(node)
+                stack.extend(reversed(list(ast.iter_child_nodes(node))))
+            for take in assignments:
+                call = take.value.value if isinstance(take.value, ast.Await) else take.value
+                if (
+                    not isinstance(call, ast.Call)
+                    or not isinstance(call.func, ast.Name)
+                    or call.func.id not in aliases
+                ):
+                    continue
+                arguments = dict(zip(params, call.args, strict=False))
+                arguments.update((kw.arg, kw.value) for kw in call.keywords if kw.arg)
+                prior = {a.targets[0].id: a for a in assignments if a.end_lineno < call.lineno}
+                for formal, arg in arguments.items():
+                    if formal not in used or not isinstance(arg, ast.Name):
+                        continue
+                    alias = prior.get(arg.id)
+                    # Only simple forwarding or a conditional choice preserves
+                    # a recognizable input. Other transformations need review.
+                    forwarded = {arg.id}
+                    if alias and isinstance(alias.value, (ast.Name, ast.IfExp)):
+                        forwarded |= _names(
+                            [alias.value.body, alias.value.orelse]
+                            if isinstance(alias.value, ast.IfExp)
+                            else [alias.value]
+                        )
+                    for update in assignments:
+                        if (
+                            update.lineno <= take.end_lineno
+                            or update.targets[0].id not in forwarded
+                        ):
+                            continue
+                        refs = [
+                            n
+                            for n in ast.walk(update.value)
+                            if isinstance(n, ast.Attribute)
+                            and isinstance(n.value, ast.Name)
+                            and n.value.id == take.targets[0].id
+                        ]
+                        if not refs:
+                            continue
+                        spans = [
+                            (other, call.lineno, min(arg.end_lineno + 2, call.end_lineno)),
+                            (
+                                other,
+                                max(take.end_lineno, update.lineno - 3),
+                                min(loop.end_lineno, update.end_lineno + 1),
+                            ),
+                        ]
+                        if spans[0][2] - spans[0][1] > 24:
+                            continue
+                        if update.targets[0].id != arg.id and alias:
+                            spans.insert(0, (other, alias.lineno, alias.end_lineno))
+                        leads.append((len({n.attr for n in refs}), spans))
+    return max(leads, key=lambda item: item[0])[1] if leads else []

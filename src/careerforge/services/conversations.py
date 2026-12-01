@@ -427,6 +427,7 @@ class ConversationService:
                     "answer_completion_contract": ANSWER_COMPLETION_CONTRACT,
                     "answer_aspect_contract": ANSWER_ASPECT_CONTRACT,
                     "question_coverage_contract": QUESTION_COVERAGE_CONTRACT,
+                    "invalid_fact_recovery": "fresh-priority-fact-v1",
                     **(
                         {"evidence_continuity_contract": EVIDENCE_CONTINUITY_CONTRACT}
                         if not value.funding_id

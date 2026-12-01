@@ -755,6 +755,15 @@ class RelevantAnswerMixin:
                 and (
                     not draft.blocks
                     or (
+                        focus.get("invalid_fact_recovery") == "fresh-priority-fact-v1"
+                        and draft.blocks[0].kind in {"concept_fact", "repository_fact"}
+                        and not any(
+                            draft.blocks[0].publication_ids == [u["publication_id"]]
+                            and draft.blocks[0].fact_atom_ids == [u["facts"][0]["fact_atom_id"]]
+                            for u in remaining_units
+                        )
+                    )
+                    or (
                         draft.blocks[0].kind == "evidence_gap"
                         and not draft.blocks[0].fact_atom_ids
                         and not draft.blocks[0].publication_ids

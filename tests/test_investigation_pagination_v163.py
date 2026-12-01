@@ -804,3 +804,54 @@ def audit():
     return route(payload)
 """
     assert call_input_windows(source, 3, "consume") == []
+
+
+async def test_reviewer_independently_reads_claim_sites_and_observes_counterexample(env):
+    from careerforge.services.claim_navigation import CONTRACT as CLAIM_CONTRACT
+
+    files = {
+        "harvest.py": "def pack_grain(batch_id):\n    return weigh_batch(batch_id)\n",
+        "dispatch.py": "def send_batch(batch_id):\n    record_batch(batch_id)\n    return None\n",
+        "declarations.py": "from warehouse import (\n    send_batch, record_batch, batch_id,\n)\n",
+    }
+    env["model"].overrides["reviewer"] = lambda _: finish()
+    inv = investigation_for(env, source=source_for(env, files), role="reviewer")
+    bundle = await inv.run(
+        "核对断言",
+        {
+            "answer_gap_investigation": {"search_read": CLAIM_CONTRACT},
+            "review_subject": {
+                "claims": [
+                    {"statement": "pack_grain 把 batch_id 传给 weigh_batch。"},
+                    {"statement": "send_batch 返回 record_batch(batch_id) 的结果。"},
+                ]
+            },
+        },
+    )
+    reads = bundle["reads"]
+    assert {r["path"] for r in reads} == {"harvest.py", "dispatch.py"}
+    assert any("return None" in r["content"] for r in reads)
+    assert len({r["read_id"] for r in reads}) == 2 and not bundle["runtime_observed"]
+
+
+@pytest.mark.parametrize(
+    "target,update,witness",
+    [
+        (".pipeline", "state = outcome.previous + outcome.additions", True),
+        (".other.pipeline", "state = outcome.previous + outcome.additions", False),
+        (".pipeline", "audit = outcome.previous + outcome.additions", False),
+    ],
+)
+def test_loop_navigation_distinguishes_feed_back_from_observation(target, update, witness):
+    from careerforge.services.call_input_navigation import loop_input_windows
+
+    pipeline = (
+        "def refine(state):\n    packed = prepare_batch(state)\n    return send_batch(packed)\n"
+    )
+    runner = f"from {target} import refine\nasync def cycle(state):\n    while ready():\n        selected = queue if queued else state\n        outcome = await refine(selected)\n        {update}\n"
+    files = {"grain/pipeline.py": pipeline, "grain/cycle.py": runner}
+    windows = loop_input_windows(files, "grain/pipeline.py", (2, 3))
+    assert bool(windows) == witness
+    if witness:
+        assert all(p == "grain/cycle.py" for p, _, _ in windows)
+        assert {i for _, start, end in windows for i in range(start, end + 1)} >= {4, 5, 6}

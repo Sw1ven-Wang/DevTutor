@@ -66,7 +66,7 @@ from ..models import (
     UnitVersion,
 )
 from ..util import fingerprint
-from . import call_input_navigation
+from . import call_input_navigation, claim_navigation
 from .analysis_coordination import (
     BRIEF_STAGE,
     COORDINATOR_ANALYSIS_CONTRACT,
@@ -1754,7 +1754,8 @@ class BuildService:
                 + (
                     "涉及结果消费时，逐段引用同一模式下的结果生成、转换以及实际调用实参。"
                     "在可独立审核的命题中写明函数、实参及分支条件。收集成功、日志或另一分支不能证明消费；缺少连接时保留缺口。"
-                    if run.input_manifest.get("gap_search_read") == call_input_navigation.CONTRACT
+                    if run.input_manifest.get("gap_search_read")
+                    in (call_input_navigation.CONTRACT, claim_navigation.CONTRACT)
                     else ""
                 )
                 + "\n每个 facet.topic_key 必须同时出现在本单元 topics 中；不允许维度引用未声明主题。"
