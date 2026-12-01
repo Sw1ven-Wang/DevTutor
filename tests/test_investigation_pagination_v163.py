@@ -692,3 +692,19 @@ async def test_gap_search_last_round_reads_one_uncovered_window(env, enable, exp
     if enable:
         assert result["reads"][0]["path"] == "src/target.py"
         assert "result = value + 1" in result["reads"][0]["content"]
+
+
+def test_reference_sites_surface_consumers_and_trigger_without_claiming_evidence(env):
+    files = {
+        "a/types.py": "class Overflow(Exception):\n    pass\n",
+        "b/bulk.py": "from a.types import Overflow\n" + "record(Overflow)\n" * 30,
+        "z/weather.py": "def collect(n):\n    if n > 3:\n        raise Overflow()\n",
+        "z/unrelated.py": "def Overflows(): pass\n",
+    }
+    inv = investigation_for(env, source=source_for(env, files))
+    hits = inv.execute_tool("sites", "references_of", {"query": "Overflow"})
+    assert hits["truncated"]
+    assert hits["results"][1]["path"] == "z/weather.py"
+    assert hits["results"][1]["start_line"] == 3
+    assert not any(row["code_read"] for row in hits["results"])
+    assert not inv.reads

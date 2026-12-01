@@ -592,6 +592,7 @@ class Investigation:
                 args["query"],
                 name == "find_symbol",
                 exact_symbol=args.get("exact", False),
+                references=name == "references_of",
             )
             if name == "find_tests":
                 hits = [hit for hit in hits if "test" in hit["path"].lower()]
@@ -999,6 +1000,8 @@ class Investigation:
                 "有足够证据或无法支持时调用finish_investigation。"
                 + (
                     "遇到多部分问题，先用同一批工具分别定位尚未覆盖的行为，再用后续批次读取其实现。不要把一次局部读取当作整题完成。"
+                    "对于有多条实现路径的行为，先在问题所指路径定位调用者、消费者及触发条件。替代模式的同名操作、返回值声明或异常类型定义不能证明主路径如何传值或触发分支。"
+                    "用 references_of 在不同文件中查找符号的实际使用位置，再 read_span 核查命中周围的条件和数据去向。"
                     "这是针对回答缺口的分析：优先读取缺失连接的实际函数体，最后一轮必须读取已命中的关键实现，不能用搜索命中或文件头替代。未读完的 continuation 不表示证据足够。"
                     if self.read_completion_contract == ANALYSIS_READ_COMPLETION
                     else ""

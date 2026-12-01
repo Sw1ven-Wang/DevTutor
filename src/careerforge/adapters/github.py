@@ -49,40 +49,53 @@ class LocalTokenExhausted(DomainError):
         super().__init__("GITHUB_RATE_LIMIT", "本地资源桶暂未补足；未发送请求。", 429)
 
 
-def python_import_paths(path, source, inventory):
-    """Follow static imports only to files in the pinned repository tree."""
+def python_import_priorities(path, source, inventory):
+    """Rank pinned import leads by use in executable calls, never as evidence of a call."""
     try:
         module = ast.parse(source)
     except (SyntaxError, ValueError, RecursionError):
-        return set()
+        return {}
     directory = PurePosixPath(path).parent
-    candidates = set()
+    ancestors = (directory, *directory.parents)
+    calls = {}
     for node in ast.walk(module):
-        if isinstance(node, ast.Import):
-            names = [alias.name for alias in node.names]
-            level = 0
-        elif isinstance(node, ast.ImportFrom):
-            base = node.module or ""
-            names = ([base] if base else []) + [
-                ".".join(filter(None, (base, alias.name)))
-                for alias in node.names
-                if alias.name != "*"
-            ]
-            level = node.level
-        else:
+        expr = node.value if isinstance(node, (ast.Await, ast.Return)) else node
+        if not isinstance(expr, ast.Call):
             continue
-        ancestors = (directory, *directory.parents)
+        root = expr.func
+        while isinstance(root, ast.Attribute):
+            root = root.value
+        if isinstance(root, ast.Name):
+            priority = {ast.Await: 4, ast.Return: 3}.get(type(node), 2)
+            calls[root.id] = max(priority, calls.get(root.id, 0))
+
+    priorities = {}
+    for node in ast.walk(module):
+        if not isinstance(node, (ast.Import, ast.ImportFrom)):
+            continue
+        level = node.level if isinstance(node, ast.ImportFrom) else 0
         if level > len(ancestors):
             continue
-        for name in names:
-            roots = (ancestors[level - 1],) if level else ancestors
-            for root in roots:
-                stem = root.joinpath(*name.split("."))
-                matches = {str(stem) + ".py", str(stem / "__init__.py")} & inventory.keys()
-                if matches:
-                    candidates.update(matches)
-                    break
-    return candidates
+        roots = (ancestors[level - 1],) if level else ancestors
+        for alias in node.names:
+            base = node.module if isinstance(node, ast.ImportFrom) else None
+            names = [base] if base else []
+            if alias.name != "*":
+                names.append(".".join(filter(None, (base, alias.name))))
+            local = alias.asname or alias.name.split(".")[0]
+            for name in names:
+                for root in roots:
+                    stem = root.joinpath(*name.split("."))
+                    matches = {str(stem) + ".py", str(stem / "__init__.py")} & inventory.keys()
+                    if matches:
+                        for target in matches:
+                            priorities[target] = max(priorities.get(target, 0), calls.get(local, 1))
+                        break
+    return priorities
+
+
+def python_import_paths(path, source, inventory):
+    return set(python_import_priorities(path, source, inventory))
 
 
 class RepositoryProvider(Protocol):
@@ -973,6 +986,7 @@ class GitHubProvider:
         pending = list(selected.items())
         inventory = {row["path"]: row for row in rows}
         import_candidates: Counter[str] = Counter()
+        call_priorities: dict[str, int] = {}
         stopped_by_local_limit = False
         for index, (path, row) in enumerate(pending):
             try:
@@ -1014,11 +1028,14 @@ class GitHubProvider:
                 if sampling_mode == "architecture_fallback":
                     import posixpath
 
-                    dependencies = (
-                        python_import_paths(path, files[path], inventory)
+                    priorities = (
+                        python_import_priorities(path, files[path], inventory)
                         if path.endswith(".py")
-                        else set()
+                        else {}
                     )
+                    for target, priority in priorities.items():
+                        call_priorities[target] = max(call_priorities.get(target, 0), priority)
+                    dependencies = set(priorities)
                     for spec in re.findall(
                         r"(?:from\s+|import\s*)[\"'](\.[^\"']+)[\"']", files[path]
                     ):
@@ -1043,6 +1060,7 @@ class GitHubProvider:
                         leads = sorted(
                             import_candidates.keys() - selected.keys(),
                             key=lambda item: (
+                                -call_priorities.get(item, 1),
                                 -import_candidates[item],
                                 not bool(
                                     re.search(

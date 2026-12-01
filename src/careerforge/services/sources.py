@@ -4,6 +4,7 @@ import ast
 import importlib
 import re
 from bisect import bisect_right
+from heapq import nsmallest
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import PurePosixPath
 from typing import Any, TypedDict
@@ -57,6 +58,37 @@ def quote_line_contract_supported(text: str) -> bool:
     newline semantics instead of silently reinterpreting existing evidence.
     """
     return re.search(r"\r(?!\n)|[\v\f\x1c-\x1e\x85\u2028\u2029]", text) is None
+
+
+def reference_sites(files, query):
+    """Return diverse lexical navigation leads. Only a separate source read supplies evidence."""
+    query = query.strip()
+    if not query:
+        return []
+    token = re.compile(r"(?<!\w)" + re.escape(query) + r"(?!\w)", re.I)
+    declaration = re.compile(
+        r"^\s*(?:from|import|export|(?:async\s+)?def|class|interface)\b|^\s*(?:#|//)"
+    )
+    hits = []
+    for path, text in files.items():
+        lines = text.splitlines()
+        matches = (
+            (int(bool(declaration.match(line))), index, line)
+            for index, line in enumerate(lines)
+            if token.search(line)
+        )
+        for position, (rank, index, line) in enumerate(nsmallest(13, matches)):
+            hits.append((rank, position, path, index, len(lines), line))
+    return [
+        {
+            "path": path,
+            "start_line": index + 1,
+            "end_line": min(index + 25, length),
+            "snippet": line[:240],
+            "code_read": False,
+        }
+        for _, _, path, index, length, line in nsmallest(13, hits)
+    ]
 
 
 class SourceReadError(DomainError):
@@ -393,11 +425,14 @@ class SourceService:
         symbols_only: bool = False,
         *,
         exact_symbol: bool = False,
+        references: bool = False,
     ) -> list[dict[str, Any]]:
         if not isinstance(query, str) or not query or len(query) > 200:
             raise DomainError("QUERY", "检索词为空或过长。", 422)
         with self.db.read() as db:
             source = self.get(db, actor, source_id)
+            if references:
+                return reference_sites(source.files, query)
             symbols = db.scalars(select(CodeSymbol).where(CodeSymbol.source_id == source.id)).all()
             results = [
                 {
