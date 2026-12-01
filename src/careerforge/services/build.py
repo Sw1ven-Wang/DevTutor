@@ -2038,6 +2038,13 @@ class BuildService:
                 + (SCOPED_REVIEW_INSTRUCTIONS if scoped else "")
                 + (SCOPE_BINDING_INSTRUCTIONS if binding else "")
                 + (
+                    "\ndecision=reject 将阻断整个候选，包括所有独立获证的原断言。请区分整份材料必须拒绝、以及只有局部断言需修订的情况；后者可选择 needs_evidence 并逐项标记反证。保留全局否决权。"
+                    if scoped
+                    and run.input_manifest.get("review_contradiction_repair")
+                    == "fresh-candidate-from-counterread-v1"
+                    else ""
+                )
+                + (
                     "\n独立裁决事实与关联。单独核对注册、派发及结果证据。"
                     "主题或维度缺证据时指向该对象，整体事实受影响才标 unit。"
                     if targeted
@@ -2410,6 +2417,7 @@ class BuildService:
                 "analysis_topic_contract",
                 "targeted_review_contract",
                 "evidence_retry_contract",
+                "review_contradiction_repair",
                 "mechanism_publication_contract",
                 "mechanism_discovery_contract",
                 "mechanism_edge_targets",

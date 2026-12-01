@@ -220,6 +220,16 @@ async def test_retry_does_not_expand_to_unpinned_research(env, source_kind):
             api, path, "/build", auto_evidence_retry=True, authorization_ref=env["funding"]
         )
         assert response.status_code == 202, response.text
+        if source_kind == "direct_repository":
+            (run_id,) = response.json()["run_refs"]
+            with env["app"].db.read() as db:
+                manifest = db.get(AgentRun, run_id).input_manifest
+                assert manifest["repository_url"] == "https://github.com/fixtures/agent"
+                assert (
+                    manifest["repository_retry_contract"]
+                    == "single-repository-fixed-snapshot-retry-v1"
+                )
+            return
         assert not response.json()["run_refs"]
         assert response.json()["action_receipts"][0]["status"] == "failed"
     with env["app"].db.read() as db:

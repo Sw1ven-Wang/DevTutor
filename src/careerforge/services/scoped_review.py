@@ -190,7 +190,6 @@ def derive_scope(
 
 
 SCOPED_REVIEW_INSTRUCTIONS = """
-decision=reject 将阻断整个候选，包括所有独立获证的原断言。请区分整份材料必须拒绝、以及只有局部断言需修订的情况；后者可选择 needs_evidence 并逐项标记反证。保留全局否决权。
 新增逐项范围合同：不降低真伪标准，不追求整单元批准率。scope_review 必须绑定 subject.scope_identity。
 仅把原文、全部必要条件、证据类型在独立原文中获证且无需其他被拒命题也成立的原断言列入
 standalone_claim_ids。不能在 boundary 里补一个条件就当作原断言已有该条件；需改文的断言仍不通过。
