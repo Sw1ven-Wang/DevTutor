@@ -79,6 +79,13 @@ def progress_reply(view, running):
     return "\n".join(lines)
 
 
+def acquisition_reply(repository):
+    return (
+        f"当前学习目标和指定仓库 {repository} 已保留。源码获取暂时受阻，尚无可供审核的快照。"
+        "请稍后发送「补证重试」重新获取该仓库，届时将固定取得的提交；完成独立审核后再依据源码回答。"
+    )
+
+
 def workflow_result_reply(actions, flow):
     """Describe a finished action using its own workflow's authorized projection."""
     view = flow["status"]
@@ -107,6 +114,8 @@ def workflow_result_reply(actions, flow):
             + (view.get("language_question") or "确认范围后发送「确认目标」，继续分析和审核源码。")
         )
     if actions & {"start_build", "retry_build", "propose_plan", "start_project_discovery"}:
+        if view.get("retry_repository"):
+            return acquisition_reply(view["retry_repository"])
         published = view["publication_count"]
         if view.get("pending_confirmation") and flow.get("plan"):
             coverage = "当前材料仅覆盖部分目标。" if view.get("coverage") == "partial" else ""
@@ -117,6 +126,8 @@ def workflow_result_reply(actions, flow):
                 "请提供符合所选语言的新来源，在对应岗位范围内重新分析并审核。"
             )
         if view.get("waiting_user_action") == "reviewed_evidence_required":
+            if "analysis_failed" in view.get("coverage_gaps", []):
+                return "本轮源码分析未生成可送审的候选，尚无材料可用于计划。请查看运行记录，确认后发送「补证重试」复用已固定的来源。"
             gaps = "、".join(str(g) for g in view.get("coverage_gaps", [])[:5])
             return (
                 "本轮源码分析和审核流程已结束，尚无可用于计划的已审核材料。"

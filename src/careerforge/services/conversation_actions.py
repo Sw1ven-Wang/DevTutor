@@ -302,7 +302,21 @@ class ActionExecutor:
             raise DomainError("WORKFLOW_NOT_ACTIVE", "当前工作流不能继续教学。", 409)
         if workflow is not None and workflow.control_state in {"paused", "pause_requested"}:
             raise DomainError("WORKFLOW_PAUSED", "工作流已暂停，恢复后才能继续教学。", 409)
-        if workflow is not None and workflow.target.get("accepted_plan"):
+        repository = None
+        if (
+            workflow
+            and workflow.target.get("waiting_user_action") == "reviewed_evidence_required"
+            and not (message.source_id or message.source_ids)
+        ):
+            from .workflow_status import retry_repository, workflow_runs
+
+            builds = [r for link, r in workflow_runs(db, workflow.id) if link.milestone == "build"]
+            repository = retry_repository(db, workflow, builds)
+        if repository:
+            from ..desk_dialogue import acquisition_reply
+
+            result = {"reply": acquisition_reply(repository), "status": "waiting_confirmation"}
+        elif workflow is not None and workflow.target.get("accepted_plan"):
             result = self.app.continuation.tutor(
                 db,
                 actor,

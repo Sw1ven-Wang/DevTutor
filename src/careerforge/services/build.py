@@ -455,6 +455,7 @@ class BuildService:
         manifest["topic_review_contract"] = "mechanism-evidence-v1"
         manifest["review_identity_schema"] = "candidate-identity-enum-v1"
         manifest["coverage_identity_schema"] = "candidate-elements-enum-v1"
+        manifest["analysis_schema_correction"] = "one-frozen-analysis-regeneration-v1"
         manifest["analysis_anchor_correction"] = "analysis-coverage-anchor-patch-v2"
         manifest["missing_quote_correction"] = "frozen-read-missing-quote-v1"
         manifest["quote_edit_scope"] = "frozen-reference-template-v1"
@@ -2398,6 +2399,7 @@ class BuildService:
                 "review_identity_schema",
                 "topic_review_contract",
                 "coverage_identity_schema",
+                "analysis_schema_correction",
                 "analysis_anchor_correction",
                 "missing_quote_correction",
                 "quote_edit_scope",

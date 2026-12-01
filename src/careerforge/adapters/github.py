@@ -42,6 +42,13 @@ from ..util import (
 )
 
 
+class LocalTokenExhausted(DomainError):
+    """The local pacing bucket declined a reservation before any HTTP request."""
+
+    def __init__(self):
+        super().__init__("GITHUB_RATE_LIMIT", "本地资源桶暂未补足；未发送请求。", 429)
+
+
 def python_import_paths(path, source, inventory):
     """Follow static imports only to files in the pinned repository tree."""
     try:
@@ -260,8 +267,10 @@ class GitHubProvider:
                 capacity,
                 bucket.tokens + max(0.0, (now - aware(bucket.updated_at)).total_seconds()) * rate,
             )
-            if (bucket.blocked_until and aware(bucket.blocked_until) > now) or available < 1:
+            if bucket.blocked_until and aware(bucket.blocked_until) > now:
                 raise DomainError("GITHUB_RATE_LIMIT", "资源桶仍在限流窗口内；未发送请求。", 429)
+            if available < 1:
+                raise LocalTokenExhausted()
             bucket.tokens, bucket.updated_at = available - 1, now
             identifier = uid()
             serial.lease_owner, serial.lease_until = identifier, now + timedelta(seconds=40)
@@ -964,16 +973,26 @@ class GitHubProvider:
         pending = list(selected.items())
         inventory = {row["path"]: row for row in rows}
         import_candidates: Counter[str] = Counter()
-        for path, row in pending:
-            blob = self._object(
-                await self._get(
-                    f"https://api.github.com/repos/{name}/git/blobs/{row['sha']}",
-                    run_id,
-                    request_cap,
-                    "quality:blob",
-                    max_bytes=max(180_000, row["size"] * 2 + 4096),
+        stopped_by_local_limit = False
+        for index, (path, row) in enumerate(pending):
+            try:
+                blob = self._object(
+                    await self._get(
+                        f"https://api.github.com/repos/{name}/git/blobs/{row['sha']}",
+                        run_id,
+                        request_cap,
+                        "quality:blob",
+                        max_bytes=max(180_000, row["size"] * 2 + 4096),
+                    )
                 )
-            )
+            except LocalTokenExhausted:
+                if sampling_mode != "architecture_fallback" or not any(
+                    p.endswith(suffixes) for p in files
+                ):
+                    raise
+                gaps.extend(p for p, _ in pending[index:])
+                stopped_by_local_limit = True
+                break
             try:
                 if blob.get("encoding") != "base64" or blob.get("sha") != row["sha"]:
                     raise ValueError("Unexpected blob binding")
@@ -1068,6 +1087,7 @@ class GitHubProvider:
                 "tree_truncated": bool(tree.get("truncated")),
                 "selected_paths": list(selected),
                 "unreadable_paths": gaps,
+                **({"sampling_stop_reason": "local_rate_limit"} if stopped_by_local_limit else {}),
                 "repository_language": meta.get("language"),
                 "community_metadata": {
                     "stars": meta.get("stargazers_count"),

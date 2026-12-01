@@ -722,10 +722,18 @@ class ProjectAnalysisService:
                 if not stage:
                     continue
                 receipt = db.scalar(
-                    select(ModelReceipt).where(
+                    select(ModelReceipt)
+                    .where(
                         ModelReceipt.run_id == child.id,
-                        ModelReceipt.stage_key == "analysis.final:" + source_id,
+                        ModelReceipt.stage_key.in_(
+                            [
+                                "analysis.final:" + source_id,
+                                "analysis.final:" + source_id + ":schema-correction:1",
+                            ]
+                        ),
                     )
+                    .order_by(ModelReceipt.stage_key.desc())
+                    .limit(1)
                 )
                 if (
                     receipt is None

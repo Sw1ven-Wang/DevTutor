@@ -476,7 +476,9 @@ async def final_with_quote_correction(
             db.scalar(
                 select(ModelReceipt).where(
                     ModelReceipt.run_id == run.id,
-                    ModelReceipt.stage_key == key + ":anchor-correction:1",
+                    ModelReceipt.stage_key.in_(
+                        [key + ":anchor-correction:1", key + ":schema-correction:1"]
+                    ),
                 )
             )
             if role == "analysis"

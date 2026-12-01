@@ -36,7 +36,7 @@ from .learning_ext import _profile
 from .research_coverage import read_goal_version
 from .runtime import TERMINAL
 from .taxonomy import visible_topics
-from .workflow_status import workflow_runs
+from .workflow_status import retry_repository, workflow_runs
 
 _SUCCESS = {"succeeded", "partially_succeeded"}
 
@@ -335,6 +335,31 @@ class WorkflowContinuation:
         ):
             return False
         results = [_result(db, item) for item in builds if item.status in _SUCCESS]
+        if (
+            workflow.goal_version_id
+            and workflow.target.get("entry") == "set_repository"
+            and len(builds) == 1
+            and not workflow.target.get("source_ids")
+        ):
+            root = builds[0]
+            if root.input_manifest.get("repository_url") == workflow.target.get("target"):
+                pinned = db.scalar(
+                    select(StageArtifact).where(
+                        StageArtifact.run_id == root.id,
+                        StageArtifact.input_hash == root.input_hash,
+                        StageArtifact.stage_key == "sources",
+                    )
+                )
+                source_ids = pinned.payload.get("source_ids", []) if pinned else []
+                if len(source_ids) == 1:
+                    source = self.app.sources.get(db, actor, source_ids[0])
+                    workflow.target = {
+                        **workflow.target,
+                        "source_ids": [source.id],
+                        "source_id": source.id,
+                    }
+                    if conv.focus.get("active_workflow_id") == workflow.id:
+                        self.workflows.focus_in(db, conv, workflow)
         ids = list(workflow.target.get("publication_ids", []))
         for saved in results:
             ids.extend(saved.get("publication_ids", []))
@@ -483,13 +508,14 @@ class WorkflowContinuation:
             old_sources.update(saved.get("source_ids", []))
             if run.input_manifest.get("source_id"):
                 old_sources.add(run.input_manifest["source_id"])
-        if not (message.source_id or message.source_ids):
+        repository = retry_repository(db, parent, previous) if not old_sources else None
+        if not (message.source_id or message.source_ids or repository):
             if len(old_sources) != 1:
                 raise DomainError(
                     "RESEARCH_RETRY_SOURCE", "请指定原构建已固定的一个源码快照。", 422
                 )
             message = message.model_copy(update={"source_id": next(iter(old_sources))})
-        selected = message.source_ids or [message.source_id]
+        selected = message.source_ids or ([message.source_id] if message.source_id else [])
         if not set(selected) <= old_sources:
             raise DomainError(
                 "RESEARCH_RETRY_SOURCE", "来源不属于原构建的固定快照，请另建研究目标。", 409
@@ -507,7 +533,8 @@ class WorkflowContinuation:
         child.goal_version_id = parent.goal_version_id
         child.source_jd_revision_id = parent.source_jd_revision_id
         child.target = {
-            "target": previous[-1].input_manifest["question"],
+            "target": repository or previous[-1].input_manifest["question"],
+            **({"entry": "set_repository"} if repository else {}),
             "research_retry_of": parent.id,
             **{
                 key: parent.target[key]
