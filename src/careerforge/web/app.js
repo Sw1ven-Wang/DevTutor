@@ -147,6 +147,9 @@ const state = {
 
 let toastTimer = null;
 let conversationRevision = 0;
+let detailRevision = 0;
+let overviewRevision = 0;
+let needsDetailRefresh = false;
 const requests = new Map();
 
 function hydrate(root = document) {
@@ -212,7 +215,7 @@ function toggleSidebar() {
 class DeskConnectionError extends Error {}
 
 async function api(path, options = {}) {
-  let response;
+  let response, body;
   try {
     response = await fetch("/desk" + path, {
       ...options,
@@ -222,11 +225,11 @@ async function api(path, options = {}) {
         ...options.headers,
       },
     });
+    body = await response.json();
   } catch (err) {
     if (!(err instanceof TypeError)) throw err;
     throw new DeskConnectionError("无法连接本地工作台，请检查服务后刷新。");
   }
-  const body = await response.json();
   if (!response.ok) {
     let detail = body.detail ?? body.error ?? "请求未完成";
     if (typeof detail === "object") detail = detail.message ?? JSON.stringify(detail);
@@ -235,7 +238,7 @@ async function api(path, options = {}) {
   return body;
 }
 
-const post = (path, body) => api(path, { method: "POST", body: JSON.stringify(body) });
+const post = (path, body, headers) => api(path, { method: "POST", body: JSON.stringify(body), headers });
 
 function toast(text) {
   clearTimeout(toastTimer);
@@ -295,7 +298,10 @@ function preserveDraft() {
    Data Loading & Navigation
    ========================================================================== */
 async function loadOverview() {
-  state.data = await api("/overview");
+  const revision = ++overviewRevision;
+  const data = await api("/overview");
+  if (revision !== overviewRevision) return;
+  state.data = data;
   if (!state.data.model_configured) state.useModel = false;
 
   $("#knowledge-count").textContent = state.data.publications.length;
@@ -338,6 +344,16 @@ function renderHistory() {
     : '<p class="history-empty">尚未创建学习会话。</p>';
 }
 
+async function loadConversation(cid) {
+  const revision = ++detailRevision;
+  const detail = await api("/conversations/" + cid);
+  if (revision !== detailRevision || state.cid !== cid || state.view !== "chat") return false;
+  state.conversation = detail;
+  needsDetailRefresh = false;
+  reconcileSource();
+  return true;
+}
+
 async function navigate(view, { keepDraft = true } = {}) {
   if (!Object.hasOwn(TITLES, view)) view = "chat";
   if (keepDraft) preserveDraft();
@@ -353,11 +369,7 @@ async function navigate(view, { keepDraft = true } = {}) {
 
   try {
     if (view === "chat" && state.cid) {
-      const cid = state.cid;
-      const conversation = await api("/conversations/" + cid);
-      if (state.view === view && state.cid === cid) {
-        state.conversation = conversation;
-        reconcileSource();
+      if (await loadConversation(state.cid)) {
         preserveDraft();
         render();
       }
@@ -420,6 +432,7 @@ function composerHTML() {
           </div>
         </form>
         <div class="composer-hint">
+          <span class="submit-status" role="status" ${busy ? "" : "hidden"}>正在提交，等待本轮回执…</span>
           <span>Enter 发送 · Shift + Enter 换行</span>
           <span>每条核心结论绑定固定提交行号</span>
         </div>
@@ -564,7 +577,7 @@ function turnsHTML() {
 
     rendered.push({
       time: action.created_at || "",
-      html: `<article class="turn">
+      html: `<article class="turn" data-request-id="${esc(action.request_id || "")}" data-status="${esc(action.status)}">
         <div class="user-bubble-row"><div class="user-bubble">${esc(action.question)}</div></div>
         <div class="assistant-head"><img src="/assets/mark.svg" alt=""><span class="assistant-role">${roleLabel}</span>${action.status === "running" ? '<span class="tag verified">运行中</span>' : ""}</div>
         <div class="receipt-body">${intentsHTML}${renewalHTML}<div class="receipt-text">${esc(action.reply)}</div>${failedReceipts}</div>
@@ -647,7 +660,9 @@ function flowHTML() {
     html += `<div class="flow-section"><p>${esc(v.language_question)}</p><div class="flow-actions">${command("选择 Python", "实现语言选择 Python", "", true)}</div></div>`;
   }
 
-  if (v.goal_version_id && !version) {
+  if (v.waiting_user_action === "select_compatible_material") {
+    html += '<p class="form-help">已审核的材料未满足所选实现语言要求。请在输入框发送匹配语言的仓库地址，再确认新的构建范围。</p>';
+  } else if (v.goal_version_id && !version && v.milestone !== "awaiting_language_choice") {
     html += `<div class="flow-actions">${command("调研候选项目（最多 32 次）", "搜项目并入库")}${command("确认目标并构建知识（最多 32 次）", "确认目标", "", true)}</div>`;
   }
 
@@ -1371,47 +1386,66 @@ async function sendQuestion(event, extra = {}) {
   clearError();
   const sendBtn = $(".send-btn");
   if (sendBtn) sendBtn.disabled = true;
+  const pending = $(".submit-status");
+  if (pending) pending.hidden = false;
 
   const revision = conversationRevision;
   const signature = JSON.stringify([state.cid ?? revision, text, state.useModel, state.agent, extra]);
   if (!requests.has(signature)) requests.set(signature, crypto.randomUUID());
 
-  let acknowledged = false;
+  const request = {
+    question: text, conversation_id: state.cid, request_id: requests.get(signature),
+    use_model: state.useModel, agent: state.agent, ...extra,
+  };
+  const instance = state.data.instance_id;
+  let job;
   try {
-    const job = await post("/messages", {
-      question: text,
-      conversation_id: state.cid,
-      request_id: requests.get(signature),
-      use_model: state.useModel,
-      agent: state.agent,
-      ...extra,
-    });
-    acknowledged = true;
-    requests.delete(signature);
-    if (revision === conversationRevision) {
-      state.cid = job.conversation_id;
-      if (state.draft.trim() === text) state.draft = "";
+    try {
+      job = await post("/messages", request);
+    } catch (err) {
+      if (!(err instanceof DeskConnectionError)) throw err;
+      const receipt = await api("/messages/" + encodeURIComponent(request.request_id));
+      if (receipt.job) job = receipt.job;
+      else if (instance && receipt.can_retry && receipt.instance_id === instance && revision === conversationRevision) {
+        job = await post("/messages", request, { "X-Desk-Retry-Instance": instance });
+      } else throw err;
     }
-    await loadOverview();
+    requests.delete(signature);
     if (revision !== conversationRevision) return;
-    const conversation = await api("/conversations/" + job.conversation_id);
-    if (revision !== conversationRevision) return;
-    state.conversation = conversation;
-    toast(job.status === "running" ? "已提交，正在后台执行学习任务。" : "学习动作已处理。");
+    // Publish this request's acknowledgement before waiting for any slower projections.
+    detailRevision++;
+    overviewRevision++;
+    if (state.cid !== job.conversation_id) state.conversation = null;
+    state.cid = job.conversation_id;
+    const detail = state.conversation || {turns: [], actions: []};
+    state.conversation = {
+      ...detail,
+      actions: [...detail.actions.filter(a => a.request_id !== job.request_id), job],
+    };
+    if (state.draft.trim() === text) state.draft = "";
+    needsDetailRefresh = true;
   } catch (err) {
     if (revision === conversationRevision) {
-      let message = err.message;
-      if (acknowledged) message = "本轮已受理，刷新可查看结果。" + message;
-      else if (err instanceof DeskConnectionError) {
-        message += "尚未收到提交回执，恢复连接后请用原来的发送方式重试。";
-      }
-      showError(message);
+      showError(err instanceof DeskConnectionError
+        ? err.message + "尚未确认本轮是否受理，请用原来的发送方式重试。"
+        : err.message);
     }
+    return;
   } finally {
     state.sending = false;
     render();
+  }
+  const generation = detailRevision;
+  try {
+    await Promise.all([loadOverview(), loadConversation(job.conversation_id)]);
+    if (revision !== conversationRevision || state.view !== "chat") return;
+    render();
     const scroller = $("#conversation-scroll");
     if (scroller) scroller.scrollTop = scroller.scrollHeight;
+  } catch (err) {
+    if (revision === conversationRevision && generation + 1 === detailRevision && needsDetailRefresh) {
+      toast("本轮已受理，正在重新同步会话。");
+    }
   }
 }
 
@@ -1420,16 +1454,14 @@ async function poll() {
   state.polling = true;
   try {
     if (
+      (needsDetailRefresh && state.cid && state.view === "chat") ||
       activeJobs().length ||
+      state.conversation?.actions.some(a => a.status === "running") ||
       state.conversation?.turns.some(t => ["queued", "running"].includes(t.status))
     ) {
       await loadOverview();
       if (state.cid && state.view === "chat") {
-        const cid = state.cid;
-        const result = await api("/conversations/" + cid);
-        if (state.cid !== cid || state.view !== "chat") return;
-        state.conversation = result;
-        reconcileSource();
+        if (!(await loadConversation(state.cid))) return;
         const turnsEl = $("#turns");
         if (turnsEl) turnsEl.innerHTML = turnsHTML();
         const sendBtn = $(".send-btn");
@@ -1448,7 +1480,8 @@ async function poll() {
       }
     }
   } catch (err) {
-    showError("同步任务进度失败：" + err.message);
+    $("#connection-label").textContent = "任务进度同步失败，将自动重试";
+    $("#connection-dot").classList.add("offline");
   } finally {
     state.polling = false;
   }

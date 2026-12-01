@@ -2346,6 +2346,7 @@ class BuildService:
                 "analysis_topic_completion",
                 "analysis_read_completion",
                 "answer_gap_investigation",
+                "gap_search_read",
             )
             if key in manifest
         }
@@ -2583,6 +2584,11 @@ class BuildService:
                 validate(db, run.principal_id, snapshot)
             result["answer_gap_investigation"] = {
                 "missing_aspects": snapshot["missing_aspects"],
+                **(
+                    {"search_read": run.input_manifest["gap_search_read"]}
+                    if run.input_manifest.get("gap_search_read")
+                    else {}
+                ),
                 "facts_approved": False,
                 "instruction": "这是原问题尚未回答的方面，只作调查目标，不是源码事实。优先搜索并读取这些缺口涉及的实际函数体与跨模块调用点；不要再次用 README、工作区声明或文件头替代缺失实现。原问题仍决定任务范围。",
             }

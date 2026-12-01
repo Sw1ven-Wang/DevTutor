@@ -83,6 +83,9 @@ def create_local_web(service: Application | None = None) -> FastAPI:
     jobs = json.loads(journal_path.read_text(encoding="utf-8")) if journal_path.exists() else {}
     tasks: set[asyncio.Task] = set()
     admission = asyncio.Lock()
+    instance_id = str(uuid4())
+    # A request that entered admission but left no journal entry may have committed native work.
+    unacknowledged: set[tuple[str, str]] = set()
 
     journal_lock = Lock()
 
@@ -643,6 +646,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             except DomainError:
                 unavailable += 1
         return {
+            "instance_id": instance_id,
             "name": user["name"],
             "model": service.settings.model_name,
             "model_configured": bool(
@@ -937,6 +941,11 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 "actor": user["id"],
                 "funding_id": funding_id,
                 "request_hash": request_hash,
+                **(
+                    {"request_id": key.removeprefix("message:")}
+                    if key.startswith("message:")
+                    else {}
+                ),
                 "status": "running"
                 if result.get("run_id") or result.get("run_refs")
                 else "completed",
@@ -944,6 +953,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             }
             jobs[key] = job
             persist()
+            unacknowledged.discard((user["id"], key))
         except (Exception, asyncio.CancelledError):
             jobs.pop(key, None)
             if funding_id:
@@ -959,8 +969,20 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             persist()
         return public_job(job)
 
+    @app.get("/desk/messages/{request_id}")
+    async def message_receipt(request_id: str, user=Depends(identity)):
+        async with admission:
+            job = jobs.get("message:" + request_id)
+            visible = job and job["actor"] == user["id"]
+            return {
+                "instance_id": instance_id,
+                "job": public_job(job) if visible else None,
+                "can_retry": not visible
+                and (user["id"], "message:" + request_id) not in unacknowledged,
+            }
+
     @app.post("/desk/messages", status_code=202)
-    async def message(body: Message, user=Depends(identity)):
+    async def message(body: Message, request: Request, user=Depends(identity)):
         if not body.question.strip():
             raise HTTPException(422, "请输入学习问题。")
         async with admission:
@@ -977,6 +999,12 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 ):
                     raise HTTPException(409, "相同请求编号不能用于不同内容。")
                 return public_job(jobs[key])
+            expected_instance = request.headers.get("X-Desk-Retry-Instance")
+            if expected_instance and expected_instance != instance_id:
+                raise HTTPException(409, "服务已重新启动，请核对会话历史后再提交。")
+            if expected_instance and (user["id"], key) in unacknowledged:
+                raise HTTPException(409, "此前请求已进入处理，请先核对会话记录。")
+            unacknowledged.add((user["id"], key))
             cid = body.conversation_id
             if cid is None:
                 cid = (await call(user, "POST", "/api/v1/conversations", {"auto_build": False}))[

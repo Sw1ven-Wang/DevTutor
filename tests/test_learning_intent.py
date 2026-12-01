@@ -205,7 +205,9 @@ async def test_personal_role_intake_binds_original_scope_and_repository(env, quo
 
         from careerforge.models import AgentRun
 
-        await send(client, "确认目标", cid)
+        _, built = await send(client, "确认目标", cid)
+        assert built["flow"]["status"]["waiting_user_action"] == "select_compatible_material"
+        assert "尚未生成计划" in built["actions"][-1]["reply"]
         with env["app"].db.read() as db:
             build = db.scalars(select(AgentRun).where(AgentRun.workflow == "knowledge_build")).one()
             assert build.input_manifest["goal_version_id"] == view["goal_version_id"]
@@ -213,6 +215,13 @@ async def test_personal_role_intake_binds_original_scope_and_repository(env, quo
             assert "熟悉 Python 或 Java" in build.input_manifest["question"]
             assert build.input_manifest["auto_evidence_retry"] is True
         assert after["milestone"] == "awaiting_goal_confirmation"
+        _, replacement = await send(client, "https://github.com/example/java-storage", cid)
+        bound = replacement["flow"]["status"]
+        assert bound["workflow_id"] != after["workflow_id"]
+        assert bound["goal_version_id"] == after["goal_version_id"]
+        assert bound["target"] == "https://github.com/example/java-storage"
+        assert bound["language_profile"]["backend_languages"] == ["java"]
+        assert bound["milestone"] == "awaiting_goal_confirmation"
 
 
 @pytest.mark.asyncio

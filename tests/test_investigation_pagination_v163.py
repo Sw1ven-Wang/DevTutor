@@ -674,3 +674,21 @@ async def test_missing_path_is_a_charged_non_evidence_observation(env):
     )
     assert resumed.execute_tool("corrected", "read_span", span())["read_id"]
     assert resumed.read_attempts == 2
+
+
+@pytest.mark.parametrize("enable,expected_reads", [(False, 0), (True, 1)])
+async def test_gap_search_last_round_reads_one_uncovered_window(env, enable, expected_reads):
+    env["model"].overrides["analysis"] = lambda request: output(
+        ("find_symbol", {"query": "precise_target", "exact": True})
+    )
+    inv = investigation_for(env, {**CONTRACT, "max_rounds": 1})
+    context = (
+        {"answer_gap_investigation": {"search_read": "read-first-uncovered-hit-v1"}}
+        if enable
+        else {}
+    )
+    result = await inv.run("验证返回值", context)
+    assert result["read_attempts"] == len(result["reads"]) == expected_reads
+    if enable:
+        assert result["reads"][0]["path"] == "src/target.py"
+        assert "result = value + 1" in result["reads"][0]["content"]

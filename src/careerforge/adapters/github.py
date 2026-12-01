@@ -9,6 +9,7 @@ import json
 import re
 import stat
 import zipfile
+from collections import Counter
 from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from pathlib import PurePosixPath
@@ -962,7 +963,7 @@ class GitHubProvider:
         gaps: list[str] = []
         pending = list(selected.items())
         inventory = {row["path"]: row for row in rows}
-        import_candidates: set[str] = set()
+        import_candidates: Counter[str] = Counter()
         for path, row in pending:
             blob = self._object(
                 await self._get(
@@ -994,8 +995,11 @@ class GitHubProvider:
                 if sampling_mode == "architecture_fallback":
                     import posixpath
 
-                    if path.endswith(".py"):
-                        import_candidates.update(python_import_paths(path, files[path], inventory))
+                    dependencies = (
+                        python_import_paths(path, files[path], inventory)
+                        if path.endswith(".py")
+                        else set()
+                    )
                     for spec in re.findall(
                         r"(?:from\s+|import\s*)[\"'](\.[^\"']+)[\"']", files[path]
                     ):
@@ -1007,18 +1011,20 @@ class GitHubProvider:
                             base + "/index.ts",
                             base + ".py",
                         ]
-                        import_candidates.update(
+                        dependencies.update(
                             candidate
                             for candidate in choices
                             if candidate in inventory and candidate not in selected
                         )
+                    import_candidates.update(dependencies)
                     # Finish seed entries before choosing dependency leads so one
                     # early package cannot consume the whole bounded snapshot.
                     if path == pending[-1][0]:
                         cap = min(26, max(14, request_cap - 6))
                         leads = sorted(
-                            import_candidates - selected.keys(),
+                            import_candidates.keys() - selected.keys(),
                             key=lambda item: (
+                                -import_candidates[item],
                                 not bool(
                                     re.search(
                                         r"(?:^|/)(?:sdk|[\w-]*session|agent|agent-loop|runtime)\.[\w]+$",
@@ -1029,9 +1035,9 @@ class GitHubProvider:
                                 item.count("/"),
                                 item,
                             ),
-                        )[: max(0, cap - len(selected))]
+                        )[: max(0, min(4, cap - len(selected)))]
                         # If the seeds have few resolvable dependencies, retain structural breadth.
-                        if len(leads) + len(selected) < cap:
+                        if not leads and len(selected) < cap:
                             leads.extend(
                                 row["path"]
                                 for row in code[8:12]

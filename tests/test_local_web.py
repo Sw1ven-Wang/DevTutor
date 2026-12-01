@@ -209,3 +209,42 @@ async def test_extraction_requires_request_id_before_allocating_funding(env):
         response = await client.post("/desk/goals/unknown/extract", json={"confirm": "AUTHORIZE"})
         assert response.status_code == 422
         assert response.json()["detail"][0]["loc"] == ["body", "request_id"]
+
+
+@pytest.mark.asyncio
+async def test_request_receipt_recovers_first_conversation_and_duplicate_submission(env):
+    async with desk(env) as client:
+        request = {"question": "查询学习进度", "request_id": "lost-first-ack"}
+        prior = (await client.get("/desk/messages/lost-first-ack")).json()
+        assert prior["job"] is None
+        accepted = (await client.post("/desk/messages", json=request)).json()
+        receipt = (await client.get("/desk/messages/lost-first-ack")).json()
+        assert receipt["instance_id"] == prior["instance_id"]
+        assert receipt["job"]["request_id"] == request["request_id"]
+        assert receipt["job"]["conversation_id"] == accepted["conversation_id"]
+        assert (await client.post("/desk/messages", json=request)).json() == accepted
+        overview = (await client.get("/desk/overview")).json()
+        assert len(overview["jobs"]) == len(overview["conversations"]) == 1
+        assert overview["instance_id"] == receipt["instance_id"]
+
+
+@pytest.mark.asyncio
+async def test_recovery_post_requires_same_server_and_no_uncertain_admission(env):
+    async with desk(env) as client:
+        path = "/desk/messages"
+        body = {
+            "question": "评估我的答案",
+            "request_id": "unconfirmed",
+            "conversation_id": "unknown",
+        }
+        receipt = (await client.get(path + "/unconfirmed")).json()
+        assert receipt["can_retry"]
+        refused = await client.post(path, json=body, headers={"X-Desk-Retry-Instance": "old"})
+        assert refused.status_code == 409
+        assert (await client.post(path, json=body)).status_code == 404
+        receipt = (await client.get(path + "/unconfirmed")).json()
+        assert not receipt["can_retry"] and receipt["job"] is None
+        replay = await client.post(
+            path, json=body, headers={"X-Desk-Retry-Instance": receipt["instance_id"]}
+        )
+        assert replay.status_code == 409

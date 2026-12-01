@@ -555,6 +555,26 @@ class ActionExecutor:
             if (
                 name == "set_repository"
                 and workflow is not None
+                and workflow.source_jd_revision_id
+                and workflow.target.get("waiting_user_action") == "select_compatible_material"
+                and not (
+                    workflow.target.get("goal_build_scope")
+                    or workflow.target.get("goal_addendum_id")
+                )
+            ):
+                if workflow.control_state != "active":
+                    raise DomainError("WORKFLOW_NOT_ACTIVE", "请先恢复当前工作流。", 409)
+                from .learning_language import inherit_language_in
+
+                parent = workflow
+                workflow = self.workflows.create_in(db, conv, parent=parent)
+                workflow.goal_version_id = parent.goal_version_id
+                workflow.source_jd_revision_id = parent.source_jd_revision_id
+                self._set_wait(workflow, "confirm_scope", "awaiting_goal_confirmation")
+                inherit_language_in(db, actor, workflow)
+            if (
+                name == "set_repository"
+                and workflow is not None
                 and workflow.goal_version_id
                 and workflow.milestone in {"awaiting_language_choice", "awaiting_goal_confirmation"}
                 and workflow.target.get("target") in {None, action.target}

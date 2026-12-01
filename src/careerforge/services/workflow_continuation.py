@@ -902,6 +902,12 @@ class WorkflowContinuation:
                 domain = "ai_agent" if "ai_agent" in domains else "backend"
                 if material_matches(pack, language_profile, domain):
                     selected.append(pid)
+            if valid and not selected:
+                _wait(workflow, "building", "select_compatible_material")
+                return {
+                    "status": "waiting_confirmation",
+                    "reply": "已有已审核材料，当前没有符合所选实现语言的课程材料。请提供与所选语言相符的固定源码。",
+                }
             valid = selected
         if not valid:
             return {

@@ -787,6 +787,31 @@ class Investigation:
                 },
             )
 
+    def _read_search_hit(self, key, hits):
+        """Materialize one uncovered search window under the existing source and read budgets."""
+        if (
+            self.count >= self.contract["max_tools"]
+            or self.read_attempts >= self.contract["max_reads"]
+        ):
+            return
+        # Prefer implementation windows over duplicate matches in documentation.
+        for hit in sorted(
+            hits, key=lambda h: PurePosixPath(h["path"]).suffix.lower() not in _CODE_SUFFIXES
+        ):
+            start = hit["start_line"]
+            end = min(hit["end_line"], start + 34)
+            if any(
+                read["path"] == hit["path"]
+                and read["start_line"] <= start
+                and read["end_line"] >= end
+                for read in self.reads.values()
+            ):
+                continue
+            self.execute_tool(
+                key, "read_span", {"path": hit["path"], "start_line": start, "end_line": end}
+            )
+            return
+
     def _reject_batch(self, index: int, calls: list[Any]) -> None:
         assert self.contract is not None
         self._freeze_contract()
@@ -1025,6 +1050,14 @@ class Investigation:
                 value = self.execute_tool(tool_key, tool.name, tool.arguments)
                 if tool.name == "read_span":
                     self._complete_requested_read(tool_key, value)
+                elif (
+                    self.role == "analysis"
+                    and context.get("answer_gap_investigation", {}).get("search_read")
+                    == "read-first-uncovered-hit-v1"
+                    and value.get("results")
+                    and j == len(result.tool_calls) - 1
+                ):
+                    self._read_search_hit(tool_key + ".read", value["results"])
         self._fence()
         return {
             "session_key": self.session_key,

@@ -92,6 +92,11 @@ def workflow_result_reply(actions, flow):
         if view.get("pending_confirmation") and flow.get("plan"):
             coverage = "当前材料仅覆盖部分目标。" if view.get("coverage") == "partial" else ""
             return f"已发布 {published} 份审核材料，学习计划已生成。{coverage}请核对模块后点击「确认此版本并开始学习」。"
+        if view.get("waiting_user_action") == "select_compatible_material":
+            return (
+                f"已发布 {published} 份审核材料，现有材料未满足当前实现语言要求，尚未生成计划。"
+                "请提供符合所选语言的新来源，在对应岗位范围内重新分析并审核。"
+            )
         if view.get("waiting_user_action") == "reviewed_evidence_required":
             gaps = "、".join(str(g) for g in view.get("coverage_gaps", [])[:5])
             return (
