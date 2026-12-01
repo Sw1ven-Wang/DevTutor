@@ -486,3 +486,23 @@ async def test_architecture_snapshot_follows_pinned_local_imports(env, monkeypat
     assert "packages/p0/core/agent-session.ts" in result["files"]
     assert result["commit_sha"] == "a" * 40
     assert result["source_metadata"]["partial_snapshot"]
+
+
+def test_python_snapshot_imports_resolve_only_pinned_files():
+    from careerforge.adapters.github import python_import_paths
+
+    paths = dict.fromkeys(
+        [
+            "src/tides/records/normalize.py",
+            "src/tides/schema.py",
+            "src/tides/io/__init__.py",
+            "src/tides/io/reader.py",
+            "src/tides/neighbor.py",
+        ]
+    )
+    source = "from .. import schema\nfrom tides.io import reader\nfrom unrelated import neighbor"
+    assert python_import_paths("src/tides/records/normalize.py", source, paths) == {
+        "src/tides/schema.py",
+        "src/tides/io/__init__.py",
+        "src/tides/io/reader.py",
+    }

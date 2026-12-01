@@ -82,21 +82,7 @@ async def test_failed_build_does_not_claim_question_answered(env, monkeypatch):
     assert not job["project_question"].get("answer_turn_id")
 
 
-@pytest.mark.asyncio
-@pytest.mark.parametrize("recognized", ["explain", "start", "discover"])
-async def test_project_question_builds_reviews_and_answers_in_same_conversation(env, recognized):
-    from careerforge.contracts import ModelOutput
-
-    env["model"].overrides["query_rewriter"] = lambda request: ModelOutput(
-        structured={
-            "variants": ["tool dispatch"],
-            "selected_topic_keys": [],
-            "reason": "symbol_hint",
-        },
-        synthetic=True,
-    )
-    configured(env)
-    classifier(env, recognized)
+def configure_review_outputs(env):
     original_complete = env["model"].complete
 
     async def complete(request):
@@ -117,6 +103,24 @@ async def test_project_question_builds_reviews_and_answers_in_same_conversation(
         return result.model_copy(update={"structured": structured})
 
     env["model"].complete = complete
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("recognized", ["explain", "start", "discover"])
+async def test_project_question_builds_reviews_and_answers_in_same_conversation(env, recognized):
+    from careerforge.contracts import ModelOutput
+
+    env["model"].overrides["query_rewriter"] = lambda request: ModelOutput(
+        structured={
+            "variants": ["tool dispatch"],
+            "selected_topic_keys": [],
+            "reason": "symbol_hint",
+        },
+        synthetic=True,
+    )
+    configured(env)
+    classifier(env, recognized)
+    configure_review_outputs(env)
     seen = []
     snapshot = env["repos"].snapshot
 

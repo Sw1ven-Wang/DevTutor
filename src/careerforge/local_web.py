@@ -204,6 +204,16 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                         summary = workflow_result_reply({r["action_type"] for r in receipts}, flow)
                         if summary:
                             job["reply"] = summary
+            if (job.get("routing") or {}).get("application_guidance") and (
+                any(step["status"] == "completed" for step in job.get("steps", []))
+                or (job.get("project_question") or {}).get("answer_turn_id")
+            ):
+                from .desk_dialogue import application_advice
+
+                advice = await asyncio.to_thread(
+                    lambda: asyncio.run(application_advice(service, job))
+                )
+                job["reply"] += "\n" + advice
             if job.get("agent") == "dialogue" and job.get("run_id") and not job.get("routing"):
                 result = service.runtime.stage(job["run_id"], "result")
                 job["reply"] = (
@@ -272,7 +282,18 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         )
 
         repository = repository_question(job["question"], context)
-        if repository and intents in (
+        view = context["status_snapshot"]
+        if (
+            repository
+            and repository in job["question"]
+            and intents in (["explain"], ["discover"], ["start"], ["plan"])
+            and view.get("goal_version_id")
+            and view["milestone"] in {"awaiting_language_choice", "awaiting_goal_confirmation"}
+            and view.get("target") in {None, repository}
+            and not view.get("source_ids")
+        ):
+            intents = ["set_repository"]
+        elif repository and intents in (
             ["explain"],
             ["reexplain"],
             ["unknown"],
@@ -313,7 +334,6 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         if intents == ["progress"]:
             job["reply"] = learning_progress(user, cid, False)
             return
-        view = context["status_snapshot"]
         advisory = (
             intents == ["change_goal"]
             or intents == ["unknown"]
@@ -410,7 +430,15 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     "plan": "propose_plan",
                 }
                 forced = [(actions[intent], {})] if intent in actions else None
-                if intent in {"explain", "reexplain"}:
+                if intent == "set_repository":
+                    forced = [("set_repository", {"target": repository})]
+                elif intent == "import_jd":
+                    quote = decision["sources"]["llm"].get("requirement_quote", "").strip()
+                    if view["milestone"] != "awaiting_jd" or not quote or quote not in text:
+                        replies.append("请用「JD：岗位原文」明确要导入的目标和具体职责。")
+                        break
+                    forced = [("import_jd", {"text": text})]
+                elif intent in {"explain", "reexplain"}:
                     if (flow.get("plan") or {}).get("active_version_id"):
                         if intents[index + 1 :] == ["practice"]:
                             # The next action schedules practice. The tutor receives only the lesson.
@@ -1133,10 +1161,17 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 from .services.dialogue_routing import _ASSESS_SUFFIX, _MATERIAL_PLAN
 
                 # Reserve one directed evidence retry inside the same fixed source and grant.
-                if funding_id and len(body.source_ids) == 1 and known == [("start_build", {})]:
+                if funding_id and known == [("start_build", {})]:
                     scope = service.workflows.status(user["id"], cid)
                     if (
                         scope.get("goal_version_id")
+                        and (
+                            len(body.source_ids) == 1
+                            or (
+                                not body.source_ids
+                                and (scope.get("target") or "").startswith("https://github.com/")
+                            )
+                        )
                         and scope["milestone"] == "awaiting_goal_confirmation"
                     ):
                         payload["auto_evidence_retry"] = True

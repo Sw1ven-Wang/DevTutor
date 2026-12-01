@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ast
 import asyncio
 import base64
 import hashlib
@@ -10,6 +11,7 @@ import stat
 import zipfile
 from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
+from pathlib import PurePosixPath
 from typing import Any, NamedTuple, Protocol
 from urllib.parse import quote, urlparse
 
@@ -37,6 +39,42 @@ from ..util import (
     uid,
     validate_files,
 )
+
+
+def python_import_paths(path, source, inventory):
+    """Follow static imports only to files in the pinned repository tree."""
+    try:
+        module = ast.parse(source)
+    except (SyntaxError, ValueError, RecursionError):
+        return set()
+    directory = PurePosixPath(path).parent
+    candidates = set()
+    for node in ast.walk(module):
+        if isinstance(node, ast.Import):
+            names = [alias.name for alias in node.names]
+            level = 0
+        elif isinstance(node, ast.ImportFrom):
+            base = node.module or ""
+            names = ([base] if base else []) + [
+                ".".join(filter(None, (base, alias.name)))
+                for alias in node.names
+                if alias.name != "*"
+            ]
+            level = node.level
+        else:
+            continue
+        ancestors = (directory, *directory.parents)
+        if level > len(ancestors):
+            continue
+        for name in names:
+            roots = (ancestors[level - 1],) if level else ancestors
+            for root in roots:
+                stem = root.joinpath(*name.split("."))
+                matches = {str(stem) + ".py", str(stem / "__init__.py")} & inventory.keys()
+                if matches:
+                    candidates.update(matches)
+                    break
+    return candidates
 
 
 class RepositoryProvider(Protocol):
@@ -905,9 +943,18 @@ class GitHubProvider:
                     r["path"],
                 )
             )
+            # Test suites often live under integration_tests or test_* packages.
+            code = [
+                row
+                for row in code
+                if not any(
+                    part.endswith("_tests") or part.startswith("test_")
+                    for part in row["path"].split("/")
+                )
+            ]
             # Keep entry points, then follow their local imports at the same
             # pinned commit instead of sampling only shallow index files.
-            groups = [groups[0], groups[1], code[:12]]
+            groups = [groups[0], groups[1], code[:8]]
         elif sampling_mode != "quality_evidence":
             raise DomainError("PROJECT_SAMPLING_MODE", "未知项目采样方式。", 422)
         selected = {r["path"]: r for group in groups for r in group}
@@ -947,6 +994,8 @@ class GitHubProvider:
                 if sampling_mode == "architecture_fallback":
                     import posixpath
 
+                    if path.endswith(".py"):
+                        import_candidates.update(python_import_paths(path, files[path], inventory))
                     for spec in re.findall(
                         r"(?:from\s+|import\s*)[\"'](\.[^\"']+)[\"']", files[path]
                     ):
@@ -981,6 +1030,14 @@ class GitHubProvider:
                                 item,
                             ),
                         )[: max(0, cap - len(selected))]
+                        # If the seeds have few resolvable dependencies, retain structural breadth.
+                        if len(leads) + len(selected) < cap:
+                            leads.extend(
+                                row["path"]
+                                for row in code[8:12]
+                                if row["path"] not in selected and row["path"] not in leads
+                            )
+                            leads = leads[: cap - len(selected)]
                         for candidate in leads:
                             selected[candidate] = inventory[candidate]
                             pending.append((candidate, inventory[candidate]))
@@ -1138,8 +1195,6 @@ class GitHubProvider:
                     if stat.S_ISLNK(info.external_attr >> 16):
                         skip("symlink")
                         continue
-                    from pathlib import PurePosixPath
-
                     p = PurePosixPath(path)
                     if p.suffix.lower() not in allowed and p.name.lower() not in {
                         "license",

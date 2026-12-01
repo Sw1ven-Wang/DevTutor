@@ -477,14 +477,18 @@ class WorkflowContinuation:
                 "status": "waiting_confirmation",
                 "reply": "请明确确认本次补证的来源、授权与额度。",
             }
-        if not (message.source_id or message.source_ids):
-            raise DomainError("RESEARCH_RETRY_SOURCE", "补证需明确指定本次已固定的源码。", 422)
         old_sources = set()
         for run in previous:
             saved = self.app.runtime.stage(run.id, "sources") or {}
             old_sources.update(saved.get("source_ids", []))
             if run.input_manifest.get("source_id"):
                 old_sources.add(run.input_manifest["source_id"])
+        if not (message.source_id or message.source_ids):
+            if len(old_sources) != 1:
+                raise DomainError(
+                    "RESEARCH_RETRY_SOURCE", "请指定原构建已固定的一个源码快照。", 422
+                )
+            message = message.model_copy(update={"source_id": next(iter(old_sources))})
         selected = message.source_ids or [message.source_id]
         if not set(selected) <= old_sources:
             raise DomainError(
@@ -511,6 +515,9 @@ class WorkflowContinuation:
                 if key in parent.target
             },
         }
+        from .learning_language import inherit_language_in
+
+        inherit_language_in(db, actor, child)
         result = self.start_build(db, actor, conv, child, message)
         return child, result
 
@@ -638,7 +645,7 @@ class WorkflowContinuation:
         )
         if message.research_question is not None and (sources or repository):
             raise DomainError("RESEARCH_SCOPE", "研究问题不能与固定来源或直接仓库快照混用。", 422)
-        if message.auto_evidence_retry and (len(sources) != 1 or repository):
+        if message.auto_evidence_retry and len(sources) + int(bool(repository)) != 1:
             raise DomainError("EVIDENCE_RETRY_SCOPE", "自动补证需要一个已授权固定来源。", 422)
         goal_scope = None
         if amended:
@@ -672,7 +679,7 @@ class WorkflowContinuation:
             from .jd_topics import requires_rank_fusion
 
             rank_fusion = requires_rank_fusion(snapshot)
-            if sources or rank_fusion or workflow.target.get("build_after_discovery"):
+            if sources or repository or rank_fusion or workflow.target.get("build_after_discovery"):
                 goal_question = "依据固定源码解释岗位要求中的具体机制：" + "；".join(
                     dict.fromkeys(
                         row["quote"]
@@ -724,8 +731,8 @@ class WorkflowContinuation:
             self.workflows.focus_in(db, conv, workflow)
         q = (
             message.research_question
-            or workflow.target.get("target")
             or (goal_question or "")[:6000]
+            or (workflow.target.get("target") if not repository else None)
             or "按已确认岗位要求，研究可核验的项目机制"
         )
         if message.research_question is None and workflow.target.get("user_topics"):

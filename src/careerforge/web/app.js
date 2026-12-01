@@ -209,15 +209,23 @@ function toggleSidebar() {
 /* ==========================================================================
    API & Feedback Helpers
    ========================================================================== */
+class DeskConnectionError extends Error {}
+
 async function api(path, options = {}) {
-  const response = await fetch("/desk" + path, {
-    ...options,
-    headers: {
-      "X-CareerForge-Desk": "1",
-      "Content-Type": "application/json",
-      ...options.headers,
-    },
-  });
+  let response;
+  try {
+    response = await fetch("/desk" + path, {
+      ...options,
+      headers: {
+        "X-CareerForge-Desk": "1",
+        "Content-Type": "application/json",
+        ...options.headers,
+      },
+    });
+  } catch (err) {
+    if (!(err instanceof TypeError)) throw err;
+    throw new DeskConnectionError("无法连接本地工作台，请检查服务后刷新。");
+  }
   const body = await response.json();
   if (!response.ok) {
     let detail = body.detail ?? body.error ?? "请求未完成";
@@ -1339,7 +1347,7 @@ async function openConversation(id) {
 
 async function flowCommand(text, extra = {}) {
   if (state.sending) return;
-  if (state.draft.trim()) {
+  if (state.draft.trim() && state.draft.trim() !== text) {
     toast("输入框里还有未发送的内容，请先发送或清空。");
     return;
   }
@@ -1368,6 +1376,7 @@ async function sendQuestion(event, extra = {}) {
   const signature = JSON.stringify([state.cid ?? revision, text, state.useModel, state.agent, extra]);
   if (!requests.has(signature)) requests.set(signature, crypto.randomUUID());
 
+  let acknowledged = false;
   try {
     const job = await post("/messages", {
       question: text,
@@ -1377,6 +1386,7 @@ async function sendQuestion(event, extra = {}) {
       agent: state.agent,
       ...extra,
     });
+    acknowledged = true;
     requests.delete(signature);
     if (revision === conversationRevision) {
       state.cid = job.conversation_id;
@@ -1389,7 +1399,14 @@ async function sendQuestion(event, extra = {}) {
     state.conversation = conversation;
     toast(job.status === "running" ? "已提交，正在后台执行学习任务。" : "学习动作已处理。");
   } catch (err) {
-    showError(err.message);
+    if (revision === conversationRevision) {
+      let message = err.message;
+      if (acknowledged) message = "本轮已受理，刷新可查看结果。" + message;
+      else if (err instanceof DeskConnectionError) {
+        message += "尚未收到提交回执，恢复连接后请用原来的发送方式重试。";
+      }
+      showError(message);
+    }
   } finally {
     state.sending = false;
     render();

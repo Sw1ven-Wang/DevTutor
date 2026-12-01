@@ -553,6 +553,25 @@ class ActionExecutor:
             if name == "set_repository" and not action.target.startswith("https://github.com/"):
                 raise DomainError("REPOSITORY_REQUIRED", "请输入明确的 GitHub 仓库地址。", 422)
             if (
+                name == "set_repository"
+                and workflow is not None
+                and workflow.goal_version_id
+                and workflow.milestone in {"awaiting_language_choice", "awaiting_goal_confirmation"}
+                and workflow.target.get("target") in {None, action.target}
+                and not workflow.target.get("source_ids")
+            ):
+                if workflow.control_state != "active":
+                    raise DomainError("WORKFLOW_NOT_ACTIVE", "请先恢复当前工作流。", 409)
+                workflow.target = {**workflow.target, "entry": name, "target": action.target}
+                workflow.revision += 1
+                self.workflows.focus_in(db, conv, workflow)
+                next_step = (
+                    "请先选择实现语言。"
+                    if workflow.milestone == "awaiting_language_choice"
+                    else "请确认目标，随后会固定源码版本并审核。"
+                )
+                return workflow, {"reply": "已为当前岗位保存指定项目地址。" + next_step}
+            if (
                 workflow is None
                 or workflow.source_jd_revision_id
                 or workflow.goal_version_id

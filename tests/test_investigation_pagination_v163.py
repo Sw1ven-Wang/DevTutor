@@ -661,3 +661,16 @@ def test_contract_configuration_is_explicit_and_bounded(change):
     with pytest.raises(DomainError) as error:
         investigation_contract({**CONTRACT, **change})
     assert error.value.code == "INVESTIGATION_CONTRACT"
+
+
+async def test_missing_path_is_a_charged_non_evidence_observation(env):
+    inv = investigation_for(env)
+    result = inv.execute_tool("missing", "read_span", span(path="src/not-in-snapshot.py"))
+    assert result["error_code"] == "SNAPSHOT_PATH_MISSING" and result["recoverable"]
+    assert "read_id" not in result
+    resumed = reincarnate(inv)
+    assert (
+        resumed.execute_tool("missing", "read_span", span(path="src/not-in-snapshot.py")) == result
+    )
+    assert resumed.execute_tool("corrected", "read_span", span())["read_id"]
+    assert resumed.read_attempts == 2

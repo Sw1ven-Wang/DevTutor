@@ -56,7 +56,7 @@ def prepare_project_question(app, job, context, repository):
         if (
             previous
             and previous.target.get("target") == repository
-            and previous.target.get("source_ids")
+            and (previous.target.get("source_ids") or previous.goal_version_id)
         ):
             return False
         fixed_source = None

@@ -548,6 +548,11 @@ class SourceService:
             raise DomainError("TOOL_ARGS", "path 必须是字符串。", 422)
         safe_path(path)
         if path not in source.files:
+            if paginate:
+                raise SourceReadError(
+                    "SNAPSHOT_PATH_MISSING",
+                    "固定快照中无该路径。请用 list_tree 或 search_text 确认可读路径。",
+                )
             raise DomainError("NOT_FOUND", "所选快照中无该文件。", 404)
         lines = source.files[path].splitlines(keepends=True)
         if type(start) is not int or type(end) is not int:

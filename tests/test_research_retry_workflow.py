@@ -51,7 +51,10 @@ async def test_retry_waits_for_original_terminal_and_requires_original_source(en
 
 
 @pytest.mark.asyncio
-async def test_retry_creates_child_without_reviving_or_mutating_original_and_replays_once(env):
+@pytest.mark.parametrize("include_source", [True, False])
+async def test_retry_creates_child_without_reviving_or_mutating_original_and_replays_once(
+    env, include_source
+):
     app = env["app"]
     async with api_client(env) as api:
         path, source, (parent, run, digest, revision) = await prepared(env, api)
@@ -59,7 +62,7 @@ async def test_retry_creates_child_without_reviving_or_mutating_original_and_rep
         before = (await api.get(path)).json()["revision"]
         payload = {
             "text": "补证重试",
-            "source_id": source,
+            **({"source_id": source} if include_source else {}),
             "auto_evidence_retry": True,
             "build_call_cap": 48,
             "authorization_ref": env["funding"],
