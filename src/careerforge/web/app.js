@@ -622,6 +622,7 @@ function requirementItems(value) {
 }
 
 function flowHTML() {
+  if (state.conversation?.flowPending) return '<section class="flow-card" role="status">正在同步本轮的学习状态…</section>';
   const f = state.conversation?.flow || {};
   const v = f.status || {};
   const plan = f.plan;
@@ -767,6 +768,9 @@ function flowHTML() {
   }
 
   if (f.module_ack) {
+    const next = plan?.versions.find(row => row.version_id === f.module_ack.version_id)
+      ?.modules.find(row => row.module_id === f.module_ack.next_active_module_id);
+    if (next?.available) html += `<p>已切换至模块「${esc(next.content.title)}」。</p>`;
     html += `<div class="flow-actions"><span class="tag verified">已记录模块阅读完成 · ${f.module_ack.next_active_module_id ? "可继续下一模块" : "本计划阅读流程已完成"}</span></div>`;
   }
 
@@ -1429,13 +1433,13 @@ async function sendQuestion(event, extra = {}) {
   let job;
   try {
     try {
-      job = await post("/messages", request);
+      job = await post("/messages?include_flow=true", request);
     } catch (err) {
       if (!(err instanceof DeskConnectionError)) throw err;
-      const receipt = await api("/messages/" + encodeURIComponent(request.request_id));
+      const receipt = await api("/messages/" + encodeURIComponent(request.request_id) + "?include_flow=true");
       if (receipt.job) job = receipt.job;
       else if (instance && receipt.can_retry && receipt.instance_id === instance && revision === conversationRevision) {
-        job = await post("/messages", request, { "X-Desk-Retry-Instance": instance });
+        job = await post("/messages?include_flow=true", request, { "X-Desk-Retry-Instance": instance });
       } else throw err;
     }
     requests.delete(signature);
@@ -1448,6 +1452,8 @@ async function sendQuestion(event, extra = {}) {
     const detail = state.conversation || {turns: [], actions: []};
     state.conversation = {
       ...detail,
+      flow: job.flow || detail.flow,
+      flowPending: !job.flow,
       actions: [...detail.actions.filter(a => a.request_id !== job.request_id), job],
     };
     if (state.draft.trim() === text) state.draft = "";
@@ -1482,19 +1488,22 @@ async function syncPendingReceipts() {
   const pending = detail?.actions.filter(a => a.request_id && a.status === "running") || [];
   if (!pending.length) return false;
   const receipts = await Promise.all(pending.map(action =>
-    api("/messages/" + encodeURIComponent(action.request_id) + "?compact=true")
+    api("/messages/" + encodeURIComponent(action.request_id) + "?compact=true&include_flow=true")
   ));
   if (detail !== state.conversation || state.view !== "chat") return true;
   const updates = new Map(receipts.filter(r => r.job).map(r => [r.job.request_id, r.job]));
   detail.actions = detail.actions.map(action => updates.get(action.request_id) || action);
-  const turns = $("#turns");
-  if (turns) turns.innerHTML = turnsHTML();
   // Terminal transitions also change the plan, teaching or assessment controls.
   const stillRunning = pending.every(action => updates.get(action.request_id)?.status === "running");
   if (!stillRunning) {
     detailRevision++;
     needsDetailRefresh = true;
+    const fresh = receipts.findLast(r => r.job?.flow)?.job.flow;
+    if (fresh) detail.flow = fresh;
+    detail.flowPending = !fresh;
   }
+  const turns = $("#turns");
+  if (turns) turns.innerHTML = turnsHTML();
   return stillRunning;
 }
 

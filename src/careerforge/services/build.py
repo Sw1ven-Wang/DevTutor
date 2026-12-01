@@ -492,6 +492,7 @@ class BuildService:
             manifest.pop("mechanism_read_targets", None)
         if body.auto_evidence_retry:
             manifest["evidence_retry_contract"] = EVIDENCE_RETRY_CONTRACT
+            manifest["review_contradiction_repair"] = "fresh-candidate-from-counterread-v1"
             if body.repository_url:
                 manifest["repository_retry_contract"] = "single-repository-fixed-snapshot-retry-v1"
         else:
@@ -1333,7 +1334,14 @@ class BuildService:
                     ]
 
                 for gap in review.get("evidence_gaps", []):
-                    if not gap.get("proposed_read_targets"):
+                    proposals = gap.get("proposed_read_targets", [])
+                    repair = (
+                        not proposals
+                        and gap["subject_type"] == "claim"
+                        and run.input_manifest.get("review_contradiction_repair")
+                        == "fresh-candidate-from-counterread-v1"
+                    )
+                    if not proposals and not repair:
                         continue
                     if (
                         gap["source_snapshot_id"] != source_id
@@ -1359,7 +1367,17 @@ class BuildService:
                         raise DomainError(
                             "EVIDENCE_RETRY_BINDING", "补证引用了其他来源或角色。", 409
                         )
-                    for value in gap["proposed_read_targets"]:
+                    if repair:
+                        proposals = self.counterexample_windows(
+                            db,
+                            run.principal_id,
+                            reviewer.id,
+                            source_id,
+                            analysis["unit_version_ids"],
+                            gap,
+                            verified_reads,
+                        )
+                    for value in proposals:
                         target = MechanismReadTarget.model_validate(value)
                         window = (target.path, target.start_line, target.end_line)
                         if window in seen or len(targets) >= 4:
@@ -1368,11 +1386,14 @@ class BuildService:
                         if (
                             target.path not in source.files
                             or target.end_line > len(source.files[target.path].splitlines())
-                            or any(
-                                read.path == target.path
-                                and read.first_line <= target.start_line
-                                and read.last_line >= target.end_line
-                                for read in verified_reads
+                            or (
+                                not repair
+                                and any(
+                                    read.path == target.path
+                                    and read.first_line <= target.start_line
+                                    and read.last_line >= target.end_line
+                                    for read in verified_reads
+                                )
                             )
                         ):
                             invalid_targets += 1
@@ -1528,6 +1549,53 @@ class BuildService:
                     },
                 )
         return plan
+
+    def counterexample_windows(self, db, actor, reviewer_id, source_id, version_ids, gap, reads):
+        """Re-read the specific evidence that contradicted a rejected candidate in a fresh attempt."""
+        review = db.get(ReviewDecision, gap["review_id"])
+        if (
+            review is None
+            or review.reviewer_run_id != reviewer_id
+            or review.unit_version_id not in version_ids
+            or require_object(db, actor, review.id, "review_decision").payload != review.report
+        ):
+            raise DomainError("EVIDENCE_RETRY_BINDING", "补证与原审核不一致。", 409)
+        report = review.report
+        scope = report.get("scope_review") or {}
+        issues = scope.get("issue_scopes", [])
+        if (
+            review.decision != "reject"
+            or scope.get("global_blocking_issues")
+            or report.get("fact_coverage", {}).get("scope_audit", {}).get("global_blocking_issues")
+            or any(i["scope"] == "unit" for i in issues)
+            or not any(
+                i["scope"] == "claim" and gap["subject_id"] in i["target_ids"] for i in issues
+            )
+        ):
+            return []
+        independent = {r.id: r for r in reads}
+        targets = []
+        for decision in report["claim_decisions"]:
+            if decision["claim_id"] != gap["subject_id"] or decision["outcome"] != "contradicted":
+                continue
+            for evidence_id in decision["counterevidence_ids"]:
+                ref = self.knowledge.evidence_dict(db, actor, evidence_id)
+                read = independent.get(ref["read_id"])
+                if not read or read.run_id != reviewer_id or ref["source_id"] != source_id:
+                    raise DomainError("EVIDENCE_RETRY_BINDING", "反证没有匹配的独立读取。", 409)
+                first, last = ref["start_line"], ref["end_line"]
+                if last - first < 30:
+                    start = max(read.first_line, last - 29, first - 6)
+                    targets.append(
+                        {
+                            "path": ref["path"],
+                            "symbol": "review-window",
+                            "purpose": "boundary",
+                            "start_line": start,
+                            "end_line": min(read.last_line, start + 29),
+                        }
+                    )
+        return targets
 
     def ensure_retry_child(
         self,

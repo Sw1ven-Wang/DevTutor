@@ -14,7 +14,7 @@ from test_session_plans_v166 import planner
 
 async def send(client, question, cid=None, **extra):
     response = await client.post(
-        "/desk/messages",
+        "/desk/messages?include_flow=true",
         json={
             "question": question,
             "conversation_id": cid,
@@ -89,7 +89,11 @@ async def test_conversation_learning_plan_practice_feedback_and_advance(env):
         count = len((await client.get("/desk/overview")).json()["plans"])
         _, detail = await send(client, "我确认采用刚才的学习计划", cid)
         assert len((await client.get("/desk/overview")).json()["plans"]) == count
-        _, detail = await send(client, "开始练习", cid)
+        practice, detail = await send(client, "开始练习", cid)
+        assert (
+            practice["flow"]["activity"]["specification"]["prompt"]
+            == detail["flow"]["activity"]["specification"]["prompt"]
+        )
         attempt = detail["flow"]["attempt"]["attempt_id"]
         _, again = await send(client, "开始练习", cid)
         assert again["flow"]["attempt"]["attempt_id"] == attempt
@@ -98,7 +102,9 @@ async def test_conversation_learning_plan_practice_feedback_and_advance(env):
         _, detail = await send(client, "评估我的答案", cid)
         assert detail["flow"]["assessment"]["result"]["competence_verified"] is False
         assert detail["flow"]["assessment"]["result"]["rubric_item_decisions"]
-        _, detail = await send(client, "接受材料缺口并确认阅读完成，进入下一模块", cid)
+        ack, detail = await send(client, "接受材料缺口并确认阅读完成，进入下一模块", cid)
+        assert ack["flow"]["module_ack"] == detail["flow"]["module_ack"]
+        assert "activity" not in ack["flow"]
         assert "module_ack" in detail["flow"], detail["actions"][-1].get("reply")
         assert detail["flow"]["module_ack"]["plan_progress_status"] == "finished_by_user_ack"
         assert detail["flow"]["module_ack"]["competence_verified"] is False
@@ -118,7 +124,8 @@ async def test_conversation_jd_is_imported_extracted_and_resumable(env):
         assert detail["flow"]["status"]["source_jd_revision_id"]
         assert detail["flow"]["status"]["goal_version_id"]
         assert detail["flow"]["goal"]["requirements"]
-        assert "已提取" in detail["actions"][-1]["reply"]
+        reply = detail["actions"][-1]["reply"]
+        assert "已提取" in reply and "备选分支" in reply and "优先" in reply
         cid = job["conversation_id"]
         _, amended = await send(client, "增加 Kafka，要求熟悉", cid)
         assert (

@@ -998,6 +998,7 @@ class Investigation:
                 "每批不得超过max_batch；continuation是未读后续范围，不可引用。单行超限须如实保留缺口。"
                 "有足够证据或无法支持时调用finish_investigation。"
                 + (
+                    "遇到多部分问题，先用同一批工具分别定位尚未覆盖的行为，再用后续批次读取其实现。不要把一次局部读取当作整题完成。"
                     "这是针对回答缺口的分析：优先读取缺失连接的实际函数体，最后一轮必须读取已命中的关键实现，不能用搜索命中或文件头替代。未读完的 continuation 不表示证据足够。"
                     if self.read_completion_contract == ANALYSIS_READ_COMPLETION
                     else ""

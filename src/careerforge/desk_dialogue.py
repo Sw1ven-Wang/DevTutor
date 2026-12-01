@@ -83,9 +83,28 @@ def workflow_result_reply(actions, flow):
     """Describe a finished action using its own workflow's authorized projection."""
     view = flow["status"]
     if actions & {"import_jd", "start_extraction"} and flow.get("goal"):
-        count = len(flow["goal"].get("requirements", []))
-        return f"岗位原文已保存，已提取 {count} 项要求，请在岗位详情核对必需、可选及优先条件。" + (
-            view.get("language_question") or "确认范围后发送「确认目标」，继续分析和审核源码。"
+        requirements = flow["goal"].get("requirements", [])
+        objectives = []
+        for item in requirements:
+            modality = item.get("modality")
+            if modality == "not_required" or not item.get("technology"):
+                continue
+            qualifier = {"preferred": "优先", "bonus": "加分", "unspecified": "岗位语境"}.get(
+                modality, "学习目标"
+            )
+            if item.get("group_operator") == "OR":
+                qualifier += "，备选分支"
+            task = {
+                "了解": "指出实现入口，说明它解决的问题",
+                "熟悉": "追踪一次调用，解释输入、输出和适用条件",
+                "掌握": "对比正常与异常场景，用固定源码说明预期结果",
+            }.get(item.get("depth"), "定位相关实现，用一个具体场景说明行为与边界")
+            objectives.append(f"• {qualifier}「{item['technology']}」：{task}。")
+        return (
+            f"岗位原文已保存，已提取 {len(requirements)} 项要求，请在岗位详情核对必需、可选及优先条件。\n"
+            + "\n".join(objectives)
+            + "\n"
+            + (view.get("language_question") or "确认范围后发送「确认目标」，继续分析和审核源码。")
         )
     if actions & {"start_build", "retry_build", "propose_plan", "start_project_discovery"}:
         published = view["publication_count"]

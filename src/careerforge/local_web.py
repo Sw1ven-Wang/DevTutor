@@ -189,8 +189,23 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                         job["reply"] = (
                             "计划版本已激活，本次讲解尚未完成。请点击「开始当前模块讲解」重试。"
                         )
+                    elif job.get("gap_supplement") and job.get("reply"):
+                        # The supplement has already reconciled the question and its evidence.
+                        job["reply"] += "\n未完成的步骤："
                     else:
                         job["reply"] = "本轮执行未完成。请查看运行记录。"
+                        if receipts and receipts[-1].get("workflow_id"):
+                            from .desk_dialogue import workflow_result_reply
+
+                            flow = await asyncio.to_thread(
+                                flow_detail, {"id": job["actor"]}, job["conversation_id"]
+                            )
+                            if receipts[-1]["workflow_id"] == flow["status"].get("workflow_id"):
+                                summary = workflow_result_reply(
+                                    {r["action_type"] for r in receipts}, flow
+                                )
+                                if summary:
+                                    job["reply"] = summary + "\n另有步骤未完成："
                     reason = "、".join(f"{name} ({state})" for name, state in errors)
                     job["reply"] += reason or job.get("error", "")
                 elif (
@@ -202,7 +217,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     from .desk_dialogue import workflow_result_reply
 
                     user = {"id": job["actor"]}
-                    flow = flow_detail(user, job["conversation_id"])
+                    flow = await asyncio.to_thread(flow_detail, user, job["conversation_id"])
                     if receipts[-1].get("workflow_id") == flow["status"].get("workflow_id"):
                         summary = workflow_result_reply({r["action_type"] for r in receipts}, flow)
                         if summary:
@@ -996,20 +1011,40 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             persist()
         return public_job(job)
 
+    async def with_terminal_flow(user, job, include_flow):
+        if include_flow and job and job.get("conversation_id") and job["status"] != "running":
+            try:
+                flow = await asyncio.to_thread(flow_detail, user, job["conversation_id"])
+            except DomainError as exc:
+                flow = {"error": {"code": exc.code, "message": exc.message}}
+            return {**job, "flow": flow}
+        return job
+
     @app.get("/desk/messages/{request_id}")
-    async def message_receipt(request_id: str, user=Depends(identity), compact: bool = False):
+    async def message_receipt(
+        request_id: str, user=Depends(identity), compact: bool = False, include_flow: bool = False
+    ):
         async with admission:
             job = jobs.get("message:" + request_id)
             visible = job and job["actor"] == user["id"]
-            return {
+            receipt = {
                 "instance_id": instance_id,
                 "job": public_job(job, compact) if visible else None,
                 "can_retry": not visible
                 and (user["id"], "message:" + request_id) not in unacknowledged,
             }
 
+        receipt["job"] = await with_terminal_flow(user, receipt["job"], include_flow)
+        return receipt
+
     @app.post("/desk/messages", status_code=202)
-    async def message(body: Message, request: Request, user=Depends(identity)):
+    async def message(
+        body: Message, request: Request, user=Depends(identity), include_flow: bool = False
+    ):
+        job = await admit_message(body, request, user)
+        return await with_terminal_flow(user, job, include_flow)
+
+    async def admit_message(body, request, user):
         if not body.question.strip():
             raise HTTPException(422, "请输入学习问题。")
         async with admission:
