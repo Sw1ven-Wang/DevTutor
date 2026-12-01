@@ -28,7 +28,8 @@ from careerforge.models import AgentRun, Publication, ReviewDecision
 async def test_same_run_repairs_only_new_frozen_windows(env, monkeypatch, mode):
     app, actor = env["app"], env["actor"]
     via_repository = mode in {"repository", "mismatched_pin"}
-    entry = "src/zcaller.py" if via_repository else "src/caller.py"
+    # Keep the requested caller beyond the initial automatically sampled file.
+    entry = "src/zcaller.py"
     src = app.sources.import_source(
         actor,
         ImportSourceInput(

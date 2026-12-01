@@ -486,7 +486,7 @@ class ConversationService:
                     **(
                         {"worked_example_output": "quoted-step-v1"}
                         if re.search(
-                            r"举例|例子|示例|为例|for example|worked example|give .*example",
+                            r"举例|(?:用|以|给|提供|演示|通过|结合|看)(?:出|我)?(?:一个|几个|个|些)?(?:具体的?|简单的?)?(?:例子|示例)|为例|for example|worked example|give .*example",
                             value.question,
                             re.I,
                         )
