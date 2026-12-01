@@ -904,7 +904,15 @@ class RelevantAnswerMixin:
         # Exhausting the bounded evidence pool is not a spending failure.
         # Let the final completion assessor name missing knowledge and schedule
         # supplementation instead of manufacturing an operational budget gap.
-        if run and completion_contract and plan["max_steps"] >= len(candidates):
+        # A funded presentation limit also ends selection normally. A checker
+        # may reject a ranked fact; that must not consume the reserved verdict.
+        if (
+            run
+            and completion_contract
+            and plan["roles_available"]
+            and plan["max_steps"] > 0
+            and plan["max_steps"] == min(len(candidates), fact_step_limit)
+        ):
             stopped = True
         if emitted == 0 or not stopped:
             operational = bool(run and not stopped)

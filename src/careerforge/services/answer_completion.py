@@ -68,7 +68,7 @@ def classify_answer_aspects(question, facts, verdict=None):
         unsupported.extend([*verdict.unsupported_aspects, *verdict.missing_aspects])
         conclusion = verdict.conclusion_status
         if isinstance(verdict, ConnectionAspectCheck):
-            unsupported.extend(verdict.missing_connections)
+            unsupported = [*verdict.missing_connections, *unsupported]
             if (
                 verdict.connection_status == "incomplete"
                 or verdict.connection_status == "supported"
@@ -587,7 +587,9 @@ class AnswerCompletionMixin:
                         "仅当原问题要求解释交接、传递或依赖关系时，逐段核对生产者与实际消费者，"
                         "把每段传递及其条件记录在 connection_evidence；引文必须直接展示该段连接。"
                         "独立的起点、终点、容器追加或另一分支示例不能证明同一对象通过中间转换或过滤。"
-                        "缺失的必要连接列入 missing_connections 并标记 incomplete；未要求连接则用 not_requested。"
+                        "缺失的必要连接列入 missing_connections 并标记 incomplete。每项给出补读起点"
+                        "（已有正文能定位的符号或路径）、待追踪的值、分支和需要核对的下游使用；"
+                        "未知位置不得猜测。未要求连接则用 not_requested。"
                         if output_type is ConnectionAspectCheck
                         else ""
                     )

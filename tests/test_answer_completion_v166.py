@@ -727,3 +727,41 @@ def test_supplement_shows_missing_connection_alongside_review_followup():
         "how the filtered packet reaches storage"
         in AnswerCompletionMixin._completion_gap(service, assessment)["text"]
     )
+
+
+def test_missing_transfer_survives_bounded_followup_list():
+    from types import SimpleNamespace
+
+    from careerforge.contracts_answer_completion_v166 import ConnectionAspectCheck
+    from careerforge.services.answer_completion import AnswerCompletionMixin
+    from careerforge.services.question_coverage import QUESTION_COVERAGE_CONTRACT
+
+    transfer = "Trace the selected packet from the compactor to the storage writer."
+    fact = {"fact_atom_id": "packet", "text": "The writer accepts a batch."}
+    verdict = ConnectionAspectCheck(
+        status="partial",
+        covered_fact_ids=["packet"],
+        missing_aspects=["Which items arrive?"],
+        reasons=["Only the destination is verified."],
+        answered_aspects=[],
+        unsupported_aspects=[f"unresolved condition {i}" for i in range(6)],
+        conclusion_status="partial",
+        connection_status="incomplete",
+        connection_evidence=[],
+        missing_connections=[transfer],
+    )
+    result = classify_answer_aspects("How is a packet written?", [fact], verdict)
+    gap = AnswerCompletionMixin._completion_gap(
+        SimpleNamespace(action=lambda *args: {}),
+        {
+            **result,
+            "status": "partial",
+            "append_gap": True,
+            "reason_codes": ["accepted_answer_incomplete"],
+            "gap_category": "evidence",
+            "binding_hash": "fixture",
+            "binding": {"question_coverage_contract": QUESTION_COVERAGE_CONTRACT},
+        },
+    )
+    assert transfer in gap["text"]
+    assert result["task_satisfied"] is False

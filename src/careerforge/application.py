@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import traceback
 from uuid import uuid4
 
 from sqlalchemy import select
@@ -284,9 +285,16 @@ class Application:
             )
             if terminated and run.workflow == "chat":
                 self.conversations.mark_failed(run.input_manifest["turn_id"], exc.code)
-        except Exception:
+        except Exception as exc:
+            # Exception messages (including SQL and model payloads) may be private.
+            frames = traceback.extract_tb(exc.__traceback__, limit=-1)
             log.error(
-                "Uncaught workflow error; inspect local authorized test report, private payload omitted"
+                "Workflow %s run %s failed with %s in %s at line %s",
+                run.workflow,
+                run_id,
+                type(exc).__name__,
+                frames[-1].name,
+                frames[-1].lineno,
             )
             terminated = self.runtime.finish(run_id, epoch, worker, "failed", "INTERNAL_ERROR")
             if terminated and run.workflow == "chat":

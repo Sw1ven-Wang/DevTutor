@@ -765,6 +765,7 @@ class AnswerService(AnswerCompletionMixin, RelevantAnswerMixin):
             if not rows or [r.ordinal for r in rows] != list(range(len(rows))):
                 raise DomainError("ANSWER_INCOMPLETE", "回答块未完整持久化。")
             check_closure(db, actor, [r.id for r in rows] + ([manifest_id] if manifest_id else []))
+            checked_publications = set()
             for row in rows:
                 obj = require_object(db, actor, row.id, "answer_block")
                 if (
@@ -774,7 +775,9 @@ class AnswerService(AnswerCompletionMixin, RelevantAnswerMixin):
                 ):
                     raise DomainError("ANSWER_HASH", "回答块与已审核内容不一致。")
                 for pub in row.content.get("publication_ids", []):
-                    self.knowledge.publication_pack(db, actor, pub)
+                    if pub not in checked_publications:
+                        self.knowledge.publication_pack(db, actor, pub)
+                        checked_publications.add(pub)
                 self._validate_navigation_read(db, actor, turn, row.content)
             completion = self.completion_summary_in(db, actor, turn, manifest_id, run)
             turn.status = "completed"
@@ -847,6 +850,7 @@ class AnswerService(AnswerCompletionMixin, RelevantAnswerMixin):
                 )
             }
             validated_blocks = {}
+            checked_publications = set()
             for persisted in db.scalars(select(AnswerBlock).where(AnswerBlock.turn_id == turn_id)):
                 if persisted.id in invalidated:
                     continue
@@ -861,7 +865,9 @@ class AnswerService(AnswerCompletionMixin, RelevantAnswerMixin):
                         raise DomainError("ANSWER_HASH", "回答块与校验记录不一致。")
                     self._validate_navigation_read(db, actor, turn, persisted.content)
                     for publication in persisted.content.get("publication_ids", []):
-                        self.knowledge.publication_pack(db, actor, publication)
+                        if publication not in checked_publications:
+                            self.knowledge.publication_pack(db, actor, publication)
+                            checked_publications.add(publication)
                     validated_blocks[persisted.id] = persisted
                 except DomainError:
                     invalidated.add(persisted.id)
