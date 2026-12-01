@@ -137,6 +137,43 @@ async def test_conversation_jd_is_imported_extracted_and_resumable(env):
 
 
 @pytest.mark.asyncio
+async def test_poll_and_duplicate_request_wait_for_terminal_reply(env, monkeypatch):
+    from threading import Event
+
+    configured(env)
+    configure_grouped_extraction(env)
+    started, resume = Event(), Event()
+
+    async def finishing(service, job, persist):
+        job["status"] = "completed"
+        persist()
+        started.set()
+        assert await asyncio.to_thread(resume.wait, 10)
+
+    monkeypatch.setattr("careerforge.desk_gaps.supplement_desk_question", finishing)
+    body = {
+        "question": "JD：熟悉 Python 或 Java，Redis 优先，不要求模型微调",
+        "request_id": "terminal-reply",
+        "use_model": True,
+    }
+    async with desk(env) as client:
+        try:
+            await client.post("/desk/messages", json=body)
+            assert await asyncio.to_thread(started.wait, 10)
+            duplicate = (await client.post("/desk/messages", json=body)).json()
+            overview = (await client.get("/desk/overview")).json()
+            assert duplicate["status"] == overview["jobs"][0]["status"] == "running"
+        finally:
+            resume.set()
+        for _ in range(100):
+            final = (await client.post("/desk/messages", json=body)).json()
+            if final["status"] != "running":
+                break
+            await asyncio.sleep(0.05)
+        assert final["status"] == "completed" and "已提取" in final["reply"]
+
+
+@pytest.mark.asyncio
 async def test_natural_jd_and_scoped_project_practice(env):
     _, pid, _ = await publish_fixture(env)
     planner(env)

@@ -13,6 +13,7 @@ import os
 import re
 import tempfile
 from contextlib import asynccontextmanager
+from copy import deepcopy
 from datetime import UTC, datetime
 from pathlib import Path
 from threading import Lock
@@ -127,7 +128,13 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         return response.json()
 
     async def execute(key):
-        job = jobs[key]
+        # The public journal keeps a coherent snapshot while the worker assembles its reply.
+        job = deepcopy(jobs[key])
+
+        def publish_progress():
+            jobs[key] = {**deepcopy(job), "status": "running"}
+            persist()
+
         try:
             # Run the existing worker on its own event loop/thread so its SQLite
             # operations cannot block browser polling or UI requests.
@@ -139,7 +146,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     lambda phase=phase: asyncio.run(execute_desk_job(service, phase))
                 )
                 job["run_refs"] = phase.get("run_refs", [])
-                await execute_intent(job, phase["status"])
+                await execute_intent(key, job, phase["status"], publish_progress)
                 if job["status"] == "running":
                     job["status"] = "completed"
             else:
@@ -154,7 +161,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
 
                 job["status"] = "running"
                 await asyncio.to_thread(
-                    lambda: asyncio.run(supplement_desk_question(service, job, persist))
+                    lambda: asyncio.run(supplement_desk_question(service, job, publish_progress))
                 )
                 if job["status"] == "running":
                     job["status"] = "completed"
@@ -212,6 +219,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             if job.get("funding_id"):
                 service.runtime.revoke_funding(job["actor"], job["funding_id"])
                 job["funding_revoked"] = True
+            jobs[key] = job
             persist()
 
     def intent_context(user, cid, text):
@@ -240,7 +248,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             "snapshot_at": datetime.now(UTC).isoformat(),
         }
 
-    async def execute_intent(job, classification_status):
+    async def execute_intent(key, job, classification_status, publish_progress):
         from .contracts_conversation_actions_v1 import DialogueMessage
         from .desk_workflow import execute_desk_job
 
@@ -274,18 +282,22 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             try:
                 async with admission:
                     if any(
-                        j is not job
+                        job_key != key
                         and j["actor"] == user["id"]
                         and j["status"] == "running"
                         and j.get("agent") not in {"dialogue", "intent"}
-                        for j in jobs.values()
+                        for job_key, j in jobs.items()
                     ):
                         job["reply"] = "项目学习任务仍在运行，未重复启动。你可以查询进度。"
                         return
                     prepared = prepare_project_question(service, job, context, repository)
+                    if prepared:
+                        publish_progress()
                 if prepared:
                     await asyncio.to_thread(
-                        lambda: asyncio.run(complete_project_question(service, job, persist))
+                        lambda: asyncio.run(
+                            complete_project_question(service, job, publish_progress)
+                        )
                     )
                     return
                 if intents in (["unknown"], ["start"], ["discover"]):
@@ -336,6 +348,8 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 "intent-chat:" + job["run_id"],
             )
             job["dialogue_run_id"] = rid
+            job["run_refs"] = list(dict.fromkeys([*job["run_refs"], rid]))
+            publish_progress()
             phase = dict(job)
             await asyncio.to_thread(
                 lambda phase=phase: asyncio.run(execute_desk_job(service, phase))
@@ -370,11 +384,11 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     replies.append("识别期间会话焦点已改变，未继续操作；请重新提出请求。")
                     break
                 if any(
-                    j is not job
+                    job_key != key
                     and j["actor"] == user["id"]
                     and j["status"] == "running"
                     and j.get("agent") not in {"dialogue", "intent"}
-                    for j in jobs.values()
+                    for job_key, j in jobs.items()
                 ):
                     replies.append(
                         "教学任务仍在执行，未重复启动。你可以继续询问进度或与协调 Agent 交谈。"
@@ -454,7 +468,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 job["agent"] = "workflow"
                 job["status"] = "running"
                 job["reply"] = "\n".join(replies)
-                persist()
+                publish_progress()
             phase = dict(job)
             await asyncio.to_thread(
                 lambda phase=phase: asyncio.run(execute_desk_job(service, phase))

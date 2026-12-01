@@ -459,6 +459,13 @@ class RelevantAnswerMixin:
         style_instruction = teaching_instruction(preferences, preference_contract)
         if style_instruction:
             teaching["instructions"].append(style_instruction)
+        if focus.get("worked_example_guidance") and SESSION_TUTOR_KEY in focus:
+            teaching["instructions"].append(
+                "用户给出例子或要求举例时，将例子作为待解释的输入。先说明原话在用户场景中的含义，"
+                "再将它代入已审核规则，演示一个具体选择、结果及仍保留的选项。"
+                "区分用户输入的含义与源码能证明的行为。需要多个事实时分块讲解，"
+                "关键步骤缺证时明确指出；不要仅复述函数或给出拒绝条件便结束。"
+            )
         actions = [
             a["action_key"]
             for a in teaching["actions"]

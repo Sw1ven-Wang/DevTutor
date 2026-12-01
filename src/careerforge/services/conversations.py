@@ -477,6 +477,7 @@ class ConversationService:
                 turn.focus = {
                     **turn.focus,
                     SESSION_TUTOR_KEY: token,
+                    "worked_example_guidance": True,
                     "tutor_progress_contract": TUTOR_PROGRESS_CONTRACT,
                 }
             preference_clarifications: list[str] = []
