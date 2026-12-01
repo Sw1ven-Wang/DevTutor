@@ -1023,6 +1023,7 @@ class Investigation:
         for index in range(self.contract["max_rounds"]):
             if (
                 transforms
+                and not self.stop_reason
                 and not checked_transform
                 and self.reads
                 and self.count < self.contract["max_tools"]
