@@ -15,6 +15,7 @@ from ..errors import DomainError
 from ..models import StageArtifact
 from ..services.runtime import Runtime
 from ..util import fingerprint
+from . import call_input_navigation, claim_navigation
 from .dependencies import check_closure
 from .runtime import leased
 from .sources import READ_MAX_CHARACTERS, READ_MAX_LINES, SOURCE_READ_CONTRACT, SourceService
@@ -39,6 +40,7 @@ _CONTRACT_BOUNDS = {
 _RECOVERABLE_TOOL_ERRORS = {
     "TOOL_ARGS",
     "QUERY",
+    "SNAPSHOT_PATH_MISSING",
     "READ_RANGE",
     "READ_LIMIT",
     "READ_LINE_LIMIT",
@@ -591,6 +593,8 @@ class Investigation:
                 args["query"],
                 name == "find_symbol",
                 exact_symbol=args.get("exact", False),
+                references=name == "references_of",
+                diverse_text=name == "search_text",
             )
             if name == "find_tests":
                 hits = [hit for hit in hits if "test" in hit["path"].lower()]
@@ -758,7 +762,7 @@ class Investigation:
                 },
             )
 
-    def _bootstrap_bounded(self, question: str) -> None:
+    def _bootstrap_bounded(self, question: str, *, allow_fallback=True) -> None:
         assert self.contract is not None
         info = self.execute_tool("bootstrap.tree", "list_tree", {})
         if self.count >= self.contract["max_tools"]:
@@ -772,7 +776,7 @@ class Investigation:
         # spend half the read quota before the model decides what it needs.
         eligible = {row["path"] for row in (code or files)}
         selected = next((hit for hit in hits.get("results", []) if hit["path"] in eligible), None)
-        if selected is None and (code or files):
+        if selected is None and allow_fallback and (code or files):
             row = (code or files)[0]
             selected = {"path": row["path"], "start_line": 1, "end_line": min(35, row["lines"])}
         if selected is not None:
@@ -785,6 +789,33 @@ class Investigation:
                     "end_line": min(selected["end_line"], selected["start_line"] + 34),
                 },
             )
+
+    def _read_search_hit(self, key, hits, *, preceding_lines=0):
+        """Materialize one uncovered search window under the existing source and read budgets."""
+        if (
+            self.count >= self.contract["max_tools"]
+            or self.read_attempts >= self.contract["max_reads"]
+        ):
+            return
+        # Prefer implementation windows over duplicate matches in documentation.
+        for hit in sorted(
+            hits, key=lambda h: PurePosixPath(h["path"]).suffix.lower() not in _CODE_SUFFIXES
+        ):
+            start = max(1, hit["start_line"] - preceding_lines)
+            end = min(hit["end_line"], start + 34)
+            if any(
+                read["path"] == hit["path"]
+                and read["start_line"] <= start
+                and read["end_line"] >= end
+                for read in self.reads.values()
+            ):
+                continue
+            read = self.execute_tool(
+                key, "read_span", {"path": hit["path"], "start_line": start, "end_line": end}
+            )
+            if read.get("read_id") and read["end_line"] >= hit["start_line"]:
+                return hit
+            return None
 
     def _reject_batch(self, index: int, calls: list[Any]) -> None:
         assert self.contract is not None
@@ -956,8 +987,60 @@ class Investigation:
                     else value.get("error_code", "incomplete_window"),
                 }
             )
-        self.bootstrap(question)
+        gap_strategy = context.get("answer_gap_investigation", {}).get("search_read")
+        transforms = gap_strategy == claim_navigation.TRANSFORM_CONTRACT
+        assembly = transforms or gap_strategy == claim_navigation.ASSEMBLY_CONTRACT
+        if self.role == "reviewer" and (assembly or gap_strategy == claim_navigation.CONTRACT):
+            claims = context.get("review_subject", {}).get("claims", [])
+            with self.runtime.db.read() as db:
+                source = self.sources.get(db, self.actor, self.source_id)
+                windows = claim_navigation.claim_windows(
+                    source.files,
+                    claims,
+                    min(8, self.contract["max_reads"] // 2),
+                    helper_bodies=assembly,
+                )
+            for index, (path, start, end) in enumerate(windows):
+                self._read_search_hit(
+                    f"claim.read.{index}", [{"path": path, "start_line": start, "end_line": end}]
+                )
+        traces_call_inputs = gap_strategy in (
+            call_input_navigation.CONTRACT,
+            claim_navigation.CONTRACT,
+            claim_navigation.ASSEMBLY_CONTRACT,
+            claim_navigation.TRANSFORM_CONTRACT,
+        )
+        trace_inputs = self.role == "analysis" and traces_call_inputs
+        batch_reads = trace_inputs or (
+            self.role == "analysis" and gap_strategy == "read-distinct-search-windows-v2"
+        )
+        extra_reads = loop_reads = 0
+        if batch_reads:
+            self._bootstrap_bounded(question, allow_fallback=False)
+        else:
+            self.bootstrap(question)
+        checked_transform = False
         for index in range(self.contract["max_rounds"]):
+            if (
+                transforms
+                and not self.stop_reason
+                and not checked_transform
+                and self.reads
+                and self.count < self.contract["max_tools"]
+                and self.read_attempts < self.contract["max_reads"]
+            ):
+                with self.runtime.db.read() as db:
+                    source = self.sources.get(db, self.actor, self.source_id)
+                    transform_windows = call_input_navigation.optional_transform_windows(
+                        source.files, self.reads.values()
+                    )
+                for j, (path, start, end) in enumerate(transform_windows):
+                    self._read_search_hit(
+                        f"transform.read.{j}",
+                        [{"path": path, "start_line": start, "end_line": end}],
+                    )
+                checked_transform = bool(transform_windows)
+
             if self.count >= self.contract["max_tools"] or self.stop_reason:
                 break
             result = await self.gateway.call(
@@ -972,8 +1055,17 @@ class Investigation:
                 "每批不得超过max_batch；continuation是未读后续范围，不可引用。单行超限须如实保留缺口。"
                 "有足够证据或无法支持时调用finish_investigation。"
                 + (
+                    "遇到多部分问题，先用同一批工具分别定位尚未覆盖的行为，再用后续批次读取其实现。不要把一次局部读取当作整题完成。"
+                    "对于有多条实现路径的行为，先在问题所指路径定位调用者、消费者及触发条件。替代模式的同名操作、返回值声明或异常类型定义不能证明主路径如何传值或触发分支。"
+                    "用 references_of 在不同文件中查找符号的实际使用位置，再 read_span 核查命中周围的条件和数据去向。"
                     "这是针对回答缺口的分析：优先读取缺失连接的实际函数体，最后一轮必须读取已命中的关键实现，不能用搜索命中或文件头替代。未读完的 continuation 不表示证据足够。"
                     if self.read_completion_contract == ANALYSIS_READ_COMPLETION
+                    else ""
+                )
+                + (
+                    "对于生产到消费的断言，独立核对同一运行模式下的变量转换、调用实参及其进入消费函数的位置，"
+                    "仅核实了收集或存储时，限定范围并记录缺失的连接。"
+                    if self.role == "reviewer" and traces_call_inputs
                     else ""
                 )
                 + (
@@ -1017,6 +1109,7 @@ class Investigation:
             if not result.tool_calls:
                 self.stop_reason = "model_returned_no_tools"
                 break
+            searches = []
             for j, tool in enumerate(result.tool_calls):
                 if self.count >= self.contract["max_tools"] or self.stop_reason:
                     break
@@ -1024,6 +1117,74 @@ class Investigation:
                 value = self.execute_tool(tool_key, tool.name, tool.arguments)
                 if tool.name == "read_span":
                     self._complete_requested_read(tool_key, value)
+                elif batch_reads and value.get("results"):
+                    searches.append((tool_key, value["results"], tool.arguments["query"]))
+                elif (
+                    self.role == "analysis"
+                    and gap_strategy == "read-first-uncovered-hit-v1"
+                    and value.get("results")
+                    and j == len(result.tool_calls) - 1
+                ):
+                    self._read_search_hit(tool_key + ".read", value["results"])
+            # Finish all explicitly requested tools first; a read decision for one
+            # query must not silently discard the leads from its sibling queries.
+            if not self.stop_reason:
+                anchors = []
+                for search_key, hits, query in searches:
+                    hit = self._read_search_hit(search_key + ".read", hits, preceding_lines=10)
+                    if trace_inputs and hit and hit["path"].endswith(".py"):
+                        anchors.append((search_key, hit, query))
+                for search_key, hit, query in anchors:
+                    if (
+                        extra_reads >= 3
+                        or self.count >= self.contract["max_tools"]
+                        or self.read_attempts >= self.contract["max_reads"]
+                    ):
+                        break
+                    with self.runtime.db.read() as db:
+                        source = self.sources.get(db, self.actor, self.source_id)
+                        windows = call_input_navigation.call_input_windows(
+                            source.files[hit["path"]], hit["start_line"], query
+                        )
+                        loop_windows = (
+                            call_input_navigation.loop_input_windows(
+                                source.files, hit["path"], windows[0]
+                            )
+                            if windows
+                            and (assembly or gap_strategy == claim_navigation.CONTRACT)
+                            and loop_reads < 3
+                            else []
+                        )
+                        collection_windows = (
+                            call_input_navigation.collection_input_windows(
+                                source.files, loop_windows
+                            )
+                            if assembly and loop_windows
+                            else []
+                        )
+                    for i, (path, start, end) in enumerate(collection_windows):
+                        self._read_search_hit(
+                            f"{search_key}.collection.{i}",
+                            [{"path": path, "start_line": start, "end_line": end}],
+                        )
+                    for i, (start, end) in enumerate(windows):
+                        if extra_reads >= 3:
+                            break
+                        before = self.read_attempts
+                        self._read_search_hit(
+                            f"{search_key}.argument.{i}",
+                            [{"path": hit["path"], "start_line": start, "end_line": end}],
+                        )
+                        extra_reads += self.read_attempts - before
+                    for i, (path, start, end) in enumerate(loop_windows):
+                        if loop_reads >= 3:
+                            break
+                        before = self.read_attempts
+                        self._read_search_hit(
+                            f"{search_key}.loop.{i}",
+                            [{"path": path, "start_line": start, "end_line": end}],
+                        )
+                        loop_reads += self.read_attempts - before
         self._fence()
         return {
             "session_key": self.session_key,

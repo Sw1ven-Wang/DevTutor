@@ -65,7 +65,7 @@ async function main() {
       } catch(error) {msg.stopReason="error";msg.errorMessage=String(error.message);stream.push({type:"error",reason:"error",error:msg});stream.end(msg);}
     });return stream;
   };
-  write({type:"ready",sdk:"pi-coding-agent-1.3.0",protocol:1,tools:session.agent.state.tools.map(x=>x.name)});
+  write({type:"ready",sdk:"pi-coding-agent-1.7.0",protocol:1,tools:session.agent.state.tools.map(x=>x.name)});
   try {await session.prompt(init.prompt,{expandPromptTemplates:false});const last=session.agent.state.messages.filter(x=>x.role==="assistant").at(-1);write({type:"done",proposed,calls,failed:last?.stopReason==="error"||last?.stopReason==="aborted"});}
   finally {session.dispose();lines.close();}
 }

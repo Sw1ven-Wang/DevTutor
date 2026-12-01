@@ -427,6 +427,10 @@ class ConversationService:
                     "answer_completion_contract": ANSWER_COMPLETION_CONTRACT,
                     "answer_aspect_contract": ANSWER_ASPECT_CONTRACT,
                     "question_coverage_contract": QUESTION_COVERAGE_CONTRACT,
+                    "reviewed_step_schema": not session_value,
+                    "expanded_fact_preferences": True,
+                    "include_complementary_facts": True,
+                    "invalid_fact_recovery": "fresh-priority-fact-v1",
                     **(
                         {"evidence_continuity_contract": EVIDENCE_CONTINUITY_CONTRACT}
                         if not value.funding_id
@@ -444,6 +448,7 @@ class ConversationService:
                     **(
                         {
                             "gap_reanswer": gap_reanswer,
+                            "ranked_gap_answer": "checked-extract-v1",
                             "project_source_ids": [gap_reanswer["source_id"]],
                             "topic_keys": gap_reanswer["topic_keys"],
                         }
@@ -477,6 +482,16 @@ class ConversationService:
                 turn.focus = {
                     **turn.focus,
                     SESSION_TUTOR_KEY: token,
+                    "worked_example_guidance": True,
+                    **(
+                        {"worked_example_output": "quoted-step-v1"}
+                        if re.search(
+                            r"举例|例子|示例|为例|for example|worked example|give .*example",
+                            value.question,
+                            re.I,
+                        )
+                        else {}
+                    ),
                     "tutor_progress_contract": TUTOR_PROGRESS_CONTRACT,
                 }
             preference_clarifications: list[str] = []
@@ -545,6 +560,7 @@ class ConversationService:
                         **(
                             {
                                 "gap_reanswer": gap_reanswer,
+                                "ranked_gap_answer": "checked-extract-v1",
                                 "access_dependencies": gap_reanswer.get(
                                     "evidence_publication_ids", gap_reanswer["publication_ids"]
                                 ),
@@ -563,7 +579,10 @@ class ConversationService:
                             else {}
                         ),
                         **(
-                            {SESSION_TUTOR_KEY: turn.focus[SESSION_TUTOR_KEY]}
+                            {
+                                SESSION_TUTOR_KEY: turn.focus[SESSION_TUTOR_KEY],
+                                "tutor_schema_correction": "one-per-stage-v1",
+                            }
                             if session_value
                             else {}
                         ),
@@ -645,7 +664,11 @@ class ConversationService:
                     for key in ("answer_completion_contract", "answer_aspect_contract")
                 ):
                     raise DomainError("ANSWER_COMPLETION_BINDING", "回答完整性合同不能降级。", 409)
-                if active.input_manifest.get("gap_reanswer") != focus.get("gap_reanswer"):
+                if active.input_manifest.get("gap_reanswer") != focus.get(
+                    "gap_reanswer"
+                ) or active.input_manifest.get("ranked_gap_answer") != focus.get(
+                    "ranked_gap_answer"
+                ):
                     raise DomainError("GAP_ANSWER_BINDING", "复答的固定范围已改变。", 409)
             from .dependencies import check_closure
 
@@ -1018,6 +1041,11 @@ class ConversationService:
                     focus_revision=revision,
                     max_evidence_tokens=32000
                     if pair_reviewed_facets
+                    or (
+                        gap_reanswer
+                        and focus.get("expanded_fact_preferences")
+                        and needs_coverage_selection(question)
+                    )
                     else 24000
                     if focus.get("question_coverage_contract") == QUESTION_COVERAGE_CONTRACT
                     and needs_coverage_selection(question)
@@ -1059,6 +1087,7 @@ class ConversationService:
                     source_path_guard=focus.get("source_path_guard"),
                     retrieval_context_contract=focus.get("retrieval_context_contract"),
                     **({"paired_topic_keys": intent.topic_keys} if pair_reviewed_facets else {}),
+                    include_all_group_facts=bool(focus.get("expanded_fact_preferences")),
                     question_coverage_contract=focus.get("question_coverage_contract")
                     if not pair_reviewed_facets
                     else None,

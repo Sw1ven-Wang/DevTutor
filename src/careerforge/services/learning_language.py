@@ -18,9 +18,13 @@ LANGUAGE_PATTERN = re.compile(
 
 
 def language_prompt(profile):
+    mentioned = profile.get("context_languages", [])
+    if mentioned:
+        choices = ",".join(mentioned)
+        return f"岗位语境提到 {choices}。本次实现练习沿用该方向吗？请回复 /language {choices}，也可以选择其他语言。架构知识跨语言。"
     if profile["ai_agent_track"]:
-        return "JD 未限定实现语言。AI 应用与 Agent 开发必学 Python；后端也使用 Python，还是增加 Java、Go 或其他语言？请回复 /language Python 或 /language Java,Go。架构知识始终跨语言。"
-    return "JD 未限定实现语言。具体实现你想学习哪种语言？请回复 /language Java、/language Python 或其他语言。架构知识始终跨语言。"
+        return "请确认本次学习的实现语言。AI 应用与 Agent 开发必学 Python；后端也使用 Python，还是增加 Java、Go 或其他语言？请回复 /language Python 或 /language Java,Go。架构知识始终跨语言。"
+    return "请确认岗位学习所用语言。具体实现你想学习哪种语言？请回复 /language Java、/language Python 或其他语言。架构知识始终跨语言。"
 
 
 def bare_language_choice(text):
@@ -101,6 +105,14 @@ def initialize_language_in(db, actor, workflow):
         "required_core_languages": ["python"] if ai else [],
         "core_language_origin": "product_rule_ai_agent_python" if ai else None,
         "jd_languages": jd_languages,
+        "context_languages": list(
+            dict.fromkeys(
+                m.group()
+                for row in rows
+                if row.get("modality") == "unspecified"
+                for m in LANGUAGE_PATTERN.finditer(row["technology"])
+            )
+        ),
         "jd_language_requirement_ids": [r["requirement_id"] for r in jd_rows],
         "jd_language_requirements": [
             {

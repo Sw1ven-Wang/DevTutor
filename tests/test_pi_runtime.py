@@ -46,7 +46,7 @@ def frame(value):
 def ready():
     return {
         "type": "ready",
-        "sdk": "pi-coding-agent-1.3.0",
+        "sdk": "pi-coding-agent-1.7.0",
         "protocol": 1,
         "tools": ["submit_reply"],
     }
@@ -58,7 +58,7 @@ def runtime_fixture(tmp_path, monkeypatch):
     for name in ("pi-coding-agent", "pi-ai"):
         package = tmp_path / f"node_modules/@earendil-works/{name}/package.json"
         package.parent.mkdir(parents=True)
-        package.write_text('{"version":"1.3.0"}')
+        package.write_text('{"version":"1.7.0"}')
     monkeypatch.setattr(pi.shutil, "which", lambda _: "/fixture/node")
     return tmp_path
 

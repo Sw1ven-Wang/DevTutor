@@ -153,3 +153,101 @@ async def test_focus_change_during_recognition_blocks_old_actions(env):
             await asyncio.sleep(0.05)
         assert "焦点已改变" in a["reply"]
         assert not d["flow"].get("attempt")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("quote_matches", [True, False])
+async def test_personal_role_intake_binds_original_scope_and_repository(env, quote_matches):
+    from test_desk_projects import configure_review_outputs
+    from test_dialogue_workflow_e2e import configure_grouped_extraction
+
+    configured(env)
+    configure_grouped_extraction(env)
+    configure_review_outputs(env)
+    planner(env)
+    question = "我应聘的数据维护职位写着熟悉 Python 或 Java，Redis 优先，不要求模型微调。请据此建立我的学习目标。"
+    original = env["model"].complete
+
+    async def complete(request):
+        if "secondary" in (request.get("schema") or {}).get("properties", {}):
+            return ModelOutput(
+                structured={
+                    "intent": "import_jd",
+                    "confidence": 0.99,
+                    "secondary": [],
+                    "requirement_quote": "熟悉 Python 或 Java"
+                    if quote_matches
+                    else "虚构的岗位要求",
+                    "reasoning": "这是用户本人的目标",
+                },
+                synthetic=True,
+            )
+        return await original(request)
+
+    env["model"].complete = complete
+    async with desk(env) as client:
+        job, detail = await send(client, question)
+        view = detail["flow"]["status"]
+        if not quote_matches:
+            assert not view["goal_version_id"]
+            return
+        assert view["source_jd_revision_id"] and view["goal_version_id"]
+        cid = job["conversation_id"]
+        classifier(env, "explain")
+        _, saved = await send(client, "请分析 https://github.com/example/datastore 的源码", cid)
+        assert saved["flow"]["status"]["milestone"] == view["milestone"]
+        _, selected = await send(client, "/language Java", cid)
+        after = selected["flow"]["status"]
+        assert after["goal_version_id"] == view["goal_version_id"]
+        assert after["workflow_id"] == view["workflow_id"]
+        assert after["target"] == "https://github.com/example/datastore"
+        from sqlalchemy import select
+
+        from careerforge.models import AgentRun
+
+        _, built = await send(client, "确认目标", cid)
+        assert built["flow"]["status"]["waiting_user_action"] == "select_compatible_material"
+        assert "尚未生成计划" in built["actions"][-1]["reply"]
+        with env["app"].db.read() as db:
+            build = db.scalars(select(AgentRun).where(AgentRun.workflow == "knowledge_build")).one()
+            assert build.input_manifest["goal_version_id"] == view["goal_version_id"]
+            assert build.input_manifest["repository_url"] == after["target"]
+            assert "熟悉 Python 或 Java" in build.input_manifest["question"]
+            assert build.input_manifest["auto_evidence_retry"] is True
+        assert after["milestone"] == "awaiting_goal_confirmation"
+        _, replacement = await send(client, "https://github.com/example/java-storage", cid)
+        bound = replacement["flow"]["status"]
+        assert bound["workflow_id"] != after["workflow_id"]
+        assert bound["goal_version_id"] == after["goal_version_id"]
+        assert bound["target"] == "https://github.com/example/java-storage"
+        assert bound["language_profile"]["backend_languages"] == ["java"]
+        assert bound["milestone"] == "awaiting_goal_confirmation"
+
+
+@pytest.mark.asyncio
+async def test_applied_guidance_is_private_coaching_separate_from_teaching(env):
+    _, pid, _ = await publish_fixture(env)
+    configured(env)
+    planner(env)
+    async with desk(env) as client:
+        job, detail = await send(client, "使用材料生成计划", publication_ids=[pid])
+        cid = job["conversation_id"]
+        version = detail["flow"]["plan"]["versions"][-1]["version_id"]
+        await send(client, "确认学习计划", cid, confirm_version=version)
+        classifier(env, "explain", ["chat"])
+        seen = []
+
+        def advice(request):
+            seen.append(request["context"])
+            return ModelOutput(
+                structured={"reply": "先在样本上验证输入格式，再决定是否迁移。"}, synthetic=True
+            )
+
+        env["model"].overrides["coordinator"] = advice
+        _, detail = await send(
+            client, "解释模块怎样接收输入，再给我一个迁移前可以执行的验证步骤。", cid
+        )
+        assert detail["turns"] and seen
+        assert "先在样本上验证" in detail["actions"][-1]["reply"]
+        assert "evidence_pack" not in seen[-1]
+        assert detail["flow"]["status"]["publication_count"] == 1

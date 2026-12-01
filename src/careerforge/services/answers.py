@@ -765,6 +765,7 @@ class AnswerService(AnswerCompletionMixin, RelevantAnswerMixin):
             if not rows or [r.ordinal for r in rows] != list(range(len(rows))):
                 raise DomainError("ANSWER_INCOMPLETE", "回答块未完整持久化。")
             check_closure(db, actor, [r.id for r in rows] + ([manifest_id] if manifest_id else []))
+            checked_publications = set()
             for row in rows:
                 obj = require_object(db, actor, row.id, "answer_block")
                 if (
@@ -774,7 +775,9 @@ class AnswerService(AnswerCompletionMixin, RelevantAnswerMixin):
                 ):
                     raise DomainError("ANSWER_HASH", "回答块与已审核内容不一致。")
                 for pub in row.content.get("publication_ids", []):
-                    self.knowledge.publication_pack(db, actor, pub)
+                    if pub not in checked_publications:
+                        self.knowledge.publication_pack(db, actor, pub)
+                        checked_publications.add(pub)
                 self._validate_navigation_read(db, actor, turn, row.content)
             completion = self.completion_summary_in(db, actor, turn, manifest_id, run)
             turn.status = "completed"
@@ -846,14 +849,26 @@ class AnswerService(AnswerCompletionMixin, RelevantAnswerMixin):
                     )
                 )
             }
+            validated_blocks = {}
+            checked_publications = set()
             for persisted in db.scalars(select(AnswerBlock).where(AnswerBlock.turn_id == turn_id)):
                 if persisted.id in invalidated:
                     continue
                 try:
                     check_closure(db, actor, [persisted.id])
+                    obj = require_object(db, actor, persisted.id, "answer_block")
+                    if (
+                        persisted.content != obj.payload
+                        or persisted.content_hash != obj.content_hash
+                        or persisted.content_hash != fingerprint(persisted.content)
+                    ):
+                        raise DomainError("ANSWER_HASH", "回答块与校验记录不一致。")
                     self._validate_navigation_read(db, actor, turn, persisted.content)
                     for publication in persisted.content.get("publication_ids", []):
-                        self.knowledge.publication_pack(db, actor, publication)
+                        if publication not in checked_publications:
+                            self.knowledge.publication_pack(db, actor, publication)
+                            checked_publications.add(publication)
+                    validated_blocks[persisted.id] = persisted
                 except DomainError:
                     invalidated.add(persisted.id)
                     stream_event(
@@ -863,7 +878,6 @@ class AnswerService(AnswerCompletionMixin, RelevantAnswerMixin):
                         {"block_id": persisted.id, "reason": "evidence_unavailable"},
                     )
             result = []
-            validated_blocks = {}
             for ev in db.scalars(
                 select(StreamEvent)
                 .where(StreamEvent.turn_id == turn_id, StreamEvent.seq > after)
@@ -872,23 +886,9 @@ class AnswerService(AnswerCompletionMixin, RelevantAnswerMixin):
                 if ev.payload.get("block_id"):
                     try:
                         block_id = ev.payload["block_id"]
-                        if block_id not in validated_blocks:
-                            check_closure(db, actor, [block_id])
-                            obj = require_object(db, actor, block_id, "answer_block")
-                            block = db.get(AnswerBlock, block_id)
-                            if (
-                                block is None
-                                or block.turn_id != turn_id
-                                or block.content != obj.payload
-                                or block.content_hash != obj.content_hash
-                                or block.content_hash != fingerprint(block.content)
-                            ):
-                                raise DomainError("ANSWER_HASH", "回答块与校验记录不一致。")
-                            for publication_id in block.content.get("publication_ids", []):
-                                self.knowledge.publication_pack(db, actor, publication_id)
-                            self._validate_navigation_read(db, actor, turn, block.content)
-                            validated_blocks[block_id] = block
-                        block = validated_blocks[block_id]
+                        block = validated_blocks.get(block_id)
+                        if block is None:
+                            raise DomainError("ANSWER_HASH", "事件缺少当前会话可验证的回答块。")
                         if ev.payload.get("block_hash") != block.content_hash:
                             raise DomainError("ANSWER_HASH", "流事件与回答块不一致。")
                         if ev.event_type == "answer.block.validated":

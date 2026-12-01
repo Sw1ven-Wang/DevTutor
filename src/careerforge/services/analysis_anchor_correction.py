@@ -1,4 +1,4 @@
-"""One metered correction of analysis coverage references, never of claims."""
+"""Metered recovery of malformed analysis candidates and invalid coverage anchors."""
 
 from copy import deepcopy
 
@@ -77,10 +77,6 @@ async def call_with_anchor_correction(
             or run.input_manifest.get("analysis_anchor_correction")
             not in {ANCHOR_CORRECTION, ANCHOR_PATCH_CORRECTION}
             or not isinstance(cause, ValidationError)
-            or any(
-                e["msg"] != "Value error, Research coverage references an unknown candidate claim"
-                for e in cause.errors()
-            )
         ):
             raise
         with build.runtime.db.read() as db:
@@ -92,6 +88,35 @@ async def call_with_anchor_correction(
             if receipt is None or receipt.status != "completed" or not receipt.response:
                 raise
             original = deepcopy(receipt.response["structured"])
+        errors = cause.errors(include_input=False)
+        if any(
+            e["msg"] != "Value error, Research coverage references an unknown candidate claim"
+            for e in errors
+        ):
+            if (
+                run.input_manifest.get("analysis_schema_correction")
+                != "one-frozen-analysis-regeneration-v1"
+            ):
+                raise
+            # Generate a fresh candidate from the same reads, under the existing correction reserve.
+            # Use error paths as data; do not repeat arbitrary model output in the instructions.
+            return await build.gateway.call(
+                run.id,
+                epoch,
+                worker,
+                key + ":schema-correction:1",
+                role,
+                system
+                + "\n上一次候选未通过结构校验。请依据同一组已读源码重新生成完整候选，严格遵守 schema；证据不足的项保留缺口。",
+                {
+                    **context,
+                    "validation_errors": [
+                        {"path": list(e["loc"]), "type": e["type"]} for e in errors[:16]
+                    ],
+                },
+                output_type,
+                **kwargs,
+            )
     if run.input_manifest.get("analysis_anchor_correction") == ANCHOR_PATCH_CORRECTION:
         patch_schema = AnchorPatches.model_json_schema()
         known = {u["subject_key"]: [c["key"] for c in u["claims"]] for u in original["units"]}

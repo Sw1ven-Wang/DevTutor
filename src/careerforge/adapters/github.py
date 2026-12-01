@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import ast
 import asyncio
 import base64
 import hashlib
@@ -8,8 +9,10 @@ import json
 import re
 import stat
 import zipfile
+from collections import Counter
 from datetime import UTC, datetime, timedelta
 from email.utils import parsedate_to_datetime
+from pathlib import PurePosixPath
 from typing import Any, NamedTuple, Protocol
 from urllib.parse import quote, urlparse
 
@@ -37,6 +40,74 @@ from ..util import (
     uid,
     validate_files,
 )
+
+
+class LocalTokenExhausted(DomainError):
+    """The local pacing bucket declined a reservation before any HTTP request."""
+
+    def __init__(self):
+        super().__init__("GITHUB_RATE_LIMIT", "本地资源桶暂未补足；未发送请求。", 429)
+
+
+def python_import_priorities(path, source, inventory, *, follow_chain=False):
+    """Rank pinned import leads by use in executable calls, never as evidence of a call."""
+    try:
+        module = ast.parse(source)
+    except (SyntaxError, ValueError, RecursionError):
+        return {}
+    directory = PurePosixPath(path).parent
+    ancestors = (directory, *directory.parents)
+    calls = {}
+    for node in ast.walk(module):
+        expr = node.value if isinstance(node, (ast.Await, ast.Return)) else node
+        forwards_await = isinstance(node, ast.Return) and isinstance(expr, ast.Await)
+        if forwards_await:
+            expr = expr.value
+        if not isinstance(expr, ast.Call):
+            continue
+        root = expr.func
+        while isinstance(root, ast.Attribute):
+            root = root.value
+        if isinstance(root, ast.Name):
+            priority = {ast.Await: 4, ast.Return: 3}.get(type(node), 2)
+            calls[root.id] = max(5 if forwards_await else priority, calls.get(root.id, 0))
+
+    bindings = {}
+    for node in ast.walk(module):
+        if not isinstance(node, (ast.Import, ast.ImportFrom)):
+            continue
+        level = node.level if isinstance(node, ast.ImportFrom) else 0
+        if level > len(ancestors):
+            continue
+        roots = (ancestors[level - 1],) if level else ancestors
+        for alias in node.names:
+            base = node.module if isinstance(node, ast.ImportFrom) else None
+            names = [base] if base else []
+            if alias.name != "*":
+                names.append(".".join(filter(None, (base, alias.name))))
+            local = alias.asname or alias.name.split(".")[0]
+            for name in names:
+                for root in roots:
+                    stem = root.joinpath(*name.split("."))
+                    matches = {str(stem) + ".py", str(stem / "__init__.py")} & inventory.keys()
+                    if matches:
+                        for target in matches:
+                            bindings.setdefault(target, {})[local] = calls.get(local, 1)
+                        break
+    # Among active imports, prefer a module used through several awaited operations
+    # or one whose result is directly forwarded across the caller boundary.
+    return {
+        target: (
+            max(uses.values()) * 4 + min(3, sum(weight >= 4 for weight in uses.values()))
+            if follow_chain
+            else min(4, max(uses.values())) * 4
+        )
+        for target, uses in bindings.items()
+    }
+
+
+def python_import_paths(path, source, inventory):
+    return set(python_import_priorities(path, source, inventory))
 
 
 class RepositoryProvider(Protocol):
@@ -221,8 +292,10 @@ class GitHubProvider:
                 capacity,
                 bucket.tokens + max(0.0, (now - aware(bucket.updated_at)).total_seconds()) * rate,
             )
-            if (bucket.blocked_until and aware(bucket.blocked_until) > now) or available < 1:
+            if bucket.blocked_until and aware(bucket.blocked_until) > now:
                 raise DomainError("GITHUB_RATE_LIMIT", "资源桶仍在限流窗口内；未发送请求。", 429)
+            if available < 1:
+                raise LocalTokenExhausted()
             bucket.tokens, bucket.updated_at = available - 1, now
             identifier = uid()
             serial.lease_owner, serial.lease_until = identifier, now + timedelta(seconds=40)
@@ -905,27 +978,48 @@ class GitHubProvider:
                     r["path"],
                 )
             )
+            # Test suites often live under integration_tests or test_* packages.
+            code = [
+                row
+                for row in code
+                if not any(
+                    part.endswith("_tests") or part.startswith("test_")
+                    for part in row["path"].split("/")
+                )
+            ]
             # Keep entry points, then follow their local imports at the same
             # pinned commit instead of sampling only shallow index files.
-            groups = [groups[0], groups[1], code[:12]]
+            groups = [groups[0], groups[1], code[:8]]
         elif sampling_mode != "quality_evidence":
             raise DomainError("PROJECT_SAMPLING_MODE", "未知项目采样方式。", 422)
         selected = {r["path"]: r for group in groups for r in group}
         files: dict[str, str] = {}
         gaps: list[str] = []
         pending = list(selected.items())
+        seed_count = len(pending)
         inventory = {row["path"]: row for row in rows}
-        import_candidates: set[str] = set()
-        for path, row in pending:
-            blob = self._object(
-                await self._get(
-                    f"https://api.github.com/repos/{name}/git/blobs/{row['sha']}",
-                    run_id,
-                    request_cap,
-                    "quality:blob",
-                    max_bytes=max(180_000, row["size"] * 2 + 4096),
+        import_candidates: Counter[str] = Counter()
+        call_priorities: dict[str, int] = {}
+        stopped_by_local_limit = False
+        for index, (path, row) in enumerate(pending):
+            try:
+                blob = self._object(
+                    await self._get(
+                        f"https://api.github.com/repos/{name}/git/blobs/{row['sha']}",
+                        run_id,
+                        request_cap,
+                        "quality:blob",
+                        max_bytes=max(180_000, row["size"] * 2 + 4096),
+                    )
                 )
-            )
+            except LocalTokenExhausted:
+                if sampling_mode != "architecture_fallback" or not any(
+                    p.endswith(suffixes) for p in files
+                ):
+                    raise
+                gaps.extend(p for p, _ in pending[index:])
+                stopped_by_local_limit = True
+                break
             try:
                 if blob.get("encoding") != "base64" or blob.get("sha") != row["sha"]:
                     raise ValueError("Unexpected blob binding")
@@ -936,8 +1030,7 @@ class GitHubProvider:
                     sum(len(value.encode("utf-8")) for value in files.values()) + len(data)
                     > MAX_SOURCE_TOTAL_BYTES
                 ):
-                    gaps.append(path)
-                    continue
+                    raise ValueError("Snapshot byte budget reached")
                 if (
                     hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
                     != row["sha"]
@@ -947,6 +1040,16 @@ class GitHubProvider:
                 if sampling_mode == "architecture_fallback":
                     import posixpath
 
+                    priorities = (
+                        python_import_priorities(
+                            path, files[path], inventory, follow_chain=index >= seed_count
+                        )
+                        if path.endswith(".py")
+                        else {}
+                    )
+                    for target, priority in priorities.items():
+                        call_priorities[target] = max(call_priorities.get(target, 0), priority)
+                    dependencies = set(priorities)
                     for spec in re.findall(
                         r"(?:from\s+|import\s*)[\"'](\.[^\"']+)[\"']", files[path]
                     ):
@@ -958,34 +1061,46 @@ class GitHubProvider:
                             base + "/index.ts",
                             base + ".py",
                         ]
-                        import_candidates.update(
+                        dependencies.update(
                             candidate
                             for candidate in choices
                             if candidate in inventory and candidate not in selected
                         )
-                    # Finish seed entries before choosing dependency leads so one
-                    # early package cannot consume the whole bounded snapshot.
-                    if path == pending[-1][0]:
-                        cap = min(26, max(14, request_cap - 6))
-                        leads = sorted(
-                            import_candidates - selected.keys(),
-                            key=lambda item: (
-                                not bool(
-                                    re.search(
-                                        r"(?:^|/)(?:sdk|[\w-]*session|agent|agent-loop|runtime)\.[\w]+$",
-                                        item,
-                                        re.I,
-                                    )
-                                ),
-                                item.count("/"),
-                                item,
-                            ),
-                        )[: max(0, cap - len(selected))]
-                        for candidate in leads:
-                            selected[candidate] = inventory[candidate]
-                            pending.append((candidate, inventory[candidate]))
+                    import_candidates.update(dependencies)
             except (ValueError, UnicodeError, KeyError):
                 gaps.append(path)
+
+            # Finish seed entries before choosing dependency leads so one
+            # early package cannot consume the whole bounded snapshot.
+            if sampling_mode == "architecture_fallback" and path == pending[-1][0]:
+                cap = min(26, max(14, request_cap - 6))
+                leads = sorted(
+                    import_candidates.keys() - selected.keys(),
+                    key=lambda item: (
+                        -call_priorities.get(item, 4),
+                        -import_candidates[item],
+                        not bool(
+                            re.search(
+                                r"(?:^|/)(?:sdk|[\w-]*session|agent|agent-loop|runtime)\.[\w]+$",
+                                item,
+                                re.I,
+                            )
+                        ),
+                        item.count("/"),
+                        item,
+                    ),
+                )[: max(0, min(4, cap - len(selected)))]
+                # If the seeds have few resolvable dependencies, retain structural breadth.
+                if not leads and len(selected) < cap:
+                    leads.extend(
+                        row["path"]
+                        for row in code[8:12]
+                        if row["path"] not in selected and row["path"] not in leads
+                    )
+                    leads = leads[: cap - len(selected)]
+                for candidate in leads:
+                    selected[candidate] = inventory[candidate]
+                    pending.append((candidate, inventory[candidate]))
         if not files:
             raise DomainError("GITHUB_QUALITY_EVIDENCE", "未取得可读取的固定质量证据。", 422)
         return {
@@ -1005,6 +1120,7 @@ class GitHubProvider:
                 "tree_truncated": bool(tree.get("truncated")),
                 "selected_paths": list(selected),
                 "unreadable_paths": gaps,
+                **({"sampling_stop_reason": "local_rate_limit"} if stopped_by_local_limit else {}),
                 "repository_language": meta.get("language"),
                 "community_metadata": {
                     "stars": meta.get("stargazers_count"),
@@ -1138,8 +1254,6 @@ class GitHubProvider:
                     if stat.S_ISLNK(info.external_attr >> 16):
                         skip("symlink")
                         continue
-                    from pathlib import PurePosixPath
-
                     p = PurePosixPath(path)
                     if p.suffix.lower() not in allowed and p.name.lower() not in {
                         "license",

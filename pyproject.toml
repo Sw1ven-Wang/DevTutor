@@ -15,7 +15,8 @@ dependencies = [
   "opentelemetry-sdk>=1.30,<2"
 ]
 [project.optional-dependencies]
-workflows = ["langgraph==1.0.3", "langgraph-checkpoint-postgres==3.0.1", "psycopg[binary,pool]==3.3.8"]
+desktop = ["pywebview>=5.1,<6"]
+workflows = ["langgraph==1.2.24", "langgraph-checkpoint-postgres==3.2.1", "psycopg[binary,pool]==3.3.8"]
 production = [
   "psycopg[binary,pool]>=3.2,<4", "redis>=5,<7", "celery>=5.4,<6",
   "pgvector>=0.3,<1", "tree-sitter>=0.25,<0.26",
@@ -28,7 +29,7 @@ careerforge = "careerforge.cli.main:app"
 [tool.setuptools.packages.find]
 where = ["src"]
 [tool.setuptools.package-data]
-careerforge = ["data/*.json", "web/*.html", "web/*.css", "web/*.js", "web/*.svg"]
+careerforge = ["data/*.json", "web/*.html", "web/*.css", "web/*.js", "web/*.svg", "web/*.webmanifest", "web/*.png", "web/*.woff2", "web/font-license.txt"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]

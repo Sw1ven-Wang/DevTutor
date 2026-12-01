@@ -44,3 +44,10 @@ class AnswerAspectCheck(AnswerCompletionCheck):
     answered_aspects: list[AnsweredAspect] = Field(max_length=20)
     unsupported_aspects: list[str] = Field(max_length=10)
     conclusion_status: Literal["resolved", "partial", "safe_abstention", "unknown"]
+
+
+class ConnectionAspectCheck(AnswerAspectCheck):
+    connection_status: Literal["not_requested", "supported", "incomplete"]
+    # Each quote must show the transfer itself and belong to its delivered fact.
+    connection_evidence: list[AnsweredAspect] = Field(max_length=20)
+    missing_connections: list[str] = Field(max_length=10)

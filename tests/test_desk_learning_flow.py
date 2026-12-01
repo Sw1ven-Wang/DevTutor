@@ -14,7 +14,7 @@ from test_session_plans_v166 import planner
 
 async def send(client, question, cid=None, **extra):
     response = await client.post(
-        "/desk/messages",
+        "/desk/messages?include_flow=true",
         json={
             "question": question,
             "conversation_id": cid,
@@ -69,13 +69,31 @@ async def test_conversation_learning_plan_practice_feedback_and_advance(env):
             },
         )
         assert bad.status_code == 409
+        from careerforge.contracts import ModelOutput
+
+        complete = env["model"].complete
+        invalid_responses = []
+
+        async def malformed_once(request):
+            if request["role"] == "tutor" and not invalid_responses:
+                invalid_responses.append(request)
+                return ModelOutput(structured={"blocks": "invalid"}, synthetic=True)
+            return await complete(request)
+
+        env["model"].complete = malformed_once
         _, detail = await send(client, "确认学习计划", cid, confirm_version=version)
+        assert len(invalid_responses) == 1
+        assert any("上一次 JSON" in r["messages"][0]["content"] for r in env["model"].calls)
         assert detail["flow"]["plan"]["active_version_id"] == version
         assert detail["flow"]["teaching"]["delivery_status"] == "completed"
         count = len((await client.get("/desk/overview")).json()["plans"])
         _, detail = await send(client, "我确认采用刚才的学习计划", cid)
         assert len((await client.get("/desk/overview")).json()["plans"]) == count
-        _, detail = await send(client, "开始练习", cid)
+        practice, detail = await send(client, "开始练习", cid)
+        assert (
+            practice["flow"]["activity"]["specification"]["prompt"]
+            == detail["flow"]["activity"]["specification"]["prompt"]
+        )
         attempt = detail["flow"]["attempt"]["attempt_id"]
         _, again = await send(client, "开始练习", cid)
         assert again["flow"]["attempt"]["attempt_id"] == attempt
@@ -84,7 +102,9 @@ async def test_conversation_learning_plan_practice_feedback_and_advance(env):
         _, detail = await send(client, "评估我的答案", cid)
         assert detail["flow"]["assessment"]["result"]["competence_verified"] is False
         assert detail["flow"]["assessment"]["result"]["rubric_item_decisions"]
-        _, detail = await send(client, "接受材料缺口并确认阅读完成，进入下一模块", cid)
+        ack, detail = await send(client, "接受材料缺口并确认阅读完成，进入下一模块", cid)
+        assert ack["flow"]["module_ack"] == detail["flow"]["module_ack"]
+        assert "activity" not in ack["flow"]
         assert "module_ack" in detail["flow"], detail["actions"][-1].get("reply")
         assert detail["flow"]["module_ack"]["plan_progress_status"] == "finished_by_user_ack"
         assert detail["flow"]["module_ack"]["competence_verified"] is False
@@ -92,6 +112,7 @@ async def test_conversation_learning_plan_practice_feedback_and_advance(env):
         assert detail["flow"]["assessment"]["result"]["attempt_id"] == attempt
         _, detail = await send(client, "查询学习进度", cid)
         assert detail["flow"]["status"]["milestone"] == "learning_completed"
+        assert "已完成练习评估" in detail["actions"][-1]["reply"]
 
 
 @pytest.mark.asyncio
@@ -103,11 +124,60 @@ async def test_conversation_jd_is_imported_extracted_and_resumable(env):
         assert detail["flow"]["status"]["source_jd_revision_id"]
         assert detail["flow"]["status"]["goal_version_id"]
         assert detail["flow"]["goal"]["requirements"]
+        reply = detail["actions"][-1]["reply"]
+        assert "已提取" in reply and "备选分支" in reply and "优先" in reply
+        cid = job["conversation_id"]
+        _, amended = await send(client, "增加 Kafka，要求熟悉", cid)
+        assert (
+            amended["flow"]["goal"]["goal_version_id"] == detail["flow"]["goal"]["goal_version_id"]
+        )
+        assert amended["flow"]["goal_addendum"] == {
+            "topics": ["Kafka"],
+            "latest_topic": "Kafka",
+            "depth": "熟悉",
+        }
         history = (await client.get("/desk/overview")).json()["conversations"]
         assert any(c["id"] == job["conversation_id"] for c in history)
     async with desk(env) as fresh:
         detail = (await fresh.get("/desk/conversations/" + job["conversation_id"])).json()
         assert detail["actions"] and detail["flow"]["status"]["goal_version_id"]
+
+
+@pytest.mark.asyncio
+async def test_poll_and_duplicate_request_wait_for_terminal_reply(env, monkeypatch):
+    from threading import Event
+
+    configured(env)
+    configure_grouped_extraction(env)
+    started, resume = Event(), Event()
+
+    async def finishing(service, job, persist):
+        job["status"] = "completed"
+        persist()
+        started.set()
+        assert await asyncio.to_thread(resume.wait, 10)
+
+    monkeypatch.setattr("careerforge.desk_gaps.supplement_desk_question", finishing)
+    body = {
+        "question": "JD：熟悉 Python 或 Java，Redis 优先，不要求模型微调",
+        "request_id": "terminal-reply",
+        "use_model": True,
+    }
+    async with desk(env) as client:
+        try:
+            await client.post("/desk/messages", json=body)
+            assert await asyncio.to_thread(started.wait, 10)
+            duplicate = (await client.post("/desk/messages", json=body)).json()
+            overview = (await client.get("/desk/overview")).json()
+            assert duplicate["status"] == overview["jobs"][0]["status"] == "running"
+        finally:
+            resume.set()
+        for _ in range(100):
+            final = (await client.post("/desk/messages", json=body)).json()
+            if final["status"] != "running":
+                break
+            await asyncio.sleep(0.05)
+        assert final["status"] == "completed" and "已提取" in final["reply"]
 
 
 @pytest.mark.asyncio

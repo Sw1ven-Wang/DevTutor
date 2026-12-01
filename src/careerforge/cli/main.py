@@ -197,6 +197,54 @@ def init(development: bool = False, name: str = "owner"):
 
 
 @app.command()
+def desk(port: int = 8001, app_window: bool = typer.Option(False, "--app", help="以独立桌面应用窗口启动")):
+    """启动本机 DevTutor 学习工作台和可安装应用。"""
+    import uvicorn
+
+    from ..application import Application
+    from ..local_web import create_local_web
+
+    if not config_path().is_file():
+        raise typer.BadParameter("请先运行 careerforge init --development 初始化本机工作台。")
+    settings = run_settings(True)
+    web_app = create_local_web(Application(settings))
+    if app_window:
+        from ..desktop_app import launch_desktop_app
+
+        launch_desktop_app(web_app, state_dir=settings.state_dir, port=port, mode="auto")
+        return
+    uvicorn.run(web_app, host="127.0.0.1", port=port)
+
+
+@app.command(name="app")
+def desktop_app(
+    port: int = typer.Option(0, help="回环端口；0 表示自动分配可用端口"),
+    mode: str = typer.Option("auto", help="窗口模式：auto / webview / app-window / browser"),
+    install_shortcut: bool = typer.Option(False, "--install-shortcut", help="在系统应用菜单或桌面创建启动入口"),
+):
+    """以独立桌面应用窗口启动 DevTutor。"""
+    from ..application import Application
+    from ..desktop_app import install_desktop_shortcut, launch_desktop_app
+    from ..local_web import create_local_web
+
+    if install_shortcut:
+        created = install_desktop_shortcut()
+        console.print(f"已创建桌面启动入口：{created}")
+        return
+    if mode not in {"auto", "webview", "app-window", "browser"}:
+        raise typer.BadParameter("mode 必须为 auto、webview、app-window 或 browser。")
+    if not config_path().is_file():
+        raise typer.BadParameter("请先运行 careerforge init --development 初始化本机工作台。")
+    settings = run_settings(True)
+    web_app = create_local_web(Application(settings))
+    try:
+        launch_desktop_app(web_app, state_dir=settings.state_dir, port=port, mode=mode)  # type: ignore[arg-type]
+    except RuntimeError as exc:
+        console.print(clean(str(exc)), markup=False)
+        raise typer.Exit(1) from None
+
+
+@app.command()
 def serve(development: bool = False, host: str = "127.0.0.1", port: int = 8000):
     """启动API。默认仅监听回环地址；生产须自行配置TLS与可信反向代理。"""
     import uvicorn

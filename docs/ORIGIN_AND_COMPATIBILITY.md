@@ -25,6 +25,6 @@
 
 ## 来源保留与版本含义
 
-`coding-agent/runner.mjs`基于原固定提交Pi JSONL运行器调整，原blob `f3b5d2d8e72d68bd1d90a042cdca061e2baa0f38`；保留MIT License（Copyright 2026 Sw1ven-Wang）。Pi1.3.0声明依赖，SDK/node_modules不随包捆绑。未冒称安装或集成GPT Researcher、DeerFlow、DeepWiki、ACE、GEPA、SkillOpt。
+`coding-agent/runner.mjs`基于原固定提交Pi JSONL运行器调整，原blob `f3b5d2d8e72d68bd1d90a042cdca061e2baa0f38`；保留MIT License（Copyright 2026 Sw1ven-Wang）。Pi1.7.0声明依赖，SDK/node_modules不随包捆绑。未冒称安装或集成GPT Researcher、DeerFlow、DeepWiki、ACE、GEPA、SkillOpt。
 
 1.6.0是本独立实现的增量版本，不表示原仓库完全升级或生产验收通过。以 `RELEASE_STATUS.json`、`DELIVERY_REPORT.md` 和 `KNOWN_GAPS.md` 为准。

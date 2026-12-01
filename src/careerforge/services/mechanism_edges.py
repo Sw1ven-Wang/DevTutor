@@ -87,14 +87,17 @@ def analysis_candidates(knowledge, db, actor, reviewer, version):
                     [
                         "analysis.final:" + version.source_id,
                         "analysis.final:" + version.source_id + ":quote-correction:1",
+                        "analysis.final:" + version.source_id + ":schema-correction:1",
                     ]
                 ),
             )
         )
     }
-    receipt = receipts.get(
-        "analysis.final:" + version.source_id + ":quote-correction:1"
-    ) or receipts.get("analysis.final:" + version.source_id)
+    receipt = (
+        receipts.get("analysis.final:" + version.source_id + ":quote-correction:1")
+        or receipts.get("analysis.final:" + version.source_id + ":schema-correction:1")
+        or receipts.get("analysis.final:" + version.source_id)
+    )
     if (
         stage is None
         or stage.input_hash != analysis.input_hash

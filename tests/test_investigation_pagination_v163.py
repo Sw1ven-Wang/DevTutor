@@ -661,3 +661,258 @@ def test_contract_configuration_is_explicit_and_bounded(change):
     with pytest.raises(DomainError) as error:
         investigation_contract({**CONTRACT, **change})
     assert error.value.code == "INVESTIGATION_CONTRACT"
+
+
+async def test_missing_path_is_a_charged_non_evidence_observation(env):
+    inv = investigation_for(env)
+    result = inv.execute_tool("missing", "read_span", span(path="src/not-in-snapshot.py"))
+    assert result["error_code"] == "SNAPSHOT_PATH_MISSING" and result["recoverable"]
+    assert "read_id" not in result
+    resumed = reincarnate(inv)
+    assert (
+        resumed.execute_tool("missing", "read_span", span(path="src/not-in-snapshot.py")) == result
+    )
+    assert resumed.execute_tool("corrected", "read_span", span())["read_id"]
+    assert resumed.read_attempts == 2
+
+
+@pytest.mark.parametrize("enable,expected_reads", [(False, 0), (True, 1)])
+async def test_gap_search_last_round_reads_one_uncovered_window(env, enable, expected_reads):
+    env["model"].overrides["analysis"] = lambda request: output(
+        ("find_symbol", {"query": "precise_target", "exact": True})
+    )
+    inv = investigation_for(env, {**CONTRACT, "max_rounds": 1})
+    context = (
+        {"answer_gap_investigation": {"search_read": "read-first-uncovered-hit-v1"}}
+        if enable
+        else {}
+    )
+    result = await inv.run("验证返回值", context)
+    assert result["read_attempts"] == len(result["reads"]) == expected_reads
+    if enable:
+        assert result["reads"][0]["path"] == "src/target.py"
+        assert "result = value + 1" in result["reads"][0]["content"]
+
+
+def test_reference_sites_surface_consumers_and_trigger_without_claiming_evidence(env):
+    files = {
+        "a/types.py": "class Overflow(Exception):\n    pass\n",
+        "b/bulk.py": "from a.types import Overflow\n" + "record(Overflow)\n" * 30,
+        "z/weather.py": "def collect(n):\n    if n > 3:\n        raise Overflow()\n",
+        "z/unrelated.py": "def Overflows(): pass\n",
+    }
+    inv = investigation_for(env, source=source_for(env, files))
+    hits = inv.execute_tool("sites", "references_of", {"query": "Overflow"})
+    assert hits["truncated"]
+    assert hits["results"][0]["path"] == "z/weather.py"
+    assert hits["results"][0]["start_line"] == 3
+    text = inv.execute_tool("text", "search_text", {"query": "Overflow("})
+    assert any(row["path"] == "z/weather.py" for row in text["results"])
+    assert not any(row["code_read"] for row in hits["results"])
+    assert not inv.reads
+
+
+@pytest.mark.parametrize("read_cap", [2, 3])
+async def test_gap_batch_reads_separate_evidence_for_execution_consumption_and_limit(env, read_cap):
+    files = {
+        "farm/field.py": "def sow():\n    return prepare_row()\n",
+        "farm/silo.py": "def load(batch):\n    return store_batch(batch)\n",
+        "farm/pump.py": ("def irrigate(level):\n    if level > 20:\n        raise Flood()\n"),
+        "farm/types.py": "class Flood(Exception): pass\n",
+    }
+    env["model"].overrides["analysis"] = lambda request: output(
+        ("references_of", {"query": "prepare_row"}),
+        ("search_text", {"query": "return store_batch"}),
+        ("references_of", {"query": "Flood"}),
+    )
+    inv = investigation_for(
+        env,
+        {**CONTRACT, "max_rounds": 1, "max_reads": read_cap, "bootstrap_reads": 1},
+        source=source_for(env, files),
+    )
+    result = await inv.run(
+        "播种后的批次去哪了，什么情况下停止？",
+        {"answer_gap_investigation": {"search_read": "read-distinct-search-windows-v2"}},
+    )
+    reads = result["reads"]
+    assert [r["path"] for r in reads] == ["farm/field.py", "farm/silo.py", "farm/pump.py"][
+        :read_cap
+    ]
+    assert len({r["read_id"] for r in reads}) == read_cap
+    if read_cap == 3:
+        assert "if level > 20:" in reads[-1]["content"]
+    assert not result["runtime_observed"]
+
+
+@pytest.mark.parametrize(
+    "repo,producer,wrapper,sink",
+    [("grain", "mill", "deliver", "weigh"), ("ledger", "summarize", "send_batch", "post_entries")],
+)
+async def test_gap_reads_producer_and_argument_forwarding(env, repo, producer, wrapper, sink):
+    from careerforge.services.call_input_navigation import CONTRACT as FLOW_CONTRACT
+
+    source = ("\n" * 40).join(
+        [
+            f"def {producer}(rows):\n    return tuple(rows)\n",
+            f"def batch(rows):\n    payload = {producer}(rows)\n    return {wrapper}(payload)\n",
+            f"def {wrapper}(value):\n    encoded = encode(value)\n"
+            + "\n" * 30
+            + f"    return client.{sink}(encoded)\n",
+        ]
+    )
+    env["model"].overrides["analysis"] = lambda request: output(("references_of", {"query": sink}))
+    inv = investigation_for(
+        env,
+        {**CONTRACT, "max_rounds": 1},
+        source=source_for(env, {"pipeline.py": source}, name=repo),
+    )
+    result = await inv.run(
+        "汇总后的数据怎样进入下一次调用？",
+        {"answer_gap_investigation": {"search_read": FLOW_CONTRACT}},
+    )
+    content = [r["content"] for r in result["reads"]]
+    assert len(content) == 4
+    assert f"client.{sink}(encoded)" in content[0]
+    assert f"payload = {producer}(rows)" in content[1] and f"{wrapper}(payload)" in content[1]
+    assert "encoded = encode(value)" in content[2]
+    assert "return tuple(rows)" in content[3]
+    assert not result["runtime_observed"]
+
+
+@pytest.mark.parametrize("consumer", ["return meter(0)", "value = 0\n    return meter(value)"])
+def test_storage_and_unrelated_consumption_do_not_generate_input_windows(consumer):
+    from careerforge.services.call_input_navigation import call_input_windows
+
+    text = (
+        "def ingest(rows):\n    payload = store(rows)\n    return record(payload)\n"
+        "def record(value):\n    " + consumer + "\n"
+    )
+    assert call_input_windows(text, len(text.splitlines()), "meter") == []
+
+
+def test_input_navigation_skips_ambiguous_callers():
+    from careerforge.services.call_input_navigation import call_input_windows
+
+    source = """
+def route(value):
+    return client.consume(value)
+def regular():
+    payload = prepare()
+    return route(payload)
+def audit():
+    payload = redact()
+    return route(payload)
+"""
+    assert call_input_windows(source, 3, "consume") == []
+
+
+async def test_reviewer_independently_reads_claim_sites_and_observes_counterexample(env):
+    from careerforge.services.claim_navigation import CONTRACT as CLAIM_CONTRACT
+
+    files = {
+        "harvest.py": "def pack_grain(batch_id):\n    return weigh_batch(batch_id)\n",
+        "dispatch.py": "def send_batch(batch_id):\n    record_batch(batch_id)\n    return None\n",
+        "declarations.py": "from warehouse import (\n    send_batch, record_batch, batch_id,\n)\n",
+    }
+    env["model"].overrides["reviewer"] = lambda _: finish()
+    inv = investigation_for(env, source=source_for(env, files), role="reviewer")
+    bundle = await inv.run(
+        "核对断言",
+        {
+            "answer_gap_investigation": {"search_read": CLAIM_CONTRACT},
+            "review_subject": {
+                "claims": [
+                    {"statement": "pack_grain 把 batch_id 传给 weigh_batch。"},
+                    {"statement": "send_batch 返回 record_batch(batch_id) 的结果。"},
+                ]
+            },
+        },
+    )
+    reads = bundle["reads"]
+    assert {r["path"] for r in reads} == {"harvest.py", "dispatch.py"}
+    assert any("return None" in r["content"] for r in reads)
+    assert len({r["read_id"] for r in reads}) == 2 and not bundle["runtime_observed"]
+
+
+@pytest.mark.parametrize(
+    "target,update,witness",
+    [
+        (".pipeline", "state = outcome.previous + outcome.additions", True),
+        (".other.pipeline", "state = outcome.previous + outcome.additions", False),
+        (".pipeline", "audit = outcome.previous + outcome.additions", False),
+    ],
+)
+def test_loop_navigation_distinguishes_feed_back_from_observation(target, update, witness):
+    from careerforge.services.call_input_navigation import loop_input_windows
+
+    pipeline = (
+        "def refine(state):\n    packed = prepare_batch(state)\n    return send_batch(packed)\n"
+    )
+    runner = f"from {target} import refine\nasync def cycle(state):\n    while ready():\n        selected = queue if queued else state\n        outcome = await refine(selected)\n        {update}\n"
+    files = {"grain/pipeline.py": pipeline, "grain/cycle.py": runner}
+    windows = loop_input_windows(files, "grain/pipeline.py", (2, 3))
+    assert bool(windows) == witness
+    if witness:
+        assert all(p == "grain/cycle.py" for p, _, _ in windows)
+        assert {i for _, start, end in windows for i in range(start, end + 1)} >= {4, 5, 6}
+
+
+@pytest.mark.parametrize(
+    "assembled,forwarded,expected",
+    [
+        ("samples", "packets", True),
+        ("audit_rows", "packets", False),
+        ("samples", "cached", False),
+    ],
+)
+def test_collection_leads_require_both_return_field_and_producer_input(
+    assembled, forwarded, expected
+):
+    from careerforge.services.call_input_navigation import collection_input_windows
+
+    files = {
+        "weather/tick.py": "def advance(frame):\n    state = frame.history + frame.samples\n",
+        "weather/observatory.py": (
+            "async def measure():\n"
+            "    packets, flags = await poll_sensors()\n"
+            f"    {assembled}.extend(calibrate({forwarded}))\n"
+            "    return Frame(samples=samples)\n"
+        ),
+    }
+    spans = collection_input_windows(files, [("weather/tick.py", 2, 2)])
+    assert bool(spans) == expected
+    if expected:
+        assert spans == [("weather/observatory.py", 2, 2), ("weather/observatory.py", 3, 3)]
+
+
+def test_independent_body_lookup_exposes_contradiction_and_skips_ambiguous_helper():
+    from careerforge.services.claim_navigation import claim_windows
+
+    files = {"scan.py": "def compute_checksum(blob):\n    return None\n"}
+    claims = [{"statement": "compute_checksum(blob) 产生校验值"}]
+    assert claim_windows(files, claims, 2, helper_bodies=True) == [("scan.py", 1, 2)]
+    files["unrelated.py"] = files["scan.py"]
+    assert not claim_windows(files, claims, 2, helper_bodies=True)
+
+
+@pytest.mark.parametrize(
+    "call, callback,expected",
+    [
+        ("translate", "cfg.rewrite", True),
+        ("other", "cfg.rewrite", False),
+        ("translate", "cfg.observe", False),
+    ],
+)
+def test_optional_transform_reads_direct_default_and_override_paths(call, callback, expected):
+    from careerforge.services.call_input_navigation import optional_transform_windows
+
+    files = {
+        "weather/poll.py": f"from .units import convert as translate\ndef poll(cfg, frame):\n    return {call}(cfg, frame)",
+        "weather/units.py": f"def convert(cfg, reading):\n    if cfg.rewrite is None:\n        return reading\n    projected = {callback}(reading)\n    return projected",
+    }
+    windows = optional_transform_windows(
+        files, [{"path": "weather/poll.py", "start_line": 3, "end_line": 3}]
+    )
+    assert bool(windows) == expected
+    if expected:
+        assert windows == [("weather/units.py", 1, 3), ("weather/units.py", 4, 5)]

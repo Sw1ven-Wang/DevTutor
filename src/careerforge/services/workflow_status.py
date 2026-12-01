@@ -31,6 +31,40 @@ def workflow_runs(db, workflow_id):
     return [(link, run) for link, run in roots if run is not None]
 
 
+def retry_repository(db, workflow, builds):
+    """Only a failed acquisition, before a source was admitted, may re-resolve its URL."""
+    if len(builds) != 1 or workflow.target.get("entry") != "set_repository":
+        return None
+    run = builds[0]
+    url = run.input_manifest.get("repository_url")
+    if (
+        not url
+        or workflow.target.get("target") != url
+        or run.status != "failed"
+        or run.principal_id != workflow.principal_id
+        or run.namespace_id != workflow.namespace_id
+    ):
+        return None
+    snapshot = db.scalar(
+        select(StageArtifact.id).where(
+            StageArtifact.run_id == run.id, StageArtifact.stage_key.in_(["snapshot:0", "sources"])
+        )
+    )
+    final = db.scalar(
+        select(RunEvent)
+        .where(RunEvent.run_id == run.id, RunEvent.event_type == "run.finished")
+        .order_by(RunEvent.seq.desc())
+        .limit(1)
+    )
+    if (
+        not snapshot
+        and final
+        and final.payload.get("code") in {"GITHUB_RATE_LIMIT", "GITHUB_BUSY", "GITHUB_NETWORK"}
+    ):
+        return url
+    return None
+
+
 def run_family(db, root):
     return [
         root,
@@ -80,6 +114,7 @@ class StatusProjector:
                 completed.append("jd_import")
             except DomainError:
                 error = "EVIDENCE_UNAVAILABLE"
+        review_result_uncertain = False
         for link, root in roots:
             if root.principal_id != actor or root.namespace_id != workflow.namespace_id:
                 raise DomainError("WORKFLOW_RUN_SCOPE", "任务不属于当前工作流。", 409)
@@ -97,6 +132,12 @@ class StatusProjector:
                 )
                 if final is not None:
                     error = final.payload.get("code") or error
+                    if (
+                        link.milestone == "build"
+                        and run.workflow == "review"
+                        and final.payload.get("code") == "MODEL_RESULT_UNCERTAIN"
+                    ):
+                        review_result_uncertain = True
                 if run.status in TERMINAL:
                     continue
                 saved = list(
@@ -347,6 +388,7 @@ class StatusProjector:
             "workflow_revision": workflow.revision,
             "goal_version_id": workflow.goal_version_id,
             "goal_addendum_id": workflow.target.get("goal_addendum_id"),
+            "module_read_acknowledged": bool(workflow.target.get("last_module_ack")),
             "source_jd_revision_id": workflow.source_jd_revision_id,
             "control_state": control,
             "execution_state": execution,
@@ -359,6 +401,7 @@ class StatusProjector:
             "calls_held": sum(root.held_calls for _, root in roots),
             "call_cap": sum(root.call_cap for _, root in roots),
             "last_error_code": error,
+            "review_result_uncertain": review_result_uncertain,
             "waiting_user_action": waiting,
             "run_refs": run_refs,
             "next_action": waiting or ("wait_for_run" if stages else None),
@@ -370,6 +413,9 @@ class StatusProjector:
             "coverage_gaps": workflow.target.get("coverage_gaps", []),
             "target": workflow.target.get("target"),
             "source_ids": workflow.target.get("source_ids", []),
+            "retry_repository": retry_repository(
+                db, workflow, [r for link, r in roots if link.milestone == "build"]
+            ),
             **(
                 {
                     "project_pool": {

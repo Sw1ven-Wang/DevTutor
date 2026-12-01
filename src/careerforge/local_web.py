@@ -9,10 +9,14 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 import re
+import tempfile
 from contextlib import asynccontextmanager
+from copy import deepcopy
 from datetime import UTC, datetime
 from pathlib import Path
+from threading import Lock
 from typing import Literal
 from uuid import uuid4
 
@@ -61,6 +65,11 @@ class Message(BaseModel):
     source_ids: list[str] = Field(default_factory=list, max_length=2)
 
 
+class ExtractionRequest(BaseModel):
+    request_id: str = Field(min_length=1, max_length=100)
+    confirm: Literal["AUTHORIZE"]
+
+
 def create_local_web(service: Application | None = None) -> FastAPI:
     injected = service is not None
     service = service or Application(Settings.from_env())
@@ -74,12 +83,25 @@ def create_local_web(service: Application | None = None) -> FastAPI:
     jobs = json.loads(journal_path.read_text(encoding="utf-8")) if journal_path.exists() else {}
     tasks: set[asyncio.Task] = set()
     admission = asyncio.Lock()
+    instance_id = str(uuid4())
+    # A request that entered admission but left no journal entry may have committed native work.
+    unacknowledged: set[tuple[str, str]] = set()
+
+    journal_lock = Lock()
 
     def persist():
         state_dir.mkdir(parents=True, exist_ok=True)
-        tmp = journal_path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(jobs, ensure_ascii=False, indent=2), encoding="utf-8")
-        tmp.replace(journal_path)
+        with journal_lock:
+            descriptor, name = tempfile.mkstemp(prefix=".web-jobs-", dir=state_dir)
+            tmp = Path(name)
+            try:
+                with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+                    handle.write(json.dumps(jobs, ensure_ascii=False))
+                    handle.flush()
+                    os.fsync(handle.fileno())
+                tmp.replace(journal_path)
+            finally:
+                tmp.unlink(missing_ok=True)
 
     def identity():
         config = json.loads((state_dir / "client.json").read_text(encoding="utf-8"))
@@ -109,7 +131,13 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         return response.json()
 
     async def execute(key):
-        job = jobs[key]
+        # The public journal keeps a coherent snapshot while the worker assembles its reply.
+        job = deepcopy(jobs[key])
+
+        def publish_progress():
+            jobs[key] = {**deepcopy(job), "status": "running"}
+            persist()
+
         try:
             # Run the existing worker on its own event loop/thread so its SQLite
             # operations cannot block browser polling or UI requests.
@@ -121,7 +149,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     lambda phase=phase: asyncio.run(execute_desk_job(service, phase))
                 )
                 job["run_refs"] = phase.get("run_refs", [])
-                await execute_intent(job, phase["status"])
+                await execute_intent(key, job, phase["status"], publish_progress)
                 if job["status"] == "running":
                     job["status"] = "completed"
             else:
@@ -136,10 +164,74 @@ def create_local_web(service: Application | None = None) -> FastAPI:
 
                 job["status"] = "running"
                 await asyncio.to_thread(
-                    lambda: asyncio.run(supplement_desk_question(service, job, persist))
+                    lambda: asyncio.run(supplement_desk_question(service, job, publish_progress))
                 )
                 if job["status"] == "running":
                     job["status"] = "completed"
+            if job.get("agent") == "workflow":
+                receipts = list(job.get("action_receipts", []))
+                for step in job.get("steps", []):
+                    receipts.extend(step.get("result", {}).get("action_receipts", []))
+                if job["status"] in {"failed", "interrupted"}:
+                    with service.db.read() as db:
+                        errors = db.execute(
+                            select(AgentRun.workflow, AgentRun.status).where(
+                                AgentRun.id.in_(job["run_refs"]),
+                                AgentRun.principal_id == job["actor"],
+                                AgentRun.status.in_(["failed", "budget_stopped"]),
+                            )
+                        ).all()
+                    if any(
+                        r["action_type"] == "accept_plan"
+                        and r["status"] in {"applied", "already_applied"}
+                        for r in receipts
+                    ):
+                        job["reply"] = (
+                            "计划版本已激活，本次讲解尚未完成。请点击「开始当前模块讲解」重试。"
+                        )
+                    elif job.get("gap_supplement") and job.get("reply"):
+                        # The supplement has already reconciled the question and its evidence.
+                        job["reply"] += "\n未完成的步骤："
+                    else:
+                        job["reply"] = "本轮执行未完成。请查看运行记录。"
+                        if receipts and receipts[-1].get("workflow_id"):
+                            from .desk_dialogue import workflow_result_reply
+
+                            flow = await asyncio.to_thread(
+                                flow_detail, {"id": job["actor"]}, job["conversation_id"]
+                            )
+                            if receipts[-1]["workflow_id"] == flow["status"].get("workflow_id"):
+                                summary = workflow_result_reply(
+                                    {r["action_type"] for r in receipts}, flow
+                                )
+                                if summary:
+                                    job["reply"] = summary + "\n另有步骤未完成："
+                    reason = "、".join(f"{name} ({state})" for name, state in errors)
+                    job["reply"] += reason or job.get("error", "")
+                elif (
+                    receipts
+                    and all(r["status"] in {"applied", "already_applied"} for r in receipts)
+                    and not job.get("gap_supplement")
+                    and all(step["status"] == "completed" for step in job.get("steps", []))
+                ):
+                    from .desk_dialogue import workflow_result_reply
+
+                    user = {"id": job["actor"]}
+                    flow = await asyncio.to_thread(flow_detail, user, job["conversation_id"])
+                    if receipts[-1].get("workflow_id") == flow["status"].get("workflow_id"):
+                        summary = workflow_result_reply({r["action_type"] for r in receipts}, flow)
+                        if summary:
+                            job["reply"] = summary
+            if (job.get("routing") or {}).get("application_guidance") and (
+                any(step["status"] == "completed" for step in job.get("steps", []))
+                or (job.get("project_question") or {}).get("answer_turn_id")
+            ):
+                from .desk_dialogue import application_advice
+
+                advice = await asyncio.to_thread(
+                    lambda: asyncio.run(application_advice(service, job))
+                )
+                job["reply"] += "\n" + advice
             if job.get("agent") == "dialogue" and job.get("run_id") and not job.get("routing"):
                 result = service.runtime.stage(job["run_id"], "result")
                 job["reply"] = (
@@ -150,11 +242,12 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         except Exception as exc:
             job["status"] = "interrupted"
             job["error"] = getattr(exc, "code", type(exc).__name__)
-            log.error("Desk run %s stopped: %s", job["run_id"], job["error"])
+            log.error("Desk job %s stopped: %s", key, job["error"])
         finally:
             if job.get("funding_id"):
                 service.runtime.revoke_funding(job["actor"], job["funding_id"])
                 job["funding_revoked"] = True
+            jobs[key] = job
             persist()
 
     def intent_context(user, cid, text):
@@ -183,7 +276,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             "snapshot_at": datetime.now(UTC).isoformat(),
         }
 
-    async def execute_intent(job, classification_status):
+    async def execute_intent(key, job, classification_status, publish_progress):
         from .contracts_conversation_actions_v1 import DialogueMessage
         from .desk_workflow import execute_desk_job
 
@@ -207,7 +300,18 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         )
 
         repository = repository_question(job["question"], context)
-        if repository and intents in (
+        view = context["status_snapshot"]
+        if (
+            repository
+            and repository in job["question"]
+            and intents in (["explain"], ["discover"], ["start"], ["plan"])
+            and view.get("goal_version_id")
+            and view["milestone"] in {"awaiting_language_choice", "awaiting_goal_confirmation"}
+            and view.get("target") in {None, repository}
+            and not view.get("source_ids")
+        ):
+            intents = ["set_repository"]
+        elif repository and intents in (
             ["explain"],
             ["reexplain"],
             ["unknown"],
@@ -217,18 +321,22 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             try:
                 async with admission:
                     if any(
-                        j is not job
+                        job_key != key
                         and j["actor"] == user["id"]
                         and j["status"] == "running"
                         and j.get("agent") not in {"dialogue", "intent"}
-                        for j in jobs.values()
+                        for job_key, j in jobs.items()
                     ):
                         job["reply"] = "项目学习任务仍在运行，未重复启动。你可以查询进度。"
                         return
                     prepared = prepare_project_question(service, job, context, repository)
+                    if prepared:
+                        publish_progress()
                 if prepared:
                     await asyncio.to_thread(
-                        lambda: asyncio.run(complete_project_question(service, job, persist))
+                        lambda: asyncio.run(
+                            complete_project_question(service, job, publish_progress)
+                        )
                     )
                     return
                 if intents in (["unknown"], ["start"], ["discover"]):
@@ -242,12 +350,23 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 job.update(status="completed", reply=exc.message, error=exc.code)
                 return
         if intents == ["progress"]:
-            from .desk_dialogue import progress_reply
-
-            view = dialogue_status(user, cid)
-            job["reply"] = progress_reply(view, bool(view["active_stages"]))
+            job["reply"] = learning_progress(user, cid, False)
             return
-        if intents == ["chat"]:
+        advisory = (
+            intents == ["change_goal"]
+            or intents == ["unknown"]
+            and not decision.get("error")
+            and re.search(r"[？?]|怎么|如何|能否|是否", job["question"])
+            or not view.get("workflow_id")
+            and intents in (["plan"], ["assessment"])
+            or intents in (["explain"], ["reexplain"])
+            and not repository
+            and not context["plan"].get("active_version_id")
+            and not view.get("publication_count")
+            and not context["teaching_history"]
+            and not view.get("target")
+        )
+        if intents == ["chat"] or advisory:
             job["status"] = "running"
             job["reply"] = "已识别为一般交流，交给对话协调 Agent。"
             manifest = {
@@ -267,6 +386,8 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 "intent-chat:" + job["run_id"],
             )
             job["dialogue_run_id"] = rid
+            job["run_refs"] = list(dict.fromkeys([*job["run_refs"], rid]))
+            publish_progress()
             phase = dict(job)
             await asyncio.to_thread(
                 lambda phase=phase: asyncio.run(execute_desk_job(service, phase))
@@ -301,11 +422,11 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     replies.append("识别期间会话焦点已改变，未继续操作；请重新提出请求。")
                     break
                 if any(
-                    j is not job
+                    job_key != key
                     and j["actor"] == user["id"]
                     and j["status"] == "running"
                     and j.get("agent") not in {"dialogue", "intent"}
-                    for j in jobs.values()
+                    for job_key, j in jobs.items()
                 ):
                     replies.append(
                         "教学任务仍在执行，未重复启动。你可以继续询问进度或与协调 Agent 交谈。"
@@ -327,10 +448,22 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     "plan": "propose_plan",
                 }
                 forced = [(actions[intent], {})] if intent in actions else None
-                if intent in {"explain", "reexplain"}:
+                if intent == "set_repository":
+                    forced = [("set_repository", {"target": repository})]
+                elif intent == "import_jd":
+                    quote = decision["sources"]["llm"].get("requirement_quote", "").strip()
+                    if view["milestone"] != "awaiting_jd" or not quote or quote not in text:
+                        replies.append("请用「JD：岗位原文」明确要导入的目标和具体职责。")
+                        break
+                    forced = [("import_jd", {"text": text})]
+                elif intent in {"explain", "reexplain"}:
                     if (flow.get("plan") or {}).get("active_version_id"):
-                        if intent == "reexplain":
-                            text = "请基于当前模块的已审核源码，重新解释该模块已选事实的具体行为、成立条件与边界，用更简单的步骤表达，不增加未经审核的事实。"
+                        if intents[index + 1 :] == ["practice"]:
+                            # The next action schedules practice. The tutor receives only the lesson.
+                            topic = re.split(
+                                r"[，,。；;]?\s*(?:然后|接着|随后|再给我|并给我)", text, maxsplit=1
+                            )[0]
+                            text = "请依据当前模块的已审核源码回答：" + topic
                         text = "开始讲解，" + text
                         forced = [("start_tutor", {})]
                     elif intent == "reexplain" and context.get("teaching_history"):
@@ -381,7 +514,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 job["agent"] = "workflow"
                 job["status"] = "running"
                 job["reply"] = "\n".join(replies)
-                persist()
+                publish_progress()
             phase = dict(job)
             await asyncio.to_thread(
                 lambda phase=phase: asyncio.run(execute_desk_job(service, phase))
@@ -419,9 +552,9 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                         if job.get("workflow_id")
                         else (run.status if run and run.status in TERMINAL else "interrupted")
                     )
-                if job.get("funding_id"):
-                    service.runtime.revoke_funding(job["actor"], job["funding_id"])
-                    job["funding_revoked"] = True
+            if job.get("funding_id") and not job.get("funding_revoked"):
+                service.runtime.revoke_funding(job["actor"], job["funding_id"])
+                job["funding_revoked"] = True
         if jobs:
             persist()
         yield
@@ -441,9 +574,8 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             expected = f"{request.url.scheme}://{request.headers.get('host')}"
             if (origin and origin != expected) or request.headers.get("x-careerforge-desk") != "1":
                 return JSONResponse({"detail": "仅接受本机工作台请求。"}, status_code=403)
-            if request.method not in {"GET", "HEAD"} and not request.headers.get(
-                "content-type", ""
-            ).startswith("application/json"):
+            media_type = request.headers.get("content-type", "").partition(";")[0].strip().lower()
+            if request.method not in {"GET", "HEAD"} and media_type != "application/json":
                 return JSONResponse({"detail": "需要 JSON 请求。"}, status_code=415)
         response = await call_next(request)
         response.headers["Cache-Control"] = "no-store"
@@ -460,11 +592,33 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             {"detail": {"code": exc.code, "message": exc.message}}, status_code=exc.status
         )
 
-    def public_job(job):
+    def public_job(job, compact=False):
+        if compact:
+            # Browser cards and receipt polling do not need historical evidence bundles.
+            fields = {
+                "conversation_id",
+                "request_id",
+                "status",
+                "agent",
+                "question",
+                "reply",
+                "created_at",
+                "turn_id",
+                "run_id",
+                "renewal_notice",
+            }
+            view = {k: v for k, v in job.items() if k in fields}
+            if job.get("routing"):
+                view["routing"] = {"intents": job["routing"].get("intents", [])}
+            view["action_receipts"] = [
+                {"status": r["status"], "failure_code": r.get("failure_code")}
+                for r in job.get("action_receipts", [])
+            ]
+            return view
         return {k: v for k, v in job.items() if k not in {"actor", "funding_id"}}
 
     @app.get("/desk/overview")
-    def overview(user=Depends(identity)):
+    def overview(user=Depends(identity), compact: bool = False):
         with service.db.read() as db:
             namespaces = [n.id for n in accessible_namespaces(db, user["id"])]
             ids = list(
@@ -529,6 +683,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             except DomainError:
                 unavailable += 1
         return {
+            "instance_id": instance_id,
             "name": user["name"],
             "model": service.settings.model_name,
             "model_configured": bool(
@@ -549,7 +704,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 }
                 for o in observations
             ],
-            "jobs": [public_job(j) for j in jobs.values() if j["actor"] == user["id"]],
+            "jobs": [public_job(j, compact) for j in jobs.values() if j["actor"] == user["id"]],
         }
 
     def dialogue_status(user, cid):
@@ -590,6 +745,29 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                         linked.add(rid)
         return {**view, "active_stages": stages}
 
+    def learning_progress(user, cid, running):
+        from .desk_dialogue import progress_reply
+
+        flow = flow_detail(user, cid)
+        view = flow["status"]
+
+        reply = progress_reply(view, running or bool(view["active_stages"]))
+        result = (flow.get("assessment") or {}).get("result")
+        if result:
+            count = len(result["rubric_item_decisions"])
+            reply += f"\n已完成练习评估，共 {count} 项反馈，可在评估区逐项查看。"
+        if (
+            (flow.get("plan") or {}).get("active_version_id")
+            and not (flow.get("teaching") or {}).get("delivery")
+            and view["milestone"] != "learning_completed"
+            and not view["active_stages"]
+            and not running
+        ):
+            reply += (
+                "\n当前模块尚无可确认的教学交付。请点击「开始当前模块讲解」，完成后再确认阅读。"
+            )
+        return reply
+
     def flow_detail(user, cid):
         from .models_dialogue import WorkflowRunLink, WorkflowSession
 
@@ -607,6 +785,21 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 from .services.research_coverage import read_goal_version
 
                 data["goal"] = read_goal_version(db, user["id"], view["goal_version_id"])
+                if w and target.get("user_topics") and target.get("goal_addendum_id"):
+                    from .models_dialogue import GoalAddendum
+
+                    amendment = db.get(GoalAddendum, target["goal_addendum_id"])
+                    if (
+                        amendment
+                        and amendment.workflow_id == w.id
+                        and amendment.author_id == user["id"]
+                        and amendment.source_goal_version_id == view["goal_version_id"]
+                    ):
+                        data["goal_addendum"] = {
+                            "topics": target["user_topics"],
+                            "latest_topic": amendment.manifest["topic"],
+                            "depth": amendment.manifest.get("required_depth"),
+                        }
         if view.get("goal_version_id"):
             from .services.project_pool import ProjectPoolService
 
@@ -672,7 +865,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         return target
 
     @app.get("/desk/conversations/{identifier}")
-    def conversation(identifier: str, user=Depends(identity)):
+    def conversation(identifier: str, user=Depends(identity), compact: bool = False):
         detail = service.conversations.detail(user["id"], identifier)
         with service.db.read() as db:
             turns = list(
@@ -684,6 +877,11 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         for turn in turns:
             try:
                 events = service.answers.events(user["id"], turn.id)
+                if compact:
+                    events = {
+                        **events,
+                        "events": [e for e in events["events"] if e["type"] != "answer.delta"],
+                    }
                 rows.append(
                     {
                         "id": turn.id,
@@ -705,7 +903,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     }
                 )
         actions = [
-            public_job(j)
+            public_job(j, compact)
             for j in jobs.values()
             if j["actor"] == user["id"]
             and j.get("conversation_id") == identifier
@@ -773,37 +971,80 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             funding_id = funding["funding_id"]
         try:
             result = await operation(funding_id)
-        except Exception:
+            if result.get("conversation_id"):
+                detail = service.conversations.detail(user["id"], result["conversation_id"])
+                if detail["preferences"].get("renewal_notice"):
+                    result["renewal_notice"] = detail["preferences"]["renewal_notice"]
+                    result["predecessor_conversation_id"] = detail["preferences"][
+                        "predecessor_conversation_id"
+                    ]
+            job = {
+                **result,
+                "actor": user["id"],
+                "funding_id": funding_id,
+                "request_hash": request_hash,
+                **(
+                    {"request_id": key.removeprefix("message:")}
+                    if key.startswith("message:")
+                    else {}
+                ),
+                "status": "running"
+                if result.get("run_id") or result.get("run_refs")
+                else "completed",
+                "created_at": datetime.now(UTC).isoformat(),
+            }
+            jobs[key] = job
+            persist()
+            unacknowledged.discard((user["id"], key))
+        except (Exception, asyncio.CancelledError):
+            jobs.pop(key, None)
             if funding_id:
                 service.runtime.revoke_funding(user["id"], funding_id)
             raise
-        if result.get("conversation_id"):
-            detail = service.conversations.detail(user["id"], result["conversation_id"])
-            if detail["preferences"].get("renewal_notice"):
-                result["renewal_notice"] = detail["preferences"]["renewal_notice"]
-                result["predecessor_conversation_id"] = detail["preferences"][
-                    "predecessor_conversation_id"
-                ]
-        job = {
-            **result,
-            "actor": user["id"],
-            "funding_id": funding_id,
-            "request_hash": request_hash,
-            "status": "running" if result.get("run_id") or result.get("run_refs") else "completed",
-            "created_at": datetime.now(UTC).isoformat(),
-        }
-        jobs[key] = job
-        persist()
         if job.get("run_id") or job.get("run_refs"):
             task = asyncio.create_task(execute(key))
             tasks.add(task)
             task.add_done_callback(tasks.discard)
         elif funding_id:
             service.runtime.revoke_funding(user["id"], funding_id)
+            job["funding_revoked"] = True
+            persist()
         return public_job(job)
 
+    async def with_terminal_flow(user, job, include_flow):
+        if include_flow and job and job.get("conversation_id") and job["status"] != "running":
+            try:
+                flow = await asyncio.to_thread(flow_detail, user, job["conversation_id"])
+            except DomainError as exc:
+                flow = {"error": {"code": exc.code, "message": exc.message}}
+            return {**job, "flow": flow}
+        return job
+
+    @app.get("/desk/messages/{request_id}")
+    async def message_receipt(
+        request_id: str, user=Depends(identity), compact: bool = False, include_flow: bool = False
+    ):
+        async with admission:
+            job = jobs.get("message:" + request_id)
+            visible = job and job["actor"] == user["id"]
+            receipt = {
+                "instance_id": instance_id,
+                "job": public_job(job, compact) if visible else None,
+                "can_retry": not visible
+                and (user["id"], "message:" + request_id) not in unacknowledged,
+            }
+
+        receipt["job"] = await with_terminal_flow(user, receipt["job"], include_flow)
+        return receipt
+
     @app.post("/desk/messages", status_code=202)
-    async def message(body: Message, user=Depends(identity)):
+    async def message(
+        body: Message, request: Request, user=Depends(identity), include_flow: bool = False
+    ):
+        job = await admit_message(body, request, user)
+        return await with_terminal_flow(user, job, include_flow)
+
+    async def admit_message(body, request, user):
         if not body.question.strip():
             raise HTTPException(422, "请输入学习问题。")
         async with admission:
@@ -820,6 +1061,12 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 ):
                     raise HTTPException(409, "相同请求编号不能用于不同内容。")
                 return public_job(jobs[key])
+            expected_instance = request.headers.get("X-Desk-Retry-Instance")
+            if expected_instance and expected_instance != instance_id:
+                raise HTTPException(409, "服务已重新启动，请核对会话历史后再提交。")
+            if expected_instance and (user["id"], key) in unacknowledged:
+                raise HTTPException(409, "此前请求已进入处理，请先核对会话记录。")
+            unacknowledged.add((user["id"], key))
             cid = body.conversation_id
             if cid is None:
                 cid = (await call(user, "POST", "/api/v1/conversations", {"auto_build": False}))[
@@ -854,6 +1101,15 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     text=text, expected_focus_revision=conv["revision"], idempotency_key="route"
                 )
             )
+            if not known and not typed:
+                from .services.learning_language import bare_language_choice
+
+                if (
+                    bare_language_choice(text)
+                    and service.workflows.status(user["id"], cid).get("milestone")
+                    == "awaiting_language_choice"
+                ):
+                    known = [("select_implementation_language", {})]
             if (
                 not typed
                 and not (known and known[0][0] == "import_jd")
@@ -884,7 +1140,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 elif (known == [("query_progress", {})]) or re.fullmatch(
                     r"(?:现在|当前)?(?:在做什么|还在运行吗|还需要多久)[？?]?", text
                 ):
-                    reply = desk_dialogue.progress_reply(dialogue_status(user, cid), running)
+                    reply = learning_progress(user, cid, running)
                 elif desk_dialogue.HELP.fullmatch(text):
                     reply = HELP_REPLY
                 elif not known and body.agent == "dialogue":
@@ -896,7 +1152,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
 
                         with service.db.read() as db:
                             _no_independent_assistance(db, user["id"])
-                        context = intent_context(user, cid, text)
+                        context = await asyncio.to_thread(intent_context, user, cid, text)
                         rid = service.runtime.create(
                             user["id"],
                             user["namespace_id"],
@@ -994,6 +1250,21 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 }
                 from .services.dialogue_routing import _ASSESS_SUFFIX, _MATERIAL_PLAN
 
+                # Reserve one directed evidence retry inside the same fixed source and grant.
+                if funding_id and known == [("start_build", {})]:
+                    scope = service.workflows.status(user["id"], cid)
+                    if (
+                        scope.get("goal_version_id")
+                        and (
+                            len(body.source_ids) == 1
+                            or (
+                                not body.source_ids
+                                and (scope.get("target") or "").startswith("https://github.com/")
+                            )
+                        )
+                        and scope["milestone"] == "awaiting_goal_confirmation"
+                    ):
+                        payload["auto_evidence_retry"] = True
                 selection = _MATERIAL_PLAN.fullmatch(text)
                 if selection and not body.publication_ids:
                     repository = selection.group("repo").casefold()
@@ -1039,7 +1310,10 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     flow = flow_detail(user, cid)
                     teaching = flow.get("teaching")
                     if not teaching or not teaching.get("delivery"):
-                        raise HTTPException(409, "请先完成当前模块的源码讲解。")
+                        raise HTTPException(
+                            409,
+                            "当前模块尚无可确认的教学交付。请点击「开始当前模块讲解」，完成后再确认阅读。",
+                        )
                     m, d = teaching["module"], teaching["delivery"]
                     payload["module_ack"] = {
                         "learning_session_id": teaching["learning_session_id"],
@@ -1169,9 +1443,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         )
 
     @app.post("/desk/goals/{identifier}/extract", status_code=202)
-    async def extract(identifier: str, body: dict, user=Depends(identity)):
-        if body.get("confirm") != "AUTHORIZE":
-            raise HTTPException(422, "请确认使用模型提取岗位要求。")
+    async def extract(identifier: str, body: ExtractionRequest, user=Depends(identity)):
         async with admission:
 
             async def operation(funding_id):
@@ -1183,18 +1455,22 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                         "namespace_id": user["namespace_id"],
                         "funding_id": funding_id,
                         "jd_revision_id": identifier,
-                        "idempotency_key": "web-extract:" + body["request_id"],
+                        "idempotency_key": "web-extract:" + body.request_id,
                         "max_attempts": 3,
                     },
                 )
 
             return await start_job(
                 user,
-                "extract:" + body["request_id"],
+                "extract:" + body.request_id,
                 operation,
                 True,
-                fingerprint({"jd": identifier, **body}),
+                fingerprint({"jd": identifier, **body.model_dump()}),
             )
+
+    @app.get("/desk-worker.js")
+    def desk_worker():
+        return FileResponse(STATIC / "desk-worker.js", media_type="text/javascript")
 
     @app.get("/")
     def index():

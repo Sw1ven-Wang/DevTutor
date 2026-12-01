@@ -1,5 +1,7 @@
 """A provider response is one complete atomic block, never unvalidated token text."""
 
+from typing import Literal
+
 from pydantic import Field, model_validator
 
 from .contracts import AnswerPart, Contract, SemanticCheck
@@ -29,6 +31,34 @@ class RelevantAnswerOutput(Contract):
             "evidence_gap",
         }:
             raise ValueError("Only reviewed facts or an evidence gap may be selected")
+        return self
+
+
+class ReviewedAnswerPart(AnswerPart):
+    kind: Literal["repository_fact", "concept_fact", "evidence_gap"]
+
+
+class ReviewedStepOutput(RelevantAnswerOutput):
+    blocks: list[ReviewedAnswerPart] = Field(max_length=1)
+
+
+class WorkedExampleOutput(RelevantAnswerOutput):
+    next_step_quote: str | None = Field(
+        max_length=1000,
+        description="逐字引用正文中一个可行的具体操作或输入，以及如何处理剩余选项。空块或证据缺口填 null。",
+    )
+
+    @model_validator(mode="after")
+    def quote_delivered_step(self):
+        if self.blocks and self.blocks[0].kind != "evidence_gap":
+            if (
+                not self.next_step_quote
+                or not self.next_step_quote.strip()
+                or self.next_step_quote not in self.blocks[0].text
+            ):
+                raise ValueError("Quote the concrete worked step verbatim from the proposed block")
+        elif self.next_step_quote is not None:
+            raise ValueError("An empty or gap block cannot claim an illustrated next step")
         return self
 
 

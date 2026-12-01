@@ -672,3 +672,96 @@ async def test_existing_reconciliation_gate_rejects_new_partial_and_operational_
         True if outcome == "complete" else False if outcome == "partial" else None
     )
     assert bool(observed) is (outcome != "unverified")
+
+
+@pytest.mark.parametrize(
+    "status,quote,missing,satisfied",
+    [
+        ("supported", "packets pass into storage", [], True),
+        ("supported", "a particular packet survived filtering", [], False),
+        ("incomplete", "packets pass into storage", ["identity after compaction"], False),
+        ("supported", None, [], False),
+    ],
+)
+def test_requested_connection_needs_delivered_evidence(status, quote, missing, satisfied):
+    from careerforge.contracts_answer_completion_v166 import ConnectionAspectCheck
+
+    fact = {"fact_atom_id": "f", "text": "packets pass into storage"}
+    aspect = {"requirement": "dispatch", "answer_quote": fact["text"], "fact_atom_id": "f"}
+    verdict = ConnectionAspectCheck(
+        status="complete",
+        covered_fact_ids=["f"],
+        reasons=["fixture"],
+        answered_aspects=[aspect],
+        unsupported_aspects=[],
+        conclusion_status="resolved",
+        connection_status=status,
+        connection_evidence=[{**aspect, "answer_quote": quote}] if quote else [],
+        missing_connections=missing,
+    )
+    result = classify_answer_aspects("How are packets delivered?", [fact], verdict)
+    assert result["task_satisfied"] is satisfied
+
+
+def test_supplement_shows_missing_connection_alongside_review_followup():
+    from types import SimpleNamespace
+
+    from careerforge.services.answer_completion import AnswerCompletionMixin
+    from careerforge.services.question_coverage import QUESTION_COVERAGE_CONTRACT
+
+    assessment = {
+        "status": "partial",
+        "append_gap": True,
+        "reason_codes": ["accepted_answer_incomplete"],
+        "gap_category": "evidence",
+        "review_followup": {"reason": "review_partially_supported"},
+        "binding_hash": "test",
+        "binding": {
+            "question_coverage_contract": QUESTION_COVERAGE_CONTRACT,
+            "ranked_gap_answer": "checked-extract-v1",
+        },
+        "unsupported_aspects": ["how the filtered packet reaches storage"],
+    }
+    service = SimpleNamespace(action=lambda *args: {})
+    assert (
+        "how the filtered packet reaches storage"
+        in AnswerCompletionMixin._completion_gap(service, assessment)["text"]
+    )
+
+
+def test_missing_transfer_survives_bounded_followup_list():
+    from types import SimpleNamespace
+
+    from careerforge.contracts_answer_completion_v166 import ConnectionAspectCheck
+    from careerforge.services.answer_completion import AnswerCompletionMixin
+    from careerforge.services.question_coverage import QUESTION_COVERAGE_CONTRACT
+
+    transfer = "Trace the selected packet from the compactor to the storage writer."
+    fact = {"fact_atom_id": "packet", "text": "The writer accepts a batch."}
+    verdict = ConnectionAspectCheck(
+        status="partial",
+        covered_fact_ids=["packet"],
+        missing_aspects=["Which items arrive?"],
+        reasons=["Only the destination is verified."],
+        answered_aspects=[],
+        unsupported_aspects=[f"unresolved condition {i}" for i in range(6)],
+        conclusion_status="partial",
+        connection_status="incomplete",
+        connection_evidence=[],
+        missing_connections=[transfer],
+    )
+    result = classify_answer_aspects("How is a packet written?", [fact], verdict)
+    gap = AnswerCompletionMixin._completion_gap(
+        SimpleNamespace(action=lambda *args: {}),
+        {
+            **result,
+            "status": "partial",
+            "append_gap": True,
+            "reason_codes": ["accepted_answer_incomplete"],
+            "gap_category": "evidence",
+            "binding_hash": "fixture",
+            "binding": {"question_coverage_contract": QUESTION_COVERAGE_CONTRACT},
+        },
+    )
+    assert transfer in gap["text"]
+    assert result["task_satisfied"] is False

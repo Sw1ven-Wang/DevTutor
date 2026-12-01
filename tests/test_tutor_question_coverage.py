@@ -175,3 +175,99 @@ async def test_partial_fact_requires_independent_relevance_and_preserves_legacy_
         assert result["text"] == value["facts"][0]["text"]
         assert result["conditions"] == value["facts"][0]["conditions"]
         assert result["citations"] == value["citations"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "fault", ["optional_timeout", "invalid_fact_id", "complementary", "invalid_kind"]
+)
+async def test_funded_answer_survives_optional_failures_without_trusting_invalid_text(env, fault):
+    from conftest import publish_fixture
+    from sqlalchemy import select
+
+    from careerforge.contracts import ModelOutput, TurnInput
+    from careerforge.models import AgentRun, ModelReceipt
+
+    app, actor = env["app"], env["actor"]
+    for key in ("grain", "warehouse"):
+        await publish_fixture(env, key=key, repository="fixtures/" + key)
+    model = env["model"]
+    native = model.complete
+    proposals = []
+    guarded = []
+
+    async def complete(request):
+        context = request["context"]
+        if "facts_approved_by_this_proposal" in context:
+            proposals.append(request)
+            if fault == "optional_timeout":
+                raise DomainError("MODEL_RESULT_UNCERTAIN", "unconfirmed ranking")
+            return ModelOutput(
+                synthetic=True,
+                structured={
+                    "groups": [
+                        {
+                            "question_part": "跨步骤",
+                            "fact_ids": [c["fact_atom_id"] for c in context["candidates"][:2]],
+                        }
+                    ]
+                    if fault == "complementary"
+                    else [
+                        {"question_part": "返回值", "fact_ids": [c["fact_atom_id"]]}
+                        for c in context["candidates"][:2]
+                    ],
+                    "reason": "fixture",
+                },
+            )
+        result = await native(request)
+        if request["role"] == "tutor" and fault == "invalid_kind":
+            result.structured["blocks"][0].update(kind="comparison", text="unverified draft")
+        if request["role"] == "tutor" and fault == "invalid_fact_id":
+            block = result.structured["blocks"][0]
+            block.update(text="unverified draft", fact_atom_ids=["unrelated-id"])
+        if request["role"] == "tutor" and fault == "complementary":
+            result.structured["complete"] = True
+        if request["role"] == "answer_checker" and "proposed_block" in context:
+            guarded.append(context["proposed_block"])
+        return result
+
+    model.complete = complete
+    cid = app.conversations.create(actor)
+    turn = app.conversations.submit(
+        actor,
+        cid,
+        TurnInput(
+            question="Tool Calling 如何返回 value？调用后还能确认什么？",
+            expected_revision=1,
+            funding_id=env["funding"],
+            idempotency_key="funded-fallback",
+        ),
+    )
+    await app.execute(turn["run_id"])
+    with app.db.read() as db:
+        assert db.get(AgentRun, turn["run_id"]).status == "succeeded"
+        receipts = db.scalars(
+            select(ModelReceipt).where(
+                ModelReceipt.run_id == turn["run_id"],
+                ModelReceipt.stage_key.like("question.coverage:%"),
+            )
+        ).all()
+        assert len(proposals) == len(receipts) == 1
+        assert receipts[0].status == ("unknown" if fault == "optional_timeout" else "completed")
+    assert guarded
+    assert all(
+        b["text"] != "unverified draft" and "unrelated-id" not in b["fact_atom_ids"]
+        for b in guarded
+    )
+    if fault in {"complementary", "invalid_fact_id"}:
+        assert len({b["fact_atom_ids"][0] for b in guarded}) >= 2
+
+
+def test_secondary_facts_after_six_representatives_still_reach_bounded_allocator():
+    groups = [
+        FactCoverageGroup(question_part=str(i), fact_ids=[f"source{i}", f"sink{i}"])
+        for i in range(6)
+    ]
+    preferred, required = interleave_groups(groups, include_all=True)
+    assert preferred == required + [f"sink{i}" for i in range(6)]
+    assert interleave_groups(groups)[0] == required

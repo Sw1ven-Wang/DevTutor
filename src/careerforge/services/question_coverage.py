@@ -31,14 +31,14 @@ class FactCoverageProposal(Contract):
     reason: str = Field(max_length=800)
 
 
-def interleave_groups(groups):
+def interleave_groups(groups, *, include_all=False):
     ordered = []
     for index in range(2):
         for group in groups:
             if len(group.fact_ids) > index and group.fact_ids[index] not in ordered:
                 ordered.append(group.fact_ids[index])
     required = list(dict.fromkeys(g.fact_ids[0] for g in groups if g.fact_ids))
-    return ordered[:6], required
+    return (ordered if include_all else ordered[:6]), required
 
 
 def validate_preferred_facts(identifiers, allowed):

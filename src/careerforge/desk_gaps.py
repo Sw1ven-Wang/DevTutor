@@ -32,6 +32,9 @@ async def supplement_desk_question(service, job, persist=lambda: None):
         conv = db.get(Conversation, turn.conversation_id)
         if conv.revision != turn.focus_revision + 1:
             job["gap_supplement"] = {"status": "blocked", "reason": "focus_changed"}
+            job["reply"] = (
+                "本轮回答已结束，仍有证据缺口。会话焦点随后已变化，请查看原轮次正文及引用，再确认要补充的范围。"
+            )
             return
         if len(gap.source_ids) != 1:
             job["gap_supplement"] = {"status": "needs_source", "gap_id": gap.id}
@@ -129,7 +132,12 @@ async def supplement_desk_question(service, job, persist=lambda: None):
                 "本次实际读取："
                 + ("、".join(sorted({r.path for r in reads})) or "尚未成功读取源码")
                 + "。"
-                "原因："
+                + (
+                    "本次模型调用未取得可核验的完成收据。请核对运行记录及可用额度，再决定是否重新授权。"
+                    if "model_receipt_state_uncertain" in reconciled.get("reason_codes", [])
+                    else ""
+                )
+                + "原因："
                 + ", ".join(reconciled.get("reason_codes", []))
                 + "。已保留已审核内容和未覆盖范围；本轮受限补证已结束，无需重复提供同一仓库。后续应依据具体审核缺口继续调查，只有需要其他版本或当前快照之外的来源时才需要补充来源。"
             )

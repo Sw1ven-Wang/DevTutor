@@ -18,7 +18,7 @@ from ..errors import DomainError
 from ..util import canonical
 
 MAX_FRAME_BYTES = 1_000_000
-SDK_VERSION = "1.3.0"
+SDK_VERSION = "1.7.0"
 PROTOCOL_VERSION = 1
 
 

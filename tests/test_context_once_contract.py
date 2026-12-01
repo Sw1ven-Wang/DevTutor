@@ -25,7 +25,7 @@ from careerforge.adapters.request_contract import (
 from careerforge.config import Settings
 from careerforge.contracts import ModelOutput
 from careerforge.errors import DomainError
-from careerforge.models import AgentRun, FundingAgreement, ModelReceipt
+from careerforge.models import AgentRun, FundingAgreement, ModelReceipt, RunEvent
 from careerforge.util import canonical, fingerprint
 
 
@@ -483,13 +483,20 @@ def test_provider_settings_replacement_rejected(field, value):
     assert exc.value.code == "MODEL_REQUEST_CONTRACT"
 
 
-async def test_new_unknown_receipt_is_never_redispatched_or_recharged(env):
+@pytest.mark.parametrize(
+    "cause,reason",
+    [
+        (httpx.ReadTimeout("private detail"), "timeout"),
+        (KeyError("private detail"), "invalid_response"),
+    ],
+)
+async def test_new_unknown_receipt_is_never_redispatched_or_recharged(env, cause, reason):
     g, provider = attach(env)
     identifier, epoch = start(env, provider)
 
     async def uncertain(request):
         provider.calls.append(deepcopy(request))
-        raise DomainError("MODEL_RESULT_UNCERTAIN", "offline uncertain fixture")
+        raise DomainError("MODEL_RESULT_UNCERTAIN", "offline uncertain fixture") from cause
 
     provider.complete = uncertain
     args = (identifier, epoch, "worker", "request", "reviewer", "s", {})
@@ -497,6 +504,13 @@ async def test_new_unknown_receipt_is_never_redispatched_or_recharged(env):
         await g.call(*args)
     before = usage(env, identifier)
     with env["app"].db.read() as db:
+        diagnostic = db.scalar(
+            select(RunEvent).where(
+                RunEvent.run_id == identifier, RunEvent.event_type == "model.result_uncertain"
+            )
+        )
+        assert diagnostic.payload["reason"] == reason
+        assert "private detail" not in str(diagnostic.payload)
         assert (
             db.scalar(select(ModelReceipt).where(ModelReceipt.run_id == identifier)).status
             == "unknown"

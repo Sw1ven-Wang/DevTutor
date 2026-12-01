@@ -7,6 +7,7 @@ rewrite historical receipts, choose an occurrence, or authorize another read.
 
 from __future__ import annotations
 
+import re
 from copy import deepcopy
 from typing import Any
 
@@ -281,6 +282,43 @@ def apply_quote_patches(original, patches, pointers):
     return merged
 
 
+def analysis_after_abstention(original, pointers):
+    """Derive a smaller candidate only from an explicit, empty analysis correction."""
+    removed = set()
+    _without_ambiguous_references(original, pointers)
+    for pointer in pointers:
+        match = re.fullmatch(
+            r"/units/(0|[1-9][0-9]*)/claims/(0|[1-9][0-9]*)/(?:support|counterevidence)/(0|[1-9][0-9]*)",
+            pointer,
+        )
+        if match is None:
+            raise DomainError("QUOTE_CORRECTION_SCOPE", "无法将弃答局限到单个候选命题。", 422)
+        removed.add((int(match[1]), int(match[2])))
+    if not removed:
+        raise DomainError("QUOTE_CORRECTION_SCOPE", "缺少待核验引用。", 422)
+    candidate = deepcopy(original)
+    units = []
+    for i, unit in enumerate(candidate["units"]):
+        kept = [claim for j, claim in enumerate(unit["claims"]) if (i, j) not in removed]
+        if kept:
+            if len(kept) != len(unit["claims"]):
+                unit["claims"] = kept
+                # An assessment or relation may depend on an omitted qualifier.
+                # Have the reviewer evaluate the remaining standalone statements.
+                unit["facets"] = []
+            units.append(unit)
+    candidate["units"] = units
+    note = "部分候选引用无法在固定读取中核验，相关命题及覆盖判断已撤回。"
+    questions = candidate.setdefault("unanswered_questions", [])
+    if len(questions) < 10 and note not in questions:
+        questions.append(note)
+    if "task_coverage" in candidate:
+        candidate["task_coverage"] = {"question": {"status": "unknown", "explanation": note}}
+    if "mechanism_edges" in candidate:
+        candidate["mechanism_edges"] = []
+    return candidate
+
+
 def replay_review_quote_patches(db, run, key, response):
     original = db.scalar(
         select(ModelReceipt).where(ModelReceipt.run_id == run.id, ModelReceipt.stage_key == key)
@@ -314,6 +352,14 @@ def replay_review_quote_patches(db, run, key, response):
             or fingerprint(independent.payload) != scope.payload.get("bundle_hash")
         ):
             raise DomainError("QUOTE_SPAN_SCOPE", "行段选择与冻结独立读取不一致。", 422)
+        if (
+            key.startswith("analysis.final:")
+            and run.input_manifest.get("analysis_quote_abstention") == "omit-unverified-claims-v1"
+            and not QuoteSpans.model_validate(response).patches
+        ):
+            return analysis_after_abstention(
+                original.response["structured"], scope.payload["pointers"]
+            )
         return extract_quote_spans(
             original.response["structured"],
             QuoteSpans.model_validate(response),
@@ -476,7 +522,9 @@ async def final_with_quote_correction(
             db.scalar(
                 select(ModelReceipt).where(
                     ModelReceipt.run_id == run.id,
-                    ModelReceipt.stage_key == key + ":anchor-correction:1",
+                    ModelReceipt.stage_key.in_(
+                        [key + ":anchor-correction:1", key + ":schema-correction:1"]
+                    ),
                 )
             )
             if role == "analysis"
@@ -585,8 +633,15 @@ async def final_with_quote_correction(
         ]
         schema["properties"]["patches"].update(minItems=len(pointers), maxItems=len(pointers))
         correction_kwargs["output_schema"] = schema
+    allow_abstention = (
+        span_mode
+        and role == "analysis"
+        and run.input_manifest.get("analysis_quote_abstention") == "omit-unverified-claims-v1"
+    )
     if span_mode:
         correction_kwargs["output_schema"] = span_schema(pointers, bundle)
+        if allow_abstention:
+            correction_kwargs["output_schema"]["properties"]["patches"]["minItems"] = 0
         correction_context["numbered_reads"] = numbered_reads(bundle)
     corrected = await build.gateway.call(
         run.id,
@@ -618,6 +673,14 @@ async def final_with_quote_correction(
         QuoteSpans if span_mode else QuotePatches if patch_mode else output_type,
         **correction_kwargs,
     )
+    if allow_abstention and not QuoteSpans.model_validate(corrected.structured).patches:
+        subset = analysis_after_abstention(result.structured, pointers)
+        validated = output_type.model_validate(subset)
+        checked = inspect(validated)
+        record(1, checked, validated)
+        if checked["issues"]:
+            raise DomainError("AMBIGUOUS_QUOTE", "剩余候选仍有未经核验的引用。", 422)
+        return corrected.model_copy(update={"structured": subset})
     if span_mode:
         corrected = corrected.model_copy(
             update={

@@ -36,7 +36,7 @@ from .learning_ext import _profile
 from .research_coverage import read_goal_version
 from .runtime import TERMINAL
 from .taxonomy import visible_topics
-from .workflow_status import workflow_runs
+from .workflow_status import retry_repository, workflow_runs
 
 _SUCCESS = {"succeeded", "partially_succeeded"}
 
@@ -335,6 +335,31 @@ class WorkflowContinuation:
         ):
             return False
         results = [_result(db, item) for item in builds if item.status in _SUCCESS]
+        if (
+            workflow.goal_version_id
+            and workflow.target.get("entry") == "set_repository"
+            and len(builds) == 1
+            and not workflow.target.get("source_ids")
+        ):
+            root = builds[0]
+            if root.input_manifest.get("repository_url") == workflow.target.get("target"):
+                pinned = db.scalar(
+                    select(StageArtifact).where(
+                        StageArtifact.run_id == root.id,
+                        StageArtifact.input_hash == root.input_hash,
+                        StageArtifact.stage_key == "sources",
+                    )
+                )
+                source_ids = pinned.payload.get("source_ids", []) if pinned else []
+                if len(source_ids) == 1:
+                    source = self.app.sources.get(db, actor, source_ids[0])
+                    workflow.target = {
+                        **workflow.target,
+                        "source_ids": [source.id],
+                        "source_id": source.id,
+                    }
+                    if conv.focus.get("active_workflow_id") == workflow.id:
+                        self.workflows.focus_in(db, conv, workflow)
         ids = list(workflow.target.get("publication_ids", []))
         for saved in results:
             ids.extend(saved.get("publication_ids", []))
@@ -477,15 +502,20 @@ class WorkflowContinuation:
                 "status": "waiting_confirmation",
                 "reply": "请明确确认本次补证的来源、授权与额度。",
             }
-        if not (message.source_id or message.source_ids):
-            raise DomainError("RESEARCH_RETRY_SOURCE", "补证需明确指定本次已固定的源码。", 422)
         old_sources = set()
         for run in previous:
             saved = self.app.runtime.stage(run.id, "sources") or {}
             old_sources.update(saved.get("source_ids", []))
             if run.input_manifest.get("source_id"):
                 old_sources.add(run.input_manifest["source_id"])
-        selected = message.source_ids or [message.source_id]
+        repository = retry_repository(db, parent, previous) if not old_sources else None
+        if not (message.source_id or message.source_ids or repository):
+            if len(old_sources) != 1:
+                raise DomainError(
+                    "RESEARCH_RETRY_SOURCE", "请指定原构建已固定的一个源码快照。", 422
+                )
+            message = message.model_copy(update={"source_id": next(iter(old_sources))})
+        selected = message.source_ids or ([message.source_id] if message.source_id else [])
         if not set(selected) <= old_sources:
             raise DomainError(
                 "RESEARCH_RETRY_SOURCE", "来源不属于原构建的固定快照，请另建研究目标。", 409
@@ -503,7 +533,8 @@ class WorkflowContinuation:
         child.goal_version_id = parent.goal_version_id
         child.source_jd_revision_id = parent.source_jd_revision_id
         child.target = {
-            "target": previous[-1].input_manifest["question"],
+            "target": repository or previous[-1].input_manifest["question"],
+            **({"entry": "set_repository"} if repository else {}),
             "research_retry_of": parent.id,
             **{
                 key: parent.target[key]
@@ -511,6 +542,9 @@ class WorkflowContinuation:
                 if key in parent.target
             },
         }
+        from .learning_language import inherit_language_in
+
+        inherit_language_in(db, actor, child)
         result = self.start_build(db, actor, conv, child, message)
         return child, result
 
@@ -638,7 +672,7 @@ class WorkflowContinuation:
         )
         if message.research_question is not None and (sources or repository):
             raise DomainError("RESEARCH_SCOPE", "研究问题不能与固定来源或直接仓库快照混用。", 422)
-        if message.auto_evidence_retry and (len(sources) != 1 or repository):
+        if message.auto_evidence_retry and len(sources) + int(bool(repository)) != 1:
             raise DomainError("EVIDENCE_RETRY_SCOPE", "自动补证需要一个已授权固定来源。", 422)
         goal_scope = None
         if amended:
@@ -672,7 +706,7 @@ class WorkflowContinuation:
             from .jd_topics import requires_rank_fusion
 
             rank_fusion = requires_rank_fusion(snapshot)
-            if rank_fusion or workflow.target.get("build_after_discovery"):
+            if sources or repository or rank_fusion or workflow.target.get("build_after_discovery"):
                 goal_question = "依据固定源码解释岗位要求中的具体机制：" + "；".join(
                     dict.fromkeys(
                         row["quote"]
@@ -724,8 +758,8 @@ class WorkflowContinuation:
             self.workflows.focus_in(db, conv, workflow)
         q = (
             message.research_question
-            or workflow.target.get("target")
             or (goal_question or "")[:6000]
+            or (workflow.target.get("target") if not repository else None)
             or "按已确认岗位要求，研究可核验的项目机制"
         )
         if message.research_question is None and workflow.target.get("user_topics"):
@@ -895,6 +929,12 @@ class WorkflowContinuation:
                 domain = "ai_agent" if "ai_agent" in domains else "backend"
                 if material_matches(pack, language_profile, domain):
                     selected.append(pid)
+            if valid and not selected:
+                _wait(workflow, "building", "select_compatible_material")
+                return {
+                    "status": "waiting_confirmation",
+                    "reply": "已有已审核材料，当前没有符合所选实现语言的课程材料。请提供与所选语言相符的固定源码。",
+                }
             valid = selected
         if not valid:
             return {

@@ -192,3 +192,64 @@ async def test_gap_reanswer_keeps_prior_and_new_same_source_evidence(env, monkey
     await app.execute(outcome["run_id"])
     assert captured[0].pinned_publication_ids == sorted({prior, fresh})
     assert captured[0].project_source_ids == [source]
+
+
+@pytest.mark.asyncio
+async def test_ranked_gap_reanswer_checks_fresh_fact_without_an_extra_draft(env, monkeypatch):
+    from careerforge.contracts import TurnInput
+    from careerforge.services.question_coverage import QUESTION_COVERAGE_CONTRACT
+
+    source, publication, build = await publish_fixture(env, repository="fixtures/dispatch")
+    app, actor = env["app"], env["actor"]
+    cid = app.conversations.create(actor)
+
+    async def rank(actor, spec, packs, run, prefix, **kwargs):
+        fid = packs[publication]["facts"][0]["fact_atom_id"]
+        return {
+            "contract": QUESTION_COVERAGE_CONTRACT,
+            "status": "model_proposed",
+            "preferred_fact_ids": [fid],
+            "required_fact_ids": [fid],
+            "groups": [{"question_part": "dispatch", "fact_ids": [fid]}],
+        }
+
+    monkeypatch.setattr(app.retrieval, "_question_fact_proposal", rank)
+    original = env["model"].complete
+
+    async def complete(request):
+        response = await original(request)
+        if (request.get("schema") or {}).get("title") == "ConnectionAspectCheck":
+            response.structured.update(
+                connection_status="incomplete", missing_connections=["后续消费点"]
+            )
+        return response
+
+    monkeypatch.setattr(env["model"], "complete", complete)
+    env["model"].calls.clear()
+    outcome = app.conversations.submit_gap_reanswer(
+        actor,
+        cid,
+        TurnInput(
+            question="Tool Calling 如何返回？结果如何进入下一步？",
+            expected_revision=1,
+            funding_id=env["funding"],
+            idempotency_key="extract-and-check",
+        ),
+        {
+            "source_id": source,
+            "publication_ids": [publication],
+            "topic_keys": ["agent.tool_calling"],
+            "build_run_id": build,
+        },
+    )
+    await app.execute(outcome["run_id"])
+    result = app.runtime.stage(outcome["run_id"], "result")
+    assert result and result["answer_coverage_status"] == "partial"
+    assert "后续消费点" in result["unsupported_aspects"]
+    calls = env["model"].calls
+    assert not any(r["role"] == "tutor" for r in calls)
+    checked = [r for r in calls if "proposed_block" in r["context"]]
+    assert (
+        len(checked) == 1 and checked[0]["context"]["proposed_block"]["transformation"] == "exact"
+    )
+    assert sum(r.get("schema", {}).get("title") == "ConnectionAspectCheck" for r in calls) == 1

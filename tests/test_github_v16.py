@@ -486,3 +486,85 @@ async def test_architecture_snapshot_follows_pinned_local_imports(env, monkeypat
     assert "packages/p0/core/agent-session.ts" in result["files"]
     assert result["commit_sha"] == "a" * 40
     assert result["source_metadata"]["partial_snapshot"]
+
+
+def test_python_snapshot_imports_resolve_only_pinned_files():
+    from careerforge.adapters.github import python_import_paths
+
+    paths = dict.fromkeys(
+        [
+            "src/tides/records/normalize.py",
+            "src/tides/schema.py",
+            "src/tides/io/__init__.py",
+            "src/tides/io/reader.py",
+            "src/tides/neighbor.py",
+        ]
+    )
+    source = "from .. import schema\nfrom tides.io import reader\nfrom unrelated import neighbor"
+    assert python_import_paths("src/tides/records/normalize.py", source, paths) == {
+        "src/tides/schema.py",
+        "src/tides/io/__init__.py",
+        "src/tides/io/reader.py",
+    }
+
+
+@pytest.mark.asyncio
+async def test_bounded_python_snapshot_follows_used_imports_across_modules(env, monkeypatch):
+    import base64
+    import hashlib
+    import json
+
+    from careerforge.adapters.github import LocalTokenExhausted
+
+    # Crowded public exports and parallel wrappers competing with the actual data path.
+    exports = [f"from .detail.form{i} import Form{i}" for i in range(10)]
+    files = {f"pkg/entry{i}.py": "\n".join(exports) + f"\n# {i}" for i in range(7)}
+    files["pkg/main.py"] = (
+        "from .detail.feed import measure as sample\nasync def tide():\n    return await sample()\n"
+    )
+    files.update({f"pkg/detail/form{i}.py": f"class Form{i}: pass" for i in range(10)})
+    files["pkg/detail/feed.py"] = (
+        "from .limits import verify\nasync def measure():\n    return verify()\n"
+    )
+    files["pkg/detail/limits.py"] = "def verify():\n    raise ArithmeticError()\n"
+    blobs = {
+        hashlib.sha1(b"blob " + str(len(s)).encode() + b"\0" + s.encode()).hexdigest(): (p, s)
+        for p, s in files.items()
+    }
+    fetched = []
+
+    async def get(url, run_id, cap, operation, **kwargs):
+        if operation == "quality:tree":
+            value = {
+                "tree": [
+                    {"sha": sha, "path": p, "type": "blob", "size": len(s), "mode": "100644"}
+                    for sha, (p, s) in blobs.items()
+                ]
+            }
+        else:
+            if len(fetched) == 13:
+                raise LocalTokenExhausted()
+            sha = url.rsplit("/", 1)[-1]
+            path, source = blobs[sha]
+            fetched.append(path)
+            value = {
+                "encoding": "base64",
+                "sha": sha,
+                "content": base64.b64encode(source.encode()).decode(),
+            }
+        return json.dumps(value).encode()
+
+    provider = GitHubProvider(env["app"].db, env["app"].settings)
+    monkeypatch.setattr(provider, "_get", get)
+    snap = await provider.quality_snapshot(
+        "https://github.com/example/tides",
+        "offline",
+        30,
+        metadata={"id": 3, "language": "Python", "private": False, "license": {"spdx_id": "MIT"}},
+        pinned_commit="b" * 40,
+        sampling_mode="architecture_fallback",
+    )
+    assert fetched[8] == "pkg/detail/feed.py"
+    assert fetched[12] == "pkg/detail/limits.py"
+    assert snap["files"]["pkg/detail/limits.py"] == files["pkg/detail/limits.py"]
+    assert snap["source_metadata"]["partial_snapshot"]

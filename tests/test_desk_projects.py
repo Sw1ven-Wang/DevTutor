@@ -82,21 +82,7 @@ async def test_failed_build_does_not_claim_question_answered(env, monkeypatch):
     assert not job["project_question"].get("answer_turn_id")
 
 
-@pytest.mark.asyncio
-@pytest.mark.parametrize("recognized", ["explain", "start", "discover"])
-async def test_project_question_builds_reviews_and_answers_in_same_conversation(env, recognized):
-    from careerforge.contracts import ModelOutput
-
-    env["model"].overrides["query_rewriter"] = lambda request: ModelOutput(
-        structured={
-            "variants": ["tool dispatch"],
-            "selected_topic_keys": [],
-            "reason": "symbol_hint",
-        },
-        synthetic=True,
-    )
-    configured(env)
-    classifier(env, recognized)
+def configure_review_outputs(env):
     original_complete = env["model"].complete
 
     async def complete(request):
@@ -117,6 +103,42 @@ async def test_project_question_builds_reviews_and_answers_in_same_conversation(
         return result.model_copy(update={"structured": structured})
 
     env["model"].complete = complete
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("recognized", "malformed"),
+    [("explain", False), ("start", False), ("discover", False), ("explain", True)],
+)
+async def test_project_question_builds_reviews_and_answers_in_same_conversation(
+    env, recognized, malformed
+):
+    from careerforge.contracts import ModelOutput
+
+    env["model"].overrides["query_rewriter"] = lambda request: ModelOutput(
+        structured={
+            "variants": ["tool dispatch"],
+            "selected_topic_keys": [],
+            "reason": "symbol_hint",
+        },
+        synthetic=True,
+    )
+    configured(env)
+    classifier(env, recognized)
+    configure_review_outputs(env)
+    if malformed:
+        valid = env["model"].complete
+        corrections = []
+
+        async def empty_candidate(request):
+            result = await valid(request)
+            if request["role"] == "analysis" and request.get("schema"):
+                if "validation_errors" not in request["context"]:
+                    return result.model_copy(update={"structured": {}})
+                corrections.append(request["context"]["validation_errors"])
+            return result
+
+        env["model"].complete = empty_candidate
     seen = []
     snapshot = env["repos"].snapshot
 
@@ -139,6 +161,9 @@ async def test_project_question_builds_reviews_and_answers_in_same_conversation(
             )
         assert detail["flow"]["status"]["target"] == URL
         assert detail["flow"]["status"]["publication_count"] > 0
+        if malformed:
+            assert len(corrections) == 1
+            assert corrections[0][0]["type"] == "missing"
         action = detail["actions"][-1]
         assert action["project_question"]["status"] == "answered", action
         assert detail["turns"][-1]["question"] == URL + " 学这个的架构"

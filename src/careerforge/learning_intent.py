@@ -27,6 +27,7 @@ Intent = Literal[
     "assessment",
     "plan",
     "discover",
+    "import_jd",
     "change_goal",
     "confirm_plan",
     "submit_answer",
@@ -42,6 +43,7 @@ class IntentProposal(Contract):
     intent: Intent
     confidence: float = Field(ge=0, le=1)
     secondary: list[Intent] = Field(default_factory=list, max_length=1)
+    requirement_quote: str = Field(default="", max_length=2000)
     reasoning: str = Field(max_length=600)
 
 
@@ -55,6 +57,7 @@ TEMPLATES = {
     "assessment": ["帮我看看刚才的答案哪里不对", "给我的练习打分", "评价一下我的回答"],
     "plan": ["帮我安排接下来的学习模块", "根据材料制定学习计划"],
     "discover": ["找几个适合练习的开源项目", "帮我调研项目并建立知识"],
+    "import_jd": ["我应聘的职位要求设计指标和核验数据，请据此建立我的学习目标"],
     "change_goal": ["我想换一个学习方向", "把学习目标改为 Java"],
     "confirm_plan": ["我接受这份计划", "就按照这个计划来"],
     "submit_answer": ["这是我的答案", "把这段解释交上去"],
@@ -115,18 +118,22 @@ def fuse(proposal, similarity, pattern):
     margin = score - (scores[ordered[1]] if len(ordered) > 1 else 0)
     uncertain = score < 0.55 or margin < 0.15 or proposal["confidence"] < 0.6
     intents = ["unknown"] if uncertain else [winner]
-    # Only one supported compound operation: explain first, then practice.
+    application_guidance = False
+    # Operational advice is delivered separately from reviewed repository facts.
     if not uncertain and winner == proposal["intent"] and proposal["confidence"] >= 0.8:
         if winner in {"explain", "reexplain"} and proposal.get("secondary") == ["practice"]:
             intents.append("practice")
         elif winner in {"explain", "reexplain"} and proposal.get("secondary") == ["discover"]:
             # Supplementation is an evidence-dependent continuation, not a new project search.
             pass
+        elif winner in {"explain", "reexplain"} and proposal.get("secondary") == ["chat"]:
+            application_guidance = True
         elif proposal.get("secondary"):
             intents = ["unknown"]
     return {
         "version": VERSION,
         "intents": intents,
+        "application_guidance": application_guidance,
         "confidence": round(score, 4),
         "margin": round(margin, 4),
         "reasoning": proposal["reasoning"],
@@ -150,6 +157,10 @@ async def execute(app, run, epoch, worker):
         "例如‘解释为什么任务卡住’是 progress；‘不要出题，换个方式讲’是 reexplain；"
         "‘刚才那个我还不懂，换个方式讲，然后给我一道题’是 reexplain，secondary=[practice]。"
         "‘这样就行’如果对象不清楚返回 unknown；不要把感谢或笼统同意判断为确认完成或提交答案。"
+        "import_jd 表示用户在本轮给出自己的目标岗位及具体职责，并要求依据这些职责启动学习或拆解目标。"
+        "此时只选 import_jd，requirement_quote 逐字摘录本轮的一项具体职责。引用他人的示例、否定导入、"
+        "泛谈职业或只问某技术是什么意思都不导入。其余意图的 requirement_quote 留空。"
+        "问具体实现且还要求给使用者的操作建议，选 explain 或 reexplain，secondary=[chat]。"
         "chat 是交流、学习安排或产品使用；explain 是知识/代码问题；reexplain 是对已讲内容再解释；"
         "询问产品能否读取本地目录、修改代码、执行命令或部署上线，或要求这些产品不支持的操作，归为 chat，由协调助手说明能力边界与替代步骤；"
         "询问部署、命令或代码的原理仍是 explain，不要因为提及这些词就拒绝讲解。"

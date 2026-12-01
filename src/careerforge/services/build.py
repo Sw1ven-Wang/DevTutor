@@ -66,6 +66,7 @@ from ..models import (
     UnitVersion,
 )
 from ..util import fingerprint
+from . import call_input_navigation, claim_navigation
 from .analysis_coordination import (
     BRIEF_STAGE,
     COORDINATOR_ANALYSIS_CONTRACT,
@@ -455,12 +456,14 @@ class BuildService:
         manifest["topic_review_contract"] = "mechanism-evidence-v1"
         manifest["review_identity_schema"] = "candidate-identity-enum-v1"
         manifest["coverage_identity_schema"] = "candidate-elements-enum-v1"
+        manifest["analysis_schema_correction"] = "one-frozen-analysis-regeneration-v1"
         manifest["analysis_anchor_correction"] = "analysis-coverage-anchor-patch-v2"
         manifest["missing_quote_correction"] = "frozen-read-missing-quote-v1"
         manifest["quote_edit_scope"] = "frozen-reference-template-v1"
         if body.max_units_per_project == 1:
             manifest["reviewer_round_policy"] = "budgeted-six-rounds-v1"
         manifest["review_quote_patch"] = "read-line-selection-v2"
+        manifest["analysis_quote_abstention"] = "omit-unverified-claims-v1"
         manifest["analysis_quote_patch"] = "read-line-selection-v2"
         manifest["review_reference_schema"] = "independent-read-enum-v1"
         manifest["review_read_range_contract"] = "paged-evidence-proposal-v1"
@@ -492,6 +495,7 @@ class BuildService:
             manifest.pop("mechanism_read_targets", None)
         if body.auto_evidence_retry:
             manifest["evidence_retry_contract"] = EVIDENCE_RETRY_CONTRACT
+            manifest["review_contradiction_repair"] = "fresh-candidate-from-counterread-v1"
             if body.repository_url:
                 manifest["repository_retry_contract"] = "single-repository-fixed-snapshot-retry-v1"
         else:
@@ -1333,7 +1337,14 @@ class BuildService:
                     ]
 
                 for gap in review.get("evidence_gaps", []):
-                    if not gap.get("proposed_read_targets"):
+                    proposals = gap.get("proposed_read_targets", [])
+                    repair = (
+                        not proposals
+                        and gap["subject_type"] == "claim"
+                        and run.input_manifest.get("review_contradiction_repair")
+                        == "fresh-candidate-from-counterread-v1"
+                    )
+                    if not proposals and not repair:
                         continue
                     if (
                         gap["source_snapshot_id"] != source_id
@@ -1359,7 +1370,17 @@ class BuildService:
                         raise DomainError(
                             "EVIDENCE_RETRY_BINDING", "补证引用了其他来源或角色。", 409
                         )
-                    for value in gap["proposed_read_targets"]:
+                    if repair:
+                        proposals = self.counterexample_windows(
+                            db,
+                            run.principal_id,
+                            reviewer.id,
+                            source_id,
+                            analysis["unit_version_ids"],
+                            gap,
+                            verified_reads,
+                        )
+                    for value in proposals:
                         target = MechanismReadTarget.model_validate(value)
                         window = (target.path, target.start_line, target.end_line)
                         if window in seen or len(targets) >= 4:
@@ -1368,11 +1389,14 @@ class BuildService:
                         if (
                             target.path not in source.files
                             or target.end_line > len(source.files[target.path].splitlines())
-                            or any(
-                                read.path == target.path
-                                and read.first_line <= target.start_line
-                                and read.last_line >= target.end_line
-                                for read in verified_reads
+                            or (
+                                not repair
+                                and any(
+                                    read.path == target.path
+                                    and read.first_line <= target.start_line
+                                    and read.last_line >= target.end_line
+                                    for read in verified_reads
+                                )
                             )
                         ):
                             invalid_targets += 1
@@ -1529,6 +1553,53 @@ class BuildService:
                 )
         return plan
 
+    def counterexample_windows(self, db, actor, reviewer_id, source_id, version_ids, gap, reads):
+        """Re-read the specific evidence that contradicted a rejected candidate in a fresh attempt."""
+        review = db.get(ReviewDecision, gap["review_id"])
+        if (
+            review is None
+            or review.reviewer_run_id != reviewer_id
+            or review.unit_version_id not in version_ids
+            or require_object(db, actor, review.id, "review_decision").payload != review.report
+        ):
+            raise DomainError("EVIDENCE_RETRY_BINDING", "补证与原审核不一致。", 409)
+        report = review.report
+        scope = report.get("scope_review") or {}
+        issues = scope.get("issue_scopes", [])
+        if (
+            review.decision != "reject"
+            or scope.get("global_blocking_issues")
+            or report.get("fact_coverage", {}).get("scope_audit", {}).get("global_blocking_issues")
+            or any(i["scope"] == "unit" for i in issues)
+            or not any(
+                i["scope"] == "claim" and gap["subject_id"] in i["target_ids"] for i in issues
+            )
+        ):
+            return []
+        independent = {r.id: r for r in reads}
+        targets = []
+        for decision in report["claim_decisions"]:
+            if decision["claim_id"] != gap["subject_id"] or decision["outcome"] != "contradicted":
+                continue
+            for evidence_id in decision["counterevidence_ids"]:
+                ref = self.knowledge.evidence_dict(db, actor, evidence_id)
+                read = independent.get(ref["read_id"])
+                if not read or read.run_id != reviewer_id or ref["source_id"] != source_id:
+                    raise DomainError("EVIDENCE_RETRY_BINDING", "反证没有匹配的独立读取。", 409)
+                first, last = ref["start_line"], ref["end_line"]
+                if last - first < 30:
+                    start = max(read.first_line, last - 29, first - 6)
+                    targets.append(
+                        {
+                            "path": ref["path"],
+                            "symbol": "review-window",
+                            "purpose": "boundary",
+                            "start_line": start,
+                            "end_line": min(read.last_line, start + 29),
+                        }
+                    )
+        return targets
+
     def ensure_retry_child(
         self,
         run,
@@ -1681,6 +1752,25 @@ class BuildService:
                 "analysis.final:" + source_id,
                 "analysis",
                 self._analysis_system(run, research)
+                + (
+                    "涉及结果消费时，逐段引用同一模式下的结果生成、转换以及实际调用实参。"
+                    "在可独立审核的命题中写明函数、实参及分支条件。收集成功、日志或另一分支不能证明消费；缺少连接时保留缺口。"
+                    if run.input_manifest.get("gap_search_read")
+                    in (
+                        call_input_navigation.CONTRACT,
+                        claim_navigation.CONTRACT,
+                        claim_navigation.ASSEMBLY_CONTRACT,
+                        claim_navigation.TRANSFORM_CONTRACT,
+                    )
+                    else ""
+                )
+                + (
+                    "生产者写入集合、组装返回字段、调用转换函数、过滤后传参是可分别核验的关系。"
+                    "按实际读取拆成独立 claims，逐段保留实参与条件。缺少被调用实现时标明符号及边界。"
+                    if run.input_manifest.get("gap_search_read")
+                    in (claim_navigation.ASSEMBLY_CONTRACT, claim_navigation.TRANSFORM_CONTRACT)
+                    else ""
+                )
                 + "\n每个 facet.topic_key 必须同时出现在本单元 topics 中；不允许维度引用未声明主题。"
                 + f"\n本次最多输出 {run.input_manifest['max_units']} 个 units。多个相关事实放入同一单元的 claims；不要为调用方另建超额单元。"
                 + (
@@ -2330,12 +2420,14 @@ class BuildService:
                 "review_identity_schema",
                 "topic_review_contract",
                 "coverage_identity_schema",
+                "analysis_schema_correction",
                 "analysis_anchor_correction",
                 "missing_quote_correction",
                 "quote_edit_scope",
                 "reviewer_round_policy",
                 "review_quote_patch",
                 "analysis_quote_patch",
+                "analysis_quote_abstention",
                 "review_reference_schema",
                 "review_read_range_contract",
                 "review_gap_retry_contract",
@@ -2346,6 +2438,7 @@ class BuildService:
                 "analysis_topic_completion",
                 "analysis_read_completion",
                 "answer_gap_investigation",
+                "gap_search_read",
             )
             if key in manifest
         }
@@ -2583,6 +2676,11 @@ class BuildService:
                 validate(db, run.principal_id, snapshot)
             result["answer_gap_investigation"] = {
                 "missing_aspects": snapshot["missing_aspects"],
+                **(
+                    {"search_read": run.input_manifest["gap_search_read"]}
+                    if run.input_manifest.get("gap_search_read")
+                    else {}
+                ),
                 "facts_approved": False,
                 "instruction": "这是原问题尚未回答的方面，只作调查目标，不是源码事实。优先搜索并读取这些缺口涉及的实际函数体与跨模块调用点；不要再次用 README、工作区声明或文件头替代缺失实现。原问题仍决定任务范围。",
             }

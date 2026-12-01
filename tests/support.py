@@ -221,6 +221,7 @@ class FixtureModel:
             if request.get("schema", {}).get("title") in {
                 "AnswerCompletionCheck",
                 "AnswerAspectCheck",
+                "ConnectionAspectCheck",
             }:
                 # Explicit protocol fixture, not an independent semantic-quality
                 # oracle. Adversarial/partial-question tests override this branch.
@@ -237,6 +238,15 @@ class FixtureModel:
                 return ModelOutput(
                     structured={
                         "status": "complete" if exact else "unknown",
+                        **(
+                            {
+                                "connection_status": "not_requested",
+                                "connection_evidence": [],
+                                "missing_connections": [],
+                            }
+                            if request["schema"]["title"] == "ConnectionAspectCheck"
+                            else {}
+                        ),
                         "covered_fact_ids": list(
                             dict.fromkeys(block["fact_atom_id"] for block in accepted)
                         ),

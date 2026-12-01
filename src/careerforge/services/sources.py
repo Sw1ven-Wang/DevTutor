@@ -4,6 +4,7 @@ import ast
 import importlib
 import re
 from bisect import bisect_right
+from heapq import nsmallest
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import PurePosixPath
 from typing import Any, TypedDict
@@ -57,6 +58,44 @@ def quote_line_contract_supported(text: str) -> bool:
     newline semantics instead of silently reinterpreting existing evidence.
     """
     return re.search(r"\r(?!\n)|[\v\f\x1c-\x1e\x85\u2028\u2029]", text) is None
+
+
+def reference_sites(files, query, *, whole_word=True):
+    """Return diverse lexical navigation leads. Only a separate source read supplies evidence."""
+    query = query.strip()
+    if not query:
+        return []
+    pattern = re.escape(query)
+    if whole_word:
+        if re.match(r"\w", query[0]):
+            pattern = r"(?<!\w)" + pattern
+        if re.match(r"\w", query[-1]):
+            pattern += r"(?!\w)"
+    token = re.compile(pattern, re.I)
+    declaration = re.compile(
+        r"^\s*(?:from|import|export|(?:async\s+)?def|class|interface)\b|^\s*(?:#|//)"
+    )
+    invocation = re.compile(pattern + r"\s*\(", re.I)
+    hits = []
+    for path, text in files.items():
+        lines = text.splitlines()
+        matches = (
+            (2 if declaration.match(line) else int(not invocation.search(line)), index, line)
+            for index, line in enumerate(lines)
+            if token.search(line)
+        )
+        for position, (rank, index, line) in enumerate(nsmallest(13, matches)):
+            hits.append((rank, position, path, index, len(lines), line))
+    return [
+        {
+            "path": path,
+            "start_line": index + 1,
+            "end_line": min(index + 25, length),
+            "snippet": line[:240],
+            "code_read": False,
+        }
+        for _, _, path, index, length, line in nsmallest(13, hits)
+    ]
 
 
 class SourceReadError(DomainError):
@@ -393,11 +432,17 @@ class SourceService:
         symbols_only: bool = False,
         *,
         exact_symbol: bool = False,
+        references: bool = False,
+        diverse_text: bool = False,
     ) -> list[dict[str, Any]]:
         if not isinstance(query, str) or not query or len(query) > 200:
             raise DomainError("QUERY", "检索词为空或过长。", 422)
         with self.db.read() as db:
             source = self.get(db, actor, source_id)
+            if references or diverse_text:
+                literal = reference_sites(source.files, query, whole_word=references)
+                if literal or references or len(query.split()) == 1 or re.search(r"[.()=]", query):
+                    return literal
             symbols = db.scalars(select(CodeSymbol).where(CodeSymbol.source_id == source.id)).all()
             results = [
                 {
@@ -548,6 +593,11 @@ class SourceService:
             raise DomainError("TOOL_ARGS", "path 必须是字符串。", 422)
         safe_path(path)
         if path not in source.files:
+            if paginate:
+                raise SourceReadError(
+                    "SNAPSHOT_PATH_MISSING",
+                    "固定快照中无该路径。请用 list_tree 或 search_text 确认可读路径。",
+                )
             raise DomainError("NOT_FOUND", "所选快照中无该文件。", 404)
         lines = source.files[path].splitlines(keepends=True)
         if type(start) is not int or type(end) is not int:

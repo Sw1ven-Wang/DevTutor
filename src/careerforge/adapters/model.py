@@ -27,6 +27,7 @@ from ..services.runtime import (
     lock_run,
 )
 from ..util import canonical, fingerprint, uid
+from . import responses
 from .request_contract import (
     CONTEXT_ONCE_CONTRACT,
     LEGACY_REQUEST_CONTRACT,
@@ -84,6 +85,10 @@ class OpenAICompatibleProvider:
                 "rerank_url": s.rerank_url,
             }
         )
+        if s.model_reasoning_effort:
+            profile = fingerprint(
+                {"base_profile": profile, "reasoning_effort": s.model_reasoning_effort}
+            )
         if s.model_streaming:
             profile = fingerprint({"base_profile": profile, "transport": "chat-sse-complete-v1"})
         if self.request_contract == CONTEXT_ONCE_CONTRACT:
@@ -131,6 +136,9 @@ class OpenAICompatibleProvider:
         ):
             raise DomainError("MODEL_NOT_CONFIGURED", "尚未配置真实模型，未自动使用模拟结果。", 503)
         body = self._chat_body(request)
+        responses_api = self._uses_responses(body)
+        if responses_api:
+            body = responses.request_body(body)
         wire = (
             self.request_wire_bytes(request)
             if self.request_contract == CONTEXT_ONCE_CONTRACT
@@ -144,7 +152,8 @@ class OpenAICompatibleProvider:
                     **({"Content-Type": "application/json"} if wire is not None else {}),
                 }
                 payload = {"content": wire} if wire is not None else {"json": body}
-                url = s.model_base_url.rstrip("/") + "/chat/completions"
+                endpoint = "/responses" if responses_api else "/chat/completions"
+                url = s.model_base_url.rstrip("/") + endpoint
 
                 def check_status(response):
                     if response.status_code != 200:
@@ -175,13 +184,19 @@ class OpenAICompatibleProvider:
                                     "中转站未返回约定的模型流，未自动重试。",
                                     502,
                                 )
-                            raw = await collect_chat_stream(response)
+                            raw = (
+                                await responses.collect_stream(response)
+                                if responses_api
+                                else await collect_chat_stream(response)
+                            )
                 else:
                     response = await client.post(
                         url, headers=headers, **payload, timeout=s.model_timeout
                     )
                     check_status(response)
                     raw = response.json()
+                if responses_api:
+                    return responses.parse_response(raw, bool(request.get("schema")))
                 choice = raw["choices"][0]
                 message = choice["message"]
                 usage = raw.get("usage") or {}
@@ -237,6 +252,14 @@ class OpenAICompatibleProvider:
         ) as client:
             return await send(client)
 
+    def _uses_responses(self, chat):
+        return (
+            self.settings.model_base_url.rstrip("/") == "https://api.openai.com/v1"
+            and chat["model"].startswith("gpt-6.2-sol")
+            and bool(chat.get("tools"))
+            and bool(chat.get("reasoning_effort"))
+        )
+
     def _chat_body(self, request: dict[str, Any]) -> dict[str, Any]:
         s = self.settings
         body = {
@@ -244,6 +267,8 @@ class OpenAICompatibleProvider:
             "messages": request["messages"],
             "max_completion_tokens": request["max_output_tokens"],
         }
+        if s.model_reasoning_effort:
+            body["reasoning_effort"] = s.model_reasoning_effort
         if s.model_streaming:
             body.update(stream=True, stream_options={"include_usage": True})
         if request.get("tools"):
@@ -309,6 +334,8 @@ class OpenAICompatibleProvider:
             )
         else:
             body = self._chat_body(request)
+            if self._uses_responses(body):
+                body = responses.request_body(body)
         try:
             wire = httpx.Request("POST", "https://wire-budget.invalid/", json=body).content
         except (TypeError, ValueError, UnicodeError) as exc:
@@ -504,23 +531,65 @@ class ModelGateway:
         replay_only: bool = False,
     ) -> ModelOutput:
         with self.runtime.maintain_lease(run_id, epoch, worker) as heartbeat:
-            return await self._call(
-                run_id,
-                epoch,
-                worker,
-                key,
-                role,
-                system,
-                context,
-                output,
-                tools,
-                data_classes,
-                messages,
-                output_schema,
-                access_dependencies,
-                replay_only,
-                heartbeat=heartbeat,
-            )
+
+            async def attempt(stage_key, instructions):
+                return await self._call(
+                    run_id,
+                    epoch,
+                    worker,
+                    stage_key,
+                    role,
+                    instructions,
+                    context,
+                    output,
+                    tools,
+                    data_classes,
+                    messages,
+                    output_schema,
+                    access_dependencies,
+                    replay_only,
+                    heartbeat=heartbeat,
+                )
+
+            try:
+                return await attempt(key, system)
+            except DomainError as exc:
+                if (
+                    exc.code != "MODEL_SCHEMA"
+                    or not isinstance(exc.__cause__, ValidationError)
+                    or output is None
+                    or tools
+                    or messages
+                    or replay_only
+                ):
+                    raise
+                with self.runtime.db.read() as db:
+                    run = db.get(AgentRun, run_id)
+                    if (
+                        run is None
+                        or run.workflow != "chat"
+                        or run.input_manifest.get("tutor_schema_correction") != "one-per-stage-v1"
+                        or not run.input_manifest.get("session_tutor_binding")
+                        or db.scalar(
+                            select(ModelReceipt.status).where(
+                                ModelReceipt.run_id == run_id, ModelReceipt.stage_key == key
+                            )
+                        )
+                        != "completed"
+                    ):
+                        raise
+                # Only a known, completed response which failed local validation is eligible.
+                # A distinct deterministic receipt reuses the correction on worker replay.
+                errors = sorted({e["type"] for e in exc.__cause__.errors(include_input=False)})
+                instruction = (
+                    "\n上一次 JSON 未通过 "
+                    + output.__name__
+                    + " 合同校验（"
+                    + "、".join(errors)
+                    + "）。请重新依据本次输入生成完整 JSON，逐项核对必填字段、"
+                    "枚举值、列表长度和嵌套结构。继续遵守全部证据要求。"
+                )
+                return await attempt("schema-correction:" + fingerprint(key), system + instruction)
 
     async def _call(
         self,
@@ -849,6 +918,24 @@ class ModelGateway:
                 saved = db.get(ModelReceipt, receipt_id)
                 if saved is not None and saved.status not in {"completed", "redacted"}:
                     saved.status = "unknown"
+                    if isinstance(exc, DomainError) and exc.code == "MODEL_RESULT_UNCERTAIN":
+                        cause = exc.__cause__
+                        if isinstance(cause, (httpx.TimeoutException, TimeoutError)):
+                            reason = "timeout"
+                        elif isinstance(cause, httpx.TransportError):
+                            reason = "transport_error"
+                        elif isinstance(cause, (ValueError, TypeError, LookupError)):
+                            reason = "invalid_response"
+                        else:
+                            reason = "unconfirmed"
+                        current = lock_run(db, run_id)
+                        if current is not None:
+                            event(
+                                db,
+                                current,
+                                "model.result_uncertain",
+                                {"receipt_id": saved.id, "role": role, "reason": reason},
+                            )
                     http_status = getattr(exc, "provider_http_status", None)
                     if type(http_status) is int and 100 <= http_status <= 599:
                         locked_run = lock_run(db, run_id)

@@ -919,8 +919,9 @@ async def test_funding_scope_or_privacy_change_during_correction_never_reenters_
     assert table_counts(env)["evidence_refs"] == 0
 
 
+@pytest.mark.parametrize("abstain", [False, True])
 async def test_full_build_uses_model_correction_before_coverage_and_keeps_raw_receipts(
-    env, monkeypatch
+    env, monkeypatch, abstain
 ):
     app = env["app"]
     source = app.sources.import_source(
@@ -938,6 +939,9 @@ async def test_full_build_uses_model_correction_before_coverage_and_keeps_raw_re
 
     async def complete(request):
         correction = request["context"].get("quote_correction")
+        if abstain and correction and request["role"] == "analysis":
+            env["model"].calls.append(request)
+            return ModelOutput(structured={"patches": []}, synthetic=True)
         if correction:
             # Declared synthetic model response, not a product-side answer edit.
             env["model"].calls.append(request)
@@ -982,7 +986,14 @@ async def test_full_build_uses_model_correction_before_coverage_and_keeps_raw_re
                         patches.append({"pointer": issue["pointer"], "reference": current})
                 result = result.model_copy(update={"structured": {"patches": patches}})
             return result
-        return await original_complete(request)
+        result = await original_complete(request)
+        if abstain and request["role"] == "analysis" and (result.structured or {}).get("units"):
+            claims = result.structured["units"][0]["claims"]
+            sibling = deepcopy(claims[0])
+            sibling.update(key="unique_site", statement="first returns value.")
+            sibling["support"][0]["quote"] = "def first():\n    return value"
+            claims.append(sibling)
+        return result
 
     monkeypatch.setattr(env["model"], "complete", complete)
     root = app.build.start(
@@ -1010,6 +1021,22 @@ async def test_full_build_uses_model_correction_before_coverage_and_keeps_raw_re
         ).all()
         corrected = [r for r in receipts if r.stage_key.endswith(":quote-correction:1")]
         assert len(corrected) == 2 and {r.role for r in corrected} == {"analysis", "reviewer"}
+        if abstain:
+            reviewed = [
+                r.response["structured"]
+                for r in receipts
+                if r.stage_key.startswith("review.final:") and not r.stage_key.endswith(":1")
+            ]
+            assert reviewed and all(len(v["claim_decisions"]) == 1 for v in reviewed)
+            analysis = next(
+                r
+                for r in receipts
+                if r.stage_key.startswith("analysis.final:") and not r.stage_key.endswith(":1")
+            )
+            assert len(analysis.response["structured"]["units"][0]["claims"]) == 2
+            pack = app.knowledge.publication_pack(db, env["actor"], result["publication_ids"][0])
+            assert [fact["text"] for fact in pack["facts"]] == ["first returns value."]
+            return
         for r in receipts:
             if r.stage_key.startswith("analysis.final:") and not r.stage_key.endswith(":1"):
                 assert (

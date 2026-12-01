@@ -138,6 +138,7 @@ async def test_ai_jd_java_does_not_remove_python_or_rewrite_employer_requirement
     [
         ("/language Python", ["python"]),
         ("后端用 Rust", ["rust"]),
+        ("后端语言选择 Go", ["go"]),
         ("/language golang,Java", ["go", "java"]),
     ],
 )

@@ -134,7 +134,9 @@ class ActionExecutor:
                     # must not enter an auto-build/paid-answer path by accident.
                     actions = [("query_progress", {})]
             if actions and any(arguments.get("foreign") for _, arguments in actions):
-                raise DomainError("NOT_FOUND", "工作流不存在。", 404)
+                raise DomainError(
+                    "NOT_FOUND", "找不到可操作的工作流。你只能控制自己会话中的任务。", 404
+                )
             if (
                 actions is None
                 and workflow is not None
@@ -300,7 +302,21 @@ class ActionExecutor:
             raise DomainError("WORKFLOW_NOT_ACTIVE", "当前工作流不能继续教学。", 409)
         if workflow is not None and workflow.control_state in {"paused", "pause_requested"}:
             raise DomainError("WORKFLOW_PAUSED", "工作流已暂停，恢复后才能继续教学。", 409)
-        if workflow is not None and workflow.target.get("accepted_plan"):
+        repository = None
+        if (
+            workflow
+            and workflow.target.get("waiting_user_action") == "reviewed_evidence_required"
+            and not (message.source_id or message.source_ids)
+        ):
+            from .workflow_status import retry_repository, workflow_runs
+
+            builds = [r for link, r in workflow_runs(db, workflow.id) if link.milestone == "build"]
+            repository = retry_repository(db, workflow, builds)
+        if repository:
+            from ..desk_dialogue import acquisition_reply
+
+            result = {"reply": acquisition_reply(repository), "status": "waiting_confirmation"}
+        elif workflow is not None and workflow.target.get("accepted_plan"):
             result = self.app.continuation.tutor(
                 db,
                 actor,
@@ -380,7 +396,11 @@ class ActionExecutor:
         if name == "select_learning_module" and (
             workflow is None or not workflow.learning_graph_version
         ):
-            raise DomainError("LEARNING_ADMISSION_REQUIRED", "请先明确准入学习计划。", 409)
+            raise DomainError(
+                "LEARNING_ADMISSION_REQUIRED",
+                "当前没有可切换的学习模块。请先选择已审核材料生成学习计划，确认版本后按计划中的模块名称或编号选择。",
+                409,
+            )
         if name == "start_learning_session":
             from ..contracts_conversation_actions_v3 import LearningSessionAdmissionV1
 
@@ -448,6 +468,9 @@ class ActionExecutor:
             if execution is None or execution.workflow_type != "learning_session":
                 raise DomainError("LEARNING_HANDOFF_PENDING", "等待知识图真实完成交接。", 409)
             self.app.learning_workflows.validate_in(db, workflow, execution)
+            question = message.text if name == "learning_followup" else None
+            if name == "start_tutor" and message.text.startswith("开始讲解，"):
+                question = message.text.partition("，")[2].strip()
             request = requests.record_in(
                 db,
                 conv,
@@ -455,7 +478,7 @@ class ActionExecutor:
                 receipt,
                 action_index,
                 message,
-                explicit_question=message.text if name == "learning_followup" else None,
+                explicit_question=question,
             )
             return workflow, requests.response(request)
         if name == "query_progress":
@@ -478,7 +501,9 @@ class ActionExecutor:
         if name == "switch_focus":
             if action.mode == "selected":
                 if workflow is None:
-                    raise DomainError("NOT_FOUND", "工作流不存在。", 404)
+                    raise DomainError(
+                        "NOT_FOUND", "找不到可操作的工作流。你只能控制自己会话中的任务。", 404
+                    )
                 self.workflows.focus_in(db, conv, workflow)
             else:
                 workflow = self.workflows.create_in(db, conv, parent=workflow)
@@ -522,10 +547,11 @@ class ActionExecutor:
         if name == "select_implementation_language":
             import re
 
+            from .dialogue_routing import LANGUAGE_PREFIX
             from .learning_language import select_language_in
 
             text = re.sub(
-                r"^(?:/language\s+|(?:后端|实现语言)(?:选择|使用|用|选|是|[:：])\s*)",
+                "^" + LANGUAGE_PREFIX,
                 "",
                 message.text.strip(),
                 flags=re.I,
@@ -540,6 +566,45 @@ class ActionExecutor:
         if name in {"set_learning_topic", "set_repository"}:
             if name == "set_repository" and not action.target.startswith("https://github.com/"):
                 raise DomainError("REPOSITORY_REQUIRED", "请输入明确的 GitHub 仓库地址。", 422)
+            if (
+                name == "set_repository"
+                and workflow is not None
+                and workflow.source_jd_revision_id
+                and workflow.target.get("waiting_user_action") == "select_compatible_material"
+                and not (
+                    workflow.target.get("goal_build_scope")
+                    or workflow.target.get("goal_addendum_id")
+                )
+            ):
+                if workflow.control_state != "active":
+                    raise DomainError("WORKFLOW_NOT_ACTIVE", "请先恢复当前工作流。", 409)
+                from .learning_language import inherit_language_in
+
+                parent = workflow
+                workflow = self.workflows.create_in(db, conv, parent=parent)
+                workflow.goal_version_id = parent.goal_version_id
+                workflow.source_jd_revision_id = parent.source_jd_revision_id
+                self._set_wait(workflow, "confirm_scope", "awaiting_goal_confirmation")
+                inherit_language_in(db, actor, workflow)
+            if (
+                name == "set_repository"
+                and workflow is not None
+                and workflow.goal_version_id
+                and workflow.milestone in {"awaiting_language_choice", "awaiting_goal_confirmation"}
+                and workflow.target.get("target") in {None, action.target}
+                and not workflow.target.get("source_ids")
+            ):
+                if workflow.control_state != "active":
+                    raise DomainError("WORKFLOW_NOT_ACTIVE", "请先恢复当前工作流。", 409)
+                workflow.target = {**workflow.target, "entry": name, "target": action.target}
+                workflow.revision += 1
+                self.workflows.focus_in(db, conv, workflow)
+                next_step = (
+                    "请先选择实现语言。"
+                    if workflow.milestone == "awaiting_language_choice"
+                    else "请确认目标，随后会固定源码版本并审核。"
+                )
+                return workflow, {"reply": "已为当前岗位保存指定项目地址。" + next_step}
             if (
                 workflow is None
                 or workflow.source_jd_revision_id
@@ -569,7 +634,34 @@ class ActionExecutor:
             if workflow is None or not workflow.goal_version_id:
                 raise DomainError("GOAL_REQUIRED", "新增版本需要已有的岗位目标。", 409)
             if workflow.orchestration_engine != "langgraph":
-                raise DomainError("GRAPH_ENGINE", "新增目标版本需要显式启用 LangGraph 会话。", 409)
+                if command_source is not None:
+                    raise DomainError(
+                        "GRAPH_ENGINE", "新增目标版本需要显式启用 LangGraph 会话。", 409
+                    )
+                # Store an additive objective under the legacy contract. The original
+                # immutable JD and all runs on its workflow retain their scope.
+                updated = self._add_topic(
+                    db,
+                    actor,
+                    conv,
+                    workflow,
+                    action.target,
+                    depth=action.target_depth,
+                    priority=action.learning_priority,
+                )
+                from .learning_language import inherit_language_in
+
+                inherit_language_in(db, actor, updated)
+                next_step = (
+                    f"语言选择只影响后续实现课程。建立课程时请先发送 /language Python（或其他语言），再确认 {action.target} 的学习范围。"
+                    if updated.milestone == "awaiting_language_choice"
+                    else "请核对新增范围并确认目标。"
+                )
+                return updated, {
+                    "goal_addendum_id": updated.target["goal_addendum_id"],
+                    "reply": f"已为当前岗位保存「{action.target} · {action.target_depth}」。展开工作台的「岗位之外的新增学习目标」可核对增补，与上方原岗位要求对照。增补记录编号 {updated.target['goal_addendum_id']}。"
+                    + next_step,
+                }
             depth = getattr(action, "target_depth", None)
             priority = getattr(action, "learning_priority", "unspecified")
             spans = {
@@ -696,7 +788,7 @@ class ActionExecutor:
         self._set_wait(workflow, None, "extracting")
         return {"run_refs": [result["run_id"]], "reply": "已保存 JD，需求提取已进入队列。"}
 
-    def _add_topic(self, db, actor, conv, parent, topic):
+    def _add_topic(self, db, actor, conv, parent, topic, *, depth=None, priority=None):
         old = parent.target
         draft = self.workflows.create_in(db, conv, parent=parent)
         draft.goal_version_id = parent.goal_version_id
@@ -711,8 +803,8 @@ class ActionExecutor:
             "parent_addendum_id": previous,
             "topic": topic,
             "topics": topics,
-            "modality": None,
-            "required_depth": None,
+            "modality": priority if priority != "unspecified" else None,
+            "required_depth": depth,
         }
         addendum = GoalAddendum(
             workflow_id=draft.id,
@@ -877,6 +969,15 @@ class ActionExecutor:
 
     def _workflow_action_in(self, db, actor, conv, workflow, message, action):
         if workflow is None:
+            controls = {
+                "request_pause": "暂停",
+                "resume_workflow": "恢复",
+                "cancel_workflow": "取消",
+            }
+            if action.type in controls:
+                return None, {
+                    "reply": f"当前会话没有可{controls[action.type]}的任务。可用「查询进度」查看状态。"
+                }
             raise DomainError("WORKFLOW_REQUIRED", "请先导入 JD 或指定学习方向。", 409)
         if workflow.control_state in {"cancelled", "cancel_requested", "resume_requested"}:
             raise DomainError("WORKFLOW_NOT_ACTIVE", "工作流当前不能开始新操作。", 409)

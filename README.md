@@ -38,6 +38,14 @@ $env:CAREERFORGE_STATE_DIR = Join-Path $PWD 'private\local-runtime'
 
 `init` 仅用于首次初始化，不覆盖已有账号。本仓库包含源码和文档，不包含开发者的密钥、会话、知识库数据库或模型调用日志。首次启动的知识库为空，需通过对话导入项目。已有数据库请沿用自己的运行目录并遵循迁移说明，不要用旧快照覆盖运行库。
 
+## 启动与安装为桌面应用
+
+在已安装 DevTutor 的 Python 环境中，首次运行 `careerforge init --development` 初始化本机账号（已有账号请沿用初始化时的 `CAREERFORGE_STATE_DIR`）。
+
+- **直接以独立桌面应用窗口启动**：运行 `careerforge app`（或 `careerforge desk --app`，Windows 可执行 `.\run-app.ps1 -Model '你的模型名称'`）。如已安装 `pip install -e '.[desktop]'`，将使用原生 WebView 窗口（WebView2 / WKWebView / WebKitGTK）；否则自动以 Edge/Chrome/Chromium 独立 `--app` 窗口打开，关闭窗口时自动回收本地服务。
+- **创建系统应用菜单 / 桌面启动入口**：运行 `careerforge app --install-shortcut`。
+- **浏览器安装为 PWA**：运行 `careerforge desk` 后在 Chrome 或 Edge 打开 <http://127.0.0.1:8001/>，点击底部状态栏的「安装为桌面应用」或浏览器安装选项，即可从系统应用菜单打开独立窗口。学习数据保存在本机服务中。
+
 ## 目录
 
 - `src/careerforge/`：API、协调和教学工作流、检索、审核及知识发布。

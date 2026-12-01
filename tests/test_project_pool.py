@@ -189,7 +189,11 @@ async def test_quality_snapshot_is_bounded_pinned_and_does_not_download_archives
 
 
 @pytest.mark.asyncio
-async def test_learning_snapshot_prioritizes_requested_implementation():
+@pytest.mark.parametrize("limit", [None, "local", "upstream", "early"])
+async def test_learning_snapshot_prioritizes_requested_implementation(limit):
+    from careerforge.adapters.github import LocalTokenExhausted
+    from careerforge.errors import DomainError
+
     provider = object.__new__(GitHubProvider)
     files = {
         name: f"# {name}\n"
@@ -208,6 +212,8 @@ async def test_learning_snapshot_prioritizes_requested_implementation():
         for name, text in files.items()
     }
 
+    successes = []
+
     async def get(url, run_id, cap, operation, **kwargs):
         if operation == "quality:tree":
             payload = {
@@ -217,7 +223,12 @@ async def test_learning_snapshot_prioritizes_requested_implementation():
                 ]
             }
         else:
+            if limit == "early" or (successes and limit in {"upstream", "local"}):
+                if limit == "upstream":
+                    raise DomainError("GITHUB_RATE_LIMIT", "provider throttled", 429)
+                raise LocalTokenExhausted()
             sha = url.rsplit("/", 1)[-1]
+            successes.append(blobs[sha][0])
             payload = {
                 "encoding": "base64",
                 "sha": sha,
@@ -226,16 +237,28 @@ async def test_learning_snapshot_prioritizes_requested_implementation():
         return json.dumps(payload).encode()
 
     provider._get = get
-    result = await provider.quality_snapshot(
+    sampling = provider.quality_snapshot(
         "https://github.com/example/project",
         "run",
         30,
         pinned_commit="a" * 40,
         metadata={"id": 1, "private": False, "license": {"spdx_id": "MIT"}, "language": "Python"},
-        sampling_mode="learning_content",
+        sampling_mode="architecture_fallback" if limit else "learning_content",
         source_terms=("ranking", "hybrid", "retrieval"),
     )
-    assert set(result["files"]) == {"core/hybrid/ranking.py", "core/hybrid/retrieval.py"}
+    if limit in {"early", "upstream"}:
+        with pytest.raises(DomainError) as exc:
+            await sampling
+        assert exc.value.code == "GITHUB_RATE_LIMIT"
+        return
+    result = await sampling
+    if limit == "local":
+        assert list(result["files"]) == successes and len(successes) == 1
+        meta = result["source_metadata"]
+        assert meta["sampling_stop_reason"] == "local_rate_limit"
+        assert set(meta["unreadable_paths"]) == set(meta["selected_paths"]) - set(successes)
+    else:
+        assert set(result["files"]) == {"core/hybrid/ranking.py", "core/hybrid/retrieval.py"}
 
 
 class Projects:

@@ -9,10 +9,17 @@ from __future__ import annotations
 
 import re
 
+from pydantic import ValidationError
+
 from ..contracts import AnswerPart
 from ..contracts_answer_completion_v166 import ANSWER_COMPLETION_CONTRACT
 from ..contracts_ordinary_checker_v166 import ORDINARY_CHECKER_KEY
-from ..contracts_streaming_ext import RelevantAnswerOutput, RelevantSemanticCheck
+from ..contracts_streaming_ext import (
+    RelevantAnswerOutput,
+    RelevantSemanticCheck,
+    ReviewedStepOutput,
+    WorkedExampleOutput,
+)
 from ..errors import DomainError
 from ..util import fingerprint
 from .checker_evidence import (
@@ -189,6 +196,21 @@ class RelevantAnswerMixin:
                 else "本轮剩余额度不足以同时生成并独立审核下一块回答；已生成的有效内容予以保留。"
             ),
         }
+
+    async def _reviewed_step(self, *args, output_type, **kwargs):
+        try:
+            response = await self.gateway.call(*args, output_type, **kwargs)
+            return output_type.model_validate(response.structured)
+        except DomainError as exc:
+            if (
+                output_type is not ReviewedStepOutput
+                or exc.code != "MODEL_SCHEMA"
+                or not isinstance(exc.__cause__, ValidationError)
+            ):
+                raise
+            # A malformed completed draft supplies no usable text. Only the
+            # already authorized facts can proceed to the independent checker.
+            return RelevantAnswerOutput(blocks=[], complete=True)
 
     def _answer_candidates(self, actor, units, *, selection_manifest_id=None):
         """Resolve all text from current reviewed objects, not cached stage bodies."""
@@ -447,6 +469,16 @@ class RelevantAnswerMixin:
             if focus.get("question_coverage_contract") == QUESTION_COVERAGE_CONTRACT
             else set()
         )
+        representatives = priority_facts.copy()
+        if priority_facts and focus.get("include_complementary_facts"):
+            # A group can describe successive operations. Completing its first
+            # fact does not cover its second selected, independently reviewed fact.
+            selected = {
+                fid
+                for group in evidence["question_coverage"].get("groups", [])
+                for fid in group["fact_ids"]
+            }
+            priority_facts.update(selected & {u["facts"][0]["fact_atom_id"] for u in candidates})
         if not candidates:
             if start_ordinal == 0:
                 yield self.action("gap", ["no_reviewed_evidence_in_scope"])
@@ -459,6 +491,23 @@ class RelevantAnswerMixin:
         style_instruction = teaching_instruction(preferences, preference_contract)
         if style_instruction:
             teaching["instructions"].append(style_instruction)
+        worked_example = (
+            SESSION_TUTOR_KEY in focus and focus.get("worked_example_output") == "quoted-step-v1"
+        )
+        if worked_example:
+            teaching["instructions"].append(
+                "正文要示范一种学员可以照做的方案。给出具体的可行输入或操作，解释为什么符合"
+                "当前规则；遇到备选项时演示怎样先处理其中一项、其余项如何保留。只演示会失败"
+                "的反例不能代替可行方案。next_step_quote 必须逐字摘自本块正文。"
+                "把教学示范表述为建议或假设，不要声称已实际执行。如果无相关事实则按缺口合同返回。"
+            )
+        if focus.get("worked_example_guidance") and SESSION_TUTOR_KEY in focus:
+            teaching["instructions"].append(
+                "用户给出例子或要求举例时，将例子作为待解释的输入。先说明原话在用户场景中的含义，"
+                "再将它代入已审核规则，演示一个具体选择、结果及仍保留的选项。"
+                "区分用户输入的含义与源码能证明的行为。需要多个事实时分块讲解，"
+                "关键步骤缺证时明确指出；不要仅复述函数或给出拒绝条件便结束。"
+            )
         actions = [
             a["action_key"]
             for a in teaching["actions"]
@@ -515,7 +564,13 @@ class RelevantAnswerMixin:
         identity = fingerprint(
             {
                 "version": ANSWER_CONTRACT,
+                **(
+                    {"ranked_gap_answer": focus["ranked_gap_answer"]}
+                    if focus.get("ranked_gap_answer")
+                    else {}
+                ),
                 **display_context,
+                **({"worked_example_output": "quoted-step-v1"} if worked_example else {}),
                 **(
                     {ORDINARY_CHECKER_KEY: focus[ORDINARY_CHECKER_KEY]}
                     if ORDINARY_CHECKER_KEY in focus
@@ -594,16 +649,38 @@ class RelevantAnswerMixin:
 
             candidates = sorted(candidates, key=relevance_score, reverse=True)
             candidates = [unit for unit in candidates if relevance_score(unit)]
+        ranked_extract = bool(
+            run
+            and focus.get("gap_reanswer")
+            and focus.get("ranked_gap_answer") == "checked-extract-v1"
+            and not worked_example
+            and preferences.get("requested_style") in {None, "concept_first"}
+        )
+        preferred = (evidence.get("question_coverage") or {}).get("preferred_fact_ids", [])
+        candidate_by_id = {u["facts"][0]["fact_atom_id"]: u for u in candidates}
         for step in range(plan["max_steps"]):
+            next_priority = (
+                (representatives - attempted or priority_facts - attempted)
+                if focus.get("include_complementary_facts")
+                else priority_facts - used
+            )
+            extract_id = (
+                next(
+                    (fid for fid in preferred if fid in next_priority and fid in candidate_by_id),
+                    None,
+                )
+                if ranked_extract
+                else None
+            )
             remaining_units = [
                 self._fresh_unit(actor, u, u["facts"][0]["fact_atom_id"])
-                for u in candidates
+                for u in ([candidate_by_id[extract_id]] if extract_id else candidates)
                 if u["facts"][0]["fact_atom_id"] not in (attempted if coverage_enabled else used)
             ]
             if not remaining_units:
                 stopped = True
                 break
-            if run:
+            if run and not extract_id:
                 units = self._merge_answer_candidates(remaining_units)
                 covered_units = (
                     [
@@ -634,7 +711,16 @@ class RelevantAnswerMixin:
                     data_classes=self._data_classes(actor, disclosure_units),
                     access_dependencies=dependencies,
                 )
-                response = await self.gateway.call(
+                output_type = (
+                    WorkedExampleOutput
+                    if worked_example
+                    else (
+                        ReviewedStepOutput
+                        if focus.get("reviewed_step_schema")
+                        else RelevantAnswerOutput
+                    )
+                )
+                draft = await self._reviewed_step(
                     *run,
                     f"{step_prefix}.v2.block:{step}",
                     "tutor",
@@ -675,7 +761,10 @@ class RelevantAnswerMixin:
                         **(
                             {
                                 "covered_fact_summaries": [
-                                    {"publication_id": u["publication_id"], "fact": u["facts"][0]}
+                                    {
+                                        "publication_id": u["publication_id"],
+                                        "fact": u["facts"][0],
+                                    }
                                     for u in covered_units
                                 ]
                             }
@@ -684,7 +773,7 @@ class RelevantAnswerMixin:
                         ),
                         **(
                             {
-                                "retrieval_priority_fact_ids": sorted(priority_facts - used),
+                                "retrieval_priority_fact_ids": sorted(next_priority),
                                 "retrieval_priority_is_not_fact_approval": True,
                             }
                             if priority_facts
@@ -698,11 +787,10 @@ class RelevantAnswerMixin:
                             "allow_empty_on_completion": True,
                         },
                     },
-                    RelevantAnswerOutput,
+                    output_type=output_type,
                     data_classes=call_classes,
                     access_dependencies=call_dependencies,
                 )
-                draft = RelevantAnswerOutput.model_validate(response.structured)
             else:
                 unit, fact = remaining_units[0], remaining_units[0]["facts"][0]
                 draft = RelevantAnswerOutput(
@@ -717,12 +805,12 @@ class RelevantAnswerMixin:
                             conditions=fact["conditions"],
                         )
                     ],
-                    complete=len(remaining_units) == 1,
+                    complete=not extract_id and len(remaining_units) == 1,
                 )
             unresolved_priority = [
                 u
                 for u in remaining_units
-                if u["facts"][0]["fact_atom_id"] in priority_facts - attempted
+                if u["facts"][0]["fact_atom_id"] in next_priority - attempted
             ]
             if (
                 coverage_enabled
@@ -730,6 +818,15 @@ class RelevantAnswerMixin:
                 and unresolved_priority
                 and (
                     not draft.blocks
+                    or (
+                        focus.get("invalid_fact_recovery") == "fresh-priority-fact-v1"
+                        and draft.blocks[0].kind in {"concept_fact", "repository_fact"}
+                        and not any(
+                            draft.blocks[0].publication_ids == [u["publication_id"]]
+                            and draft.blocks[0].fact_atom_ids == [u["facts"][0]["fact_atom_id"]]
+                            for u in remaining_units
+                        )
+                    )
                     or (
                         draft.blocks[0].kind == "evidence_gap"
                         and not draft.blocks[0].fact_atom_ids
@@ -807,7 +904,15 @@ class RelevantAnswerMixin:
         # Exhausting the bounded evidence pool is not a spending failure.
         # Let the final completion assessor name missing knowledge and schedule
         # supplementation instead of manufacturing an operational budget gap.
-        if run and completion_contract and plan["max_steps"] >= len(candidates):
+        # A funded presentation limit also ends selection normally. A checker
+        # may reject a ranked fact; that must not consume the reserved verdict.
+        if (
+            run
+            and completion_contract
+            and plan["roles_available"]
+            and plan["max_steps"] > 0
+            and plan["max_steps"] == min(len(candidates), fact_step_limit)
+        ):
             stopped = True
         if emitted == 0 or not stopped:
             operational = bool(run and not stopped)
