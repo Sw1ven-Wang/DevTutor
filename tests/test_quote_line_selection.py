@@ -86,3 +86,32 @@ def test_duplicate_excerpt_and_unsupported_newline_rejected():
                 ["/ref"],
                 sample(content),
             )
+
+
+def test_analysis_abstention_removes_whole_unverified_claim_and_derived_coverage():
+    from copy import deepcopy
+
+    from careerforge.services.quote_correction import analysis_after_abstention
+
+    ref = {"read_id": "harvest", "quote": "actual measured weight"}
+    original = {
+        "units": [
+            {
+                "claims": [
+                    {"key": "weight", "support": [ref]},
+                    {"key": "grade", "counterevidence": [ref]},
+                ],
+                "facets": [{"claim_keys": ["grade"]}],
+            }
+        ],
+        "task_coverage": {"question": {"status": "known"}},
+        "mechanism_edges": [{"claim_key": "grade"}],
+        "unanswered_questions": ["provenance?"],
+    }
+    backup = deepcopy(original)
+    limited = analysis_after_abstention(original, ["/units/0/claims/1/counterevidence/0"])
+    assert original == backup
+    assert limited["units"][0]["claims"] == [original["units"][0]["claims"][0]]
+    assert limited["units"][0]["facets"] == limited["mechanism_edges"] == []
+    assert limited["task_coverage"]["question"]["status"] == "unknown"
+    assert "provenance?" in limited["unanswered_questions"]

@@ -178,7 +178,9 @@ async def test_partial_fact_requires_independent_relevance_and_preserves_legacy_
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("fault", ["optional_timeout", "invalid_fact_id", "complementary"])
+@pytest.mark.parametrize(
+    "fault", ["optional_timeout", "invalid_fact_id", "complementary", "invalid_kind"]
+)
 async def test_funded_answer_survives_optional_failures_without_trusting_invalid_text(env, fault):
     from conftest import publish_fixture
     from sqlalchemy import select
@@ -218,6 +220,8 @@ async def test_funded_answer_survives_optional_failures_without_trusting_invalid
                 },
             )
         result = await native(request)
+        if request["role"] == "tutor" and fault == "invalid_kind":
+            result.structured["blocks"][0].update(kind="comparison", text="unverified draft")
         if request["role"] == "tutor" and fault == "invalid_fact_id":
             block = result.structured["blocks"][0]
             block.update(text="unverified draft", fact_atom_ids=["unrelated-id"])
@@ -257,3 +261,13 @@ async def test_funded_answer_survives_optional_failures_without_trusting_invalid
     )
     if fault in {"complementary", "invalid_fact_id"}:
         assert len({b["fact_atom_ids"][0] for b in guarded}) >= 2
+
+
+def test_secondary_facts_after_six_representatives_still_reach_bounded_allocator():
+    groups = [
+        FactCoverageGroup(question_part=str(i), fact_ids=[f"source{i}", f"sink{i}"])
+        for i in range(6)
+    ]
+    preferred, required = interleave_groups(groups, include_all=True)
+    assert preferred == required + [f"sink{i}" for i in range(6)]
+    assert interleave_groups(groups)[0] == required

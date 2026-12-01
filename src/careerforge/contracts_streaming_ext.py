@@ -1,5 +1,7 @@
 """A provider response is one complete atomic block, never unvalidated token text."""
 
+from typing import Literal
+
 from pydantic import Field, model_validator
 
 from .contracts import AnswerPart, Contract, SemanticCheck
@@ -30,6 +32,14 @@ class RelevantAnswerOutput(Contract):
         }:
             raise ValueError("Only reviewed facts or an evidence gap may be selected")
         return self
+
+
+class ReviewedAnswerPart(AnswerPart):
+    kind: Literal["repository_fact", "concept_fact", "evidence_gap"]
+
+
+class ReviewedStepOutput(RelevantAnswerOutput):
+    blocks: list[ReviewedAnswerPart] = Field(max_length=1)
 
 
 class WorkedExampleOutput(RelevantAnswerOutput):

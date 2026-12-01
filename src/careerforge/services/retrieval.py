@@ -832,7 +832,7 @@ class RetrievalService:
         if not re.fullmatch(r"[A-Za-z0-9_.:-]{0,80}", prefix):
             raise DomainError("RETRIEVAL_PARTITION", "检索执行分区标识无效。", 422)
 
-    async def _question_fact_proposal(self, actor, spec, packs, run, prefix):
+    async def _question_fact_proposal(self, actor, spec, packs, run, prefix, *, include_all=False):
         audit = {
             "contract": QUESTION_COVERAGE_CONTRACT,
             "facts_approved": False,
@@ -905,7 +905,7 @@ class RetrievalService:
         proposal = FactCoverageProposal.model_validate(reply.structured)
         for group in proposal.groups:
             validate_preferred_facts(group.fact_ids, [f["fact_atom_id"] for f in candidates])
-        ordered, required = interleave_groups(proposal.groups)
+        ordered, required = interleave_groups(proposal.groups, include_all=include_all)
         return {
             **audit,
             "status": "model_proposed",
@@ -939,6 +939,7 @@ class RetrievalService:
         answer_checker_contract: dict | None = None,
         paired_topic_keys: list[str] | None = None,
         question_coverage_contract: str | None = None,
+        include_all_group_facts: bool = False,
     ):
         from ..observability import RETRIEVAL_LATENCY, tracer
 
@@ -962,6 +963,7 @@ class RetrievalService:
                     answer_checker_contract=answer_checker_contract,
                     paired_topic_keys=paired_topic_keys,
                     question_coverage_contract=question_coverage_contract,
+                    include_all_group_facts=include_all_group_facts,
                 )
         finally:
             RETRIEVAL_LATENCY.labels(spec.task_type.value).observe(time.monotonic() - start)
@@ -983,6 +985,7 @@ class RetrievalService:
         answer_checker_contract: dict | None = None,
         paired_topic_keys: list[str] | None = None,
         question_coverage_contract: str | None = None,
+        include_all_group_facts: bool = False,
     ) -> dict[str, Any]:
         self._validate_step_prefix(step_prefix)
         if question_coverage_contract not in {None, QUESTION_COVERAGE_CONTRACT}:
@@ -1101,6 +1104,7 @@ class RetrievalService:
                 "plan": plan.model_dump(mode="json"),
                 "embedding": self.gateway.provider.profile_version,
                 "execution_partition": step_prefix,
+                **({"include_all_group_facts": True} if include_all_group_facts else {}),
                 **(
                     {"answer_checker_contract": answer_checker_contract}
                     if answer_checker_contract
@@ -1339,7 +1343,9 @@ class RetrievalService:
                 if i < len(grouped[g])
             ]
             coverage = (
-                await self._question_fact_proposal(actor, spec, packs, run, step_prefix)
+                await self._question_fact_proposal(
+                    actor, spec, packs, run, step_prefix, include_all=include_all_group_facts
+                )
                 if question_coverage_contract
                 and model_retrieval_allowed
                 and spec.task_type != TaskType.LOCATE

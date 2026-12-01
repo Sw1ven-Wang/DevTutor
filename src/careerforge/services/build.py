@@ -463,6 +463,7 @@ class BuildService:
         if body.max_units_per_project == 1:
             manifest["reviewer_round_policy"] = "budgeted-six-rounds-v1"
         manifest["review_quote_patch"] = "read-line-selection-v2"
+        manifest["analysis_quote_abstention"] = "omit-unverified-claims-v1"
         manifest["analysis_quote_patch"] = "read-line-selection-v2"
         manifest["review_reference_schema"] = "independent-read-enum-v1"
         manifest["review_read_range_contract"] = "paged-evidence-proposal-v1"
@@ -2425,6 +2426,7 @@ class BuildService:
                 "reviewer_round_policy",
                 "review_quote_patch",
                 "analysis_quote_patch",
+                "analysis_quote_abstention",
                 "review_reference_schema",
                 "review_read_range_contract",
                 "review_gap_retry_contract",

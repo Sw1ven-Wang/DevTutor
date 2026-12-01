@@ -427,6 +427,8 @@ class ConversationService:
                     "answer_completion_contract": ANSWER_COMPLETION_CONTRACT,
                     "answer_aspect_contract": ANSWER_ASPECT_CONTRACT,
                     "question_coverage_contract": QUESTION_COVERAGE_CONTRACT,
+                    "reviewed_step_schema": not session_value,
+                    "expanded_fact_preferences": True,
                     "include_complementary_facts": True,
                     "invalid_fact_recovery": "fresh-priority-fact-v1",
                     **(
@@ -1033,6 +1035,11 @@ class ConversationService:
                     focus_revision=revision,
                     max_evidence_tokens=32000
                     if pair_reviewed_facets
+                    or (
+                        gap_reanswer
+                        and focus.get("expanded_fact_preferences")
+                        and needs_coverage_selection(question)
+                    )
                     else 24000
                     if focus.get("question_coverage_contract") == QUESTION_COVERAGE_CONTRACT
                     and needs_coverage_selection(question)
@@ -1074,6 +1081,7 @@ class ConversationService:
                     source_path_guard=focus.get("source_path_guard"),
                     retrieval_context_contract=focus.get("retrieval_context_contract"),
                     **({"paired_topic_keys": intent.topic_keys} if pair_reviewed_facets else {}),
+                    include_all_group_facts=bool(focus.get("expanded_fact_preferences")),
                     question_coverage_contract=focus.get("question_coverage_contract")
                     if not pair_reviewed_facets
                     else None,

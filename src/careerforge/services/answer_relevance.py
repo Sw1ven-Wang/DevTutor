@@ -9,12 +9,15 @@ from __future__ import annotations
 
 import re
 
+from pydantic import ValidationError
+
 from ..contracts import AnswerPart
 from ..contracts_answer_completion_v166 import ANSWER_COMPLETION_CONTRACT
 from ..contracts_ordinary_checker_v166 import ORDINARY_CHECKER_KEY
 from ..contracts_streaming_ext import (
     RelevantAnswerOutput,
     RelevantSemanticCheck,
+    ReviewedStepOutput,
     WorkedExampleOutput,
 )
 from ..errors import DomainError
@@ -193,6 +196,21 @@ class RelevantAnswerMixin:
                 else "本轮剩余额度不足以同时生成并独立审核下一块回答；已生成的有效内容予以保留。"
             ),
         }
+
+    async def _reviewed_step(self, *args, output_type, **kwargs):
+        try:
+            response = await self.gateway.call(*args, output_type, **kwargs)
+            return output_type.model_validate(response.structured)
+        except DomainError as exc:
+            if (
+                output_type is not ReviewedStepOutput
+                or exc.code != "MODEL_SCHEMA"
+                or not isinstance(exc.__cause__, ValidationError)
+            ):
+                raise
+            # A malformed completed draft supplies no usable text. Only the
+            # already authorized facts can proceed to the independent checker.
+            return RelevantAnswerOutput(blocks=[], complete=True)
 
     def _answer_candidates(self, actor, units, *, selection_manifest_id=None):
         """Resolve all text from current reviewed objects, not cached stage bodies."""
@@ -671,7 +689,16 @@ class RelevantAnswerMixin:
                     data_classes=self._data_classes(actor, disclosure_units),
                     access_dependencies=dependencies,
                 )
-                response = await self.gateway.call(
+                output_type = (
+                    WorkedExampleOutput
+                    if worked_example
+                    else (
+                        ReviewedStepOutput
+                        if focus.get("reviewed_step_schema")
+                        else RelevantAnswerOutput
+                    )
+                )
+                draft = await self._reviewed_step(
                     *run,
                     f"{step_prefix}.v2.block:{step}",
                     "tutor",
@@ -712,7 +739,10 @@ class RelevantAnswerMixin:
                         **(
                             {
                                 "covered_fact_summaries": [
-                                    {"publication_id": u["publication_id"], "fact": u["facts"][0]}
+                                    {
+                                        "publication_id": u["publication_id"],
+                                        "fact": u["facts"][0],
+                                    }
                                     for u in covered_units
                                 ]
                             }
@@ -735,13 +765,10 @@ class RelevantAnswerMixin:
                             "allow_empty_on_completion": True,
                         },
                     },
-                    WorkedExampleOutput if worked_example else RelevantAnswerOutput,
+                    output_type=output_type,
                     data_classes=call_classes,
                     access_dependencies=call_dependencies,
                 )
-                draft = (
-                    WorkedExampleOutput if worked_example else RelevantAnswerOutput
-                ).model_validate(response.structured)
             else:
                 unit, fact = remaining_units[0], remaining_units[0]["facts"][0]
                 draft = RelevantAnswerOutput(
