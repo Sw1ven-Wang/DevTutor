@@ -893,3 +893,26 @@ def test_independent_body_lookup_exposes_contradiction_and_skips_ambiguous_helpe
     assert claim_windows(files, claims, 2, helper_bodies=True) == [("scan.py", 1, 2)]
     files["unrelated.py"] = files["scan.py"]
     assert not claim_windows(files, claims, 2, helper_bodies=True)
+
+
+@pytest.mark.parametrize(
+    "call, callback,expected",
+    [
+        ("translate", "cfg.rewrite", True),
+        ("other", "cfg.rewrite", False),
+        ("translate", "cfg.observe", False),
+    ],
+)
+def test_optional_transform_reads_direct_default_and_override_paths(call, callback, expected):
+    from careerforge.services.call_input_navigation import optional_transform_windows
+
+    files = {
+        "weather/poll.py": f"from .units import convert as translate\ndef poll(cfg, frame):\n    return {call}(cfg, frame)",
+        "weather/units.py": f"def convert(cfg, reading):\n    if cfg.rewrite is None:\n        return reading\n    projected = {callback}(reading)\n    return projected",
+    }
+    windows = optional_transform_windows(
+        files, [{"path": "weather/poll.py", "start_line": 3, "end_line": 3}]
+    )
+    assert bool(windows) == expected
+    if expected:
+        assert windows == [("weather/units.py", 1, 3), ("weather/units.py", 4, 5)]

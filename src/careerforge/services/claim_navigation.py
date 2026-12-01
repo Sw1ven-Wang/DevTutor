@@ -9,6 +9,7 @@ CONTRACT = "independent-claim-windows-v4"
 _IDENTIFIER = re.compile(r"[a-zA-Z_][a-zA-Z_0-9]*")
 
 
+TRANSFORM_CONTRACT = "optional-transform-branches-v6"
 ASSEMBLY_CONTRACT = "collection-and-helper-windows-v5"
 
 

@@ -304,3 +304,105 @@ def collection_input_windows(files, loop_windows):
                             )
                         )
     return max(choices, key=lambda c: c[0])[1] if choices else []
+
+
+def optional_transform_windows(files, reads):
+    """Find both return paths of a directly imported, optional callback on a read call site."""
+    spans = {}
+    for read in reads:
+        if read["path"].endswith(".py"):
+            spans.setdefault(read["path"], []).append((read["start_line"], read["end_line"]))
+    modules = {}
+
+    def module(path):
+        if path not in modules:
+            try:
+                modules[path] = ast.parse(files[path])
+            except (SyntaxError, ValueError, RecursionError):
+                modules[path] = ast.Module(body=[], type_ignores=[])
+        return modules[path]
+
+    for path, ranges in spans.items():
+        tree = module(path)
+        calls = {
+            call.func.id
+            for call in ast.walk(tree)
+            if isinstance(call, ast.Call)
+            and isinstance(call.func, ast.Name)
+            and any(lo <= call.lineno <= hi for lo, hi in ranges)
+        }
+        for imp in tree.body:
+            if not isinstance(imp, ast.ImportFrom) or not imp.level or not imp.module:
+                continue
+            parent = PurePosixPath(path).parents
+            if imp.level > len(parent):
+                continue
+            target = str(parent[imp.level - 1] / (imp.module.replace(".", "/") + ".py"))
+            if target not in files:
+                continue
+            names = {a.name for a in imp.names if (a.asname or a.name) in calls}
+            if not names:
+                continue
+            for fn in module(target).body:
+                if not isinstance(fn, _FUNCTION) or fn.name not in names:
+                    continue
+                nodes = list(_body_nodes(fn))
+                inputs = {a.arg for a in (*fn.args.posonlyargs, *fn.args.args, *fn.args.kwonlyargs)}
+                for guard in fn.body:
+                    if (
+                        isinstance(guard, ast.AnnAssign)
+                        and isinstance(guard.target, ast.Name)
+                        and isinstance(guard.value, ast.Name)
+                        and guard.value.id in inputs
+                    ):
+                        inputs.add(guard.target.id)
+                    elif (
+                        isinstance(guard, ast.Assign)
+                        and isinstance(guard.value, ast.Name)
+                        and guard.value.id in inputs
+                    ):
+                        inputs.update(t.id for t in guard.targets if isinstance(t, ast.Name))
+                    if not (
+                        isinstance(guard, ast.If)
+                        and isinstance(guard.test, ast.Compare)
+                        and len(guard.test.ops) == 1
+                        and isinstance(guard.test.ops[0], ast.Is)
+                        and isinstance(guard.test.comparators[0], ast.Constant)
+                        and guard.test.comparators[0].value is None
+                        and len(guard.body) == 1
+                        and isinstance(guard.body[0], ast.Return)
+                        and guard.body[0].value is not None
+                        and inputs.intersection(_names([guard.body[0].value]))
+                    ):
+                        continue
+                    callback = next(
+                        (
+                            n
+                            for n in nodes
+                            if isinstance(n, ast.Call)
+                            and n.lineno > guard.end_lineno
+                            and ast.dump(n.func) == ast.dump(guard.test.left)
+                        ),
+                        None,
+                    )
+                    if callback is None:
+                        continue
+                    ret = next(
+                        (
+                            n
+                            for n in nodes
+                            if isinstance(n, ast.Return)
+                            and callback.lineno <= n.lineno <= callback.lineno + 16
+                        ),
+                        None,
+                    )
+                    if ret:
+                        return [
+                            (target, max(fn.lineno, guard.lineno - 8), guard.body[0].end_lineno),
+                            (
+                                target,
+                                max(guard.end_lineno + 1, callback.lineno - 8),
+                                ret.end_lineno,
+                            ),
+                        ]
+    return []

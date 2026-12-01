@@ -988,7 +988,8 @@ class Investigation:
                 }
             )
         gap_strategy = context.get("answer_gap_investigation", {}).get("search_read")
-        assembly = gap_strategy == claim_navigation.ASSEMBLY_CONTRACT
+        transforms = gap_strategy == claim_navigation.TRANSFORM_CONTRACT
+        assembly = transforms or gap_strategy == claim_navigation.ASSEMBLY_CONTRACT
         if self.role == "reviewer" and (assembly or gap_strategy == claim_navigation.CONTRACT):
             claims = context.get("review_subject", {}).get("claims", [])
             with self.runtime.db.read() as db:
@@ -1007,6 +1008,7 @@ class Investigation:
             call_input_navigation.CONTRACT,
             claim_navigation.CONTRACT,
             claim_navigation.ASSEMBLY_CONTRACT,
+            claim_navigation.TRANSFORM_CONTRACT,
         )
         trace_inputs = self.role == "analysis" and traces_call_inputs
         batch_reads = trace_inputs or (
@@ -1017,7 +1019,27 @@ class Investigation:
             self._bootstrap_bounded(question, allow_fallback=False)
         else:
             self.bootstrap(question)
+        checked_transform = False
         for index in range(self.contract["max_rounds"]):
+            if (
+                transforms
+                and not checked_transform
+                and self.reads
+                and self.count < self.contract["max_tools"]
+                and self.read_attempts < self.contract["max_reads"]
+            ):
+                with self.runtime.db.read() as db:
+                    source = self.sources.get(db, self.actor, self.source_id)
+                    transform_windows = call_input_navigation.optional_transform_windows(
+                        source.files, self.reads.values()
+                    )
+                for j, (path, start, end) in enumerate(transform_windows):
+                    self._read_search_hit(
+                        f"transform.read.{j}",
+                        [{"path": path, "start_line": start, "end_line": end}],
+                    )
+                checked_transform = bool(transform_windows)
+
             if self.count >= self.contract["max_tools"] or self.stop_reason:
                 break
             result = await self.gateway.call(
