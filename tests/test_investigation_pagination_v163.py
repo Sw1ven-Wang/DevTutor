@@ -855,3 +855,41 @@ def test_loop_navigation_distinguishes_feed_back_from_observation(target, update
     if witness:
         assert all(p == "grain/cycle.py" for p, _, _ in windows)
         assert {i for _, start, end in windows for i in range(start, end + 1)} >= {4, 5, 6}
+
+
+@pytest.mark.parametrize(
+    "assembled,forwarded,expected",
+    [
+        ("samples", "packets", True),
+        ("audit_rows", "packets", False),
+        ("samples", "cached", False),
+    ],
+)
+def test_collection_leads_require_both_return_field_and_producer_input(
+    assembled, forwarded, expected
+):
+    from careerforge.services.call_input_navigation import collection_input_windows
+
+    files = {
+        "weather/tick.py": "def advance(frame):\n    state = frame.history + frame.samples\n",
+        "weather/observatory.py": (
+            "async def measure():\n"
+            "    packets, flags = await poll_sensors()\n"
+            f"    {assembled}.extend(calibrate({forwarded}))\n"
+            "    return Frame(samples=samples)\n"
+        ),
+    }
+    spans = collection_input_windows(files, [("weather/tick.py", 2, 2)])
+    assert bool(spans) == expected
+    if expected:
+        assert spans == [("weather/observatory.py", 2, 2), ("weather/observatory.py", 3, 3)]
+
+
+def test_independent_body_lookup_exposes_contradiction_and_skips_ambiguous_helper():
+    from careerforge.services.claim_navigation import claim_windows
+
+    files = {"scan.py": "def compute_checksum(blob):\n    return None\n"}
+    claims = [{"statement": "compute_checksum(blob) 产生校验值"}]
+    assert claim_windows(files, claims, 2, helper_bodies=True) == [("scan.py", 1, 2)]
+    files["unrelated.py"] = files["scan.py"]
+    assert not claim_windows(files, claims, 2, helper_bodies=True)

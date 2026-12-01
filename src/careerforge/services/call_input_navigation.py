@@ -231,3 +231,76 @@ def loop_input_windows(files, path, prepared):
                             spans.insert(0, (other, alias.lineno, alias.end_lineno))
                         leads.append((len({n.attr for n in refs}), spans))
     return max(leads, key=lambda item: item[0])[1] if leads else []
+
+
+def collection_input_windows(files, loop_windows):
+    """Find candidate writes that assemble a named result field from a call's outputs."""
+    fields = set()
+    windows_by_path = {}
+    for path, start, end in loop_windows:
+        windows_by_path.setdefault(path, []).append((start, end))
+    for path, windows in windows_by_path.items():
+        tree = ast.parse(files[path])
+        for assign in ast.walk(tree):
+            if (
+                isinstance(assign, ast.Assign)
+                and isinstance(assign.value, ast.BinOp)
+                and any(
+                    start <= assign.lineno <= assign.end_lineno <= end for start, end in windows
+                )
+            ):
+                fields.update(
+                    n.attr for n in ast.walk(assign.value) if isinstance(n, ast.Attribute)
+                )
+    if not fields:
+        return []
+    choices = []
+    for path, source in sorted(files.items()):
+        if not path.endswith(".py") or not any(field in source for field in fields):
+            continue
+        try:
+            tree = ast.parse(source)
+        except (SyntaxError, ValueError, RecursionError):
+            continue
+        for fn in (n for n in ast.walk(tree) if isinstance(n, _FUNCTION)):
+            nodes = list(_body_nodes(fn))
+            exported = {
+                kw.arg
+                for n in nodes
+                if isinstance(n, ast.Call)
+                for kw in n.keywords
+                if isinstance(kw.value, ast.Name) and kw.arg == kw.value.id
+            }
+            for n in nodes:
+                if not (
+                    isinstance(n, ast.Call)
+                    and isinstance(n.func, ast.Attribute)
+                    and isinstance(n.func.value, ast.Name)
+                    and n.func.value.id in fields & exported
+                    and n.func.attr in {"append", "extend"}
+                    and len(n.args) == 1
+                    and isinstance(n.args[0], ast.Call)
+                ):
+                    continue
+                inputs = _names([*n.args[0].args, *(kw.value for kw in n.args[0].keywords)])
+                for a in nodes:
+                    if not isinstance(a, ast.Assign) or not 0 < n.lineno - a.end_lineno <= 32:
+                        continue
+                    producer = a.value.value if isinstance(a.value, ast.Await) else a.value
+                    names = {
+                        v.id
+                        for target in a.targets
+                        for v in ast.walk(target)
+                        if isinstance(v, ast.Name) and isinstance(v.ctx, ast.Store)
+                    }
+                    if isinstance(producer, ast.Call) and names & inputs:
+                        choices.append(
+                            (
+                                len(names & inputs),
+                                [
+                                    (path, a.lineno, min(a.end_lineno, a.lineno + 30)),
+                                    (path, n.lineno, min(n.end_lineno, n.lineno + 30)),
+                                ],
+                            )
+                        )
+    return max(choices, key=lambda c: c[0])[1] if choices else []

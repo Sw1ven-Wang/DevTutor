@@ -988,12 +988,16 @@ class Investigation:
                 }
             )
         gap_strategy = context.get("answer_gap_investigation", {}).get("search_read")
-        if self.role == "reviewer" and gap_strategy == claim_navigation.CONTRACT:
+        assembly = gap_strategy == claim_navigation.ASSEMBLY_CONTRACT
+        if self.role == "reviewer" and (assembly or gap_strategy == claim_navigation.CONTRACT):
             claims = context.get("review_subject", {}).get("claims", [])
             with self.runtime.db.read() as db:
                 source = self.sources.get(db, self.actor, self.source_id)
                 windows = claim_navigation.claim_windows(
-                    source.files, claims, min(8, self.contract["max_reads"] // 2)
+                    source.files,
+                    claims,
+                    min(8, self.contract["max_reads"] // 2),
+                    helper_bodies=assembly,
                 )
             for index, (path, start, end) in enumerate(windows):
                 self._read_search_hit(
@@ -1002,6 +1006,7 @@ class Investigation:
         traces_call_inputs = gap_strategy in (
             call_input_navigation.CONTRACT,
             claim_navigation.CONTRACT,
+            claim_navigation.ASSEMBLY_CONTRACT,
         )
         trace_inputs = self.role == "analysis" and traces_call_inputs
         batch_reads = trace_inputs or (
@@ -1123,9 +1128,21 @@ class Investigation:
                                 source.files, hit["path"], windows[0]
                             )
                             if windows
-                            and gap_strategy == claim_navigation.CONTRACT
+                            and (assembly or gap_strategy == claim_navigation.CONTRACT)
                             and loop_reads < 3
                             else []
+                        )
+                        collection_windows = (
+                            call_input_navigation.collection_input_windows(
+                                source.files, loop_windows
+                            )
+                            if assembly and loop_windows
+                            else []
+                        )
+                    for i, (path, start, end) in enumerate(collection_windows):
+                        self._read_search_hit(
+                            f"{search_key}.collection.{i}",
+                            [{"path": path, "start_line": start, "end_line": end}],
                         )
                     for i, (start, end) in enumerate(windows):
                         if extra_reads >= 3:

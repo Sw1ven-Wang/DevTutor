@@ -178,7 +178,7 @@ async def test_partial_fact_requires_independent_relevance_and_preserves_legacy_
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("fault", ["optional_timeout", "invalid_fact_id"])
+@pytest.mark.parametrize("fault", ["optional_timeout", "invalid_fact_id", "complementary"])
 async def test_funded_answer_survives_optional_failures_without_trusting_invalid_text(env, fault):
     from conftest import publish_fixture
     from sqlalchemy import select
@@ -204,6 +204,13 @@ async def test_funded_answer_survives_optional_failures_without_trusting_invalid
                 synthetic=True,
                 structured={
                     "groups": [
+                        {
+                            "question_part": "跨步骤",
+                            "fact_ids": [c["fact_atom_id"] for c in context["candidates"][:2]],
+                        }
+                    ]
+                    if fault == "complementary"
+                    else [
                         {"question_part": "返回值", "fact_ids": [c["fact_atom_id"]]}
                         for c in context["candidates"][:2]
                     ],
@@ -214,6 +221,8 @@ async def test_funded_answer_survives_optional_failures_without_trusting_invalid
         if request["role"] == "tutor" and fault == "invalid_fact_id":
             block = result.structured["blocks"][0]
             block.update(text="unverified draft", fact_atom_ids=["unrelated-id"])
+        if request["role"] == "tutor" and fault == "complementary":
+            result.structured["complete"] = True
         if request["role"] == "answer_checker" and "proposed_block" in context:
             guarded.append(context["proposed_block"])
         return result
@@ -246,5 +255,5 @@ async def test_funded_answer_survives_optional_failures_without_trusting_invalid
         b["text"] != "unverified draft" and "unrelated-id" not in b["fact_atom_ids"]
         for b in guarded
     )
-    if fault == "invalid_fact_id":
+    if fault in {"complementary", "invalid_fact_id"}:
         assert len({b["fact_atom_ids"][0] for b in guarded}) >= 2

@@ -9,7 +9,10 @@ CONTRACT = "independent-claim-windows-v4"
 _IDENTIFIER = re.compile(r"[a-zA-Z_][a-zA-Z_0-9]*")
 
 
-def claim_windows(files, claims, limit):
+ASSEMBLY_CONTRACT = "collection-and-helper-windows-v5"
+
+
+def claim_windows(files, claims, limit, *, helper_bodies=False):
     """Allocate one window per claim before looking for additional unexamined identifiers."""
     claims = claims[:24]
     terms = []
@@ -33,6 +36,7 @@ def claim_windows(files, claims, limit):
     # Source text is used only to locate candidate spans. Independent read_span
     # receipts and subsequent review establish what these spans actually say.
     inventory = {}
+    helpers = []
     for path, content in sorted(files.items()):
         lines = content.splitlines()
         skipped = set()
@@ -42,6 +46,13 @@ def claim_windows(files, claims, limit):
             except (SyntaxError, ValueError, RecursionError):
                 continue
             for node in ast.walk(tree):
+                if (
+                    helper_bodies
+                    and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    and node.name in needed
+                    and node.end_lineno - node.lineno <= 24
+                ):
+                    helpers.append((node.name, path, node.lineno, node.end_lineno))
                 if isinstance(node, (ast.Import, ast.ImportFrom)) or (
                     isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)
                 ):
@@ -76,14 +87,20 @@ def claim_windows(files, claims, limit):
                 counts += Counter()
         options.append(candidates)
     chosen = []
+    remaining_terms = [keys.copy() for keys in terms]
     for _ in range(2):
-        for candidates, remaining in zip(options, terms, strict=True):
+        for candidates, remaining in zip(options, remaining_terms, strict=True):
             if len(chosen) >= limit:
-                return chosen
+                break
             best = max(candidates, key=lambda c: (len(c[0] & remaining), c[1]), default=None)
             if best and best[0] & remaining:
                 words, _, path, start, end = best
                 remaining.difference_update(words)
                 if (path, start, end) not in chosen:
                     chosen.append((path, start, end))
-    return chosen
+    extra = []
+    for keys in terms:
+        matches = [(path, start, end) for name, path, start, end in helpers if name in keys]
+        if len(matches) == 1 and matches[0] not in chosen + extra and len(extra) < 2:
+            extra.append(matches[0])
+    return chosen + extra

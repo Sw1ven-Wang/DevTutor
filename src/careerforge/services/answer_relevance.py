@@ -451,6 +451,16 @@ class RelevantAnswerMixin:
             if focus.get("question_coverage_contract") == QUESTION_COVERAGE_CONTRACT
             else set()
         )
+        representatives = priority_facts.copy()
+        if priority_facts and focus.get("include_complementary_facts"):
+            # A group can describe successive operations. Completing its first
+            # fact does not cover its second selected, independently reviewed fact.
+            selected = {
+                fid
+                for group in evidence["question_coverage"].get("groups", [])
+                for fid in group["fact_ids"]
+            }
+            priority_facts.update(selected & {u["facts"][0]["fact_atom_id"] for u in candidates})
         if not candidates:
             if start_ordinal == 0:
                 yield self.action("gap", ["no_reviewed_evidence_in_scope"])
@@ -622,6 +632,11 @@ class RelevantAnswerMixin:
                 for u in candidates
                 if u["facts"][0]["fact_atom_id"] not in (attempted if coverage_enabled else used)
             ]
+            next_priority = (
+                (representatives - attempted or priority_facts - attempted)
+                if focus.get("include_complementary_facts")
+                else priority_facts - used
+            )
             if not remaining_units:
                 stopped = True
                 break
@@ -706,7 +721,7 @@ class RelevantAnswerMixin:
                         ),
                         **(
                             {
-                                "retrieval_priority_fact_ids": sorted(priority_facts - used),
+                                "retrieval_priority_fact_ids": sorted(next_priority),
                                 "retrieval_priority_is_not_fact_approval": True,
                             }
                             if priority_facts
@@ -746,7 +761,7 @@ class RelevantAnswerMixin:
             unresolved_priority = [
                 u
                 for u in remaining_units
-                if u["facts"][0]["fact_atom_id"] in priority_facts - attempted
+                if u["facts"][0]["fact_atom_id"] in next_priority - attempted
             ]
             if (
                 coverage_enabled

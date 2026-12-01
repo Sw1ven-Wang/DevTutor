@@ -1755,7 +1755,18 @@ class BuildService:
                     "涉及结果消费时，逐段引用同一模式下的结果生成、转换以及实际调用实参。"
                     "在可独立审核的命题中写明函数、实参及分支条件。收集成功、日志或另一分支不能证明消费；缺少连接时保留缺口。"
                     if run.input_manifest.get("gap_search_read")
-                    in (call_input_navigation.CONTRACT, claim_navigation.CONTRACT)
+                    in (
+                        call_input_navigation.CONTRACT,
+                        claim_navigation.CONTRACT,
+                        claim_navigation.ASSEMBLY_CONTRACT,
+                    )
+                    else ""
+                )
+                + (
+                    "生产者写入集合、组装返回字段、调用转换函数、过滤后传参是可分别核验的关系。"
+                    "按实际读取拆成独立 claims，逐段保留实参与条件。缺少被调用实现时标明符号及边界。"
+                    if run.input_manifest.get("gap_search_read")
+                    == claim_navigation.ASSEMBLY_CONTRACT
                     else ""
                 )
                 + "\n每个 facet.topic_key 必须同时出现在本单元 topics 中；不允许维度引用未声明主题。"

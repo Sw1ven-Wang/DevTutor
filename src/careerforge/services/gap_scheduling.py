@@ -241,7 +241,7 @@ def schedule_gap(
         investigation_gap = capture(db, actor, origin["turn_id"])
         if investigation_gap:
             manifest["answer_gap_investigation"] = investigation_gap
-            manifest["gap_search_read"] = claim_navigation.CONTRACT
+            manifest["gap_search_read"] = claim_navigation.ASSEMBLY_CONTRACT
         assert_personal_access(db, actor, expected_generation=generation)
         contract = {
             "version": GAP_SCHEDULE_CONTRACT,
