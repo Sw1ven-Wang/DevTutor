@@ -647,7 +647,7 @@ function flowHTML() {
     html += `<details class="flow-details" open><summary>候选项目 · 选择固定提交继续分析</summary>${f.projects
       .map(
         p =>
-          `<div class="candidate-row"><span><strong>${esc(p.repository)}</strong><small>${esc(p.commit || p.commit_sha || "")}</small></span><button class="btn-secondary btn-sm" data-action="flow-build-source" data-source="${esc(p.source_id)}" ${busy ? "disabled" : ""}>分析并审核</button></div>`
+          `<div class="candidate-row"><span><strong>${esc(p.repository)}</strong><small>${esc(p.commit || p.commit_sha || "")}</small></span><button class="btn-secondary btn-sm" data-action="flow-build-source" data-source="${esc(p.source_id)}" ${busy ? "disabled" : ""} title="使用本次授权分析固定版本；有可补充的审核缺口时最多补证一次">分析并审核</button></div>`
       )
       .join("")}</details>`;
   }
