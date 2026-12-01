@@ -15,6 +15,7 @@ from ..errors import DomainError
 from ..models import StageArtifact
 from ..services.runtime import Runtime
 from ..util import fingerprint
+from . import call_input_navigation
 from .dependencies import check_closure
 from .runtime import leased
 from .sources import READ_MAX_CHARACTERS, READ_MAX_LINES, SOURCE_READ_CONTRACT, SourceService
@@ -809,10 +810,12 @@ class Investigation:
                 for read in self.reads.values()
             ):
                 continue
-            self.execute_tool(
+            read = self.execute_tool(
                 key, "read_span", {"path": hit["path"], "start_line": start, "end_line": end}
             )
-            return
+            if read.get("read_id") and read["end_line"] >= hit["start_line"]:
+                return hit
+            return None
 
     def _reject_batch(self, index: int, calls: list[Any]) -> None:
         assert self.contract is not None
@@ -985,7 +988,11 @@ class Investigation:
                 }
             )
         gap_strategy = context.get("answer_gap_investigation", {}).get("search_read")
-        batch_reads = self.role == "analysis" and gap_strategy == "read-distinct-search-windows-v2"
+        trace_inputs = self.role == "analysis" and gap_strategy == call_input_navigation.CONTRACT
+        batch_reads = trace_inputs or (
+            self.role == "analysis" and gap_strategy == "read-distinct-search-windows-v2"
+        )
+        extra_reads = 0
         if batch_reads:
             self._bootstrap_bounded(question, allow_fallback=False)
         else:
@@ -1010,6 +1017,12 @@ class Investigation:
                     "用 references_of 在不同文件中查找符号的实际使用位置，再 read_span 核查命中周围的条件和数据去向。"
                     "这是针对回答缺口的分析：优先读取缺失连接的实际函数体，最后一轮必须读取已命中的关键实现，不能用搜索命中或文件头替代。未读完的 continuation 不表示证据足够。"
                     if self.read_completion_contract == ANALYSIS_READ_COMPLETION
+                    else ""
+                )
+                + (
+                    "对于生产到消费的断言，独立核对同一运行模式下的变量转换、调用实参及其进入消费函数的位置，"
+                    "仅核实了收集或存储时，限定范围并记录缺失的连接。"
+                    if self.role == "reviewer" and gap_strategy == call_input_navigation.CONTRACT
                     else ""
                 )
                 + (
@@ -1062,7 +1075,7 @@ class Investigation:
                 if tool.name == "read_span":
                     self._complete_requested_read(tool_key, value)
                 elif batch_reads and value.get("results"):
-                    searches.append((tool_key, value["results"]))
+                    searches.append((tool_key, value["results"], tool.arguments["query"]))
                 elif (
                     self.role == "analysis"
                     and gap_strategy == "read-first-uncovered-hit-v1"
@@ -1073,8 +1086,32 @@ class Investigation:
             # Finish all explicitly requested tools first; a read decision for one
             # query must not silently discard the leads from its sibling queries.
             if not self.stop_reason:
-                for search_key, hits in searches:
-                    self._read_search_hit(search_key + ".read", hits, preceding_lines=10)
+                anchors = []
+                for search_key, hits, query in searches:
+                    hit = self._read_search_hit(search_key + ".read", hits, preceding_lines=10)
+                    if trace_inputs and hit and hit["path"].endswith(".py"):
+                        anchors.append((search_key, hit, query))
+                for search_key, hit, query in anchors:
+                    if (
+                        extra_reads >= 3
+                        or self.count >= self.contract["max_tools"]
+                        or self.read_attempts >= self.contract["max_reads"]
+                    ):
+                        break
+                    with self.runtime.db.read() as db:
+                        source = self.sources.get(db, self.actor, self.source_id)
+                        windows = call_input_navigation.call_input_windows(
+                            source.files[hit["path"]], hit["start_line"], query
+                        )
+                    for i, (start, end) in enumerate(windows):
+                        if extra_reads >= 3:
+                            break
+                        before = self.read_attempts
+                        self._read_search_hit(
+                            f"{search_key}.argument.{i}",
+                            [{"path": hit["path"], "start_line": start, "end_line": end}],
+                        )
+                        extra_reads += self.read_attempts - before
         self._fence()
         return {
             "session_key": self.session_key,

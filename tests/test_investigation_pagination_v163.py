@@ -742,3 +742,65 @@ async def test_gap_batch_reads_separate_evidence_for_execution_consumption_and_l
     if read_cap == 3:
         assert "if level > 20:" in reads[-1]["content"]
     assert not result["runtime_observed"]
+
+
+@pytest.mark.parametrize(
+    "repo,producer,wrapper,sink",
+    [("grain", "mill", "deliver", "weigh"), ("ledger", "summarize", "send_batch", "post_entries")],
+)
+async def test_gap_reads_producer_and_argument_forwarding(env, repo, producer, wrapper, sink):
+    from careerforge.services.call_input_navigation import CONTRACT as FLOW_CONTRACT
+
+    source = ("\n" * 40).join(
+        [
+            f"def {producer}(rows):\n    return tuple(rows)\n",
+            f"def batch(rows):\n    payload = {producer}(rows)\n    return {wrapper}(payload)\n",
+            f"def {wrapper}(value):\n    encoded = encode(value)\n"
+            + "\n" * 30
+            + f"    return client.{sink}(encoded)\n",
+        ]
+    )
+    env["model"].overrides["analysis"] = lambda request: output(("references_of", {"query": sink}))
+    inv = investigation_for(
+        env,
+        {**CONTRACT, "max_rounds": 1},
+        source=source_for(env, {"pipeline.py": source}, name=repo),
+    )
+    result = await inv.run(
+        "汇总后的数据怎样进入下一次调用？",
+        {"answer_gap_investigation": {"search_read": FLOW_CONTRACT}},
+    )
+    content = [r["content"] for r in result["reads"]]
+    assert len(content) == 4
+    assert f"client.{sink}(encoded)" in content[0]
+    assert f"payload = {producer}(rows)" in content[1] and f"{wrapper}(payload)" in content[1]
+    assert "encoded = encode(value)" in content[2]
+    assert "return tuple(rows)" in content[3]
+    assert not result["runtime_observed"]
+
+
+@pytest.mark.parametrize("consumer", ["return meter(0)", "value = 0\n    return meter(value)"])
+def test_storage_and_unrelated_consumption_do_not_generate_input_windows(consumer):
+    from careerforge.services.call_input_navigation import call_input_windows
+
+    text = (
+        "def ingest(rows):\n    payload = store(rows)\n    return record(payload)\n"
+        "def record(value):\n    " + consumer + "\n"
+    )
+    assert call_input_windows(text, len(text.splitlines()), "meter") == []
+
+
+def test_input_navigation_skips_ambiguous_callers():
+    from careerforge.services.call_input_navigation import call_input_windows
+
+    source = """
+def route(value):
+    return client.consume(value)
+def regular():
+    payload = prepare()
+    return route(payload)
+def audit():
+    payload = redact()
+    return route(payload)
+"""
+    assert call_input_windows(source, 3, "consume") == []
