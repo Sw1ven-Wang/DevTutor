@@ -440,7 +440,10 @@ class AnswerCompletionMixin:
             if assessment.get("binding", {}).get("question_coverage_contract")
             == QUESTION_COVERAGE_CONTRACT
             and not operational
-            and not followup
+            and (
+                not followup
+                or assessment["binding"].get("ranked_gap_answer") == "checked-extract-v1"
+            )
             and unsupported
             else ""
         )

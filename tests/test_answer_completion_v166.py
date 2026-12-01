@@ -701,3 +701,29 @@ def test_requested_connection_needs_delivered_evidence(status, quote, missing, s
     )
     result = classify_answer_aspects("How are packets delivered?", [fact], verdict)
     assert result["task_satisfied"] is satisfied
+
+
+def test_supplement_shows_missing_connection_alongside_review_followup():
+    from types import SimpleNamespace
+
+    from careerforge.services.answer_completion import AnswerCompletionMixin
+    from careerforge.services.question_coverage import QUESTION_COVERAGE_CONTRACT
+
+    assessment = {
+        "status": "partial",
+        "append_gap": True,
+        "reason_codes": ["accepted_answer_incomplete"],
+        "gap_category": "evidence",
+        "review_followup": {"reason": "review_partially_supported"},
+        "binding_hash": "test",
+        "binding": {
+            "question_coverage_contract": QUESTION_COVERAGE_CONTRACT,
+            "ranked_gap_answer": "checked-extract-v1",
+        },
+        "unsupported_aspects": ["how the filtered packet reaches storage"],
+    }
+    service = SimpleNamespace(action=lambda *args: {})
+    assert (
+        "how the filtered packet reaches storage"
+        in AnswerCompletionMixin._completion_gap(service, assessment)["text"]
+    )
