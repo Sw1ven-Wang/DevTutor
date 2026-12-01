@@ -248,8 +248,9 @@ function toast(text) {
   toastTimer = setTimeout(() => { el.hidden = true; }, 3800);
 }
 
-function showError(text) {
+function showError(text, conversationRead = "") {
   const box = $("#global-error");
+  box.dataset.conversationRead = conversationRead;
   box.textContent = text;
   box.hidden = false;
 }
@@ -297,9 +298,19 @@ function preserveDraft() {
 /* ==========================================================================
    Data Loading & Navigation
    ========================================================================== */
+const projectionReads = new Map();
+
+function readProjection(path, revision) {
+  const key = JSON.stringify([path, revision]);
+  if (!projectionReads.has(key)) {
+    projectionReads.set(key, api(path).finally(() => projectionReads.delete(key)));
+  }
+  return projectionReads.get(key);
+}
+
 async function loadOverview() {
-  const revision = ++overviewRevision;
-  const data = await api("/overview");
+  const revision = overviewRevision;
+  const data = await readProjection("/overview?compact=true", revision);
   if (revision !== overviewRevision) return;
   state.data = data;
   if (!state.data.model_configured) state.useModel = false;
@@ -345,12 +356,24 @@ function renderHistory() {
 }
 
 async function loadConversation(cid) {
-  const revision = ++detailRevision;
-  const detail = await api("/conversations/" + cid);
-  if (revision !== detailRevision || state.cid !== cid || state.view !== "chat") return false;
-  state.conversation = detail;
+  const revision = detailRevision;
+  const current = () => revision === detailRevision && state.cid === cid && state.view === "chat";
+  let detail;
+  try {
+    detail = await readProjection("/conversations/" + cid + "?compact=true", revision);
+  } catch (err) {
+    if (current() && err instanceof DeskConnectionError) needsDetailRefresh = true;
+    throw err;
+  }
+  if (!current()) return false;
   needsDetailRefresh = false;
-  reconcileSource();
+  if ($("#global-error").dataset.conversationRead === cid) clearError();
+  if (state.conversation !== detail) {
+    state.conversation = detail;
+    reconcileSource();
+    const turns = $("#turns");
+    if (turns) turns.innerHTML = turnsHTML();
+  }
   return true;
 }
 
@@ -367,8 +390,9 @@ async function navigate(view, { keepDraft = true } = {}) {
   closeMobileSidebar();
   render();
 
+  const cid = state.cid;
   try {
-    if (view === "chat" && state.cid) {
+    if (view === "chat" && cid) {
       if (await loadConversation(state.cid)) {
         preserveDraft();
         render();
@@ -383,7 +407,9 @@ async function navigate(view, { keepDraft = true } = {}) {
       if (state.view === view) render();
     }
   } catch (err) {
-    showError(err.message);
+    if (state.view === view && state.cid === cid) {
+      showError(err.message, view === "chat" && err instanceof DeskConnectionError ? cid : "");
+    }
   }
 }
 
@@ -1340,6 +1366,7 @@ async function suggest(question) {
 
 async function newChat() {
   conversationRevision++;
+  detailRevision++;
   state.source = null;
   state.selected.clear();
   state.cid = null;
@@ -1352,6 +1379,7 @@ async function newChat() {
 
 async function openConversation(id) {
   conversationRevision++;
+  detailRevision++;
   state.source = null;
   state.cid = id;
   state.conversation = null;
@@ -1443,32 +1471,54 @@ async function sendQuestion(event, extra = {}) {
     const scroller = $("#conversation-scroll");
     if (scroller) scroller.scrollTop = scroller.scrollHeight;
   } catch (err) {
-    if (revision === conversationRevision && generation + 1 === detailRevision && needsDetailRefresh) {
+    if (revision === conversationRevision && generation === detailRevision && needsDetailRefresh) {
       toast("本轮已受理，正在重新同步会话。");
     }
   }
+}
+
+async function syncPendingReceipts() {
+  const detail = state.conversation;
+  const pending = detail?.actions.filter(a => a.request_id && a.status === "running") || [];
+  if (!pending.length) return false;
+  const receipts = await Promise.all(pending.map(action =>
+    api("/messages/" + encodeURIComponent(action.request_id) + "?compact=true")
+  ));
+  if (detail !== state.conversation || state.view !== "chat") return true;
+  const updates = new Map(receipts.filter(r => r.job).map(r => [r.job.request_id, r.job]));
+  detail.actions = detail.actions.map(action => updates.get(action.request_id) || action);
+  const turns = $("#turns");
+  if (turns) turns.innerHTML = turnsHTML();
+  // Terminal transitions also change the plan, teaching or assessment controls.
+  const stillRunning = pending.every(action => updates.get(action.request_id)?.status === "running");
+  if (!stillRunning) {
+    detailRevision++;
+    needsDetailRefresh = true;
+  }
+  return stillRunning;
 }
 
 async function poll() {
   if (state.polling || document.hidden || !state.data) return;
   state.polling = true;
   try {
+    if (state.view === "chat" && await syncPendingReceipts()) return;
     if (
       (needsDetailRefresh && state.cid && state.view === "chat") ||
       activeJobs().length ||
       state.conversation?.actions.some(a => a.status === "running") ||
       state.conversation?.turns.some(t => ["queued", "running"].includes(t.status))
     ) {
-      await loadOverview();
       if (state.cid && state.view === "chat") {
-        if (!(await loadConversation(state.cid))) return;
-        const turnsEl = $("#turns");
-        if (turnsEl) turnsEl.innerHTML = turnsHTML();
+        const [, current] = await Promise.all([loadOverview(), loadConversation(state.cid)]);
+        if (!current) return;
         const sendBtn = $(".send-btn");
         if (sendBtn) {
           sendBtn.disabled = state.sending;
           sendBtn.innerHTML = state.sending ? '<span class="spinner"></span>' : icon("send");
         }
+      } else {
+        await loadOverview();
       }
       if (state.view === "tasks") {
         state.runs = await api("/runs");
@@ -1893,8 +1943,16 @@ $("#refresh-history").addEventListener("click", () => loadOverview().catch(err =
 $("#refresh-page").addEventListener("click", async () => {
   try {
     preserveDraft();
-    await loadOverview();
-    await navigate(state.view);
+    if (state.view === "chat" && state.cid) {
+      const [, current] = await Promise.all([loadOverview(), loadConversation(state.cid)]);
+      if (!current) return;
+      preserveDraft();
+      render();
+    } else {
+      await loadOverview();
+      await navigate(state.view);
+    }
+    clearError();
     toast("工作台数据已刷新。");
   } catch (err) {
     showError(err.message);

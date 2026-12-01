@@ -14,6 +14,8 @@ from careerforge.models import AgentRun, Publication, ReviewDecision
     "mode",
     [
         "success",
+        "repository",
+        "mismatched_pin",
         "scoped_with_gaps",
         "global_with_local_gap",
         "invalid_path",
@@ -23,7 +25,8 @@ from careerforge.models import AgentRun, Publication, ReviewDecision
 )
 async def test_same_run_repairs_only_new_frozen_windows(env, monkeypatch, mode):
     app, actor = env["app"], env["actor"]
-    entry = "src/caller.py"
+    via_repository = mode in {"repository", "mismatched_pin"}
+    entry = "src/zcaller.py" if via_repository else "src/caller.py"
     src = app.sources.import_source(
         actor,
         ImportSourceInput(
@@ -154,6 +157,28 @@ async def test_same_run_repairs_only_new_frozen_windows(env, monkeypatch, mode):
             }
         ],
     )
+    if via_repository:
+
+        async def snapshot(url, run_id, request_cap):
+            with app.db.read() as db:
+                source = app.sources.get(db, actor, src)
+                return {
+                    "repository_key": source.repository_key,
+                    "commit_sha": source.commit_sha,
+                    "files": dict(source.files),
+                    "license_id": source.license_id,
+                    "source_metadata": {"synthetic": True},
+                }
+
+        monkeypatch.setattr(env["repos"], "snapshot", snapshot)
+        body = body.model_copy(
+            update={
+                "source_id": None,
+                "repository_url": "https://github.com/fixtures/retry",
+                "max_projects": 1,
+                "mechanism_read_targets": [],
+            }
+        )
     with pytest.raises(DomainError) as budget:
         app.build.start(actor, body.model_copy(update={"call_cap": 14}))
     assert budget.value.code == "BUILD_BUDGET"
@@ -162,6 +187,21 @@ async def test_same_run_repairs_only_new_frozen_windows(env, monkeypatch, mode):
     await app.execute(app.runtime.stage(run, "analysis_child")["run_id"])
     await app.execute(run)
     await app.execute(app.runtime.stage(run, "review_child")["run_id"])
+    if mode == "mismatched_pin":
+        from careerforge.models import StageArtifact
+
+        with app.db.transaction() as db:
+            snapshot_stage = db.scalar(
+                select(StageArtifact).where(
+                    StageArtifact.run_id == run, StageArtifact.stage_key == "snapshot:0"
+                )
+            )
+            snapshot_stage.payload = {"source_id": "unrelated-source"}
+        await app.execute(run)
+        with app.db.read() as db:
+            assert db.get(AgentRun, run).status == "failed"
+        assert app.runtime.stage(run, "analysis_retry_child") is None
+        return
     await app.execute(run)
     if mode == "cancel":
         with app.db.read() as db:
@@ -185,12 +225,15 @@ async def test_same_run_repairs_only_new_frozen_windows(env, monkeypatch, mode):
         assert first.decision == "needs_evidence"
         assert db.get(AgentRun, run).calls_consumed <= body.call_cap
         assert len(published) == (
-            1 if mode in {"success", "scoped_with_gaps", "global_with_local_gap"} else 0
+            1
+            if mode in {"success", "repository", "scoped_with_gaps", "global_with_local_gap"}
+            else 0
         )
         assert (
             len(children)
             == {
                 "success": 4,
+                "repository": 4,
                 "scoped_with_gaps": 4,
                 "global_with_local_gap": 4,
                 "invalid_path": 2,
@@ -205,7 +248,7 @@ async def test_same_run_repairs_only_new_frozen_windows(env, monkeypatch, mode):
                 ).calls_consumed
                 == 0
             )
-    if mode in {"success", "scoped_with_gaps", "global_with_local_gap"}:
+    if mode in {"success", "repository", "scoped_with_gaps", "global_with_local_gap"}:
         result = app.runtime.stage(run, "result")
         assert result["evidence_retry"]["status"] == "re_reviewed"
         assert len(result["unit_version_ids"]) == 2

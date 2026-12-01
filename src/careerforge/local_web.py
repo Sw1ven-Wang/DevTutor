@@ -577,11 +577,33 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             {"detail": {"code": exc.code, "message": exc.message}}, status_code=exc.status
         )
 
-    def public_job(job):
+    def public_job(job, compact=False):
+        if compact:
+            # Browser cards and receipt polling do not need historical evidence bundles.
+            fields = {
+                "conversation_id",
+                "request_id",
+                "status",
+                "agent",
+                "question",
+                "reply",
+                "created_at",
+                "turn_id",
+                "run_id",
+                "renewal_notice",
+            }
+            view = {k: v for k, v in job.items() if k in fields}
+            if job.get("routing"):
+                view["routing"] = {"intents": job["routing"].get("intents", [])}
+            view["action_receipts"] = [
+                {"status": r["status"], "failure_code": r.get("failure_code")}
+                for r in job.get("action_receipts", [])
+            ]
+            return view
         return {k: v for k, v in job.items() if k not in {"actor", "funding_id"}}
 
     @app.get("/desk/overview")
-    def overview(user=Depends(identity)):
+    def overview(user=Depends(identity), compact: bool = False):
         with service.db.read() as db:
             namespaces = [n.id for n in accessible_namespaces(db, user["id"])]
             ids = list(
@@ -667,7 +689,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 }
                 for o in observations
             ],
-            "jobs": [public_job(j) for j in jobs.values() if j["actor"] == user["id"]],
+            "jobs": [public_job(j, compact) for j in jobs.values() if j["actor"] == user["id"]],
         }
 
     def dialogue_status(user, cid):
@@ -828,7 +850,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         return target
 
     @app.get("/desk/conversations/{identifier}")
-    def conversation(identifier: str, user=Depends(identity)):
+    def conversation(identifier: str, user=Depends(identity), compact: bool = False):
         detail = service.conversations.detail(user["id"], identifier)
         with service.db.read() as db:
             turns = list(
@@ -840,6 +862,11 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         for turn in turns:
             try:
                 events = service.answers.events(user["id"], turn.id)
+                if compact:
+                    events = {
+                        **events,
+                        "events": [e for e in events["events"] if e["type"] != "answer.delta"],
+                    }
                 rows.append(
                     {
                         "id": turn.id,
@@ -861,7 +888,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     }
                 )
         actions = [
-            public_job(j)
+            public_job(j, compact)
             for j in jobs.values()
             if j["actor"] == user["id"]
             and j.get("conversation_id") == identifier
@@ -970,13 +997,13 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         return public_job(job)
 
     @app.get("/desk/messages/{request_id}")
-    async def message_receipt(request_id: str, user=Depends(identity)):
+    async def message_receipt(request_id: str, user=Depends(identity), compact: bool = False):
         async with admission:
             job = jobs.get("message:" + request_id)
             visible = job and job["actor"] == user["id"]
             return {
                 "instance_id": instance_id,
-                "job": public_job(job) if visible else None,
+                "job": public_job(job, compact) if visible else None,
                 "can_retry": not visible
                 and (user["id"], "message:" + request_id) not in unacknowledged,
             }
@@ -1090,7 +1117,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
 
                         with service.db.read() as db:
                             _no_independent_assistance(db, user["id"])
-                        context = intent_context(user, cid, text)
+                        context = await asyncio.to_thread(intent_context, user, cid, text)
                         rid = service.runtime.create(
                             user["id"],
                             user["namespace_id"],

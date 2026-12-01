@@ -137,6 +137,29 @@ class ResearchAnalysisOutput(AnalysisOutput):
         )
     )
 
+    @model_validator(mode="before")
+    @classmethod
+    def nest_question_assessment(cls, value):
+        """Recover an unwrapped assessment only when field ownership is unambiguous."""
+        coverage = value.get("task_coverage") if isinstance(value, dict) else None
+        if not isinstance(coverage, dict) or "question" in coverage:
+            return value
+        misplaced = coverage.keys() - ResearchCoverageDraft.model_fields.keys()
+        required = {
+            key
+            for key, field in ResearchEvidenceAssessment.model_fields.items()
+            if field.is_required()
+        }
+        if not required <= misplaced <= ResearchEvidenceAssessment.model_fields.keys():
+            return value
+        return {
+            **value,
+            "task_coverage": {
+                **{k: v for k, v in coverage.items() if k not in misplaced},
+                "question": {k: coverage[k] for k in misplaced},
+            },
+        }
+
     @model_validator(mode="after")
     def candidate_local_anchors(self):
         self.task_coverage.unresolved_questions = list(

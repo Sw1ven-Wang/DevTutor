@@ -555,3 +555,29 @@ def test_root_stage_cannot_change_original_question_or_research_scope(env, chang
     with app.db.read() as db, pytest.raises(DomainError) as error:
         validate_research_run(db, actor, db.get(AgentRun, run_id))
     assert error.value.code == "RESEARCH_CONTRACT"
+
+
+def test_flat_question_coverage_preserves_every_value_and_rejects_ambiguous_inputs():
+    from pydantic import ValidationError
+
+    from careerforge.contracts_research_v163 import ResearchAnalysisOutput
+
+    coverage = {
+        "status": "partial",
+        "explanation": "Only the parser was read.",
+        "requirements": [],
+        "unresolved_questions": ["Who writes the result?"],
+    }
+    data = {"units": [], "task_coverage": coverage}
+    result = ResearchAnalysisOutput.model_validate(data)
+    assert result.task_coverage.question.explanation == coverage["explanation"]
+    assert result.task_coverage.unresolved_questions == coverage["unresolved_questions"]
+    assert "question" not in coverage
+    for invalid in [
+        dict(coverage, extra="unrecognized"),
+        dict(coverage, question={}),
+        dict(coverage, status="verified"),
+        {"explanation": "no status"},
+    ]:
+        with pytest.raises(ValidationError):
+            ResearchAnalysisOutput.model_validate({**data, "task_coverage": invalid})

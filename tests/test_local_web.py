@@ -226,6 +226,14 @@ async def test_request_receipt_recovers_first_conversation_and_duplicate_submiss
         overview = (await client.get("/desk/overview")).json()
         assert len(overview["jobs"]) == len(overview["conversations"]) == 1
         assert overview["instance_id"] == receipt["instance_id"]
+        compact = (await client.get("/desk/messages/lost-first-ack?compact=true")).json()["job"]
+        detail = (
+            await client.get(f"/desk/conversations/{accepted['conversation_id']}?compact=true")
+        ).json()
+        assert detail["actions"] == [compact]
+        assert compact["request_id"] == request["request_id"]
+        assert compact["reply"] == accepted["reply"]
+        assert "request_hash" not in compact
 
 
 @pytest.mark.asyncio

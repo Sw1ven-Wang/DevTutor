@@ -988,6 +988,38 @@ class Runtime:
                         StageArtifact.stage_key == "evidence_retry_plan",
                     )
                 )
+                source_id = parent.input_manifest.get("source_id")
+                if (
+                    not source_id
+                    and retry_stage is not None
+                    and parent.input_manifest.get("repository_retry_contract")
+                    == "single-repository-fixed-snapshot-retry-v1"
+                ):
+                    from ..adapters.github import GitHubProvider
+                    from .sources import SourceService
+
+                    frozen = {
+                        row.stage_key: row.payload
+                        for row in s.scalars(
+                            select(StageArtifact).where(
+                                StageArtifact.run_id == parent.id,
+                                StageArtifact.input_hash == parent.input_hash,
+                                StageArtifact.stage_key.in_(["snapshot:0", "sources"]),
+                            )
+                        )
+                    }
+                    pinned = frozen.get("snapshot:0", {}).get("source_id")
+                    if pinned and frozen.get("sources", {}).get("source_ids") == [pinned]:
+                        source = SourceService.get(s, parent.principal_id, pinned)
+                        if (
+                            source.repository_key.casefold()
+                            == GitHubProvider.name(
+                                parent.input_manifest["repository_url"]
+                            ).casefold()
+                            and source.commit_sha == retry_stage.payload.get("source_commit")
+                            and source.scope_hash == retry_stage.payload.get("source_scope_hash")
+                        ):
+                            source_id = pinned
                 if (
                     not retry_enabled
                     or task_key != workflow + ":evidence-retry"
@@ -997,7 +1029,8 @@ class Runtime:
                     or manifest.get("mechanism_read_targets")
                     != retry_stage.payload.get("read_targets", retry_stage.payload["retry_targets"])
                     or not retry_stage.payload["retry_targets"]
-                    or retry_stage.payload["source_id"] != parent.input_manifest["source_id"]
+                    or not source_id
+                    or retry_stage.payload["source_id"] != source_id
                 ):
                     raise DomainError(
                         "DELEGATION_CONFLICT", "补证子任务必须使用已冻结的同源补证计划。"
