@@ -563,7 +563,10 @@ class ConversationService:
                             else {}
                         ),
                         **(
-                            {SESSION_TUTOR_KEY: turn.focus[SESSION_TUTOR_KEY]}
+                            {
+                                SESSION_TUTOR_KEY: turn.focus[SESSION_TUTOR_KEY],
+                                "tutor_schema_correction": "one-per-stage-v1",
+                            }
                             if session_value
                             else {}
                         ),

@@ -171,10 +171,18 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                                 AgentRun.status.in_(["failed", "budget_stopped"]),
                             )
                         ).all()
+                    if any(
+                        r["action_type"] == "accept_plan"
+                        and r["status"] in {"applied", "already_applied"}
+                        for r in receipts
+                    ):
+                        job["reply"] = (
+                            "计划版本已激活，本次讲解尚未完成。请点击「开始当前模块讲解」重试。"
+                        )
+                    else:
+                        job["reply"] = "本轮执行未完成。请查看运行记录。"
                     reason = "、".join(f"{name} ({state})" for name, state in errors)
-                    job["reply"] = "本轮执行未完成。请查看运行记录。" + (
-                        reason or job.get("error", "")
-                    )
+                    job["reply"] += reason or job.get("error", "")
                 elif (
                     receipts
                     and all(r["status"] in {"applied", "already_applied"} for r in receipts)
@@ -291,10 +299,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 job.update(status="completed", reply=exc.message, error=exc.code)
                 return
         if intents == ["progress"]:
-            from .desk_dialogue import progress_reply
-
-            view = dialogue_status(user, cid)
-            job["reply"] = progress_reply(view, bool(view["active_stages"]))
+            job["reply"] = learning_progress(user, cid, False)
             return
         view = context["status_snapshot"]
         advisory = (
@@ -657,6 +662,29 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                         linked.add(rid)
         return {**view, "active_stages": stages}
 
+    def learning_progress(user, cid, running):
+        from .desk_dialogue import progress_reply
+
+        flow = flow_detail(user, cid)
+        view = flow["status"]
+
+        reply = progress_reply(view, running or bool(view["active_stages"]))
+        result = (flow.get("assessment") or {}).get("result")
+        if result:
+            count = len(result["rubric_item_decisions"])
+            reply += f"\n已完成练习评估，共 {count} 项反馈，可在评估区逐项查看。"
+        if (
+            (flow.get("plan") or {}).get("active_version_id")
+            and not (flow.get("teaching") or {}).get("delivery")
+            and view["milestone"] != "learning_completed"
+            and not view["active_stages"]
+            and not running
+        ):
+            reply += (
+                "\n当前模块尚无可确认的教学交付。请点击「开始当前模块讲解」，完成后再确认阅读。"
+            )
+        return reply
+
     def flow_detail(user, cid):
         from .models_dialogue import WorkflowRunLink, WorkflowSession
 
@@ -980,7 +1008,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 elif (known == [("query_progress", {})]) or re.fullmatch(
                     r"(?:现在|当前)?(?:在做什么|还在运行吗|还需要多久)[？?]?", text
                 ):
-                    reply = desk_dialogue.progress_reply(dialogue_status(user, cid), running)
+                    reply = learning_progress(user, cid, running)
                 elif desk_dialogue.HELP.fullmatch(text):
                     reply = HELP_REPLY
                 elif not known and body.agent == "dialogue":
@@ -1135,7 +1163,10 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     flow = flow_detail(user, cid)
                     teaching = flow.get("teaching")
                     if not teaching or not teaching.get("delivery"):
-                        raise HTTPException(409, "请先完成当前模块的源码讲解。")
+                        raise HTTPException(
+                            409,
+                            "当前模块尚无可确认的教学交付。请点击「开始当前模块讲解」，完成后再确认阅读。",
+                        )
                     m, d = teaching["module"], teaching["delivery"]
                     payload["module_ack"] = {
                         "learning_session_id": teaching["learning_session_id"],

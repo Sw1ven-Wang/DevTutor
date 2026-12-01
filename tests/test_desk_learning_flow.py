@@ -69,7 +69,21 @@ async def test_conversation_learning_plan_practice_feedback_and_advance(env):
             },
         )
         assert bad.status_code == 409
+        from careerforge.contracts import ModelOutput
+
+        complete = env["model"].complete
+        invalid_responses = []
+
+        async def malformed_once(request):
+            if request["role"] == "tutor" and not invalid_responses:
+                invalid_responses.append(request)
+                return ModelOutput(structured={"blocks": "invalid"}, synthetic=True)
+            return await complete(request)
+
+        env["model"].complete = malformed_once
         _, detail = await send(client, "确认学习计划", cid, confirm_version=version)
+        assert len(invalid_responses) == 1
+        assert any("上一次 JSON" in r["messages"][0]["content"] for r in env["model"].calls)
         assert detail["flow"]["plan"]["active_version_id"] == version
         assert detail["flow"]["teaching"]["delivery_status"] == "completed"
         count = len((await client.get("/desk/overview")).json()["plans"])
@@ -92,6 +106,7 @@ async def test_conversation_learning_plan_practice_feedback_and_advance(env):
         assert detail["flow"]["assessment"]["result"]["attempt_id"] == attempt
         _, detail = await send(client, "查询学习进度", cid)
         assert detail["flow"]["status"]["milestone"] == "learning_completed"
+        assert "已完成练习评估" in detail["actions"][-1]["reply"]
 
 
 @pytest.mark.asyncio

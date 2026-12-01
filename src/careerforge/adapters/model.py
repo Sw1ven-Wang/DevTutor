@@ -531,23 +531,65 @@ class ModelGateway:
         replay_only: bool = False,
     ) -> ModelOutput:
         with self.runtime.maintain_lease(run_id, epoch, worker) as heartbeat:
-            return await self._call(
-                run_id,
-                epoch,
-                worker,
-                key,
-                role,
-                system,
-                context,
-                output,
-                tools,
-                data_classes,
-                messages,
-                output_schema,
-                access_dependencies,
-                replay_only,
-                heartbeat=heartbeat,
-            )
+
+            async def attempt(stage_key, instructions):
+                return await self._call(
+                    run_id,
+                    epoch,
+                    worker,
+                    stage_key,
+                    role,
+                    instructions,
+                    context,
+                    output,
+                    tools,
+                    data_classes,
+                    messages,
+                    output_schema,
+                    access_dependencies,
+                    replay_only,
+                    heartbeat=heartbeat,
+                )
+
+            try:
+                return await attempt(key, system)
+            except DomainError as exc:
+                if (
+                    exc.code != "MODEL_SCHEMA"
+                    or not isinstance(exc.__cause__, ValidationError)
+                    or output is None
+                    or tools
+                    or messages
+                    or replay_only
+                ):
+                    raise
+                with self.runtime.db.read() as db:
+                    run = db.get(AgentRun, run_id)
+                    if (
+                        run is None
+                        or run.workflow != "chat"
+                        or run.input_manifest.get("tutor_schema_correction") != "one-per-stage-v1"
+                        or not run.input_manifest.get("session_tutor_binding")
+                        or db.scalar(
+                            select(ModelReceipt.status).where(
+                                ModelReceipt.run_id == run_id, ModelReceipt.stage_key == key
+                            )
+                        )
+                        != "completed"
+                    ):
+                        raise
+                # Only a known, completed response which failed local validation is eligible.
+                # A distinct deterministic receipt reuses the correction on worker replay.
+                errors = sorted({e["type"] for e in exc.__cause__.errors(include_input=False)})
+                instruction = (
+                    "\n上一次 JSON 未通过 "
+                    + output.__name__
+                    + " 合同校验（"
+                    + "、".join(errors)
+                    + "）。请重新依据本次输入生成完整 JSON，逐项核对必填字段、"
+                    "枚举值、列表长度和嵌套结构。继续遵守全部证据要求。"
+                )
+                return await attempt("schema-correction:" + fingerprint(key), system + instruction)
 
     async def _call(
         self,

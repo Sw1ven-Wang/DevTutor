@@ -10,6 +10,7 @@ from careerforge.desk_capabilities import intake_reply
     [
         ("帮我把这个项目入库", "请提供 GitHub"),
         (r"请读取 E:\projects\demo", "暂无法"),
+        (r"我手头只有本地路径。请读取 D:\team\search-console", "粘贴脱敏"),
         ("帮我部署这个项目", "暂无法"),
         ("你能做什么", "审核通过并发布后才算"),
     ],
