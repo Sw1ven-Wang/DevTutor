@@ -158,6 +158,37 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 )
                 if job["status"] == "running":
                     job["status"] = "completed"
+            if job.get("agent") == "workflow":
+                receipts = list(job.get("action_receipts", []))
+                for step in job.get("steps", []):
+                    receipts.extend(step.get("result", {}).get("action_receipts", []))
+                if job["status"] in {"failed", "interrupted"}:
+                    with service.db.read() as db:
+                        errors = db.execute(
+                            select(AgentRun.workflow, AgentRun.status).where(
+                                AgentRun.id.in_(job["run_refs"]),
+                                AgentRun.principal_id == job["actor"],
+                                AgentRun.status.in_(["failed", "budget_stopped"]),
+                            )
+                        ).all()
+                    reason = "、".join(f"{name} ({state})" for name, state in errors)
+                    job["reply"] = "本轮执行未完成。请查看运行记录。" + (
+                        reason or job.get("error", "")
+                    )
+                elif (
+                    receipts
+                    and all(r["status"] in {"applied", "already_applied"} for r in receipts)
+                    and not job.get("gap_supplement")
+                    and all(step["status"] == "completed" for step in job.get("steps", []))
+                ):
+                    from .desk_dialogue import workflow_result_reply
+
+                    user = {"id": job["actor"]}
+                    flow = flow_detail(user, job["conversation_id"])
+                    if receipts[-1].get("workflow_id") == flow["status"].get("workflow_id"):
+                        summary = workflow_result_reply({r["action_type"] for r in receipts}, flow)
+                        if summary:
+                            job["reply"] = summary
             if job.get("agent") == "dialogue" and job.get("run_id") and not job.get("routing"):
                 result = service.runtime.stage(job["run_id"], "result")
                 job["reply"] = (
@@ -265,7 +296,22 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             view = dialogue_status(user, cid)
             job["reply"] = progress_reply(view, bool(view["active_stages"]))
             return
-        if intents == ["chat"]:
+        view = context["status_snapshot"]
+        advisory = (
+            intents == ["change_goal"]
+            or intents == ["unknown"]
+            and not decision.get("error")
+            and re.search(r"[？?]|怎么|如何|能否|是否", job["question"])
+            or not view.get("workflow_id")
+            and intents in (["plan"], ["assessment"])
+            or intents in (["explain"], ["reexplain"])
+            and not repository
+            and not context["plan"].get("active_version_id")
+            and not view.get("publication_count")
+            and not context["teaching_history"]
+            and not view.get("target")
+        )
+        if intents == ["chat"] or advisory:
             job["status"] = "running"
             job["reply"] = "已识别为一般交流，交给对话协调 Agent。"
             manifest = {
@@ -347,8 +393,12 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 forced = [(actions[intent], {})] if intent in actions else None
                 if intent in {"explain", "reexplain"}:
                     if (flow.get("plan") or {}).get("active_version_id"):
-                        if intent == "reexplain":
-                            text = "请基于当前模块的已审核源码，重新解释该模块已选事实的具体行为、成立条件与边界，用更简单的步骤表达，不增加未经审核的事实。"
+                        if intents[index + 1 :] == ["practice"]:
+                            # The next action schedules practice. The tutor receives only the lesson.
+                            topic = re.split(
+                                r"[，,。；;]?\s*(?:然后|接着|随后|再给我|并给我)", text, maxsplit=1
+                            )[0]
+                            text = "请依据当前模块的已审核源码回答：" + topic
                         text = "开始讲解，" + text
                         forced = [("start_tutor", {})]
                     elif intent == "reexplain" and context.get("teaching_history"):
@@ -624,6 +674,21 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 from .services.research_coverage import read_goal_version
 
                 data["goal"] = read_goal_version(db, user["id"], view["goal_version_id"])
+                if w and target.get("user_topics") and target.get("goal_addendum_id"):
+                    from .models_dialogue import GoalAddendum
+
+                    amendment = db.get(GoalAddendum, target["goal_addendum_id"])
+                    if (
+                        amendment
+                        and amendment.workflow_id == w.id
+                        and amendment.author_id == user["id"]
+                        and amendment.source_goal_version_id == view["goal_version_id"]
+                    ):
+                        data["goal_addendum"] = {
+                            "topics": target["user_topics"],
+                            "latest_topic": amendment.manifest["topic"],
+                            "depth": amendment.manifest.get("required_depth"),
+                        }
         if view.get("goal_version_id"):
             from .services.project_pool import ProjectPoolService
 
@@ -876,6 +941,15 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     text=text, expected_focus_revision=conv["revision"], idempotency_key="route"
                 )
             )
+            if not known and not typed:
+                from .services.learning_language import bare_language_choice
+
+                if (
+                    bare_language_choice(text)
+                    and service.workflows.status(user["id"], cid).get("milestone")
+                    == "awaiting_language_choice"
+                ):
+                    known = [("select_implementation_language", {})]
             if (
                 not typed
                 and not (known and known[0][0] == "import_jd")

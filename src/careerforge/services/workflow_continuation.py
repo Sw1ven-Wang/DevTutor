@@ -672,7 +672,7 @@ class WorkflowContinuation:
             from .jd_topics import requires_rank_fusion
 
             rank_fusion = requires_rank_fusion(snapshot)
-            if rank_fusion or workflow.target.get("build_after_discovery"):
+            if sources or rank_fusion or workflow.target.get("build_after_discovery"):
                 goal_question = "依据固定源码解释岗位要求中的具体机制：" + "；".join(
                     dict.fromkeys(
                         row["quote"]

@@ -4,6 +4,10 @@ import re
 
 from ..contracts_conversation_actions_v1 import ActionStep, ConversationActionPlan
 
+LANGUAGE_PREFIX = (
+    r"(?:/language\s+|(?:后端(?:实现)?语言|后端|实现语言)\s*(?:选择|使用|用|选|是|[:：])\s*)"
+)
+
 _PROGRESS = re.compile(
     r"(?:现在|当前|目前)?\s*(?:什么阶段了?|什么状态|进展如何|进行到哪一步了?|到哪一步了?|进度(?:怎么样|如何)?|任务状态)|"
     r"(?:status|progress|/status)",
@@ -85,7 +89,7 @@ def explicit_actions(message):
     if phrase in {"搜项目并入库", "搜索项目并入库", "搜集项目并入库", "/projects"}:
         return [("start_project_discovery", {})]
     if re.fullmatch(r"/language(?:\s.*)?", original.strip(), re.I) or re.fullmatch(
-        r"(?:后端|实现语言)(?:选择|使用|用|选|是|[:：])\s*.+", phrase, re.I
+        LANGUAGE_PREFIX + r".+", phrase, re.I
     ):
         return [("select_implementation_language", {})]
     # A natural language instruction cannot name another account as a control target.
@@ -151,7 +155,9 @@ def explicit_actions(message):
             ("switch_focus", {"mode": "new"}),
             ("ask_clarification", {"slot": "new_jd_or_topic"}),
         ]
-    if re.fullmatch(r"(?:请)?继续(?:刚才|之前|原来|原先)(?:的)?.{0,18}|/resume", phrase):
+    if re.fullmatch(
+        r"(?:请)?继续(?:刚才|之前|原来|原先)(?:的)?.{0,18}|(?:请)?恢复(?:当前)?任务|/resume", phrase
+    ):
         return [("resume_workflow", {})]
     if re.fullmatch(r"(?:切换|先看).*(?:技术栈|项目|目标)", phrase):
         return [("switch_focus", {"mode": "new"})]

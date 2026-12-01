@@ -462,9 +462,9 @@ def validate_goal_amendment_in(db, actor, version_id):
                 "origin": "legacy_user_addendum",
                 "objective_id": "legacy-uobj-" + item.id,
                 "technology": item.manifest["topic"],
-                "target_depth": None,
-                "depth_basis": "unspecified",
-                "learning_priority": "unspecified",
+                "target_depth": item.manifest.get("required_depth"),
+                "depth_basis": "explicit" if item.manifest.get("required_depth") else "unspecified",
+                "learning_priority": item.manifest.get("modality") or "unspecified",
                 "source": {
                     "kind": "legacy_addendum_ref",
                     "addendum_id": item.id,

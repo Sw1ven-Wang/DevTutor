@@ -103,6 +103,17 @@ async def test_conversation_jd_is_imported_extracted_and_resumable(env):
         assert detail["flow"]["status"]["source_jd_revision_id"]
         assert detail["flow"]["status"]["goal_version_id"]
         assert detail["flow"]["goal"]["requirements"]
+        assert "已提取" in detail["actions"][-1]["reply"]
+        cid = job["conversation_id"]
+        _, amended = await send(client, "增加 Kafka，要求熟悉", cid)
+        assert (
+            amended["flow"]["goal"]["goal_version_id"] == detail["flow"]["goal"]["goal_version_id"]
+        )
+        assert amended["flow"]["goal_addendum"] == {
+            "topics": ["Kafka"],
+            "latest_topic": "Kafka",
+            "depth": "熟悉",
+        }
         history = (await client.get("/desk/overview")).json()["conversations"]
         assert any(c["id"] == job["conversation_id"] for c in history)
     async with desk(env) as fresh:

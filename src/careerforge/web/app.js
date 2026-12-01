@@ -628,6 +628,13 @@ function flowHTML() {
       .join("")}</div></details>`;
   }
 
+  if (f.goal_addendum) {
+    const a = f.goal_addendum;
+    html += `<details class="flow-details" open><summary>岗位之外的新增学习目标</summary><div class="requirements">${a.topics
+      .map(t => `<span class="tag">${esc(t)}${t === a.latest_topic && a.depth ? " · " + esc(a.depth) : ""}</span>`)
+      .join("")}</div></details>`;
+  }
+
   if (v.language_question) {
     html += `<div class="flow-section"><p>${esc(v.language_question)}</p><div class="flow-actions">${command("选择 Python", "实现语言选择 Python", "", true)}</div></div>`;
   }

@@ -32,6 +32,9 @@ async def supplement_desk_question(service, job, persist=lambda: None):
         conv = db.get(Conversation, turn.conversation_id)
         if conv.revision != turn.focus_revision + 1:
             job["gap_supplement"] = {"status": "blocked", "reason": "focus_changed"}
+            job["reply"] = (
+                "本轮回答已结束，仍有证据缺口。会话焦点随后已变化，请查看原轮次正文及引用，再确认要补充的范围。"
+            )
             return
         if len(gap.source_ids) != 1:
             job["gap_supplement"] = {"status": "needs_source", "gap_id": gap.id}

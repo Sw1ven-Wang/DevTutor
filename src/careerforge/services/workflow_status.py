@@ -347,6 +347,7 @@ class StatusProjector:
             "workflow_revision": workflow.revision,
             "goal_version_id": workflow.goal_version_id,
             "goal_addendum_id": workflow.target.get("goal_addendum_id"),
+            "module_read_acknowledged": bool(workflow.target.get("last_module_ack")),
             "source_jd_revision_id": workflow.source_jd_revision_id,
             "control_state": control,
             "execution_state": execution,
