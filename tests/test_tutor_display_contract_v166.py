@@ -3,12 +3,13 @@
 from copy import deepcopy
 
 import pytest
+from pydantic import ValidationError
 from test_checker_evidence_v166 import native_first_block, native_projection, ready_checker
 from test_ordinary_checker_v166 import ready_ordinary
 
 from careerforge.contracts import AnswerPart
 from careerforge.contracts_ordinary_checker_v166 import ORDINARY_CHECKER_KEY
-from careerforge.contracts_streaming_ext import RelevantSemanticCheck
+from careerforge.contracts_streaming_ext import RelevantSemanticCheck, WorkedExampleOutput
 from careerforge.models import AgentRun, Turn
 from careerforge.services.answer_relevance import (
     TUTOR_DISPLAY_CONTRACT,
@@ -26,6 +27,15 @@ from careerforge.services.ordinary_checker import ORDINARY_CHECKER_RULES
 from careerforge.services.policies import frozen_policies
 from careerforge.services.session_tutor import SESSION_TUTOR_KEY, session_evidence_in
 from careerforge.util import digest
+
+
+def test_example_step_must_be_in_text_submitted_for_review():
+    block = AnswerPart(kind="concept_fact", text="例如先将 x 设为 2，再比较返回值。")
+    output = WorkedExampleOutput(blocks=[block], next_step_quote="先将 x 设为 2")
+    assert output.blocks[0].text == block.text
+    with pytest.raises(ValidationError):
+        WorkedExampleOutput(blocks=[block], next_step_quote="未在正文中演示的步骤")
+    assert WorkedExampleOutput(blocks=[], complete=True, next_step_quote=None).complete
 
 
 @pytest.mark.parametrize("kind", ["ordinary", "session"])

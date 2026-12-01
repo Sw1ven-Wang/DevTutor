@@ -478,6 +478,15 @@ class ConversationService:
                     **turn.focus,
                     SESSION_TUTOR_KEY: token,
                     "worked_example_guidance": True,
+                    **(
+                        {"worked_example_output": "quoted-step-v1"}
+                        if re.search(
+                            r"举例|例子|示例|为例|for example|worked example|give .*example",
+                            value.question,
+                            re.I,
+                        )
+                        else {}
+                    ),
                     "tutor_progress_contract": TUTOR_PROGRESS_CONTRACT,
                 }
             preference_clarifications: list[str] = []

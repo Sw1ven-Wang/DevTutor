@@ -32,6 +32,26 @@ class RelevantAnswerOutput(Contract):
         return self
 
 
+class WorkedExampleOutput(RelevantAnswerOutput):
+    next_step_quote: str | None = Field(
+        max_length=1000,
+        description="逐字引用正文中一个可行的具体操作或输入，以及如何处理剩余选项。空块或证据缺口填 null。",
+    )
+
+    @model_validator(mode="after")
+    def quote_delivered_step(self):
+        if self.blocks and self.blocks[0].kind != "evidence_gap":
+            if (
+                not self.next_step_quote
+                or not self.next_step_quote.strip()
+                or self.next_step_quote not in self.blocks[0].text
+            ):
+                raise ValueError("Quote the concrete worked step verbatim from the proposed block")
+        elif self.next_step_quote is not None:
+            raise ValueError("An empty or gap block cannot claim an illustrated next step")
+        return self
+
+
 class RelevantSemanticCheck(SemanticCheck):
     # Relevance refers to the supplied reviewed fact, independently of whether the
     # proposed phrasing is supported. A rejected paraphrase can only fall back to

@@ -12,7 +12,11 @@ import re
 from ..contracts import AnswerPart
 from ..contracts_answer_completion_v166 import ANSWER_COMPLETION_CONTRACT
 from ..contracts_ordinary_checker_v166 import ORDINARY_CHECKER_KEY
-from ..contracts_streaming_ext import RelevantAnswerOutput, RelevantSemanticCheck
+from ..contracts_streaming_ext import (
+    RelevantAnswerOutput,
+    RelevantSemanticCheck,
+    WorkedExampleOutput,
+)
 from ..errors import DomainError
 from ..util import fingerprint
 from .checker_evidence import (
@@ -459,6 +463,16 @@ class RelevantAnswerMixin:
         style_instruction = teaching_instruction(preferences, preference_contract)
         if style_instruction:
             teaching["instructions"].append(style_instruction)
+        worked_example = (
+            SESSION_TUTOR_KEY in focus and focus.get("worked_example_output") == "quoted-step-v1"
+        )
+        if worked_example:
+            teaching["instructions"].append(
+                "正文要示范一种学员可以照做的方案。给出具体的可行输入或操作，解释为什么符合"
+                "当前规则；遇到备选项时演示怎样先处理其中一项、其余项如何保留。只演示会失败"
+                "的反例不能代替可行方案。next_step_quote 必须逐字摘自本块正文。"
+                "把教学示范表述为建议或假设，不要声称已实际执行。如果无相关事实则按缺口合同返回。"
+            )
         if focus.get("worked_example_guidance") and SESSION_TUTOR_KEY in focus:
             teaching["instructions"].append(
                 "用户给出例子或要求举例时，将例子作为待解释的输入。先说明原话在用户场景中的含义，"
@@ -523,6 +537,7 @@ class RelevantAnswerMixin:
             {
                 "version": ANSWER_CONTRACT,
                 **display_context,
+                **({"worked_example_output": "quoted-step-v1"} if worked_example else {}),
                 **(
                     {ORDINARY_CHECKER_KEY: focus[ORDINARY_CHECKER_KEY]}
                     if ORDINARY_CHECKER_KEY in focus
@@ -705,11 +720,13 @@ class RelevantAnswerMixin:
                             "allow_empty_on_completion": True,
                         },
                     },
-                    RelevantAnswerOutput,
+                    WorkedExampleOutput if worked_example else RelevantAnswerOutput,
                     data_classes=call_classes,
                     access_dependencies=call_dependencies,
                 )
-                draft = RelevantAnswerOutput.model_validate(response.structured)
+                draft = (
+                    WorkedExampleOutput if worked_example else RelevantAnswerOutput
+                ).model_validate(response.structured)
             else:
                 unit, fact = remaining_units[0], remaining_units[0]["facts"][0]
                 draft = RelevantAnswerOutput(
