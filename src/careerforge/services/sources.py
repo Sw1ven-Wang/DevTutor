@@ -60,12 +60,18 @@ def quote_line_contract_supported(text: str) -> bool:
     return re.search(r"\r(?!\n)|[\v\f\x1c-\x1e\x85\u2028\u2029]", text) is None
 
 
-def reference_sites(files, query):
+def reference_sites(files, query, *, whole_word=True):
     """Return diverse lexical navigation leads. Only a separate source read supplies evidence."""
     query = query.strip()
     if not query:
         return []
-    token = re.compile(r"(?<!\w)" + re.escape(query) + r"(?!\w)", re.I)
+    pattern = re.escape(query)
+    if whole_word:
+        if re.match(r"\w", query[0]):
+            pattern = r"(?<!\w)" + pattern
+        if re.match(r"\w", query[-1]):
+            pattern += r"(?!\w)"
+    token = re.compile(pattern, re.I)
     declaration = re.compile(
         r"^\s*(?:from|import|export|(?:async\s+)?def|class|interface)\b|^\s*(?:#|//)"
     )
@@ -426,13 +432,14 @@ class SourceService:
         *,
         exact_symbol: bool = False,
         references: bool = False,
+        diverse_text: bool = False,
     ) -> list[dict[str, Any]]:
         if not isinstance(query, str) or not query or len(query) > 200:
             raise DomainError("QUERY", "检索词为空或过长。", 422)
         with self.db.read() as db:
             source = self.get(db, actor, source_id)
-            if references:
-                return reference_sites(source.files, query)
+            if references or (diverse_text and len(query.split()) == 1):
+                return reference_sites(source.files, query, whole_word=references)
             symbols = db.scalars(select(CodeSymbol).where(CodeSymbol.source_id == source.id)).all()
             results = [
                 {

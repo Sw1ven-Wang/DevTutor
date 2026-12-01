@@ -593,6 +593,7 @@ class Investigation:
                 name == "find_symbol",
                 exact_symbol=args.get("exact", False),
                 references=name == "references_of",
+                diverse_text=name == "search_text",
             )
             if name == "find_tests":
                 hits = [hit for hit in hits if "test" in hit["path"].lower()]

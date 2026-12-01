@@ -706,5 +706,7 @@ def test_reference_sites_surface_consumers_and_trigger_without_claiming_evidence
     assert hits["truncated"]
     assert hits["results"][1]["path"] == "z/weather.py"
     assert hits["results"][1]["start_line"] == 3
+    text = inv.execute_tool("text", "search_text", {"query": "Overflow("})
+    assert any(row["path"] == "z/weather.py" for row in text["results"])
     assert not any(row["code_read"] for row in hits["results"])
     assert not inv.reads
