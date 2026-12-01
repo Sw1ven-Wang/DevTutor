@@ -704,9 +704,41 @@ def test_reference_sites_surface_consumers_and_trigger_without_claiming_evidence
     inv = investigation_for(env, source=source_for(env, files))
     hits = inv.execute_tool("sites", "references_of", {"query": "Overflow"})
     assert hits["truncated"]
-    assert hits["results"][1]["path"] == "z/weather.py"
-    assert hits["results"][1]["start_line"] == 3
+    assert hits["results"][0]["path"] == "z/weather.py"
+    assert hits["results"][0]["start_line"] == 3
     text = inv.execute_tool("text", "search_text", {"query": "Overflow("})
     assert any(row["path"] == "z/weather.py" for row in text["results"])
     assert not any(row["code_read"] for row in hits["results"])
     assert not inv.reads
+
+
+@pytest.mark.parametrize("read_cap", [2, 3])
+async def test_gap_batch_reads_separate_evidence_for_execution_consumption_and_limit(env, read_cap):
+    files = {
+        "farm/field.py": "def sow():\n    return prepare_row()\n",
+        "farm/silo.py": "def load(batch):\n    return store_batch(batch)\n",
+        "farm/pump.py": ("def irrigate(level):\n    if level > 20:\n        raise Flood()\n"),
+        "farm/types.py": "class Flood(Exception): pass\n",
+    }
+    env["model"].overrides["analysis"] = lambda request: output(
+        ("references_of", {"query": "prepare_row"}),
+        ("search_text", {"query": "return store_batch"}),
+        ("references_of", {"query": "Flood"}),
+    )
+    inv = investigation_for(
+        env,
+        {**CONTRACT, "max_rounds": 1, "max_reads": read_cap, "bootstrap_reads": 1},
+        source=source_for(env, files),
+    )
+    result = await inv.run(
+        "播种后的批次去哪了，什么情况下停止？",
+        {"answer_gap_investigation": {"search_read": "read-distinct-search-windows-v2"}},
+    )
+    reads = result["reads"]
+    assert [r["path"] for r in reads] == ["farm/field.py", "farm/silo.py", "farm/pump.py"][
+        :read_cap
+    ]
+    assert len({r["read_id"] for r in reads}) == read_cap
+    if read_cap == 3:
+        assert "if level > 20:" in reads[-1]["content"]
+    assert not result["runtime_observed"]

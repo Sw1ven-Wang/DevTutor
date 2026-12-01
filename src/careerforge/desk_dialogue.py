@@ -126,6 +126,16 @@ def workflow_result_reply(actions, flow):
                 "请提供符合所选语言的新来源，在对应岗位范围内重新分析并审核。"
             )
         if view.get("waiting_user_action") == "reviewed_evidence_required":
+            if view.get("review_result_uncertain"):
+                retry = (
+                    "如需重新独立审核，发送「补证重试」即可复用当前固定快照。"
+                    if len(view.get("source_ids", [])) == 1
+                    else "如需重新独立审核，请选择原构建的固定源码后发送「补证重试」。"
+                )
+                return (
+                    f"独立审核未取得可核验的最终模型结果，本轮已发布 {published} 份材料。"
+                    "原请求可能已计费；系统已停止自动重发。" + retry + "新任务会使用模型调用额度。"
+                )
             if "analysis_failed" in view.get("coverage_gaps", []):
                 return "本轮源码分析未生成可送审的候选，尚无材料可用于计划。请查看运行记录，确认后发送「补证重试」复用已固定的来源。"
             gaps = "、".join(str(g) for g in view.get("coverage_gaps", [])[:5])

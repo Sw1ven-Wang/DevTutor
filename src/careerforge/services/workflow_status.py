@@ -114,6 +114,7 @@ class StatusProjector:
                 completed.append("jd_import")
             except DomainError:
                 error = "EVIDENCE_UNAVAILABLE"
+        review_result_uncertain = False
         for link, root in roots:
             if root.principal_id != actor or root.namespace_id != workflow.namespace_id:
                 raise DomainError("WORKFLOW_RUN_SCOPE", "任务不属于当前工作流。", 409)
@@ -131,6 +132,12 @@ class StatusProjector:
                 )
                 if final is not None:
                     error = final.payload.get("code") or error
+                    if (
+                        link.milestone == "build"
+                        and run.workflow == "review"
+                        and final.payload.get("code") == "MODEL_RESULT_UNCERTAIN"
+                    ):
+                        review_result_uncertain = True
                 if run.status in TERMINAL:
                     continue
                 saved = list(
@@ -394,6 +401,7 @@ class StatusProjector:
             "calls_held": sum(root.held_calls for _, root in roots),
             "call_cap": sum(root.call_cap for _, root in roots),
             "last_error_code": error,
+            "review_result_uncertain": review_result_uncertain,
             "waiting_user_action": waiting,
             "run_refs": run_refs,
             "next_action": waiting or ("wait_for_run" if stages else None),

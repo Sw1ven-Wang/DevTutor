@@ -49,7 +49,7 @@ class LocalTokenExhausted(DomainError):
         super().__init__("GITHUB_RATE_LIMIT", "本地资源桶暂未补足；未发送请求。", 429)
 
 
-def python_import_priorities(path, source, inventory):
+def python_import_priorities(path, source, inventory, *, follow_chain=False):
     """Rank pinned import leads by use in executable calls, never as evidence of a call."""
     try:
         module = ast.parse(source)
@@ -60,6 +60,9 @@ def python_import_priorities(path, source, inventory):
     calls = {}
     for node in ast.walk(module):
         expr = node.value if isinstance(node, (ast.Await, ast.Return)) else node
+        forwards_await = isinstance(node, ast.Return) and isinstance(expr, ast.Await)
+        if forwards_await:
+            expr = expr.value
         if not isinstance(expr, ast.Call):
             continue
         root = expr.func
@@ -67,9 +70,9 @@ def python_import_priorities(path, source, inventory):
             root = root.value
         if isinstance(root, ast.Name):
             priority = {ast.Await: 4, ast.Return: 3}.get(type(node), 2)
-            calls[root.id] = max(priority, calls.get(root.id, 0))
+            calls[root.id] = max(5 if forwards_await else priority, calls.get(root.id, 0))
 
-    priorities = {}
+    bindings = {}
     for node in ast.walk(module):
         if not isinstance(node, (ast.Import, ast.ImportFrom)):
             continue
@@ -89,9 +92,18 @@ def python_import_priorities(path, source, inventory):
                     matches = {str(stem) + ".py", str(stem / "__init__.py")} & inventory.keys()
                     if matches:
                         for target in matches:
-                            priorities[target] = max(priorities.get(target, 0), calls.get(local, 1))
+                            bindings.setdefault(target, {})[local] = calls.get(local, 1)
                         break
-    return priorities
+    # Among active imports, prefer a module used through several awaited operations
+    # or one whose result is directly forwarded across the caller boundary.
+    return {
+        target: (
+            max(uses.values()) * 4 + min(3, sum(weight >= 4 for weight in uses.values()))
+            if follow_chain
+            else min(4, max(uses.values())) * 4
+        )
+        for target, uses in bindings.items()
+    }
 
 
 def python_import_paths(path, source, inventory):
@@ -984,6 +996,7 @@ class GitHubProvider:
         files: dict[str, str] = {}
         gaps: list[str] = []
         pending = list(selected.items())
+        seed_count = len(pending)
         inventory = {row["path"]: row for row in rows}
         import_candidates: Counter[str] = Counter()
         call_priorities: dict[str, int] = {}
@@ -1017,8 +1030,7 @@ class GitHubProvider:
                     sum(len(value.encode("utf-8")) for value in files.values()) + len(data)
                     > MAX_SOURCE_TOTAL_BYTES
                 ):
-                    gaps.append(path)
-                    continue
+                    raise ValueError("Snapshot byte budget reached")
                 if (
                     hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
                     != row["sha"]
@@ -1029,7 +1041,9 @@ class GitHubProvider:
                     import posixpath
 
                     priorities = (
-                        python_import_priorities(path, files[path], inventory)
+                        python_import_priorities(
+                            path, files[path], inventory, follow_chain=index >= seed_count
+                        )
                         if path.endswith(".py")
                         else {}
                     )
@@ -1053,39 +1067,40 @@ class GitHubProvider:
                             if candidate in inventory and candidate not in selected
                         )
                     import_candidates.update(dependencies)
-                    # Finish seed entries before choosing dependency leads so one
-                    # early package cannot consume the whole bounded snapshot.
-                    if path == pending[-1][0]:
-                        cap = min(26, max(14, request_cap - 6))
-                        leads = sorted(
-                            import_candidates.keys() - selected.keys(),
-                            key=lambda item: (
-                                -call_priorities.get(item, 1),
-                                -import_candidates[item],
-                                not bool(
-                                    re.search(
-                                        r"(?:^|/)(?:sdk|[\w-]*session|agent|agent-loop|runtime)\.[\w]+$",
-                                        item,
-                                        re.I,
-                                    )
-                                ),
-                                item.count("/"),
-                                item,
-                            ),
-                        )[: max(0, min(4, cap - len(selected)))]
-                        # If the seeds have few resolvable dependencies, retain structural breadth.
-                        if not leads and len(selected) < cap:
-                            leads.extend(
-                                row["path"]
-                                for row in code[8:12]
-                                if row["path"] not in selected and row["path"] not in leads
-                            )
-                            leads = leads[: cap - len(selected)]
-                        for candidate in leads:
-                            selected[candidate] = inventory[candidate]
-                            pending.append((candidate, inventory[candidate]))
             except (ValueError, UnicodeError, KeyError):
                 gaps.append(path)
+
+            # Finish seed entries before choosing dependency leads so one
+            # early package cannot consume the whole bounded snapshot.
+            if sampling_mode == "architecture_fallback" and path == pending[-1][0]:
+                cap = min(26, max(14, request_cap - 6))
+                leads = sorted(
+                    import_candidates.keys() - selected.keys(),
+                    key=lambda item: (
+                        -call_priorities.get(item, 4),
+                        -import_candidates[item],
+                        not bool(
+                            re.search(
+                                r"(?:^|/)(?:sdk|[\w-]*session|agent|agent-loop|runtime)\.[\w]+$",
+                                item,
+                                re.I,
+                            )
+                        ),
+                        item.count("/"),
+                        item,
+                    ),
+                )[: max(0, min(4, cap - len(selected)))]
+                # If the seeds have few resolvable dependencies, retain structural breadth.
+                if not leads and len(selected) < cap:
+                    leads.extend(
+                        row["path"]
+                        for row in code[8:12]
+                        if row["path"] not in selected and row["path"] not in leads
+                    )
+                    leads = leads[: cap - len(selected)]
+                for candidate in leads:
+                    selected[candidate] = inventory[candidate]
+                    pending.append((candidate, inventory[candidate]))
         if not files:
             raise DomainError("GITHUB_QUALITY_EVIDENCE", "未取得可读取的固定质量证据。", 422)
         return {

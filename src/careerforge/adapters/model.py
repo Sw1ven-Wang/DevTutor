@@ -918,6 +918,24 @@ class ModelGateway:
                 saved = db.get(ModelReceipt, receipt_id)
                 if saved is not None and saved.status not in {"completed", "redacted"}:
                     saved.status = "unknown"
+                    if isinstance(exc, DomainError) and exc.code == "MODEL_RESULT_UNCERTAIN":
+                        cause = exc.__cause__
+                        if isinstance(cause, (httpx.TimeoutException, TimeoutError)):
+                            reason = "timeout"
+                        elif isinstance(cause, httpx.TransportError):
+                            reason = "transport_error"
+                        elif isinstance(cause, (ValueError, TypeError, LookupError)):
+                            reason = "invalid_response"
+                        else:
+                            reason = "unconfirmed"
+                        current = lock_run(db, run_id)
+                        if current is not None:
+                            event(
+                                db,
+                                current,
+                                "model.result_uncertain",
+                                {"receipt_id": saved.id, "role": role, "reason": reason},
+                            )
                     http_status = getattr(exc, "provider_http_status", None)
                     if type(http_status) is int and 100 <= http_status <= 599:
                         locked_run = lock_run(db, run_id)

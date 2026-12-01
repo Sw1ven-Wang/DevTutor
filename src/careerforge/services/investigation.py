@@ -761,7 +761,7 @@ class Investigation:
                 },
             )
 
-    def _bootstrap_bounded(self, question: str) -> None:
+    def _bootstrap_bounded(self, question: str, *, allow_fallback=True) -> None:
         assert self.contract is not None
         info = self.execute_tool("bootstrap.tree", "list_tree", {})
         if self.count >= self.contract["max_tools"]:
@@ -775,7 +775,7 @@ class Investigation:
         # spend half the read quota before the model decides what it needs.
         eligible = {row["path"] for row in (code or files)}
         selected = next((hit for hit in hits.get("results", []) if hit["path"] in eligible), None)
-        if selected is None and (code or files):
+        if selected is None and allow_fallback and (code or files):
             row = (code or files)[0]
             selected = {"path": row["path"], "start_line": 1, "end_line": min(35, row["lines"])}
         if selected is not None:
@@ -789,7 +789,7 @@ class Investigation:
                 },
             )
 
-    def _read_search_hit(self, key, hits):
+    def _read_search_hit(self, key, hits, *, preceding_lines=0):
         """Materialize one uncovered search window under the existing source and read budgets."""
         if (
             self.count >= self.contract["max_tools"]
@@ -800,7 +800,7 @@ class Investigation:
         for hit in sorted(
             hits, key=lambda h: PurePosixPath(h["path"]).suffix.lower() not in _CODE_SUFFIXES
         ):
-            start = hit["start_line"]
+            start = max(1, hit["start_line"] - preceding_lines)
             end = min(hit["end_line"], start + 34)
             if any(
                 read["path"] == hit["path"]
@@ -984,7 +984,12 @@ class Investigation:
                     else value.get("error_code", "incomplete_window"),
                 }
             )
-        self.bootstrap(question)
+        gap_strategy = context.get("answer_gap_investigation", {}).get("search_read")
+        batch_reads = self.role == "analysis" and gap_strategy == "read-distinct-search-windows-v2"
+        if batch_reads:
+            self._bootstrap_bounded(question, allow_fallback=False)
+        else:
+            self.bootstrap(question)
         for index in range(self.contract["max_rounds"]):
             if self.count >= self.contract["max_tools"] or self.stop_reason:
                 break
@@ -1048,6 +1053,7 @@ class Investigation:
             if not result.tool_calls:
                 self.stop_reason = "model_returned_no_tools"
                 break
+            searches = []
             for j, tool in enumerate(result.tool_calls):
                 if self.count >= self.contract["max_tools"] or self.stop_reason:
                     break
@@ -1055,14 +1061,20 @@ class Investigation:
                 value = self.execute_tool(tool_key, tool.name, tool.arguments)
                 if tool.name == "read_span":
                     self._complete_requested_read(tool_key, value)
+                elif batch_reads and value.get("results"):
+                    searches.append((tool_key, value["results"]))
                 elif (
                     self.role == "analysis"
-                    and context.get("answer_gap_investigation", {}).get("search_read")
-                    == "read-first-uncovered-hit-v1"
+                    and gap_strategy == "read-first-uncovered-hit-v1"
                     and value.get("results")
                     and j == len(result.tool_calls) - 1
                 ):
                     self._read_search_hit(tool_key + ".read", value["results"])
+            # Finish all explicitly requested tools first; a read decision for one
+            # query must not silently discard the leads from its sibling queries.
+            if not self.stop_reason:
+                for search_key, hits in searches:
+                    self._read_search_hit(search_key + ".read", hits, preceding_lines=10)
         self._fence()
         return {
             "session_key": self.session_key,

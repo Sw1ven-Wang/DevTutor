@@ -75,11 +75,12 @@ def reference_sites(files, query, *, whole_word=True):
     declaration = re.compile(
         r"^\s*(?:from|import|export|(?:async\s+)?def|class|interface)\b|^\s*(?:#|//)"
     )
+    invocation = re.compile(pattern + r"\s*\(", re.I)
     hits = []
     for path, text in files.items():
         lines = text.splitlines()
         matches = (
-            (int(bool(declaration.match(line))), index, line)
+            (2 if declaration.match(line) else int(not invocation.search(line)), index, line)
             for index, line in enumerate(lines)
             if token.search(line)
         )
@@ -438,8 +439,10 @@ class SourceService:
             raise DomainError("QUERY", "检索词为空或过长。", 422)
         with self.db.read() as db:
             source = self.get(db, actor, source_id)
-            if references or (diverse_text and len(query.split()) == 1):
-                return reference_sites(source.files, query, whole_word=references)
+            if references or diverse_text:
+                literal = reference_sites(source.files, query, whole_word=references)
+                if literal or references or len(query.split()) == 1 or re.search(r"[.()=]", query):
+                    return literal
             symbols = db.scalars(select(CodeSymbol).where(CodeSymbol.source_id == source.id)).all()
             results = [
                 {

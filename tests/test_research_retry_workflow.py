@@ -154,3 +154,45 @@ async def test_acquisition_retry_keeps_goal_and_repository_without_a_snapshot(en
         assert run.input_manifest["goal_version_id"] == status["goal_version_id"]
     await app.drain()
     assert len(app.workflows.status(actor, cid)["source_ids"]) == 1
+
+
+@pytest.mark.asyncio
+async def test_uncertain_final_review_retains_snapshot_and_offers_explicit_retry(env):
+    from test_learning_language import choose, imported
+
+    from careerforge.contracts_conversation_actions_v1 import DialogueMessage
+    from careerforge.desk_dialogue import workflow_result_reply
+    from careerforge.errors import DomainError
+
+    app, actor = env["app"], env["actor"]
+    cid, _ = await imported(env)
+    choose(env, cid, "/language Python")
+    choose(env, cid, "https://github.com/example/harvest", "repository")
+    provider = env["model"].complete
+
+    async def uncertain(request):
+        if (
+            request["role"] == "reviewer"
+            and request.get("schema")
+            and "independent_bundle" in request["context"]
+        ):
+            raise DomainError("MODEL_RESULT_UNCERTAIN", "missing final receipt")
+        return await provider(request)
+
+    env["model"].complete = uncertain
+    app.dialogue.dispatch(
+        actor,
+        cid,
+        DialogueMessage(
+            text="确认目标",
+            expected_focus_revision=app.conversations.detail(actor, cid)["revision"],
+            idempotency_key="confirm-review",
+            authorization_ref=env["funding"],
+        ),
+    )
+    await app.drain()
+    status = app.workflows.status(actor, cid)
+    assert status["review_result_uncertain"] and status["publication_count"] == 0
+    assert len(status["source_ids"]) == 1
+    reply = workflow_result_reply({"start_build"}, {"status": status})
+    assert "复用当前固定快照" in reply and "停止自动重发" in reply and "额度" in reply
