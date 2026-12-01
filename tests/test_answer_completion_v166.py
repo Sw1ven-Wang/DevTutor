@@ -672,3 +672,32 @@ async def test_existing_reconciliation_gate_rejects_new_partial_and_operational_
         True if outcome == "complete" else False if outcome == "partial" else None
     )
     assert bool(observed) is (outcome != "unverified")
+
+
+@pytest.mark.parametrize(
+    "status,quote,missing,satisfied",
+    [
+        ("supported", "packets pass into storage", [], True),
+        ("supported", "a particular packet survived filtering", [], False),
+        ("incomplete", "packets pass into storage", ["identity after compaction"], False),
+        ("supported", None, [], False),
+    ],
+)
+def test_requested_connection_needs_delivered_evidence(status, quote, missing, satisfied):
+    from careerforge.contracts_answer_completion_v166 import ConnectionAspectCheck
+
+    fact = {"fact_atom_id": "f", "text": "packets pass into storage"}
+    aspect = {"requirement": "dispatch", "answer_quote": fact["text"], "fact_atom_id": "f"}
+    verdict = ConnectionAspectCheck(
+        status="complete",
+        covered_fact_ids=["f"],
+        reasons=["fixture"],
+        answered_aspects=[aspect],
+        unsupported_aspects=[],
+        conclusion_status="resolved",
+        connection_status=status,
+        connection_evidence=[{**aspect, "answer_quote": quote}] if quote else [],
+        missing_connections=missing,
+    )
+    result = classify_answer_aspects("How are packets delivered?", [fact], verdict)
+    assert result["task_satisfied"] is satisfied

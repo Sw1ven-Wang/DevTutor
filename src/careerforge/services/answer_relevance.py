@@ -564,6 +564,11 @@ class RelevantAnswerMixin:
         identity = fingerprint(
             {
                 "version": ANSWER_CONTRACT,
+                **(
+                    {"ranked_gap_answer": focus["ranked_gap_answer"]}
+                    if focus.get("ranked_gap_answer")
+                    else {}
+                ),
                 **display_context,
                 **({"worked_example_output": "quoted-step-v1"} if worked_example else {}),
                 **(
@@ -644,21 +649,38 @@ class RelevantAnswerMixin:
 
             candidates = sorted(candidates, key=relevance_score, reverse=True)
             candidates = [unit for unit in candidates if relevance_score(unit)]
+        ranked_extract = bool(
+            run
+            and focus.get("gap_reanswer")
+            and focus.get("ranked_gap_answer") == "checked-extract-v1"
+            and not worked_example
+            and preferences.get("requested_style") in {None, "concept_first"}
+        )
+        preferred = (evidence.get("question_coverage") or {}).get("preferred_fact_ids", [])
+        candidate_by_id = {u["facts"][0]["fact_atom_id"]: u for u in candidates}
         for step in range(plan["max_steps"]):
-            remaining_units = [
-                self._fresh_unit(actor, u, u["facts"][0]["fact_atom_id"])
-                for u in candidates
-                if u["facts"][0]["fact_atom_id"] not in (attempted if coverage_enabled else used)
-            ]
             next_priority = (
                 (representatives - attempted or priority_facts - attempted)
                 if focus.get("include_complementary_facts")
                 else priority_facts - used
             )
+            extract_id = (
+                next(
+                    (fid for fid in preferred if fid in next_priority and fid in candidate_by_id),
+                    None,
+                )
+                if ranked_extract
+                else None
+            )
+            remaining_units = [
+                self._fresh_unit(actor, u, u["facts"][0]["fact_atom_id"])
+                for u in ([candidate_by_id[extract_id]] if extract_id else candidates)
+                if u["facts"][0]["fact_atom_id"] not in (attempted if coverage_enabled else used)
+            ]
             if not remaining_units:
                 stopped = True
                 break
-            if run:
+            if run and not extract_id:
                 units = self._merge_answer_candidates(remaining_units)
                 covered_units = (
                     [
@@ -783,7 +805,7 @@ class RelevantAnswerMixin:
                             conditions=fact["conditions"],
                         )
                     ],
-                    complete=len(remaining_units) == 1,
+                    complete=not extract_id and len(remaining_units) == 1,
                 )
             unresolved_priority = [
                 u

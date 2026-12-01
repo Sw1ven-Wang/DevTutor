@@ -448,6 +448,7 @@ class ConversationService:
                     **(
                         {
                             "gap_reanswer": gap_reanswer,
+                            "ranked_gap_answer": "checked-extract-v1",
                             "project_source_ids": [gap_reanswer["source_id"]],
                             "topic_keys": gap_reanswer["topic_keys"],
                         }
@@ -559,6 +560,7 @@ class ConversationService:
                         **(
                             {
                                 "gap_reanswer": gap_reanswer,
+                                "ranked_gap_answer": "checked-extract-v1",
                                 "access_dependencies": gap_reanswer.get(
                                     "evidence_publication_ids", gap_reanswer["publication_ids"]
                                 ),
@@ -662,7 +664,11 @@ class ConversationService:
                     for key in ("answer_completion_contract", "answer_aspect_contract")
                 ):
                     raise DomainError("ANSWER_COMPLETION_BINDING", "回答完整性合同不能降级。", 409)
-                if active.input_manifest.get("gap_reanswer") != focus.get("gap_reanswer"):
+                if active.input_manifest.get("gap_reanswer") != focus.get(
+                    "gap_reanswer"
+                ) or active.input_manifest.get("ranked_gap_answer") != focus.get(
+                    "ranked_gap_answer"
+                ):
                     raise DomainError("GAP_ANSWER_BINDING", "复答的固定范围已改变。", 409)
             from .dependencies import check_closure
 
