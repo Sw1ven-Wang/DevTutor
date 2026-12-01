@@ -661,16 +661,19 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     ),
                     None,
                 )
-                if first or local:
-                    conversations.append(
-                        {
-                            "id": conv.id,
-                            "title": local.get("question", "学习流程")[:70]
-                            if local
-                            else first.question[:70],
-                            "created_at": conv.created_at.isoformat(),
-                        }
-                    )
+                if local:
+                    title = local.get("question", "学习流程")
+                elif first is not None:
+                    title = first.question
+                else:
+                    continue
+                conversations.append(
+                    {
+                        "id": conv.id,
+                        "title": title[:70],
+                        "created_at": conv.created_at.isoformat(),
+                    }
+                )
             observations = db.scalars(
                 select(TeachingObservation).where(TeachingObservation.principal_id == user["id"])
             ).all()

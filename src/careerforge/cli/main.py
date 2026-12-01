@@ -197,7 +197,9 @@ def init(development: bool = False, name: str = "owner"):
 
 
 @app.command()
-def desk(port: int = 8001, app_window: bool = typer.Option(False, "--app", help="以独立桌面应用窗口启动")):
+def desk(
+    port: int = 8001, app_window: bool = typer.Option(False, "--app", help="以独立桌面应用窗口启动")
+):
     """启动本机 DevTutor 学习工作台和可安装应用。"""
     import uvicorn
 
@@ -220,7 +222,9 @@ def desk(port: int = 8001, app_window: bool = typer.Option(False, "--app", help=
 def desktop_app(
     port: int = typer.Option(0, help="回环端口；0 表示自动分配可用端口"),
     mode: str = typer.Option("auto", help="窗口模式：auto / webview / app-window / browser"),
-    install_shortcut: bool = typer.Option(False, "--install-shortcut", help="在系统应用菜单或桌面创建启动入口"),
+    install_shortcut: bool = typer.Option(
+        False, "--install-shortcut", help="在系统应用菜单或桌面创建启动入口"
+    ),
 ):
     """以独立桌面应用窗口启动 DevTutor。"""
     from ..application import Application
