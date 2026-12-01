@@ -1,5 +1,6 @@
 """A provider response is one complete atomic block, never unvalidated token text."""
 
+from collections.abc import Sequence
 from typing import Literal
 
 from pydantic import Field, model_validator
@@ -18,7 +19,7 @@ class RelevantAnswerOutput(Contract):
     it merely stops this answer. It is never used as an authorization or review.
     """
 
-    blocks: list[AnswerPart] = Field(max_length=1)
+    blocks: Sequence[AnswerPart] = Field(max_length=1)
     complete: bool = False
 
     @model_validator(mode="after")

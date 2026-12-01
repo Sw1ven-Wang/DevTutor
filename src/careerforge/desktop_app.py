@@ -8,6 +8,7 @@ Wraps the loopback FastAPI desk server in a dedicated native desktop window:
 
 from __future__ import annotations
 
+import importlib
 import os
 import platform
 import shutil
@@ -69,9 +70,9 @@ def find_chromium_app_binary() -> str | None:
             "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
             "/Applications/Chromium.app/Contents/MacOS/Chromium",
         ]
-        for candidate in mac_apps:
-            if Path(candidate).is_file():
-                return candidate
+        for app_path in mac_apps:
+            if Path(app_path).is_file():
+                return app_path
         candidates = ["google-chrome", "chromium", "microsoft-edge", "brave-browser"]
     else:
         candidates = [
@@ -107,7 +108,7 @@ def wait_for_server(url: str, timeout: float = 15.0) -> bool:
 
 def has_pywebview() -> bool:
     try:
-        import webview  # noqa: F401
+        importlib.import_module("webview")
     except ImportError:
         return False
     return True
@@ -175,7 +176,7 @@ def install_desktop_shortcut(target_dir: Path | None = None) -> Path:
     win_dir = target_dir or (Path.home() / "Desktop")
     win_dir.mkdir(parents=True, exist_ok=True)
     launcher = win_dir / "DevTutor.cmd"
-    launcher.write_text(f"@echo off\r\nstart \"\" /B {exec_cmd}\r\n", encoding="utf-8")
+    launcher.write_text(f'@echo off\r\nstart "" /B {exec_cmd}\r\n', encoding="utf-8")
     return launcher
 
 
@@ -212,7 +213,7 @@ def launch_desktop_app(
 
     try:
         if chosen_mode == "webview":
-            import webview
+            webview = importlib.import_module("webview")
 
             webview.create_window(
                 APP_TITLE,
