@@ -988,118 +988,46 @@ kbd {
 }
 
 .desk-intro {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.desk-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--pine-accent);
-  font-family: var(--font-mono);
+  display: grid;
+  justify-items: center;
+  gap: 14px;
 }
 
 .desk-intro h1 {
-  font-size: 26px;
+  font-size: clamp(24px, 3vw, 32px);
   line-height: 1.25;
   font-weight: 600;
-  letter-spacing: -0.025em;
-}
-
-.desk-intro p {
-  font-size: 14px;
-  color: var(--ink-secondary);
-  max-width: 46ch;
-}
-
-.desk-metrics {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 20px;
-  padding-top: 4px;
-  font-size: 12px;
-  color: var(--ink-tertiary);
-}
-
-.desk-metric {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-}
-
-.desk-metric strong {
-  font-family: var(--font-sans);
-  font-variant-numeric: tabular-nums;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-primary);
-}
-
-.desk-metric strong.metric-num {
-  font-family: var(--font-mono);
+  letter-spacing: -0.035em;
 }
 
 .desk-starters {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.starter-card {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 14px;
-  border-radius: var(--radius-md);
-  background: var(--folio-surface);
-  border: 1px solid var(--rule-subtle);
-  text-align: left;
-  transition: border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.starter-card:hover {
-  border-color: var(--rule-emphasis);
-  transform: translateY(-1px);
-}
-
-.starter-card:active {
-  transform: scale(0.98);
-}
-
-.starter-head {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--pine-accent);
-}
-
-.starter-head svg {
-  width: 15px;
-  height: 15px;
-}
-
-.starter-arrow {
-  color: var(--ink-muted);
-  font-size: 12px;
-}
-
-.starter-card strong {
+.desk-starters button, .agent-select {
+  color: var(--ink-secondary);
+  font: inherit;
   font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-primary);
+  border-radius: 8px;
 }
 
-.starter-card span {
-  font-size: 12px;
-  color: var(--ink-tertiary);
-  line-height: 1.45;
+.desk-starters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.desk-starters svg {
+  width: 16px;
+  height: 16px;
+}
+
+.desk-starters button:hover, .agent-select:hover {
+  background: var(--folio-surface-sub);
 }
 
 /* Composer (Elevated interactive focal surface) */
@@ -1166,8 +1094,6 @@ kbd {
   justify-content: space-between;
   gap: 8px;
   margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--rule-subtle);
   flex-wrap: wrap;
 }
 
@@ -1178,33 +1104,24 @@ kbd {
   flex-wrap: wrap;
 }
 
-/* Custom segmented agent selector (replaces unstyled native select) */
-.agent-segment {
-  display: inline-flex;
-  padding: 2px;
-  border-radius: 8px;
-  background: var(--folio-inset);
-  border: 1px solid var(--rule-subtle);
-}
-
-.agent-option {
-  height: 26px;
-  padding: 0 9px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--ink-tertiary);
-  transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
-}
-
-.agent-option:hover {
-  color: var(--ink-primary);
-}
-
-.agent-option.active {
+.agent-select {
+  min-height: 32px;
+  padding: 0 4px;
   background: var(--folio-surface);
-  color: var(--ink-primary);
-  box-shadow: 0 1px 2px rgba(23, 28, 25, 0.08);
+  color: var(--ink-secondary);
+  border: 0;
+  cursor: pointer;
+}
+
+.receipt-details {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ink-tertiary);
+}
+
+.receipt-details summary {
+  cursor: pointer;
+  width: fit-content;
 }
 
 .ai-toggle {
@@ -2773,14 +2690,13 @@ tbody tr:hover td {
   }
 
   .cmd-trigger span:not([data-icon]),
-  .cmd-trigger kbd,
-  .status-shortcuts,
-  .ai-budget-note {
+  .cmd-trigger kbd {
     display: none;
   }
 
-  .desk-starters {
-    grid-template-columns: 1fr;
+  .fresh-desk .desk-center {
+    margin-block: auto;
+    padding-block: 16px;
   }
 
   .page {
