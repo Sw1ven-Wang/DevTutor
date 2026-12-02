@@ -1,0 +1,10 @@
+include .dockerignore .env.example
+include alembic.ini compose.yaml compose.test.yaml constraints*.txt run-app.ps1 run-web.ps1
+include coding-agent/package.json coding-agent/package-lock.json coding-agent/runner.mjs
+include acceptance/46893d6/job_workflows.json acceptance/46893d6/job-source.zip
+recursive-include alembic *.py *.mako
+recursive-include deploy *.py Dockerfile Dockerfile.sandbox
+recursive-include scripts *.py
+recursive-include tests *.py
+recursive-include tests/fixtures *.json *.jsonl *.md LICENSE.*
+recursive-include docs *.md

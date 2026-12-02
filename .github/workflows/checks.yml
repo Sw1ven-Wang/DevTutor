@@ -20,10 +20,10 @@ jobs:
         with: {node-version: '24', cache: npm, cache-dependency-path: coding-agent/package-lock.json}
       - name: Install tested Python 3.12 dependency set
         if: matrix.python-version == '3.12'
-        run: python -m pip install -c constraints-langgraph-python312-linux.txt '.[dev,production,workflows]' pytest-cov
+        run: python -m pip install -c constraints-langgraph-python312-linux.txt '.[dev,production,workflows]' pytest-cov build
       - name: Resolve Python 3.13 compatibility dependencies
         if: matrix.python-version != '3.12'
-        run: python -m pip install '.[dev,production,workflows]' pytest-cov
+        run: python -m pip install '.[dev,production,workflows]' pytest-cov build
       - run: npm ci --prefix coding-agent --ignore-scripts --no-audit --no-fund
       - run: npm audit --prefix coding-agent --audit-level=high
       - run: python -m ruff check src scripts tests alembic deploy
@@ -34,7 +34,13 @@ jobs:
       - run: node --check src/careerforge/web/app.js
       - run: node --check coding-agent/runner.mjs
       - run: python scripts/verify_integrity.py
-      - run: python -m pip wheel --no-deps --wheel-dir dist .
+      - run: python -m build
+      - name: Collect regression tests from the source distribution
+        run: |
+          source_dir=$(mktemp -d)
+          tar -xf dist/*.tar.gz -C "$source_dir" --strip-components=1
+          cd "$source_dir"
+          PYTHONPATH=src python -m pytest --collect-only -q tests > /dev/null
       - run: python scripts/verify_wheel.py
       - run: python scripts/export_openapi.py
       - uses: actions/upload-artifact@v4
