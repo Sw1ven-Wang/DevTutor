@@ -145,6 +145,8 @@ const state = {
   paletteItems: [],
 };
 
+let followTimer;
+let sourceDismissed = false;
 let toastTimer = null;
 let conversationRevision = 0;
 let detailRevision = 0;
@@ -431,7 +433,19 @@ function render() {
       if (item.open !== item.hasAttribute("data-default-open")) disclosures.set(item.dataset.disclosure, item.open);
     }
   }
+  const sameScope = main.dataset.scope === scope;
+  const treeTop = sameScope && $(".snapshot-tree")?.scrollTop;
+  const chatTop = sameScope && $("#conversation-scroll")?.scrollTop;
+  const codeTop = sameScope && $(".source-code")?.scrollTop;
   main.innerHTML = views[state.view]();
+  if (treeTop && $(".snapshot-tree")) $(".snapshot-tree").scrollTop = treeTop;
+  if (chatTop && $("#conversation-scroll")) $("#conversation-scroll").scrollTop = chatTop;
+  if (codeTop && $(".source-code")) $(".source-code").scrollTop = codeTop;
+  const reader = $("#conversation-scroll");
+  if (reader) {
+    reader.addEventListener("scroll", scheduleSourceFollow, { passive: true });
+    scheduleSourceFollow();
+  }
   main.dataset.scope = scope;
   for (const item of main.querySelectorAll("details[data-disclosure]")) {
     item.toggleAttribute("data-default-open", item.open);
@@ -462,7 +476,7 @@ function composerHTML() {
                 <input id="use-model" type="checkbox" ${state.useModel ? "checked" : ""} ${state.data.model_configured ? "" : "disabled"}>
                 ${icon("spark")}
                 <span>AI 协作</span>
-                <span class="ai-budget-note">· 最多 40 次</span>
+                <span class="ai-budget-note">· 最多 ${state.agent === "auto" ? 80 : 40} 次</span>
               </label>
             </div>
             <button class="send-btn" type="submit" aria-label="发送" title="Enter 发送 · Shift + Enter 换行" ${busy ? "disabled" : ""}>
@@ -518,6 +532,7 @@ function blockList(turn) {
 function citationButton(c, turnIndex, blockIndex, index, blockId) {
   const active =
     state.source &&
+    !state.source.noCitation &&
     state.source.blockId === blockId &&
     state.source.index === index;
   const path = c.path || "源码";
@@ -716,8 +731,9 @@ function flowHTML() {
         <ol>${version.modules.map(m => `<li>${esc(m.content.title || "材料暂不可用")}</li>`).join("")}</ol>
       </details>
       <div class="flow-actions">
-        ${version.accepted ? command("开始当前模块讲解", "开始讲解", "", true) : command("确认此版本并开始学习", "确认学习计划", version.version_id, true)}
-        ${version.accepted && v.milestone !== "learning_completed" ? command("开始练习", "开始练习") + command("换个方式再讲", "我没理解") : ""}
+        ${!version.accepted ? command("确认此版本并开始学习", "确认学习计划", version.version_id, true)
+          : v.milestone !== "learning_completed" ? command("开始当前模块讲解", "开始讲解", "", true) : ""}
+        ${version.accepted && v.milestone !== "learning_completed" ? command("开始练习", "开始练习") + command("换个方式再讲", "开始讲解，请用一个具体例子换个方式讲解当前模块") : ""}
       </div>
     </div>`;
   }
@@ -760,7 +776,16 @@ function flowHTML() {
     html += `<div class="flow-actions"><button class="btn-secondary btn-sm" data-action="publication" data-id="${esc(sourceModule.content.publication_id)}">${icon("code")} 查看本次教学材料与源码定位</button></div>`;
   }
 
-  if (f.teaching?.can_acknowledge_module) {
+  const requiredKind = f.teaching?.ack_requirements?.required_submitted_attempt_kind;
+  const hasRequiredAttempt = !requiredKind || (
+    f.attempt?.state === "submitted" && f.attempt.evidence_available &&
+    f.attempt.activity_id === f.activity?.activity_id &&
+    spec?.kind === requiredKind && spec.module_id === teachingModule?.module_id
+  );
+  if (f.teaching?.can_acknowledge_module && !hasRequiredAttempt) {
+    html += '<p class="form-help">完成当前模块的练习并提交答案后，即可确认阅读。</p>';
+  }
+  if (f.teaching?.can_acknowledge_module && hasRequiredAttempt) {
     const incomplete = f.teaching.delivery.requires_incomplete_acceptance;
     html += `<div class="flow-actions">${command(
       incomplete ? "接受材料缺口，确认阅读完成并进入下一模块" : "确认阅读完成，进入下一模块",
@@ -781,6 +806,33 @@ function flowHTML() {
   return html;
 }
 
+function sourceTreeHTML(file, expanded) {
+  const root = new Map();
+  for (const path of file.paths) {
+    let children = root;
+    const parts = path.split("/");
+    parts.forEach((name, index) => {
+      if (!children.has(name)) {
+        children.set(name, { name, path: parts.slice(0, index + 1).join("/"), children: new Map() });
+      }
+      children = children.get(name).children;
+    });
+  }
+  function branch(children) {
+    const rows = [...children.values()].sort((a, b) =>
+      Number(b.children.size > 0) - Number(a.children.size > 0) || a.name.localeCompare(b.name)
+    );
+    return rows.map(node => {
+      const path = esc(node.path);
+      if (node.children.size) {
+        return `<details data-folder="${path}" ${expanded.has(node.path) ? "open" : ""}><summary>${esc(node.name)}</summary><div class="tree-children">${branch(node.children)}</div></details>`;
+      }
+      return `<button type="button" data-action="snapshot-file" data-path="${path}" title="${path}" ${node.path === file.path ? 'aria-current="true"' : ""}>${icon("file")}${esc(node.name)}</button>`;
+    }).join("");
+  }
+  return `<nav class="snapshot-tree" aria-label="项目文件目录">${branch(root)}</nav>`;
+}
+
 function sourceFolioHTML() {
   const selected = state.source;
   const t = selected.target;
@@ -788,7 +840,7 @@ function sourceFolioHTML() {
     <div class="folio-head">
       <div class="folio-head-title">
         ${icon("code")}
-        <h3 id="source-title">源码证据 · 固定快照</h3>
+        <h3 id="source-title">项目源码 · 只读</h3>
       </div>
       <div class="folio-head-actions">
         <button class="icon-btn" data-action="toggle-source-width" title="${state.sourceWide ? "恢复标准宽度" : "加宽源码视图"}" aria-label="调整源码视图宽度">
@@ -806,7 +858,8 @@ function sourceFolioHTML() {
   }
 
   if (t) {
-    const lines = t.display.text.replace(/\r\n/g, "\n").replace(/\n$/, "").split("\n");
+    const file = t.workspace;
+    const cited = !selected.noCitation && file.path === t.path;
     const valid = /^[a-f0-9]{40}$/i.test(t.commit) && /^[\w.-]+\/[\w.-]+$/.test(t.repository);
     const url = valid
       ? `https://github.com/${t.repository}/blob/${t.commit}/${t.path.split("/").map(encodeURIComponent).join("/")}#L${t.start_line}-L${t.end_line}`
@@ -818,36 +871,27 @@ function sourceFolioHTML() {
           <span class="folio-repo">${esc(t.repository)}</span>
           <span class="tag verified">快照已校验</span>
         </div>
-        <div class="folio-path">${esc(t.path)}</div>
-        <div class="folio-commit-strip">
-          <span>@${esc(t.commit.slice(0, 10))}</span>
-          <span>L${esc(t.start_line)}–L${esc(t.end_line)}</span>
-          <span>${lines.length} 行</span>
-        </div>
+        ${sourceTreeHTML(file, selected.expanded)}
+        <div class="folio-commit-strip"><span>@${esc(t.commit.slice(0, 10))}</span><span>${file.paths.length} 个文件</span></div>
       </div>
-
-      ${selected.explanation ? `<div class="folio-quote-note">${esc(selected.explanation)}</div>` : ""}
-
       <div class="folio-code-frame">
         <div class="folio-code-bar">
-          <span>${esc(t.path.split("/").pop())} · L${esc(t.start_line)}–L${esc(t.end_line)}</span>
-          <button class="folio-copy-btn" data-action="copy-source" title="复制高亮源码片段">
-            ${icon("copy")}<span>复制片段</span>
-          </button>
+          <span class="folio-path">${esc(file.path)}</span>
+          ${cited ? `<button class="folio-copy-btn" data-action="copy-source" title="复制高亮源码片段">${icon("copy")}<span>复制片段</span></button>` : ""}
         </div>
-        <div class="source-code" tabindex="0" aria-label="引用源码，第 ${esc(t.start_line)} 至 ${esc(t.end_line)} 行">
-          <pre>${lines
-            .map(
-              (line, i) =>
-                `<span class="source-line"><span class="line-number" aria-hidden="true">${t.start_line + i}</span><code>${esc(line) || " "}</code></span>`
-            )
-            .join("")}</pre>
+        <div class="source-code" tabindex="0" aria-label="只读源码 ${esc(file.path)}">
+          <pre>${file.lines.map((line, i) => {
+            const n = i + 1;
+            const highlight = cited && n >= t.start_line && n <= t.end_line;
+            return `<span class="ide-line ${highlight ? "source-line" : ""}"><span class="line-number" aria-hidden="true">${n}</span><code>${esc(line) || " "}</code></span>`;
+          }).join("")}</pre>
         </div>
       </div>
 
       <div class="folio-foot">
-        <span class="muted">高亮行为回答引用的完整固定快照片段</span>
-        ${url ? `<a class="btn-ghost btn-sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">在 GitHub 查看 ↗</a>` : ""}
+        <span class="muted">${cited ? `讲解引用 · L${t.start_line}–L${t.end_line}` : selected.noCitation ? "本段没有源码引用" : "正在浏览项目文件"}</span>
+        ${!cited && !selected.noCitation ? '<button class="btn-ghost btn-sm" data-action="return-citation">返回讲解位置</button>' : ""}
+        ${url && cited ? `<a class="btn-ghost btn-sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">在 GitHub 查看 ↗</a>` : ""}
       </div>
 
       <details class="source-hashes">
@@ -855,13 +899,13 @@ function sourceFolioHTML() {
         <dl>
           <dt>Commit</dt><dd>${esc(t.commit)}</dd>
           <dt>Source ID</dt><dd>${esc(t.source_id)}</dd>
-          <dt>文件 SHA-256</dt><dd>${esc(t.display.file_sha256)}</dd>
-          <dt>片段 SHA-256</dt><dd>${esc(t.display.text_sha256)}</dd>
+          <dt>引用文件 SHA-256</dt><dd>${esc(t.display.file_sha256)}</dd>
+          <dt>引用片段 SHA-256</dt><dd>${esc(t.display.text_sha256)}</dd>
         </dl>
       </details>`;
   }
 
-  return `<aside class="source-folio" aria-labelledby="source-title" aria-live="polite">${header}<div class="folio-body">${body}</div></aside>`;
+  return `<aside class="source-folio" aria-labelledby="source-title">${header}<div class="folio-body">${body}</div></aside>`;
 }
 
 function renderChat() {
@@ -1079,7 +1123,7 @@ function renderGoals() {
                   g =>
                     `<h4>${esc(g.title)}</h4><div class="requirements">${requirementItems(g.requirements)
                       .map(r => `<span class="tag" title="${esc(r.quote || "")}">${esc(r.technology)}${r.depth ? " · " + esc(r.depth) : ""}</span>`)
-                      .join("")}</div>`
+                      .join("")}</div>${g.can_resume ? `<button class="btn-primary btn-sm" data-action="resume-goal" data-id="${esc(g.version_id)}">用这份岗位要求继续学习</button>` : ""}`
                 )
                 .join("")}
             </section>`
@@ -1167,7 +1211,7 @@ function sourceSnippetHTML(c) {
   return `
     <div class="source-meta">${esc(c.repository)} @ ${esc(c.commit?.slice(0, 10))} · ${esc(c.path)} : L${esc(c.start_line)}–L${esc(c.end_line)}</div>
     <pre class="code-block"><code>${esc(c.quote)}</code></pre>
-    ${url ? `<a class="btn-ghost btn-sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">在 GitHub 查看固定版本 ↗</a>` : ""}`;
+    ${url && cited ? `<a class="btn-ghost btn-sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">在 GitHub 查看固定版本 ↗</a>` : ""}`;
 }
 
 function openPublication(id) {
@@ -1198,38 +1242,85 @@ function openPublication(id) {
   );
 }
 
-async function openSource(button) {
+function scheduleSourceFollow() {
+  clearTimeout(followTimer);
+  if (sourceDismissed || !matchMedia("(min-width: 1101px)").matches) return;
+  followTimer = setTimeout(() => {
+    const reader = $("#conversation-scroll");
+    if (!reader || sourceDismissed) return;
+    const bounds = reader.getBoundingClientRect();
+    const anchor = bounds.top + Math.min(110, bounds.height / 3);
+    const blocks = [...reader.querySelectorAll(".answer-block")];
+    const block = blocks.reverse().find(node => {
+      const box = node.getBoundingClientRect();
+      return box.top <= anchor && box.bottom > bounds.top + 1;
+    });
+    const button = block?.querySelector(".citation-chip");
+    if (block && !button && state.source && !state.source.noCitation) {
+      const codeTop = $(".source-code")?.scrollTop || 0;
+      state.source.noCitation = true;
+      paintSource();
+      if ($(".source-code")) $(".source-code").scrollTop = codeTop;
+    }
+    if (button && !block.querySelector(".citation-chip.is-active")) openSource(button);
+  }, 160);
+}
+
+function paintSource() {
+  const split = $(".chat-split");
+  if (!split || !state.source) return;
+  split.classList.add("with-source");
+  split.classList.toggle("source-wide", state.sourceWide);
+  $(".source-folio")?.remove();
+  split.insertAdjacentHTML("beforeend", sourceFolioHTML());
+  for (const chip of split.querySelectorAll(".citation-chip")) {
+    const turn = state.conversation?.turns[Number(chip.dataset.turn)];
+    const block = turn && blockList(turn)[Number(chip.dataset.block)];
+    chip.classList.toggle("is-active", !state.source.noCitation && block?.block_id === state.source.blockId && Number(chip.dataset.index) === state.source.index);
+  }
+  const tree = $(".snapshot-tree");
+  const current = tree?.querySelector('[aria-current="true"]');
+  if (current) tree.scrollTop = current.getBoundingClientRect().top - tree.getBoundingClientRect().top - tree.clientHeight / 2;
+  const code = $(".source-code");
+  const highlight = code?.querySelector(".source-line");
+  if (highlight) code.scrollTop = highlight.getBoundingClientRect().top - code.getBoundingClientRect().top - code.clientHeight / 3;
+}
+
+function openSource(button) {
   const turn = state.conversation?.turns[Number(button.dataset.turn)];
-  const block = turn ? blockList(turn)[Number(button.dataset.block)] : null;
+  const block = turn && blockList(turn)[Number(button.dataset.block)];
   if (!block) return;
+  clearTimeout(followTimer);
+  sourceDismissed = false;
+  return loadSourceFile(block.block_id, Number(button.dataset.index));
+}
 
-  const selected = {
-    blockId: block.block_id,
-    index: Number(button.dataset.index),
-    explanation: block.text || "",
-    target: null,
-    error: null,
-  };
-  preserveDraft();
+async function loadSourceFile(blockId, index, file) {
+  const previous = state.source;
+  const restoreFileFocus = file !== undefined && document.activeElement?.dataset.action === "snapshot-file";
+  const noCitation = file !== undefined && previous?.noCitation;
+  const selected = { blockId, index, noCitation, target: null, error: null, expanded: new Set() };
   state.source = selected;
-  render();
-
+  paintSource();
   try {
-    const target = await api(`/navigation/${encodeURIComponent(selected.blockId)}?citation_index=${selected.index}`);
-    if (state.source !== selected) return;
-    if (!target.server_location_valid || !target.display?.content_complete) {
+    const query = new URLSearchParams({ citation_index: index, workspace: "true" });
+    if (file !== undefined) query.set("file", file);
+    const target = await api(`/navigation/${encodeURIComponent(blockId)}?${query}`);
+    if (!target.server_location_valid || !target.display?.content_complete || !target.workspace) {
       throw new Error("源码定位未通过校验");
     }
+    if (previous?.target?.source_id === target.source_id) selected.expanded = new Set(previous.expanded);
+    const parts = target.workspace.path.split("/");
+    for (let i = 1; i < parts.length; i++) selected.expanded.add(parts.slice(0, i).join("/"));
     selected.target = target;
   } catch (err) {
-    if (state.source !== selected) return;
     selected.error = err.message;
   }
-
-  if (state.view === "chat") {
-    preserveDraft();
-    render();
-    $(".source-code")?.focus({ preventScroll: true });
+  if (state.source === selected && state.view === "chat") {
+    paintSource();
+    if (restoreFileFocus && document.activeElement === document.body) {
+      $(".snapshot-tree [aria-current]")?.focus({ preventScroll: true });
+    }
   }
 }
 
@@ -1373,6 +1464,7 @@ async function suggest(question) {
 async function newChat() {
   conversationRevision++;
   detailRevision++;
+  sourceDismissed = false;
   state.source = null;
   state.selected.clear();
   state.cid = null;
@@ -1386,6 +1478,7 @@ async function newChat() {
 async function openConversation(id) {
   conversationRevision++;
   detailRevision++;
+  sourceDismissed = false;
   state.source = null;
   state.cid = id;
   state.conversation = null;
@@ -1597,8 +1690,16 @@ async function handleAction(button) {
     toast("材料已加入选择，可在知识库生成计划。");
     return;
   }
+  if (a === "resume-goal") {
+    const result = await post(`/goal-versions/${encodeURIComponent(id)}/conversation`, {});
+    await loadOverview();
+    return openConversation(result.conversation_id);
+  }
   if (a === "citation") return openSource(button);
+  if (a === "snapshot-file" && state.source) return loadSourceFile(state.source.blockId, state.source.index, button.dataset.path);
+  if (a === "return-citation" && state.source) return loadSourceFile(state.source.blockId, state.source.index);
   if (a === "close-source") {
+    sourceDismissed = true;
     preserveDraft();
     state.source = null;
     render();
@@ -1706,8 +1807,8 @@ async function handleAction(button) {
       await post(`/goals/${id}/extract`, { confirm: "AUTHORIZE", request_id: crypto.randomUUID() });
       $("#detail-dialog").close();
       await loadOverview();
-      await navigate("tasks");
-      toast("已提交岗位要求提取任务。");
+      await navigate("goals");
+      toast("已提交提取任务，完成后可在本页继续学习。");
     });
   }
   if (a === "refresh-tasks") {
@@ -1776,6 +1877,13 @@ document.addEventListener("click", async event => {
   }
 });
 
+document.addEventListener("toggle", event => {
+  const folder = event.target;
+  if (!folder.matches?.(".snapshot-tree details[data-folder]") || !folder.isConnected || !state.source) return;
+  if (folder.open) state.source.expanded.add(folder.dataset.folder);
+  else state.source.expanded.delete(folder.dataset.folder);
+}, true);
+
 document.addEventListener("change", event => {
   if (event.target.dataset.select) {
     preserveDraft();
@@ -1784,7 +1892,10 @@ document.addEventListener("change", event => {
     else state.selected.delete(id);
     render();
   }
-  if (event.target.id === "agent-mode") state.agent = event.target.value;
+  if (event.target.id === "agent-mode") {
+    state.agent = event.target.value;
+    $(".ai-budget-note").textContent = `· 最多 ${state.agent === "auto" ? 80 : 40} 次`;
+  }
   if (event.target.id === "use-model") {
     state.useModel = event.target.checked;
   }
@@ -1857,6 +1968,7 @@ document.addEventListener("keydown", event => {
     if (state.source) {
       event.preventDefault();
       preserveDraft();
+      sourceDismissed = true;
       state.source = null;
       render();
     }
@@ -1975,7 +2087,7 @@ $("#profile").addEventListener("click", () => {
     `<p><strong>本机账户：</strong>${esc(state.data.name)}</p>
      <p><strong>当前模型：</strong><code>${esc(state.data.model || "未配置")}</code></p>
      <p><strong>安全边界：</strong>工作台仅监听本机回环地址，API 密钥与登录令牌均保留在服务端本地目录，不传至前端。</p>
-     <p><strong>额度控制：</strong>单次学习问答及按需补充最多 40 次调用，项目调研与知识构建最多 32 次，任务结束后自动撤销授权。</p>
+     <p><strong>额度控制：</strong>自动模式下需要识别意图并执行后续步骤时最多 80 次调用；直接学习问答及按需补充最多 40 次，项目调研与知识构建最多 32 次，任务结束后自动撤销授权。</p>
      <p><strong>桌面应用启动：</strong>运行 <code>careerforge app</code> 或 <code>careerforge desk --app</code> 可直接以独立桌面窗口打开，也可通过浏览器安装为桌面 PWA。</p>
      <div class="dialog-actions"><button class="btn-primary" data-action="close-dialog">关闭</button></div>`
   );

@@ -12,6 +12,8 @@ from ..db import aware, clock, locked
 from ..errors import DomainError
 from ..models import (
     AgentRun,
+    CareerGoal,
+    Conversation,
     FundingAgreement,
     GoalVersion,
     LearningPlan,
@@ -103,6 +105,66 @@ def _wait(workflow, milestone, user_action=None, **target):
 class WorkflowContinuation:
     def __init__(self, app):
         self.app, self.db, self.workflows = app, app.db, app.workflows
+
+    def resume_extracted_goal(self, actor, version_id):
+        """Attach an existing standalone extraction once, including its original JD lineage."""
+        from .learning_language import LANGUAGE_CONTRACT
+        from .ordinary_checker import create_conversation_contract_in
+        from .policies import ensure_policies
+
+        with self.db.transaction() as db:
+            locked(db, Principal, actor)
+            version = db.get(GoalVersion, version_id)
+            run = db.get(AgentRun, version.run_id) if version and version.run_id else None
+            if not run or run.principal_id != actor or run.workflow != "jd_extract":
+                raise DomainError("NOT_FOUND", "岗位提取结果不存在。", 404)
+            if run.status != "succeeded":
+                raise DomainError("JD_PENDING", "岗位提取尚未成功。", 409)
+            result = self.app.jd.validate_result(db, actor, run, _result(db, run))
+            if result["goal_version_id"] != version_id:
+                raise DomainError("WORKFLOW_GOAL_SCOPE", "提取结果与所选岗位不一致。", 409)
+            link = db.scalar(select(WorkflowRunLink).where(WorkflowRunLink.run_id == run.id))
+            if link:
+                workflow = db.get(WorkflowSession, link.workflow_id)
+                conv = self.workflows.conversation(db, actor, workflow.conversation_id, lock=True)
+                if conv.focus.get("active_workflow_id") != workflow.id:
+                    raise DomainError(
+                        "WORKFLOW_FOCUS", "该岗位所在对话已切换目标，请在原对话切回该岗位。", 409
+                    )
+                return conv.id
+            ensure_policies(db, actor, run.namespace_id)
+            conv = Conversation(
+                principal_id=actor,
+                namespace_id=run.namespace_id,
+                preferences={"auto_build": False, "build_call_cap": 24},
+            )
+            db.add(conv)
+            db.flush()
+            create_conversation_contract_in(db, actor, conv, admission="new_conversation")
+            goal = db.get(CareerGoal, version.goal_id)
+            workflow = self.workflows.create_in(
+                db,
+                conv,
+                target={
+                    "learning_language_contract": LANGUAGE_CONTRACT,
+                    "desk_goal_title": run.input_manifest["jd_import_snapshot"].get("job_title")
+                    or goal.title,
+                },
+            )
+            workflow.source_jd_revision_id = result["jd_revision_id"]
+            self.workflows.link_in(db, workflow, run, "extract")
+            self._observe(db, actor, conv, workflow, "extract", run)
+            self.workflows.emit_in(
+                db,
+                conv,
+                "workflow.stage_observed",
+                f"milestone-observed:{run.id}",
+                workflow,
+                run_id=run.id,
+                milestone="extract",
+                status=run.status,
+            )
+            return conv.id
 
     def consume(self, message_id, run_id):
         with self.db.transaction() as db:

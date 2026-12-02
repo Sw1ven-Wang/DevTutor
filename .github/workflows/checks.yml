@@ -30,7 +30,11 @@ jobs:
       - run: python -m mypy src/careerforge
       - run: PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest -p pytest_asyncio.plugin -q scripts/tests
       - run: python scripts/run_tests.py --coverage --workers 4 --timeout 7200
+      - run: node --check src/careerforge/web/app.js
       - run: node --check coding-agent/runner.mjs
+      - run: python scripts/verify_integrity.py
+      - run: python -m pip wheel --no-deps --wheel-dir dist .
+      - run: python scripts/verify_wheel.py
       - run: python scripts/export_openapi.py
       - uses: actions/upload-artifact@v4
         if: always()

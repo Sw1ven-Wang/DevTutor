@@ -2753,3 +2753,38 @@ tbody tr:hover td {
     font-size: 22px;
   }
 }
+
+/* The lecture and its immutable project snapshot share one reading surface. */
+.snapshot-tree {
+  overflow: auto;
+  max-height: min(24vh, 220px);
+  font: 12px/1.6 var(--font-mono);
+}
+.snapshot-tree summary, .snapshot-tree button {
+  padding: 2px 6px;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.snapshot-tree summary { font-weight: 600; }
+.snapshot-tree button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  background: transparent;
+  color: var(--ink-secondary);
+  border: 0;
+  font: inherit;
+}
+.snapshot-tree button svg { width: 13px; height: 13px; flex: none; }
+.snapshot-tree button:hover, .snapshot-tree summary:hover { background: var(--folio-surface-sub); }
+.snapshot-tree button[aria-current] { background: var(--pine-tint); color: var(--pine-accent); font-weight: 600; }
+.tree-children { margin-left: 10px; padding-left: 6px; border-left: 1px solid var(--rule-default); }
+.folio-body .folio-code-frame { flex: 1; min-height: 150px; display: flex; flex-direction: column; }
+.folio-code-bar { flex-shrink: 0; }
+.folio-code-bar .folio-path { overflow-wrap: anywhere; color: var(--folio-code-ink); }
+.folio-code-frame .source-code { flex: 1; min-height: 0; max-height: none; }
+.ide-line { display: flex; border-left: 2px solid transparent; }
+.ide-line code { padding: 0 16px 0 12px; white-space: pre; }
+.ide-line.source-line { border-left-color: var(--pine-accent); }

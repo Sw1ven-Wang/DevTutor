@@ -253,3 +253,30 @@ async def test_ranked_gap_reanswer_checks_fresh_fact_without_an_extra_draft(env,
         len(checked) == 1 and checked[0]["context"]["proposed_block"]["transformation"] == "exact"
     )
     assert sum(r.get("schema", {}).get("title") == "ConnectionAspectCheck" for r in calls) == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("remaining,expected_build_cap", [(37, 15), (26, 15), (25, None)])
+async def test_supplement_respects_remaining_message_budget(
+    env, monkeypatch, remaining, expected_build_cap
+):
+    gap, _, _, job = origin(env)
+    app = env["app"]
+    with app.db.transaction() as db:
+        grant = db.get(FundingAgreement, job["funding_id"])
+        grant.call_cap = grant.calls_consumed + grant.calls_held + remaining
+
+    async def admission_only(*args, **kwargs):
+        pass
+
+    monkeypatch.setattr("careerforge.desk_workflow.execute_desk_job", admission_only)
+    monkeypatch.setattr("careerforge.desk_gaps.process_auto_gap", lambda *args: None)
+    await supplement_desk_question(app, job)
+    with app.db.read() as db:
+        build_id = db.get(KnowledgeGap, gap).build_run_id
+        if expected_build_cap is None:
+            assert build_id is None
+            assert job["gap_supplement"]["reason"] == "insufficient_retry_budget"
+        else:
+            build = db.get(AgentRun, build_id)
+            assert build.call_cap == expected_build_cap

@@ -173,6 +173,18 @@ async def test_desk_navigation_reads_snapshot_and_rejects_invalid_evidence(env):
         )
         assert target["display"]["content_complete"]
         assert not target["client_highlight_ack"]
+        viewer = (await client.get(path, params={"workspace": True})).json()["workspace"]
+        assert viewer["lines"] == body.splitlines()
+        assert viewer["paths"] == sorted(source.files)
+        for name in viewer["paths"]:
+            file_response = await client.get(path, params={"workspace": True, "file": name})
+            assert file_response.json()["workspace"]["lines"] == source.files[name].splitlines()
+        assert (
+            await client.get(path, params={"workspace": True, "file": "../outside"})
+        ).status_code == 404
+        assert (
+            await client.put(path, json={"file": target["path"], "text": "changed"})
+        ).status_code == 405
         assert (await client.get(path + "?citation_index=100")).status_code == 422
         assert (await client.get(path + "?citation_index=-1")).status_code == 422
         assert (await client.get("/desk/navigation/missing")).status_code == 404
@@ -180,11 +192,11 @@ async def test_desk_navigation_reads_snapshot_and_rejects_invalid_evidence(env):
             other, _, token = create_principal(db, "source-other")
         config = app.settings.state_dir / "client.json"
         config.write_text(json.dumps({"token": token}), encoding="utf-8")
-        assert (await client.get(path)).status_code == 404
+        assert (await client.get(path, params={"workspace": True})).status_code == 404
         config.write_text(json.dumps(env["owner"]), encoding="utf-8")
         with app.db.transaction() as db:
             invalidate(db, env["actor"], target["source_id"], "revoked", "navigation_test")
-        assert (await client.get(path)).status_code != 200
+        assert (await client.get(path, params={"workspace": True})).status_code != 200
 
 
 @pytest.mark.asyncio
@@ -256,3 +268,51 @@ async def test_recovery_post_requires_same_server_and_no_uncertain_admission(env
             path, json=body, headers={"X-Desk-Retry-Instance": receipt["instance_id"]}
         )
         assert replay.status_code == 409
+
+
+@pytest.mark.asyncio
+async def test_standalone_extracted_goal_opens_one_owned_resumable_conversation(env):
+    from test_jd_lineage_v166 import configure_extractor
+
+    from careerforge.contracts_jd_v166 import JDExtractionInput
+
+    app, actor = env["app"], env["actor"]
+    configure_extractor(env)
+    doc = app.jd.import_jd(
+        actor,
+        JDImportInput(
+            namespace_id=env["ns"], jd_id="queue-role", job_title="队列开发", raw_text="熟悉队列。"
+        ),
+    )
+    run = app.jd.start_extraction(
+        actor,
+        JDExtractionInput(
+            namespace_id=env["ns"],
+            funding_id=env["funding"],
+            jd_revision_id=doc["jd_revision_id"],
+            idempotency_key="extract-queue",
+        ),
+    )
+    await app.drain()
+    goal = app.runtime.stage(run["run_id"], "result")["goal_version_id"]
+    async with desk(env) as client:
+        path = f"/desk/goal-versions/{goal}/conversation"
+        listed = (await client.get("/desk/goals")).json()["goals"]
+        assert any(
+            g["version_id"] == goal and g["title"] == "队列开发" and g["can_resume"] for g in listed
+        )
+        calls = len(env["model"].calls)
+        first = await client.post(path, json={})
+        assert first.status_code == 200, first.text
+        cid = first.json()["conversation_id"]
+        assert (await client.post(path, json={})).json() == first.json()
+        assert len(env["model"].calls) == calls
+        detail = (await client.get(f"/desk/conversations/{cid}")).json()
+        assert detail["flow"]["goal"]["goal_version_id"] == goal
+        assert cid in [
+            c["id"] for c in (await client.get("/desk/overview")).json()["conversations"]
+        ]
+        with app.db.transaction() as db:
+            _, _, token = create_principal(db, "another-goal-owner")
+        (app.settings.state_dir / "client.json").write_text(json.dumps({"token": token}))
+        assert (await client.post(path, json={})).status_code == 404
