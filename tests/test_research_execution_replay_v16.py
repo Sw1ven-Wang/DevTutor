@@ -240,7 +240,7 @@ async def test_actual_query_generation_replays_audited_corpus_without_fresh_netw
 
 
 @pytest.mark.asyncio
-async def test_unseen_query_is_inconclusive_not_invented_empty_or_live_search(env):
+async def test_unseen_query_is_inconclusive_not_invented_empty_or_live_search(env, monkeypatch):
     app = env["app"]
     c, dataset, _, calls, _ = await setup_research(env)
     original = env["model"].overrides["planner"]
@@ -252,6 +252,8 @@ async def test_unseen_query_is_inconclusive_not_invented_empty_or_live_search(en
         return reply
 
     env["model"].overrides["planner"] = unseen
+    # Hold arm latency equal so the independent latency gate cannot mask missing evidence.
+    isolate_replay_clock(monkeypatch, [0.02] * 8)
     before = list(calls)
     started, result = await execute(env, c, dataset)
     assert result["decision"] == "inconclusive" and "unobserved_query" in result["reason"]

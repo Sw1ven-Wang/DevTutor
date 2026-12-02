@@ -25,6 +25,7 @@ jobs:
         if: matrix.python-version != '3.12'
         run: python -m pip install '.[dev,production,workflows]' pytest-cov
       - run: npm ci --prefix coding-agent --ignore-scripts --no-audit --no-fund
+      - run: npm audit --prefix coding-agent --audit-level=high
       - run: python -m ruff check src scripts tests alembic deploy
       - run: python -m ruff format --check src scripts tests alembic deploy
       - run: python -m mypy src/careerforge
