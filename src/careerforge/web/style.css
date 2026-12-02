@@ -1338,8 +1338,8 @@ kbd {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 26px;
-  padding: 0 9px;
+  min-height: 26px;
+  padding: 3px 9px;
   border-radius: var(--radius-sm);
   background: var(--folio-surface);
   border: 1px solid var(--rule-default);
@@ -1358,9 +1358,37 @@ kbd {
 }
 
 .citation-chip-text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.citation-label, .workflow-guide {
+  color: var(--ink-secondary);
+  font-size: 13px;
+}
+
+.citation-label {
+  align-self: center;
+}
+
+.workflow-guide summary {
+  cursor: pointer;
+  width: fit-content;
+}
+
+.fresh-desk .workflow-guide summary {
+  margin-inline: auto;
+}
+
+.workflow-guide p {
+  margin-block: 8px;
+  line-height: 1.7;
+}
+
+.flow-jump {
+  width: min(100%, 808px);
+  align-self: center;
+  padding: 4px 24px;
 }
 
 .citation-chip:hover {

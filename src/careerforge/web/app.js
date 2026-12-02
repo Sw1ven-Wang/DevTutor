@@ -475,6 +475,13 @@ function composerHTML() {
     </div>`;
 }
 
+function workflowGuide() {
+  return `<details class="workflow-guide" data-disclosure="workflow-guide">
+    <summary>学习流程</summary>
+    <p>确定学习目标 → 分析源码并审核材料 → 确认计划 → 按模块学习、练习与评估 → 确认阅读并查看进度</p>
+  </details>`;
+}
+
 function freshDeskHTML() {
   const hasPlan = state.data.plans.some(plan => plan.active_version_id);
   return `
@@ -489,6 +496,7 @@ function freshDeskHTML() {
           <button data-view="goals">${icon("target")} 从岗位要求开始</button>
           ${hasPlan ? `<button data-view="plans">${icon("route")} 继续学习计划</button>` : ""}
         </div>
+        ${workflowGuide()}
       </div>
     </section>`;
 }
@@ -512,8 +520,8 @@ function citationButton(c, turnIndex, blockIndex, index, blockId) {
     state.source &&
     state.source.blockId === blockId &&
     state.source.index === index;
-  const filename = c.path?.split("/").pop() || "源码";
-  return `<button class="citation-chip ${active ? "is-active" : ""}" data-action="citation" data-turn="${turnIndex}" data-block="${blockIndex}" data-index="${index}" title="${esc(c.path || filename)} (L${esc(c.start_line)}–L${esc(c.end_line)})">${icon("code")}<span class="citation-chip-text">${esc(filename)}:${esc(c.start_line)}–${esc(c.end_line)}</span></button>`;
+  const path = c.path || "源码";
+  return `<button class="citation-chip ${active ? "is-active" : ""}" data-action="citation" data-turn="${turnIndex}" data-block="${blockIndex}" data-index="${index}" title="${esc(path)} (L${esc(c.start_line)}–L${esc(c.end_line)})">${icon("code")}<span class="citation-chip-text">${esc(path)}:L${esc(c.start_line)}–L${esc(c.end_line)}</span></button>`;
 }
 
 function turnsHTML() {
@@ -533,7 +541,7 @@ function turnsHTML() {
             ? `<div class="block-kicker">${icon("alert")}证据缺口</div>`
             : "";
         const cites = b.citations?.length
-          ? `<div class="citations">${b.citations.map((c, ci) => citationButton(c, ti, bi, ci, b.block_id)).join("")}</div>`
+          ? `<div class="citations"><span class="citation-label">源码定位</span>${b.citations.map((c, ci) => citationButton(c, ti, bi, ci, b.block_id)).join("")}</div>`
           : "";
         return `<div class="answer-block ${cls}">${kicker}<div class="block-prose">${esc(b.text || b.question || b.message || "")}</div>${cites}</div>`;
       })
@@ -615,13 +623,15 @@ function flowHTML() {
   const command = (label, text, versionId = "", primary = false) =>
     `<button class="${primary ? "btn-primary" : "btn-secondary"} btn-sm" data-action="flow-command" data-command="${esc(text)}" data-version="${esc(versionId)}" ${busy && text !== "查询学习进度" ? "disabled" : ""}>${esc(label)}</button>`;
 
-  let html = `<section class="flow-card">
+  let html = `<section class="flow-card" id="learning-flow" tabindex="-1" aria-label="当前学习流程">
     <div class="flow-card-head">
       <div>
         <h3>${esc(STAGE_NAMES[v.milestone] || "学习进度")}</h3>
       </div>
       ${command("查询进度", "查询学习进度")}
     </div>`;
+
+  html += workflowGuide();
 
   if (v.workflow_id) {
     html += `<div class="flow-meta">已发布 ${v.publication_count || 0} 份材料 · 已消耗 ${v.calls_consumed || 0} 次模型调用 · 状态 ${esc(v.control_state)}</div>`;
@@ -741,6 +751,13 @@ function flowHTML() {
       }
       <p class="form-help">模型评估仅作复核参考，不会自动判定能力掌握。</p>
     </div>`;
+  }
+
+  const teachingModule = f.teaching?.module;
+  const sourceModule = plan?.versions.find(row => row.version_id === teachingModule?.version_id)
+    ?.modules.find(row => row.module_id === teachingModule.module_id);
+  if (sourceModule?.available && pubById(sourceModule.content.publication_id)) {
+    html += `<div class="flow-actions"><button class="btn-secondary btn-sm" data-action="publication" data-id="${esc(sourceModule.content.publication_id)}">${icon("code")} 查看本次教学材料与源码定位</button></div>`;
   }
 
   if (f.teaching?.can_acknowledge_module) {
@@ -870,6 +887,7 @@ function renderChat() {
             <div id="turns">${state.conversation ? turnsHTML() : '<div class="loading-page"><span class="spinner"></span>正在读取会话记录…</div>'}</div>
           </div>
         </div>
+        ${state.conversation && !state.conversation.flowPending ? `<div class="flow-jump"><button class="btn-ghost btn-sm" data-action="show-flow">${icon("route")} 学习流程 · ${esc(STAGE_NAMES[state.conversation.flow?.status?.milestone] || "查看进度")}</button></div>` : ""}
         ${composerHTML()}
       </section>
       ${state.source ? sourceFolioHTML() : ""}
@@ -1144,7 +1162,7 @@ function openDialog(title, body, subtitle = "") {
 function sourceSnippetHTML(c) {
   const valid = /^[a-f0-9]{40}$/i.test(c.commit || "") && /^[\w.-]+\/[\w.-]+$/.test(c.repository || "");
   const url = valid
-    ? `https://github.com/${c.repository}/blob/${c.commit}/${String(c.path).split("/").map(encodeURIComponent).join("/")}#L${Number(c.start_line)}`
+    ? `https://github.com/${c.repository}/blob/${c.commit}/${String(c.path).split("/").map(encodeURIComponent).join("/")}#L${Number(c.start_line)}-L${Number(c.end_line)}`
     : null;
   return `
     <div class="source-meta">${esc(c.repository)} @ ${esc(c.commit?.slice(0, 10))} · ${esc(c.path)} : L${esc(c.start_line)}–L${esc(c.end_line)}</div>
@@ -1548,6 +1566,12 @@ async function handleAction(button) {
   const id = button.dataset.id;
 
   if (a === "close-dialog") return $("#detail-dialog").close();
+  if (a === "show-flow") {
+    const flow = $("#learning-flow");
+    flow?.focus({ preventScroll: true });
+    flow?.scrollIntoView({ block: "start" });
+    return;
+  }
   if (a === "flow-command") return flowCommand(button.dataset.command, { confirm_version: button.dataset.version || null });
   if (a === "flow-build-source") return flowCommand("确认目标", { source_ids: [button.dataset.source] });
   if (a === "flow-plan") {
