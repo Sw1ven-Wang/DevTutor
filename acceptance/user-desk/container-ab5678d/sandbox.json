@@ -1,0 +1,12 @@
+{
+  "status": "passed_docker_sandbox_smoke_only",
+  "scope": "real_docker_isolation_smoke_not_security_certification",
+  "image_digest": "sha256:c1a4aaec72bae822a5a364b21cf43a398efba7b98cce254ca916daa708fea00f",
+  "started_at": "2026-12-02T15:24:27.483366+00:00",
+  "checks": {
+    "isolation_and_export": "passed",
+    "nonzero_exit": "passed",
+    "deadline": "passed"
+  },
+  "finished_at": "2026-12-02T15:24:58.808881+00:00"
+}

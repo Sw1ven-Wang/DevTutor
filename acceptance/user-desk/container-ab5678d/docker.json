@@ -1,0 +1,20 @@
+{
+  "status": "passed_docker_smoke_only",
+  "scope": "docker_build_infrastructure_and_sandbox_smoke",
+  "project": "cf-validation-d7e6c83549be",
+  "started_at": "2026-12-02T14:04:19.764072+00:00",
+  "real_provider_calls_enabled": false,
+  "checks": {
+    "compose_configuration": "passed",
+    "docker_daemon": "passed",
+    "backend_image_build": "passed",
+    "sandbox_image_build": "passed",
+    "offline_tests_in_container": "passed",
+    "infrastructure": "passed",
+    "api_worker_cli": "passed",
+    "sandbox_isolation": "passed",
+    "cleanup": "passed"
+  },
+  "sandbox_image_digest": "sha256:c1a4aaec72bae822a5a364b21cf43a398efba7b98cce254ca916daa708fea00f",
+  "finished_at": "2026-12-02T15:25:02.154574+00:00"
+}

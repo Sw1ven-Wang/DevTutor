@@ -1,0 +1,17 @@
+{
+  "status": "passed_infrastructure_only",
+  "scope": "real_infrastructure_only_not_docker_or_model_quality",
+  "started_at": "2026-12-02T15:24:02.595220+00:00",
+  "provider_calls_enabled": false,
+  "real_provider_calls": 0,
+  "checks": {
+    "empty_database": "passed",
+    "alembic_migration": "passed",
+    "postgres_vector_sql": "passed",
+    "redis_cross_client_singleflight": "passed",
+    "celery_real_delivery": "passed",
+    "no_provider_calls": "passed"
+  },
+  "finished_at": "2026-12-02T15:24:07.720228+00:00",
+  "elapsed_seconds": 5.125
+}
