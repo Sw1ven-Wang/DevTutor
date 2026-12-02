@@ -472,7 +472,7 @@ function composerHTML() {
                   `<option value="${opt.value}" ${state.agent === opt.value ? "selected" : ""}>${opt.label}模式</option>`
                 ).join("")}
               </select>
-              <label class="ai-toggle" title="关闭 AI 时仍可提交无需模型的本地学习动作">
+              <label class="ai-toggle" title="${esc(state.data.model_setup_hint || "关闭 AI 时仍可提交无需模型的本地学习动作")}">
                 <input id="use-model" type="checkbox" ${state.useModel ? "checked" : ""} ${state.data.model_configured ? "" : "disabled"}>
                 ${icon("spark")}
                 <span>AI 协作</span>
@@ -1211,7 +1211,7 @@ function sourceSnippetHTML(c) {
   return `
     <div class="source-meta">${esc(c.repository)} @ ${esc(c.commit?.slice(0, 10))} · ${esc(c.path)} : L${esc(c.start_line)}–L${esc(c.end_line)}</div>
     <pre class="code-block"><code>${esc(c.quote)}</code></pre>
-    ${url && cited ? `<a class="btn-ghost btn-sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">在 GitHub 查看固定版本 ↗</a>` : ""}`;
+    ${url ? `<a class="btn-ghost btn-sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">在 GitHub 查看固定版本 ↗</a>` : ""}`;
 }
 
 function openPublication(id) {
@@ -1792,6 +1792,9 @@ async function handleAction(button) {
     );
   }
   if (a === "extract") {
+    if (!state.data.model_configured) {
+      return openDialog("配置模型后即可提取岗位要求", `<p>${esc(state.data.model_setup_hint || "请检查工作台的模型配置。")}</p>`);
+    }
     return openDialog(
       "提取岗位要求",
       `<p>将通过当前模型 <code>${esc(state.data.model || "未配置")}</code> 解析岗位原文，保留来源与能力边界。</p>

@@ -1,6 +1,7 @@
 """Local desk boundary and native learning operations, isolated from delivery data."""
 
 import json
+from dataclasses import replace
 
 import httpx
 import pytest
@@ -59,6 +60,26 @@ async def test_local_boundary_rejects_cross_origin_and_hides_credentials(env):
             )
             assert response.status_code == expected
         assert (await client.get("/assets/../../private/client.json")).status_code != 200
+
+
+@pytest.mark.asyncio
+async def test_missing_model_configuration_is_actionable_before_funding(env):
+    service = env["app"]
+    service.settings = replace(
+        service.settings, model_api_key="private-test-value", model_name="   ", model_base_url=""
+    )
+    async with desk(env) as client:
+        overview = (await client.get("/desk/overview")).json()
+        hint = overview["model_setup_hint"]
+        assert not overview["model_configured"]
+        assert "MODEL_NAME" in hint and "OPENAI_BASE_URL" in hint
+        assert "OPENAI_API_KEY" not in hint and "private-test-value" not in str(overview)
+        response = await client.post(
+            "/desk/goals/any/extract", json={"confirm": "AUTHORIZE", "request_id": "no-model"}
+        )
+        assert response.status_code == 503
+        assert response.json()["detail"] == hint
+        assert not (await client.get("/desk/overview")).json()["jobs"]
 
 
 @pytest.mark.asyncio

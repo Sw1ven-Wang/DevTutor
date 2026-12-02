@@ -77,6 +77,20 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         injected and service.settings.mode == "test"
     ):
         raise RuntimeError("The local learning desk requires development mode.")
+    missing_model_settings = [
+        name
+        for name, value in (
+            ("MODEL_NAME", service.settings.model_name),
+            ("OPENAI_BASE_URL", service.settings.model_base_url),
+            ("OPENAI_API_KEY", service.settings.model_api_key),
+        )
+        if not (value or "").strip()
+    ]
+    model_setup_hint = (
+        "请在启动工作台的终端设置 " + "、".join(missing_model_settings) + "，然后重启工作台。"
+        if missing_model_settings
+        else ""
+    )
     native = create_app(service)
     state_dir = service.settings.state_dir
     journal_path = state_dir / "web-jobs.json"
@@ -698,11 +712,8 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             "instance_id": instance_id,
             "name": user["name"],
             "model": service.settings.model_name,
-            "model_configured": bool(
-                service.settings.model_name
-                and service.settings.model_api_key
-                and service.settings.model_base_url
-            ),
+            "model_configured": not missing_model_settings,
+            "model_setup_hint": model_setup_hint,
             "publications": publications,
             "unavailable_publications": unavailable,
             "plans": [service.learning.detail(user["id"], p) for p in plans],
@@ -954,12 +965,8 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             for j in jobs.values()
         ):
             raise HTTPException(409, "当前任务正在执行，请等待完成后再提交。")
-        if use_model and not (
-            service.settings.model_name
-            and service.settings.model_api_key
-            and service.settings.model_base_url
-        ):
-            raise HTTPException(503, "尚未配置中转站模型，请检查启动环境。")
+        if use_model and missing_model_settings:
+            raise HTTPException(503, model_setup_hint)
         funding_id = None
         if use_model:
             funding = await call(
