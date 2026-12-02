@@ -26,13 +26,14 @@ CMD ["careerforge", "serve", "--host", "0.0.0.0"]
 FROM backend AS validation
 USER 0:0
 RUN python -m pip install --no-cache-dir -c constraints-langgraph-python312-linux.txt '.[dev,production,workflows]' pytest-cov
-COPY --chmod=0444 acceptance/46893d6/job_workflows.json acceptance/46893d6/job-source.zip ./acceptance/46893d6/
+COPY --chmod=u=rwX,go=rX acceptance/46893d6/ ./acceptance/46893d6/
 COPY --chmod=u=rwX,go=rX tests ./tests
 COPY --chmod=u=rwX,go=rX scripts ./scripts
 COPY --chmod=u=rwX,go=rX deploy ./deploy
 COPY --chmod=u=rwX,go=rX compose.yaml compose.test.yaml .env.example ./
 ENV PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
 USER 65534:65534
+RUN test -r acceptance/46893d6/job_workflows.json && test -r acceptance/46893d6/job-source.zip
 CMD ["python", "-m", "pytest", "-p", "xdist.plugin", "-n", "auto", "--maxprocesses=8", "--basetemp=/data/pytest-offline", "-p", "pytest_asyncio.plugin", "-p", "no:cacheprovider", "-m", "not production and not live and not sandbox", "-q"]
 
 # A plain docker build yields production, not the test image.
