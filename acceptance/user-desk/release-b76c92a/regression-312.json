@@ -1,0 +1,21 @@
+{
+  "python_version": "3.12",
+  "source": "working tree during development",
+  "tests": 4160,
+  "passed": 4082,
+  "failed": 0,
+  "skipped": 78,
+  "skipped_then_passed_with_real_infrastructure": 68,
+  "remaining_skipped": [
+    "tests.test_ordinary_checker_legacy_v166::test_real_legacy_database_preserves_checker_wire_and_paid_replay",
+    "tests.test_ordinary_completion_legacy_v166::test_real_legacy_paid_and_no_run_completion_recovery",
+    "tests.test_requirements_live_46893d6::test_job_workflow[agent-development]",
+    "tests.test_requirements_live_46893d6::test_job_workflow[ai-application]",
+    "tests.test_requirements_live_46893d6::test_live_request[confirm]",
+    "tests.test_requirements_live_46893d6::test_live_request[jd]",
+    "tests.test_requirements_live_46893d6::test_live_request[pause]",
+    "tests.test_requirements_live_46893d6::test_live_request[submit]",
+    "tests.test_requirements_live_46893d6::test_reviewed_material_to_learning_progress",
+    "tests.test_requirements_live_46893d6::test_source_to_reviewed_plan"
+  ]
+}
