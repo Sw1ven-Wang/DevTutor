@@ -7,15 +7,15 @@ COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
 WORKDIR /app
-COPY pyproject.toml README.md LICENSE constraints-python312-linux.txt constraints-langgraph-python312-linux.txt ./
-COPY src ./src
-COPY alembic.ini ./
-COPY alembic ./alembic
-COPY coding-agent/package.json coding-agent/package-lock.json ./coding-agent/
+COPY --chmod=u=rwX,go=rX pyproject.toml README.md LICENSE constraints-python312-linux.txt constraints-langgraph-python312-linux.txt ./
+COPY --chmod=u=rwX,go=rX src ./src
+COPY --chmod=u=rwX,go=rX alembic.ini ./
+COPY --chmod=u=rwX,go=rX alembic ./alembic
+COPY --chmod=u=rwX,go=rX coding-agent/package.json coding-agent/package-lock.json ./coding-agent/
 RUN python -m pip install --no-cache-dir -c constraints-python312-linux.txt '.[production]' && \
     npm ci --prefix coding-agent --ignore-scripts --no-audit --no-fund
-COPY coding-agent/runner.mjs ./coding-agent/runner.mjs
-COPY deploy/backend_entry.py ./deploy/backend_entry.py
+COPY --chmod=u=rwX,go=rX coding-agent/runner.mjs ./coding-agent/runner.mjs
+COPY --chmod=u=rwX,go=rX deploy/backend_entry.py ./deploy/backend_entry.py
 RUN node --check coding-agent/runner.mjs && mkdir -p /data && chown 65534:65534 /data
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 HOME=/data CAREERFORGE_STATE_DIR=/data CAREERFORGE_PI_RUNTIME_DIR=/app/coding-agent
 USER 65534:65534
@@ -27,10 +27,10 @@ FROM backend AS validation
 USER 0:0
 RUN python -m pip install --no-cache-dir -c constraints-langgraph-python312-linux.txt '.[dev,production,workflows]' pytest-cov
 COPY --chmod=0444 acceptance/46893d6/job_workflows.json acceptance/46893d6/job-source.zip ./acceptance/46893d6/
-COPY tests ./tests
-COPY scripts ./scripts
-COPY deploy ./deploy
-COPY compose.yaml compose.test.yaml .env.example ./
+COPY --chmod=u=rwX,go=rX tests ./tests
+COPY --chmod=u=rwX,go=rX scripts ./scripts
+COPY --chmod=u=rwX,go=rX deploy ./deploy
+COPY --chmod=u=rwX,go=rX compose.yaml compose.test.yaml .env.example ./
 ENV PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
 USER 65534:65534
 CMD ["python", "-m", "pytest", "-p", "xdist.plugin", "-n", "auto", "--maxprocesses=8", "--basetemp=/data/pytest-offline", "-p", "pytest_asyncio.plugin", "-p", "no:cacheprovider", "-m", "not production and not live and not sandbox", "-q"]
