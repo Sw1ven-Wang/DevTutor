@@ -7,7 +7,7 @@ COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm
 WORKDIR /app
-COPY pyproject.toml LICENSE constraints-python312-linux.txt constraints-langgraph-python312-linux.txt ./
+COPY pyproject.toml README.md LICENSE constraints-python312-linux.txt constraints-langgraph-python312-linux.txt ./
 COPY src ./src
 COPY alembic.ini ./
 COPY alembic ./alembic
@@ -26,6 +26,7 @@ CMD ["careerforge", "serve", "--host", "0.0.0.0"]
 FROM backend AS validation
 USER 0:0
 RUN python -m pip install --no-cache-dir -c constraints-langgraph-python312-linux.txt '.[dev,production,workflows]' pytest-cov
+COPY --chmod=0444 acceptance/46893d6/job_workflows.json acceptance/46893d6/job-source.zip ./acceptance/46893d6/
 COPY tests ./tests
 COPY scripts ./scripts
 COPY deploy ./deploy

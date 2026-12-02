@@ -25,3 +25,10 @@ validation/
 **/node_modules/
 **/__pycache__/
 **/.pytest_cache/
+
+# Only the frozen test inputs are needed by the validation image.
+acceptance/**
+!acceptance/46893d6/
+acceptance/46893d6/**
+!acceptance/46893d6/job_workflows.json
+!acceptance/46893d6/job-source.zip
