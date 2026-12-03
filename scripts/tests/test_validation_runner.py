@@ -126,6 +126,23 @@ def test_parallel_selection_and_exclusions(project):
     assert report["summary"]["excluded_count"] == 1
 
 
+def test_shards_partition_only_the_offline_selection(project):
+    write_test(
+        project,
+        "import pytest\n@pytest.mark.parametrize('n',range(7))\ndef test_ok(n):\n    pass\n"
+        "@pytest.mark.live\ndef test_live():\n    assert False\n",
+    )
+    assert run(project).returncode == 0
+    expected = result(project)["summary"]["selected_nodeids"]
+    for index in range(1, 4):
+        process = run(project, "--label", f"part{index}", "--shard", str(index), "3")
+        assert process.returncode == 0, process.stdout + process.stderr
+        report = project / "evidence" / f"part{index}_run.json"
+        summary = json.loads(report.read_text())["summary"]
+        assert summary["completed_nodeids"] == expected[index - 1 :: 3]
+        assert summary["evidence_complete"]
+
+
 @pytest.mark.parametrize("option", ["--collect-only", "--help", "--maxfail=1"])
 def test_ambient_options_cannot_silently_change_execution(project, option):
     write_test(project, "def test_ok():\n    assert True\n")

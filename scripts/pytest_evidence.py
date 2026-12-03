@@ -34,6 +34,24 @@ def pytest_configure(config):
     emit("configure", worker=worker, pid=os.getpid())
 
 
+def pytest_addoption(parser):
+    parser.addoption("--offline-shard", nargs=2, type=int, metavar=("INDEX", "COUNT"))
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_collection_modifyitems(config, items):
+    shard = config.getoption("--offline-shard")
+    if shard is None:
+        return
+    index, count = shard
+    if not 1 <= index <= count:
+        raise pytest.UsageError("offline shard index must be in 1..count")
+    selected = items[index - 1 :: count]
+    selected_set = set(selected)
+    config.hook.pytest_deselected(items=[item for item in items if item not in selected_set])
+    items[:] = selected
+
+
 def pytest_deselected(items):
     emit("deselected", nodeids=[item.nodeid for item in items])
 

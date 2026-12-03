@@ -475,6 +475,8 @@ def run(options, root):
             env["COVERAGE_FILE"] = str(output / "coverage.data")
             if options.append_coverage:
                 command.append("--cov-append")
+        if options.shard:
+            command.extend(["--offline-shard", *map(str, options.shard)])
         command.extend(options.tests)
         run_id = str(uuid.uuid4())
         report = {
@@ -630,6 +632,7 @@ def run(options, root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--shard", nargs=2, type=int, metavar=("INDEX", "COUNT"))
     parser.add_argument("--coverage", action="store_true")
     parser.add_argument("--append-coverage", action="store_true")
     parser.add_argument("--output-dir", default="validation/local")
@@ -646,6 +649,8 @@ def main():
     )
     parser.add_argument("tests", nargs="*", help="Optional pytest files / node IDs")
     options = parser.parse_args()
+    if options.shard and not 1 <= options.shard[0] <= options.shard[1]:
+        parser.error("shard index must be in 1..count")
     if options.timeout < 10 or options.min_free_mb < 1 or not 0 <= options.workers <= 8:
         parser.error("require timeout >=10, min-free-mb >=1, and workers in 0..8")
     if not math.isfinite(options.traceback_after) or options.traceback_after < 0:
