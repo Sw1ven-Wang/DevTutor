@@ -1,0 +1,3 @@
+before pytest 2 4084/4152 tests collected (68 deselected), 1 error in 8.04s
+after pytest 0 4084/4160 tests collected (76 deselected) in 7.30s
+Dockerfile COPY layout, frozen ZIP and wheel README metadata verified

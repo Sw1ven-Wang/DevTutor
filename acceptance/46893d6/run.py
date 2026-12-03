@@ -78,6 +78,7 @@ def main():
         case_dir = base / "acceptance/46893d6"
         case_dir.mkdir(parents=True, exist_ok=True)
         shutil.copy(HERE / "job_workflows.json", case_dir)
+        shutil.copy(HERE / "job-source.zip", case_dir)
         for suite, groups in suites.items():
             report = out / f"{suite}.xml"
             paths = [f"tests/{m}.py" for modules in groups.values() for m in modules]

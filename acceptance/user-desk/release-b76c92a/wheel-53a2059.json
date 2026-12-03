@@ -1,0 +1,14 @@
+{
+  "scope": "wheel_install_with_existing_host_dependencies",
+  "network_calls": 0,
+  "status": "passed",
+  "checks": {
+    "install": 0,
+    "cli_help": 0,
+    "sqlite_initialization": 0,
+    "table_count": 102,
+    "seed_topic_count": 66,
+    "publication_count": 0,
+    "private_client_file_created": true
+  }
+}

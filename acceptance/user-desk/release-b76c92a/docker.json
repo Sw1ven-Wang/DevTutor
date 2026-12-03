@@ -1,0 +1,20 @@
+{
+  "status": "blocked",
+  "scope": "docker_build_infrastructure_and_sandbox_smoke",
+  "project": "cf-validation-ebb74b3861dd",
+  "started_at": "2026-12-02T11:12:36.449048+00:00",
+  "real_provider_calls_enabled": false,
+  "checks": {
+    "compose_configuration": "not_run",
+    "docker_daemon": "not_run",
+    "backend_image_build": "not_run",
+    "sandbox_image_build": "not_run",
+    "offline_tests_in_container": "not_run",
+    "infrastructure": "not_run",
+    "api_worker_cli": "not_run",
+    "sandbox_isolation": "not_run",
+    "cleanup": "not_run"
+  },
+  "reason_code": "docker_cli_missing",
+  "finished_at": "2026-12-02T11:12:36.449095+00:00"
+}

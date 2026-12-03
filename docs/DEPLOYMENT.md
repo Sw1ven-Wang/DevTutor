@@ -1,6 +1,6 @@
 # 安装、部署与操作
 
-> Docker 镜像与容器运行在本次 dot 工作空间中仍被环境前提阻断；真实原生 PG/pgvector/Redis/Celery 已另行测试通过，不等于 Docker 通过。具体证据与一键验证入口见 `DOCKER_VALIDATION.md`。先阅读 `KNOWN_GAPS.md`，只使用新库、新目录，不覆盖原 CareerForge。
+> 2026-12-02 在 Debian 12 无根 Docker 中完成镜像构建、容器内回归、服务联调与沙箱烟雾测试。[本地容器验收报告](../acceptance/user-desk/container-ab5678d/README.md)
 
 ## 1. 运行模式
 

@@ -77,6 +77,20 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         injected and service.settings.mode == "test"
     ):
         raise RuntimeError("The local learning desk requires development mode.")
+    missing_model_settings = [
+        name
+        for name, value in (
+            ("MODEL_NAME", service.settings.model_name),
+            ("OPENAI_BASE_URL", service.settings.model_base_url),
+            ("OPENAI_API_KEY", service.settings.model_api_key),
+        )
+        if not (value or "").strip()
+    ]
+    model_setup_hint = (
+        "请在启动工作台的终端设置 " + "、".join(missing_model_settings) + "，然后重启工作台。"
+        if missing_model_settings
+        else ""
+    )
     native = create_app(service)
     state_dir = service.settings.state_dir
     journal_path = state_dir / "web-jobs.json"
@@ -189,6 +203,12 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                         job["reply"] = (
                             "计划版本已激活，本次讲解尚未完成。请点击「开始当前模块讲解」重试。"
                         )
+                    elif (
+                        any(r["action_type"] == "start_tutor" for r in receipts)
+                        and any(name == "chat" for name, _ in errors)
+                        and not job.get("gap_supplement")
+                    ):
+                        job["reply"] = "本轮讲解未完成。可查看已有讲解，或重试当前问题。"
                     elif job.get("gap_supplement") and job.get("reply"):
                         # The supplement has already reconciled the question and its evidence.
                         job["reply"] += "\n未完成的步骤："
@@ -666,7 +686,10 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 elif first is not None:
                     title = first.question
                 else:
-                    continue
+                    workflow = service.workflows.owned_in(db, conv)
+                    if not workflow or not workflow.target.get("desk_goal_title"):
+                        continue
+                    title = workflow.target["desk_goal_title"]
                 conversations.append(
                     {
                         "id": conv.id,
@@ -689,11 +712,8 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             "instance_id": instance_id,
             "name": user["name"],
             "model": service.settings.model_name,
-            "model_configured": bool(
-                service.settings.model_name
-                and service.settings.model_api_key
-                and service.settings.model_base_url
-            ),
+            "model_configured": not missing_model_settings,
+            "model_setup_hint": model_setup_hint,
             "publications": publications,
             "unavailable_publications": unavailable,
             "plans": [service.learning.detail(user["id"], p) for p in plans],
@@ -858,13 +878,26 @@ def create_local_web(service: Application | None = None) -> FastAPI:
 
     @app.get("/desk/navigation/{block_id}")
     def navigation(
-        block_id: str, citation_index: int = Query(0, ge=0, le=100), user=Depends(identity)
+        block_id: str,
+        citation_index: int = Query(0, ge=0, le=100),
+        workspace: bool = False,
+        file: str | None = None,
+        user=Depends(identity),
     ):
         # Native navigation rechecks ownership, evidence closure and snapshot integrity.
         target = service.learning.navigation_status(user["id"], block_id, citation_index)
         with service.db.read() as db:
             source = service.sources.get(db, user["id"], target["source_id"])
             target["repository"] = source.repository_key
+            if workspace:
+                path = target["path"] if file is None else file
+                if path not in source.files:
+                    raise HTTPException(404, "固定快照中没有该文件。")
+                target["workspace"] = {
+                    "paths": sorted(source.files),
+                    "path": path,
+                    "lines": source.files[path].splitlines(),
+                }
         return target
 
     @app.get("/desk/conversations/{identifier}")
@@ -932,12 +965,8 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             for j in jobs.values()
         ):
             raise HTTPException(409, "当前任务正在执行，请等待完成后再提交。")
-        if use_model and not (
-            service.settings.model_name
-            and service.settings.model_api_key
-            and service.settings.model_base_url
-        ):
-            raise HTTPException(503, "尚未配置中转站模型，请检查启动环境。")
+        if use_model and missing_model_settings:
+            raise HTTPException(503, model_setup_hint)
         funding_id = None
         if use_model:
             funding = await call(
@@ -1399,6 +1428,8 @@ def create_local_web(service: Application | None = None) -> FastAPI:
 
     @app.get("/desk/goals")
     def goals(user=Depends(identity)):
+        from .services.research_coverage import read_goal_version
+
         with service.db.read() as db:
             ids = list(
                 db.scalars(
@@ -1409,6 +1440,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     )
                 )
             )
+            documents = {i: service.jd.read_in(db, user["id"], i) for i in ids}
             versions = []
             for goal in db.scalars(
                 select(CareerGoal).where(
@@ -1422,14 +1454,31 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     .order_by(GoalVersion.version.desc())
                     .limit(1)
                 ):
+                    try:
+                        read_goal_version(db, user["id"], version.id)
+                    except DomainError:
+                        continue
+                    run = db.get(AgentRun, version.run_id) if version.run_id else None
+                    document = (
+                        documents.get(run.input_manifest.get("jd_revision_id"))
+                        if run and run.workflow == "jd_extract"
+                        else None
+                    )
                     versions.append(
                         {
-                            "title": goal.title,
+                            "title": (document or {}).get("job_title") or goal.title,
                             "version_id": version.id,
+                            "can_resume": bool(document and run and run.status == "succeeded"),
                             "requirements": version.requirements,
                         }
                     )
-        return {"documents": [service.jd.read(user["id"], i) for i in ids], "goals": versions}
+        return {"documents": list(documents.values()), "goals": versions}
+
+    @app.post("/desk/goal-versions/{identifier}/conversation")
+    def resume_goal(identifier: str, user=Depends(identity)):
+        return {
+            "conversation_id": service.continuation.resume_extracted_goal(user["id"], identifier)
+        }
 
     @app.post("/desk/goals")
     async def import_goal(body: dict, user=Depends(identity)):
@@ -1469,6 +1518,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 operation,
                 True,
                 fingerprint({"jd": identifier, **body.model_dump()}),
+                call_cap=3,
             )
 
     @app.get("/desk-worker.js")

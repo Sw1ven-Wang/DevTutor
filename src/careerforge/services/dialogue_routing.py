@@ -185,6 +185,8 @@ def explicit_actions(message):
         return [("start_tutor", {})]
     if re.fullmatch(r"(?:我)?(?:想|开始|请)?练习(?:这个机制|当前模块)?(?:[，,].*)?", phrase):
         return [("start_practice", {})]
+    if phrase.startswith("开始讲解，") and phrase.partition("，")[2].strip():
+        return [("start_tutor", {})]
     if phrase in {"没理解", "没听懂", "我没理解", "我没听懂", "不理解", "我不理解", "记录练习反馈"}:
         return [("record_feedback", {})]
     jd = _JD.fullmatch(original.strip())

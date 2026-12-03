@@ -78,7 +78,11 @@ async def test_conversation_learning_plan_practice_feedback_and_advance(env):
             if request["role"] == "tutor" and not invalid_responses:
                 invalid_responses.append(request)
                 return ModelOutput(structured={"blocks": "invalid"}, synthetic=True)
-            return await complete(request)
+            answer = await complete(request)
+            if request.get("schema", {}).get("title") == "WorkedExampleOutput":
+                blocks = answer.structured["blocks"]
+                answer.structured["next_step_quote"] = blocks[0]["text"] if blocks else None
+            return answer
 
         env["model"].complete = malformed_once
         _, detail = await send(client, "确认学习计划", cid, confirm_version=version)
@@ -86,6 +90,14 @@ async def test_conversation_learning_plan_practice_feedback_and_advance(env):
         assert any("上一次 JSON" in r["messages"][0]["content"] for r in env["model"].calls)
         assert detail["flow"]["plan"]["active_version_id"] == version
         assert detail["flow"]["teaching"]["delivery_status"] == "completed"
+        prior_turn = detail["flow"]["teaching"]["turn_id"]
+        followup = "请用一个具体例子换个方式讲解当前模块"
+        _, detail = await send(client, "开始讲解，" + followup, cid)
+        teaching = detail["flow"]["teaching"]
+        assert teaching["delivery_status"] == "completed" and teaching["turn_id"] != prior_turn
+        assert any(
+            t["id"] == teaching["turn_id"] and t["question"] == followup for t in detail["turns"]
+        )
         count = len((await client.get("/desk/overview")).json()["plans"])
         _, detail = await send(client, "我确认采用刚才的学习计划", cid)
         assert len((await client.get("/desk/overview")).json()["plans"]) == count

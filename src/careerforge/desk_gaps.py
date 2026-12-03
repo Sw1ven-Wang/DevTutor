@@ -51,11 +51,16 @@ async def supplement_desk_question(service, job, persist=lambda: None):
         }
         gap_id = gap.id
         funding = db.get(FundingAgreement, job["funding_id"])
-        # Reserve the full 24-call source explanation, including its completion check.
         available = funding.call_cap - funding.calls_consumed - funding.calls_held if funding else 0
         existing_build = db.get(AgentRun, gap.build_run_id) if gap.build_run_id else None
-        supplement_cap = existing_build.call_cap if existing_build else min(34, available - 24)
-        if supplement_cap < 15:
+        # Build reservations are released at settlement. A small build may spend
+        # less than its 15-call reservation; reanswer admission checks the actual
+        # balance again, against its unchanged 24-call contract.
+        supplement_cap = (
+            existing_build.call_cap if existing_build else max(15, min(34, available - 24))
+        )
+        # Even the shortest successful build needs analysis and independent review.
+        if not existing_build and available < 24 + 2:
             job["gap_supplement"] = {
                 "status": "blocked",
                 "reason": "insufficient_retry_budget",
@@ -119,7 +124,16 @@ async def supplement_desk_question(service, job, persist=lambda: None):
             {"path": r.path, "first_line": r.first_line, "last_line": r.last_line, "role": r.role}
             for r in reads
         ]
-        if reconciled.get("resolved"):
+        reanswer = reconciled.get("auto_reanswer") or {}
+        if (
+            reanswer.get("status") == "blocked"
+            and reanswer.get("reason_code") == "BUDGET_EXHAUSTED"
+        ):
+            job["gap_supplement"].update(status="blocked", reason="insufficient_reanswer_budget")
+            job["reply"] = (
+                "补证已结束，本次调用额度不足以复答。请在本会话重新提出原问题，以新一轮授权使用已审核材料。"
+            )
+        elif reconciled.get("resolved"):
             job["reply"] = (
                 "已完成定向提取、独立审核和原问题复答。请查看新增回答及可点击的源码引用。"
             )

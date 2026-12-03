@@ -7,6 +7,7 @@ import os
 from dataclasses import replace
 from pathlib import Path
 from uuid import uuid4
+from zipfile import ZipFile
 
 import pytest
 from conftest import publish_fixture
@@ -159,10 +160,11 @@ JOB_CASES = json.loads((ROOT / "acceptance/46893d6/job_workflows.json").read_tex
 async def test_job_workflow(connected, case, request):
     app = connected["app"]
     files = {}
-    for path, digest in case["source_files"].items():
-        data = (ROOT / path).read_bytes()
-        assert hashlib.sha256(data).hexdigest() == digest, path
-        files[path] = data.decode()
+    with ZipFile(ROOT / "acceptance/46893d6/job-source.zip") as snapshot:
+        for path, digest in case["source_files"].items():
+            data = snapshot.read(path)
+            assert hashlib.sha256(data).hexdigest() == digest, path
+            files[path] = data.decode()
     source = app.sources.import_source(
         connected["actor"],
         ImportSourceInput(
