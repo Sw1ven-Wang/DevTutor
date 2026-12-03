@@ -25,15 +25,23 @@ async def send(client, question, cid=None, **extra):
     )
     assert response.status_code == 202, response.text
     job = response.json()
-    for _ in range(250):
-        jobs = (await client.get("/desk/overview")).json()["jobs"]
-        current = next(j for j in jobs if j.get("request_hash") == job["request_hash"])
-        if current["status"] != "running":
-            assert current["status"] == "completed", current
-            break
-        await asyncio.sleep(0.05)
-    else:
-        pytest.fail("Desk worker did not reach a terminal status")
+    request_id = job["request_id"]
+    current = job
+    try:
+        async with asyncio.timeout(120):
+            while current["status"] == "running":
+                await asyncio.sleep(0.25)
+                receipt = await client.get(f"/desk/messages/{request_id}", params={"compact": True})
+                assert receipt.status_code == 200, receipt.text
+                current = receipt.json()["job"]
+                assert current and current["request_id"] == request_id, current
+    except TimeoutError:
+        pytest.fail(
+            f"Desk request {request_id} still pending after 120s; "
+            f"run={current.get('run_id')}, status={current['status']}, "
+            f"actions={current.get('action_receipts', [])}"
+        )
+    assert current["status"] == "completed", current
     response = await client.get("/desk/conversations/" + job["conversation_id"])
     assert response.status_code == 200, response.text
     return job, response.json()
