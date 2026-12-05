@@ -88,6 +88,28 @@ def fit_evidence_context(context, fits, *, bundle_key=None):
 
     bundle = context[bundle_key]
     reads = bundle["reads"]
+    subject = context.get("subject", {})
+    if bundle_key == "independent_bundle" and subject.get("analysis_evidence"):
+        # Reviewers already have the exact candidate claims and their conditions.
+        # Keep every adverse excerpt; positive candidate quotes are locators.
+        # Spend the remaining space on independent, citable source pages.
+        projected["subject"] = {
+            **subject,
+            "analysis_evidence": [
+                {
+                    **claim,
+                    "support": [
+                        {k: v for k, v in ref.items() if k != "quote"} for ref in claim["support"]
+                    ],
+                }
+                for claim in subject["analysis_evidence"]
+            ],
+        }
+        projected["candidate_evidence_notice"] = (
+            "候选的支持摘录仅列原始位置与哈希，反证保留。判断每个命题必须引用独立读取的原文。"
+        )
+        if fits(projected):
+            return projected
     locations = [_read_location(read) for read in reads]
     selected = set()
     projected_bundle = {**bundle, "reads": [], "omitted_reads": locations}
@@ -98,7 +120,28 @@ def fit_evidence_context(context, fits, *, bundle_key=None):
     )
     if not fits(projected):
         raise _context_limit()
-    for index in reversed(range(len(reads))):
+    order = list(reversed(range(len(reads))))
+    if bundle_key == "independent_bundle":
+        # Cover distinct candidate claims before spending space on repeat pages.
+        evidence = subject.get("analysis_evidence", [])
+        preferred = []
+        for kind in ("counterevidence", "support"):
+            for claim in evidence:
+                refs = claim.get(kind, [])
+                for i in order:
+                    read = reads[i]
+                    if any(
+                        all(read.get(k) == ref[k] for k in ("source_id", "commit", "path"))
+                        and read["start_line"]
+                        <= ref["start_line"]
+                        <= ref["end_line"]
+                        <= read["end_line"]
+                        for ref in refs
+                    ):
+                        preferred.append(i)
+                        break
+        order = list(dict.fromkeys([*preferred, *order]))
+    for index in order:
         selected.add(index)
         projected_bundle["reads"] = [reads[i] for i in sorted(selected)]
         projected_bundle["omitted_reads"] = [
@@ -117,3 +160,62 @@ def fit_evidence_context(context, fits, *, bundle_key=None):
 
 def _context_limit():
     return DomainError("MODEL_CONTEXT_LIMIT", "必要的分析范围或源码证据无法放入请求预算。", 413)
+
+
+async def audit_coverage(
+    gateway, run_id, epoch, worker, key, role, system, context, output, **kwargs
+):
+    """Preserve every cited independent page when an audit has more reads than fit."""
+    reads = context.get("independent_reads")
+    if reads:
+
+        def size(candidate):
+            request = gateway.request_payload(role, system, candidate, output, **kwargs)
+            return len(canonical(request).encode("utf-8"))
+
+        if size(context) > MODEL_REQUEST_MAX_BYTES:
+            context = fit_coverage_reads(
+                context, lambda candidate: size(candidate) <= MODEL_REQUEST_MAX_BYTES - 4096
+            )
+    return await gateway.call(run_id, epoch, worker, key, role, system, context, output, **kwargs)
+
+
+def fit_coverage_reads(context, fits):
+    """Keep approved and contrary citations intact, then spend remaining space on other pages."""
+    reads = context["independent_reads"]
+    known_ids = {r["read_id"] for r in reads}
+    required = set()
+    pending = [context["review"]]
+    while pending:
+        value = pending.pop()
+        if isinstance(value, dict):
+            pending.extend(value.values())
+        elif isinstance(value, list):
+            pending.extend(value)
+        elif isinstance(value, str) and value in known_ids:
+            required.add(value)
+
+    def projection(selected):
+        return {
+            **context,
+            "independent_reads": [r for r in reads if r["read_id"] in selected],
+            "omitted_read_locations": [
+                _read_location(r) for r in reads if r["read_id"] not in selected
+            ],
+            "evidence_notice": "所有审核引用及反证引用均保留原文。其余只给位置的读取不能作为证据。若裁决需要未显示的原文，应记录缺口。",
+        }
+
+    selected = required.copy()
+    result = projection(selected)
+    if not fits(result):
+        raise _context_limit()
+    for read in reversed(reads):
+        if read["read_id"] in selected:
+            continue
+        candidate = selected | {read["read_id"]}
+        value = projection(candidate)
+        if fits(value):
+            selected, result = candidate, value
+    if not result["independent_reads"]:
+        raise _context_limit()
+    return result

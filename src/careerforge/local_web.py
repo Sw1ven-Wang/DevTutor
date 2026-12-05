@@ -749,6 +749,12 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 "renewal_notice",
             }
             view = {k: v for k, v in job.items() if k in fields}
+            supplement = job.get("gap_supplement") or {}
+            if supplement.get("publication_ids") and not supplement.get("resolved"):
+                view["gap_supplement"] = {
+                    k: supplement.get(k)
+                    for k in ("source_id", "commit", "publication_ids", "resolved")
+                }
             if job.get("routing"):
                 view["routing"] = {"intents": job["routing"].get("intents", [])}
             view["action_receipts"] = [

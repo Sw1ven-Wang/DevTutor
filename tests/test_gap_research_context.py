@@ -63,3 +63,20 @@ def test_changed_assessment_and_wrong_owner_fail_closed(monkeypatch):
     rows[0].payload["unsupported_aspects"] = ["tampered"]
     with pytest.raises(DomainError):
         context.capture(db, "owner", "turn")
+
+
+def test_locations_bound_to_selected_snapshot_and_legacy_replay(monkeypatch):
+    db, rows, _ = fixture(monkeypatch)
+    units = rows[1].payload["knowledge_units"] = []
+    for source in ["chosen", "other"]:
+        cite = {"source_id": source, "path": "pipeline.py", "start_line": 2, "end_line": 8}
+        units.append({"source_id": source, "citations": [cite, cite]})
+    legacy = context.capture(db, "owner", "turn")
+    snapshot = context.capture(db, "owner", "turn", source_id="chosen")
+    assert snapshot["prior_citations"] == [{"path": "pipeline.py", "start_line": 2, "end_line": 8}]
+    assert "prior_citations" not in legacy and context.validate(db, "owner", legacy) == legacy
+    units[1]["citations"][0]["end_line"] = 45
+    assert context.validate(db, "owner", snapshot) == snapshot
+    units[0]["citations"][0]["end_line"] = 15
+    with pytest.raises(DomainError, match="固定补证目标"):
+        context.validate(db, "owner", snapshot)

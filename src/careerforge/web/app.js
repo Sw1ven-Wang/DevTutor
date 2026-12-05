@@ -576,6 +576,22 @@ function citationButton(c, turnIndex, blockIndex, index, blockId) {
   return `<button class="citation-chip ${active ? "is-active" : ""}" data-action="citation" data-turn="${turnIndex}" data-block="${blockIndex}" data-index="${index}" title="${esc(path)} (L${esc(c.start_line)}–L${esc(c.end_line)})">${icon("code")}<span class="citation-chip-text">${esc(path)}:L${esc(c.start_line)}–L${esc(c.end_line)}</span></button>`;
 }
 
+function reviewedSupplementHTML(action) {
+  const gap = action.gap_supplement;
+  if (!gap || gap.resolved || action.status === "running") return "";
+  return (gap.publication_ids || []).map(id => {
+    const material = pubById(id);
+    if (!material || material.source_id !== gap.source_id || material.commit !== gap.commit) return "";
+    const facts = material.facts.map(fact => `<li>${esc(fact.text)}${(fact.conditions || []).map(c => `<div class="condition-box">${esc(c)}</div>`).join("")}</li>`).join("");
+    const locations = material.citations.map(c => `${esc(c.path)}:L${esc(c.start_line)}–L${esc(c.end_line)}`).join(" · ");
+    return `<div class="answer-block is-fact"><div class="block-kicker">${icon("check")}本轮补证已审核的部分</div>
+      <ul>${facts}</ul>
+      <button class="btn-ghost btn-sm" data-action="publication" data-id="${esc(id)}">对照源码阅读</button>
+      <details><summary>源码位置与适用边界</summary><p>${locations}</p>${material.limitations.map(l => `<p>${esc(l)}</p>`).join("")}</details>
+    </div>`;
+  }).join("");
+}
+
 function turnsHTML() {
   const turns = state.conversation?.turns || [];
   const actions = state.conversation?.actions || [];
@@ -654,7 +670,7 @@ function turnsHTML() {
       html: `<article class="turn" data-request-id="${esc(action.request_id || "")}" data-status="${esc(action.status)}">
         <div class="user-bubble-row"><div class="user-bubble">${esc(action.question)}</div></div>
         <div class="assistant-head"><img src="/assets/mark.svg" alt=""><span class="assistant-role">${roleLabel}</span>${action.status === "running" ? '<span class="tag verified">运行中</span>' : ["partially_succeeded", "cancelled"].includes(action.status) ? badge(action.status) : ""}</div>
-        <div class="receipt-body"><div class="receipt-text">${esc(action.reply)}</div>${renewalHTML}${failedReceipts}${intentsHTML ? `<details class="receipt-details" data-disclosure="route-${esc(action.request_id)}"><summary>路由详情</summary>${intentsHTML}</details>` : ""}</div>
+        ${reviewedSupplementHTML(action)}<div class="receipt-body"><div class="receipt-text">${esc(action.reply)}</div>${renewalHTML}${failedReceipts}${intentsHTML ? `<details class="receipt-details" data-disclosure="route-${esc(action.request_id)}"><summary>路由详情</summary>${intentsHTML}</details>` : ""}</div>
       </article>`,
     });
   }

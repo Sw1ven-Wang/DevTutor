@@ -916,3 +916,69 @@ def test_optional_transform_reads_direct_default_and_override_paths(call, callba
     assert bool(windows) == expected
     if expected:
         assert windows == [("weather/units.py", 1, 3), ("weather/units.py", 4, 5)]
+
+
+@pytest.mark.asyncio
+async def test_gap_materializes_branch_inputs_from_bound_citation(env):
+    from careerforge.services import claim_navigation
+
+    code = (
+        "class Dispatcher:\n"
+        "    async def process(self, event):\n"
+        "        if event.cached:\n"
+        "            header, records = await self.cache.read(event)\n"
+        "        else:\n"
+        "            header, records = self.loader.build(event)\n"
+        + "\n" * 60
+        + "        return await self.client.publish(header, rows=records)\n"
+    )
+    env["model"].overrides["analysis"] = lambda _: finish()
+    source = source_for(env, {"dispatch.py": code}, name="ledger")
+    inv = investigation_for(env, source=source)
+    context = {
+        "answer_gap_investigation": {
+            "search_read": claim_navigation.TRANSFORM_CONTRACT,
+            "source_id": source,
+            "prior_citations": [{"path": "dispatch.py", "start_line": 67, "end_line": 67}],
+        }
+    }
+    result = await inv.run("How do prepared rows reach the service?", context)
+    windows = [r["content"] for r in result["reads"]]
+    assert any("self.cache.read" in row and "self.loader.build" in row for row in windows)
+    assert result["runtime_observed"] is False
+
+
+def test_argument_navigation_keeps_scopes_and_snapshots_separate():
+    from careerforge.services.call_input_navigation import unpacking_leads
+
+    code = (
+        "def source():\n"
+        "    rows, token = load()\n"
+        "def emit(rows):\n"
+        "    def local():\n"
+        "        rows, token = load()\n"
+        "    unused, tag = prepare()\n"
+        "    return transmit(rows)\n"
+    )
+    files = {"etl.py": code, "broken.py": "def parse("}
+    citations = [
+        {"path": path, "start_line": 7, "end_line": 7}
+        for path in ("etl.py", "other.py", "broken.py")
+    ]
+    assert unpacking_leads(files, citations) == []
+
+
+def test_nearby_consumer_read_includes_intervening_replacement():
+    from careerforge.services.call_input_navigation import unpacking_leads
+
+    text = (
+        "def report(sensor):\n"
+        "    header, values = sample(sensor)\n"
+        "    if sensor.masked:\n"
+        "        values = redact(values)\n"
+        "    return publish(header, values)\n"
+    )
+    leads = unpacking_leads(
+        {"meter.py": text}, [{"path": "meter.py", "start_line": 5, "end_line": 5}]
+    )
+    assert leads == [{"path": "meter.py", "start_line": 1, "end_line": 5}]

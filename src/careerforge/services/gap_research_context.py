@@ -9,7 +9,7 @@ from ..util import fingerprint
 from .dependencies import check_closure
 
 
-def capture(db, actor, turn_id):
+def capture(db, actor, turn_id, *, source_id=None):
     turn = db.get(Turn, turn_id)
     run = db.get(AgentRun, turn.run_id) if turn and turn.run_id else None
     if not run:
@@ -43,8 +43,21 @@ def capture(db, actor, turn_id):
         return None
     root = rows["retrieval"].payload["retrieval_manifest_id"]
     check_closure(db, actor, [root])
+    scope = {}
+    if source_id:
+        locations = []
+        for pack in rows["retrieval"].payload.get("knowledge_units", []):
+            if pack.get("source_id") != source_id:
+                continue
+            for citation in pack.get("citations", []):
+                if citation.get("source_id") == source_id:
+                    location = {k: citation[k] for k in ("path", "start_line", "end_line")}
+                    if location not in locations:
+                        locations.append(location)
+        scope = {"source_id": source_id, "prior_citations": locations[:24]}
     return {
-        "contract": "answer-gap-investigation-v1",
+        "contract": "answer-gap-investigation-v2" if source_id else "answer-gap-investigation-v1",
+        **scope,
         "turn_id": turn_id,
         "assessment_hash": assessment["assessment_hash"],
         "access_dependencies": [root],
@@ -54,6 +67,11 @@ def capture(db, actor, turn_id):
 
 
 def validate(db, actor, snapshot):
-    if snapshot != capture(db, actor, snapshot.get("turn_id")):
+    source_id = (
+        snapshot.get("source_id")
+        if snapshot.get("contract") == "answer-gap-investigation-v2"
+        else None
+    )
+    if snapshot != capture(db, actor, snapshot.get("turn_id"), source_id=source_id):
         raise DomainError("GAP_RESEARCH_BINDING", "固定补证目标与原回答缺口不一致。", 409)
     return snapshot

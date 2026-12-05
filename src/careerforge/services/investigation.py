@@ -1016,6 +1016,15 @@ class Investigation:
             self.role == "analysis" and gap_strategy == "read-distinct-search-windows-v2"
         )
         extra_reads = loop_reads = 0
+        gap_context = context.get("answer_gap_investigation", {})
+        if trace_inputs and gap_context.get("source_id") == self.source_id:
+            with self.runtime.db.read() as db:
+                source = self.sources.get(db, self.actor, self.source_id)
+                preparations = call_input_navigation.unpacking_leads(
+                    source.files, gap_context.get("prior_citations", [])
+                )
+            for i, hit in enumerate(preparations[:2]):
+                self._read_search_hit(f"gap.argument_origin.{i}", [hit])
         if batch_reads:
             self._bootstrap_bounded(question, allow_fallback=False)
         else:

@@ -2118,7 +2118,10 @@ class BuildService:
             )
             if binding:
                 validate_reviewer_bindings(expanded, base_report)
-            coverage_result = await self.gateway.call(
+            from .investigation_context import audit_coverage
+
+            coverage_result = await audit_coverage(
+                self.gateway,
                 run.id,
                 epoch,
                 worker,
@@ -2684,6 +2687,15 @@ class BuildService:
                 validate(db, run.principal_id, snapshot)
             result["answer_gap_investigation"] = {
                 "missing_aspects": snapshot["missing_aspects"],
+                **(
+                    {
+                        "source_id": snapshot["source_id"],
+                        "prior_citations": snapshot["prior_citations"],
+                        "navigation_guidance": "按未解决的问题选择引用。涉及数据传递时，从消费方的实参回查各分支的赋值和返回值；若经过存储，核对写入与读取的键、保留或变换条件。引用位置只用于导航，分析与审核均须读取原文。",
+                    }
+                    if "prior_citations" in snapshot
+                    else {}
+                ),
                 **(
                     {"search_read": run.input_manifest["gap_search_read"]}
                     if run.input_manifest.get("gap_search_read")

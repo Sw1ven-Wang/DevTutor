@@ -238,7 +238,7 @@ def schedule_gap(
         from . import claim_navigation
         from .gap_research_context import capture
 
-        investigation_gap = capture(db, actor, origin["turn_id"])
+        investigation_gap = capture(db, actor, origin["turn_id"], source_id=selected)
         if investigation_gap:
             manifest["answer_gap_investigation"] = investigation_gap
             manifest["gap_search_read"] = claim_navigation.TRANSFORM_CONTRACT

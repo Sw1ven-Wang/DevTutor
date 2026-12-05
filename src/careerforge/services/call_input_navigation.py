@@ -406,3 +406,87 @@ def optional_transform_windows(files, reads):
                             ),
                         ]
     return []
+
+
+def unpacking_leads(files, citations):
+    """Locate tuple-producing calls whose unpacked names occur in a cited call.
+
+    These are search leads, including alternative branches, not reaching-definition
+    proofs. Only explicit tool reads may supply source evidence to the reviewer.
+    """
+    by_path = {}
+    for cite in citations:
+        path = cite["path"]
+        if path in files and path.endswith(".py"):
+            by_path.setdefault(path, []).append((cite["start_line"], cite["end_line"]))
+    leads = []
+    for path, spans in by_path.items():
+        try:
+            tree = ast.parse(files[path])
+        except (SyntaxError, ValueError, RecursionError):
+            continue
+        for function in ast.walk(tree):
+            if not isinstance(function, _FUNCTION) or not any(
+                function.lineno <= end and start <= function.end_lineno for start, end in spans
+            ):
+                continue
+            nodes = list(_body_nodes(function))
+            calls = [
+                node
+                for node in nodes
+                if isinstance(node, ast.Call)
+                and any(start <= node.lineno <= end for start, end in spans)
+            ]
+            for node in nodes:
+                if not isinstance(node, ast.Assign) or len(node.targets) != 1:
+                    continue
+                target = node.targets[0]
+                value = node.value.value if isinstance(node.value, ast.Await) else node.value
+                if not isinstance(target, (ast.Tuple, ast.List)) or not isinstance(value, ast.Call):
+                    continue
+                names = {item.id for item in target.elts if isinstance(item, ast.Name)}
+                for call in calls:
+                    if not node.end_lineno < call.lineno:
+                        continue
+                    used = _names([*call.args, *(kw.value for kw in call.keywords)])
+                    matches = len(names & used)
+                    if matches:
+                        start = max(function.lineno, node.lineno - 2)
+                        # For a nearby consumer, inspect intervening guards and possible
+                        # overwrites too. The original citation covers the call itself.
+                        end = (
+                            min(call.end_lineno, start + 34)
+                            if call.lineno - node.end_lineno <= 34
+                            else node.end_lineno
+                        )
+                        leads.append(
+                            (
+                                -matches,
+                                call.lineno - node.end_lineno,
+                                path,
+                                start,
+                                end,
+                            )
+                        )
+    result = []
+    for _, _, path, start, end in sorted(leads):
+        overlap = next(
+            (
+                r
+                for r in result
+                if r["path"] == path
+                and r["start_line"] <= end
+                and start <= r["end_line"]
+                and (
+                    max(end, r["end_line"]) - min(start, r["start_line"]) < 35
+                    or (abs(start - r["start_line"]) <= 2 and abs(end - r["end_line"]) <= 2)
+                )
+            ),
+            None,
+        )
+        if overlap:
+            overlap["start_line"] = min(start, overlap["start_line"])
+            overlap["end_line"] = min(overlap["start_line"] + 34, max(end, overlap["end_line"]))
+        else:
+            result.append({"path": path, "start_line": start, "end_line": end})
+    return result
