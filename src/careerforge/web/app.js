@@ -681,6 +681,12 @@ function requirementItems(value) {
   return Object.values(value).flatMap(requirementItems);
 }
 
+function learningStageLabel(conversation) {
+  const stage = conversation?.flow?.status?.milestone;
+  if (stage === "awaiting_jd" && conversation.recent_lessons?.length) return "项目自主学习";
+  return STAGE_NAMES[stage] || "学习进度";
+}
+
 function flowHTML() {
   if (state.conversation?.flowPending) return '<section class="flow-card" role="status">正在同步本轮的学习状态…</section>';
   const f = state.conversation?.flow || {};
@@ -699,7 +705,7 @@ function flowHTML() {
   let html = `<section class="flow-card" id="learning-flow" tabindex="-1" aria-label="当前学习流程">
     <div class="flow-card-head">
       <div>
-        <h3>${esc(v.milestone === "awaiting_jd" && state.conversation?.recent_lessons?.length ? "项目自主学习" : STAGE_NAMES[v.milestone] || "学习进度")}</h3>
+        <h3>${esc(learningStageLabel(state.conversation))}</h3>
       </div>
       ${command("查询进度", "查询学习进度")}
     </div>`;
@@ -1032,7 +1038,7 @@ function renderChat() {
             <div id="turns">${state.conversation ? turnsHTML() : '<div class="loading-page"><span class="spinner"></span>正在读取会话记录…</div>'}</div>
           </div>
         </div>
-        ${state.conversation && !state.conversation.flowPending ? `<div class="flow-jump"><button class="btn-ghost btn-sm" data-action="show-flow">${icon("route")} 学习流程 · ${esc(STAGE_NAMES[state.conversation.flow?.status?.milestone] || "查看进度")}</button></div>` : ""}
+        ${state.conversation && !state.conversation.flowPending ? `<div class="flow-jump"><button class="btn-ghost btn-sm" data-action="show-flow">${icon("route")} 学习流程 · ${esc(learningStageLabel(state.conversation))}</button></div>` : ""}
         ${composerHTML()}
       </section>
       ${state.source ? sourceFolioHTML() : ""}
@@ -1795,9 +1801,20 @@ async function handleAction(button) {
     return;
   }
   if (a === "resume-goal") {
-    const result = await post(`/goal-versions/${encodeURIComponent(id)}/conversation`, {});
-    await loadOverview();
-    return openConversation(result.conversation_id);
+    return busy(button, async () => {
+      const label = button.textContent;
+      button.textContent = "正在打开学习会话…";
+      try {
+        const result = await post(`/goal-versions/${encodeURIComponent(id)}/conversation`, {});
+        if (state.view !== "goals") return;
+        // The conversation is already admitted. Open it even if the sidebar refresh is slow.
+        overviewRevision++;
+        await openConversation(result.conversation_id);
+        await loadOverview();
+      } finally {
+        button.textContent = label;
+      }
+    });
   }
   if (a === "citation") return openSource(button);
   if (a === "snapshot-file" && state.source) return loadSourceFile(state.source.blockId, state.source.index, button.dataset.path);
