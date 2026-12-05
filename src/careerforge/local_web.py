@@ -1535,6 +1535,18 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 and re.search(r"不要|不想|别给|然后|并且|同时", text)
             ):
                 known = None
+            offline_topic = None
+            if not (known or typed or body.use_model or reference or previous_lesson or running):
+                declaration = re.fullmatch(
+                    r"(?:我想学习|我想学(?!习))\s*(\S.{0,299})", text.rstrip("。！!")
+                )
+                if declaration and body.agent != "tutor":
+                    view = dialogue_status(user, cid)
+                    if view["milestone"] == "awaiting_jd" and not (
+                        view.get("target") or view.get("source_ids")
+                    ):
+                        offline_topic = declaration.group(1).strip()
+                        known = [("set_learning_topic", {"target": offline_topic})]
             reply = None
             override = None
             coordinator = False
@@ -1718,6 +1730,8 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     "publication_ids": body.publication_ids,
                     "source_ids": body.source_ids,
                 }
+                if offline_topic:
+                    payload.update(kind="topic", text=offline_topic)
                 from .services.dialogue_routing import _ASSESS_SUFFIX, _MATERIAL_PLAN
 
                 # Reserve one directed evidence retry inside the same fixed source and grant.

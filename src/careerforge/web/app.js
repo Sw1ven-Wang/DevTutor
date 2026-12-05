@@ -339,6 +339,12 @@ async function loadOverview() {
       // Session storage is optional in private or embedded browsers.
     }
   }
+  if (!state.data) {
+    try {
+      const saved = localStorage.getItem("devtutor.useModel");
+      if (saved !== null) state.useModel = saved === "true";
+    } catch { /* Browser storage may be unavailable. */ }
+  }
   state.data = data;
   if (!state.data.model_configured) state.useModel = false;
 
@@ -2074,6 +2080,8 @@ document.addEventListener("change", event => {
   }
   if (event.target.id === "use-model") {
     state.useModel = event.target.checked;
+    try { localStorage.setItem("devtutor.useModel", String(state.useModel)); }
+    catch { /* This page still remembers the current selection. */ }
   }
 });
 

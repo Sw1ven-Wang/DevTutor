@@ -1177,7 +1177,16 @@ class WorkflowContinuation:
             or not profile.active_module_id
             or profile.active_plan_id != accepted["plan_id"]
         ):
-            return {"status": "waiting_confirmation", "reply": "请先接受当前工作流的学习计划。"}
+            if not workflow.target.get("proposal") and not accepted:
+                return {
+                    "status": "waiting_confirmation",
+                    "reply": "当前会话还没有学习计划。请先选择已审核材料生成计划，确认后即可开始练习。"
+                    "如果还没有合适的材料，可以先发送要学习的 GitHub 仓库地址。",
+                }
+            return {
+                "status": "waiting_confirmation",
+                "reply": "请先打开当前会话的学习计划，确认计划和模块后再开始练习。",
+            }
         activity = self.app.learning.create_activity(
             actor,
             ActivityInput(

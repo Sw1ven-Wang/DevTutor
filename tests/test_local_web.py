@@ -477,3 +477,24 @@ async def test_completed_course_question_can_reuse_original_turn_without_model(e
         assert result.json()["status"] == "completed"
         assert not result.json().get("run_id")
         assert len(env["model"].calls) == calls
+
+
+@pytest.mark.asyncio
+async def test_offline_topic_can_describe_how_a_mechanism_works(env):
+    topic = "媒体文件如何分片，以及播放器怎么按时取到下一段"
+    async with desk(env) as client:
+        saved = await client.post(
+            "/desk/messages", json={"question": "我想学习 " + topic + "。", "request_id": "topic"}
+        )
+        assert saved.status_code == 202, saved.text
+        cid = saved.json()["conversation_id"]
+        opened = (await client.get("/desk/conversations/" + cid)).json()
+        assert opened["flow"]["status"]["target"] == topic
+        assert opened["flow"]["status"]["milestone"] == "awaiting_goal_confirmation"
+        practice = await client.post(
+            "/desk/messages",
+            json={"question": "开始练习", "conversation_id": cid, "request_id": "early-practice"},
+        )
+        assert "还没有学习计划" in practice.json()["reply"]
+        assert "选择已审核材料" in practice.json()["reply"]
+        assert not env["model"].calls
