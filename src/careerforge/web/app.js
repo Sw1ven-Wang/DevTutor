@@ -238,7 +238,7 @@ async function api(path, options = {}) {
   }
   if (!response.ok) {
     let detail = body.detail ?? body.error ?? "请求未完成";
-    if (typeof detail === "object") detail = detail.message ?? JSON.stringify(detail);
+    if (typeof detail === "object") detail = detail?.message ?? "请检查输入内容，再提交一次。";
     throw new Error(String(detail));
   }
   return body;
@@ -628,9 +628,7 @@ function turnsHTML() {
         ? `<div class="inline-error">${
             interrupted
               ? "上次执行已中断，未自动重复模型调用。"
-              : "本次问题未能完成：" +
-                esc(turn.events?.find(e => e.type === "answer.interrupted")?.payload?.code || turn.status) +
-                "。可调整问题重试，或在任务台账查看详情。"
+              : "请先查看本轮已保存的内容，再指出需要继续讲解的部分。"
           }</div>`
         : "";
 
@@ -660,17 +658,12 @@ function turnsHTML() {
     const renewalHTML = action.renewal_notice
       ? `<div class="receipt-meta">${esc(action.renewal_notice)}</div>`
       : "";
-    const failedReceipts = (action.action_receipts || [])
-      .filter(x => x.status === "failed")
-      .map(x => `<div class="inline-error">${esc(x.failure_code)}</div>`)
-      .join("");
-
     rendered.push({
       time: action.created_at || "",
       html: `<article class="turn" data-request-id="${esc(action.request_id || "")}" data-status="${esc(action.status)}">
         <div class="user-bubble-row"><div class="user-bubble">${esc(action.question)}</div></div>
         <div class="assistant-head"><img src="/assets/mark.svg" alt=""><span class="assistant-role">${roleLabel}</span>${action.status === "running" ? '<span class="tag verified">运行中</span>' : ["partially_succeeded", "cancelled"].includes(action.status) ? badge(action.status) : ""}</div>
-        ${reviewedSupplementHTML(action)}<div class="receipt-body"><div class="receipt-text">${esc(action.reply)}</div>${renewalHTML}${failedReceipts}${intentsHTML ? `<details class="receipt-details" data-disclosure="route-${esc(action.request_id)}"><summary>路由详情</summary>${intentsHTML}</details>` : ""}</div>
+        ${reviewedSupplementHTML(action)}<div class="receipt-body"><div class="receipt-text">${esc(action.reply)}</div>${renewalHTML}${intentsHTML ? `<details class="receipt-details" data-disclosure="route-${esc(action.request_id)}"><summary>路由详情</summary>${intentsHTML}</details>` : ""}</div>
       </article>`,
     });
   }
@@ -732,18 +725,20 @@ function flowHTML() {
   }
   if (f.error) html += `<div class="inline-error">${esc(f.error.message)}</div>`;
   if (v.milestone === "build_incomplete") {
-    const buildErrors = {
-      MODEL_CONTEXT_LIMIT: "必要的源码证据超出单次模型请求预算。",
-      MODEL_RESULT_UNCERTAIN: "未收到可确认完整的模型结果，本轮已停止。",
-    };
-    const reason = buildErrors[v.last_error_code] || (v.last_error_code
-      ? `本轮结束原因：${esc(v.last_error_code)}。` : "本轮未生成可发布的审核材料。");
-    html += `<div class="inline-error">${v.build_repository && !project?.source_id ? `当前学习仓库：${esc(v.build_repository)}。` : ""}${reason}</div>`;
-    if (v.source_ids?.length === 1) {
+    const attempt = actions.findLast(a => a.workflow_id === v.workflow_id && a.project_question?.status === "needs_evidence");
+    if (attempt && project?.source_id) {
+      if (attempt.project_question.repeated_question) {
+        if (/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test(project.repository_url) && /^[a-f0-9]{40}$/i.test(project.commit)) {
+          html += `<a class="btn-secondary btn-sm" href="${esc(project.repository_url)}/tree/${esc(project.commit)}" target="_blank" rel="noopener noreferrer">打开此版本源码</a>`;
+        }
+      } else {
+        html += `<div class="flow-actions">${command("重试原问题", attempt.question, "", true)}</div>`;
+      }
+    } else if (v.source_ids?.length === 1) {
       html += `<div class="flow-actions">${command("复用固定源码重试", "补证重试", "", true)}</div>`;
+    } else {
+      html += '<p class="form-help">请确认仓库地址可访问，再选择要学习的项目。</p>';
     }
-  } else if (v.last_error_code) {
-    html += `<div class="inline-error">${v.execution_state === "succeeded" ? "历史步骤曾失败（当前流程已继续）" : "最近步骤未完成"}：${esc(v.last_error_code)}。已完成的材料与答案会保留。</div>`;
   }
   if (v.active_stages?.length) {
     html += v.active_stages

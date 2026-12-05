@@ -80,18 +80,10 @@ def progress_reply(view, running):
     else:
         lines.append("当前会话没有正在执行的任务。")
     if view.get("milestone") == "build_incomplete":
-        if view.get("last_error_code") == "MODEL_CONTEXT_LIMIT":
-            lines.append("必要的源码证据超出单次模型请求预算，未能完成分析或审核。")
-        elif view.get("last_error_code") == "MODEL_RESULT_UNCERTAIN":
-            lines.append("未收到可确认完整的模型结果，本轮已停止。")
-        elif view.get("last_error_code"):
-            lines.append(f"本轮结束原因：{view['last_error_code']}。")
         if len(view.get("source_ids", [])) == 1:
-            lines.append("发送「补证重试」可复用已固定的源码。")
-    elif view.get("last_error_code"):
-        lines.append(
-            f"记录中的最近错误：{view['last_error_code']}；历史错误不代表当前任务仍在失败。"
-        )
+            lines.append("源码已固定。可点击工作台的重试按钮，也可以发送「补证重试」。")
+        else:
+            lines.append("请确认仓库地址可访问，然后指定要学习的源码。")
     lines.append(
         f"本工作流已发布 {view.get('publication_count', 0)} 份材料，工作流已使用 {view.get('calls_consumed', 0)} 次模型调用。"
     )
@@ -189,20 +181,18 @@ def workflow_result_reply(actions, flow, *, failed_workflows=()):
                     else "如需重新独立审核，请选择原构建的固定源码后发送「补证重试」。"
                 )
                 return (
-                    f"独立审核未取得可核验的最终模型结果，本轮已发布 {published} 份材料。"
-                    "原请求可能已计费；系统已停止自动重发。" + retry + "新任务会使用模型调用额度。"
+                    f"这次讲解材料还没准备好，本轮已发布 {published} 份材料。"
+                    + retry
+                    + "新任务会使用模型调用额度。"
                 )
             if "analysis_failed" in view.get("coverage_gaps", []):
                 if view.get("last_error_code") == "MODEL_CONTEXT_LIMIT":
-                    return "源码已固定。必要证据超出单次模型请求预算，本轮分析未完成。"
+                    return "源码已固定。请先选一个模块或函数，我们从这一处开始。"
                 if view.get("last_error_code") == "MODEL_RESULT_UNCERTAIN":
-                    return "源码已固定。本轮分析未收到可确认完整的模型结果，尚未生成可送审的候选。原请求可能已计费，系统已停止自动重发。"
+                    return "源码已固定。请发送「补证重试」继续准备材料，重试会使用模型额度。"
                 return "本轮源码分析未生成可送审的候选，尚无材料可用于计划。请查看运行记录，确认后发送「补证重试」复用已固定的来源。"
-            gaps = "、".join(str(g) for g in view.get("coverage_gaps", [])[:5])
             return (
-                "本轮源码分析和审核流程已结束，尚无可用于计划的已审核材料。"
-                + (f"记录的缺口为 {gaps}。" if gaps else "")
-                + "请核对固定版本中与目标对应的实现文件，再选择来源并发送「补证重试」。"
+                "当前还没有可用于计划的材料。请指出与学习目标相关的实现文件，再发送「补证重试」。"
             )
     if "start_practice" in actions and flow.get("activity") and flow.get("attempt"):
         return "本模块练习已就绪。请阅读题目并用「提交答案：」提交本次作答。"

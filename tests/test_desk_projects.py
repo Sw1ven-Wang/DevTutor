@@ -59,7 +59,10 @@ def test_changed_focus_cannot_start_old_project_build(env):
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("terminal", "project_state", "reply"),
-    [("failed", "needs_evidence", "未完成架构讲解"), ("cancelled", "cancelled", "未启动后续讲解")],
+    [
+        ("failed", "needs_evidence", "请告诉我你最想弄懂的模块"),
+        ("cancelled", "cancelled", "未启动后续讲解"),
+    ],
 )
 async def test_failed_build_does_not_claim_question_answered(
     env, monkeypatch, terminal, project_state, reply
@@ -359,6 +362,49 @@ async def test_failed_project_review_keeps_specific_receipt_and_saved_source(env
     async with desk(env) as client:
         _, detail = await send(client, URL + " 学架构", expected_status="failed")
         action = detail["actions"][-1]
-        assert "MODEL_RESULT_UNCERTAIN" in action["reply"]
-        assert "复用已固定的源码" in action["reply"]
-        assert detail["flow"]["status"]["project_context"]["source_id"]
+        assert "MODEL_RESULT_UNCERTAIN" in action["project_question"]["failure_codes"]
+        assert "MODEL_RESULT_UNCERTAIN" not in action["reply"]
+        assert "重新发送刚才的问题" in action["reply"]
+        assert "review (failed)" not in action["reply"]
+        source = detail["flow"]["status"]["project_context"]["source_id"]
+        assert source
+
+        _, retried = await send(
+            client, URL + " 学架构", action["conversation_id"], expected_status="failed"
+        )
+        repeat = retried["actions"][-1]
+        assert repeat["project_question"]["repeated_question"]
+        assert retried["flow"]["status"]["project_context"]["source_id"] == source
+        assert "指出一个文件和函数" in repeat["reply"]
+        assert "重新发送" not in repeat["reply"]
+        assert "MODEL_RESULT_UNCERTAIN" not in repeat["reply"]
+        compact = (
+            await client.get("/desk/messages/" + repeat["request_id"], params={"compact": True})
+        ).json()["job"]
+        assert (
+            compact["project_question"]["repeated_question"]
+            and compact["workflow_id"] == repeat["workflow_id"]
+        )
+
+        # A retry must resume the original tutoring question once review is available.
+        from careerforge.contracts import ModelOutput
+
+        env["model"].overrides["query_rewriter"] = lambda _: ModelOutput(
+            structured={
+                "variants": ["tool dispatch"],
+                "selected_topic_keys": [],
+                "reason": "symbol_hint",
+            },
+            synthetic=True,
+        )
+        env["model"].complete = original
+        _, recovered = await send(
+            client,
+            URL + " 学架构",
+            action["conversation_id"],
+            expected_status="partially_succeeded",
+        )
+        completed = recovered["actions"][-1]["project_question"]
+        assert completed["status"] == "answered"
+        assert completed["source_ids"] == [source]
+        assert recovered["turns"][-1]["question"] == URL + " 学架构"

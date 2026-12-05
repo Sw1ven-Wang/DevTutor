@@ -7,6 +7,12 @@ from .models import AgentRun, Conversation, FundingAgreement, KnowledgeGap, Sour
 from .services.gap_scheduling import process_auto_gap
 
 
+def gap_recovery_reply(supplement):
+    if supplement.get("publication_ids"):
+        return "请先阅读本轮已审核的材料，再指出想继续追踪的文件或函数。"
+    return "请指出想继续追踪的文件或函数，或贴出相关代码。现有材料不足以回答原问题，不代表整个项目没有该实现。"
+
+
 async def supplement_desk_question(service, job, persist=lambda: None):
     if not job.get("funding_id") or not job.get("conversation_id"):
         return
@@ -155,28 +161,11 @@ async def supplement_desk_question(service, job, persist=lambda: None):
                 "已完成定向提取、独立审核和原问题复答。请查看新增回答及可点击的源码引用。"
             )
         else:
-            job["reply"] = (
-                "已尝试按原问题补充，但证据仍未充分覆盖问题。"
-                f"核查范围：{scope['repository']} @ {scope['commit']}，"
-                f"固定快照可用文件 {len(scope['available_files'])} 个。"
-                "这不代表整个项目没有该实现；未纳入快照的文件尚未核查，审核或执行失败也不作为不存在的依据。"
-                "本次实际读取："
-                + ("、".join(sorted({r.path for r in reads})) or "尚未成功读取源码")
-                + "。"
-                + (
-                    "本次模型调用未取得可核验的完成收据。请核对运行记录及可用额度，再决定是否重新授权。"
-                    if "model_receipt_state_uncertain" in reconciled.get("reason_codes", [])
-                    else ""
-                )
-                + "原因："
-                + ", ".join(reconciled.get("reason_codes", []))
-                + "。已保留已审核内容和未覆盖范围；本轮受限补证已结束，无需重复提供同一仓库。后续应依据具体审核缺口继续调查，只有需要其他版本或当前快照之外的来源时才需要补充来源。"
-            )
+            job["reply"] = gap_recovery_reply(reconciled)
     except DomainError as exc:
         job["gap_supplement"].update(status="blocked", reason=exc.code)
         job["reply"] = (
-            "暂无法完成本次定向补充（" + exc.code + "），不能据此判断项目没有该实现。"
-            "请查看任务状态并确认来源与可用额度，我会帮你核对下一步；本次未宣称知识入库完成。"
+            "这次没能补齐讲解材料。请回到当前学习项目，选择可访问的源码，再指出想了解的文件或函数。"
         )
         job["status"] = "completed"
     persist()

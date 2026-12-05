@@ -215,14 +215,14 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                         and not job.get("gap_supplement")
                     ):
                         job["reply"] = "本轮讲解未完成。可查看已有讲解，或重试当前问题。"
-                    elif (
-                        job.get("gap_supplement")
-                        or (job.get("project_question") or {}).get("status") == "needs_evidence"
-                    ) and job.get("reply"):
-                        # Keep the source-specific recovery guidance and append the failed stages.
-                        job["reply"] += "\n未完成的步骤："
-                    else:
-                        job["reply"] = "本轮执行未完成。请查看运行记录。"
+                    elif not (
+                        job.get("reply")
+                        and (
+                            job.get("gap_supplement")
+                            or (job.get("project_question") or {}).get("status") == "needs_evidence"
+                        )
+                    ):
+                        job["reply"] = "这一步未完成。请查询学习进度，按当前阶段继续。"
                         if receipts and receipts[-1].get("workflow_id"):
                             from .desk_dialogue import workflow_result_reply
 
@@ -236,9 +236,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                                     failed_workflows={name for name, _ in errors},
                                 )
                                 if summary:
-                                    job["reply"] = summary + "\n另有步骤未完成："
-                    reason = "、".join(f"{name} ({state})" for name, state in errors)
-                    job["reply"] += reason or job.get("error", "")
+                                    job["reply"] = summary
                 elif job["status"] == "cancelled":
                     job["reply"] = "本轮已取消。可在会话中查看取消前已保存的内容。"
                 elif (
@@ -737,6 +735,21 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         )
 
     def public_job(job, compact=False):
+        project = job.get("project_question") or {}
+        if (
+            project.get("status") == "needs_evidence"
+            and not project.get("publication_ids")
+            and not job.get("gap_supplement")
+        ):
+            from .desk_projects import project_recovery_reply
+
+            job = {**job, "reply": project_recovery_reply(project)}
+        elif job.get("gap_supplement") and (job.get("reply") or "").startswith(
+            "已尝试按原问题补充，但证据仍未充分覆盖问题。"
+        ):
+            from .desk_gaps import gap_recovery_reply
+
+            job = {**job, "reply": gap_recovery_reply(job["gap_supplement"])}
         if compact:
             # Browser cards and receipt polling do not need historical evidence bundles.
             fields = {
@@ -752,6 +765,12 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 "renewal_notice",
             }
             view = {k: v for k, v in job.items() if k in fields}
+            if project.get("status") == "needs_evidence":
+                view["workflow_id"] = job.get("workflow_id")
+                view["project_question"] = {
+                    "status": project["status"],
+                    "repeated_question": bool(project.get("repeated_question")),
+                }
             supplement = job.get("gap_supplement") or {}
             if supplement.get("publication_ids") and not supplement.get("resolved"):
                 view["gap_supplement"] = {

@@ -58,6 +58,17 @@ def repository_question(text, context):
     return None
 
 
+def project_recovery_reply(info):
+    codes = set(info.get("failure_codes", []))
+    if codes & {"GITHUB_UNAVAILABLE", "SOURCE_POLICY", "GITHUB_RATE_LIMIT"}:
+        return "请确认仓库地址可以访问。你也可以直接贴一段想读的代码，我们从这段开始。"
+    if info.get("repeated_question"):
+        return "这个问题再试一次仍没能讲清楚。请先贴出你想读的一小段代码，或指出一个文件和函数，我们从这一处开始。仓库地址已保存。"
+    if codes & {"MODEL_RESULT_UNCERTAIN", "MODEL_HTTP_ERROR"}:
+        return "本次讲解没能准备好。请在当前会话重新发送刚才的问题；不用再发仓库地址。重试会使用模型额度。"
+    return "目前的材料还不足以回答这个问题。请告诉我你最想弄懂的模块，或贴一段相关代码；不用重新发送仓库地址。"
+
+
 def prepare_project_question(app, job, context, repository):
     """Native owner/revision/budget admission. Returns False for an already bound source."""
     actor, cid = job["actor"], job["conversation_id"]
@@ -76,6 +87,7 @@ def prepare_project_question(app, job, context, repository):
         ):
             return False
         fixed_source = None
+        repeated_question = False
         if previous and previous.target.get("target") == repository:
             from sqlalchemy import select
 
@@ -93,8 +105,15 @@ def prepare_project_question(app, job, context, repository):
                 if prior.status not in {"failed", "partially_succeeded", "budget_stopped"}:
                     continue
                 saved = app.runtime.stage(prior.id, "sources") or {}
-                if len(saved.get("source_ids", [])) == 1:
-                    candidate = app.sources.get(db, actor, saved["source_ids"][0])
+                if previous.target.get("desk_project_question") == job["question"]:
+                    repeated_question = True
+                ids = saved.get("source_ids") or (
+                    [prior.input_manifest["source_id"]]
+                    if prior.input_manifest.get("source_id")
+                    else []
+                )
+                if len(ids) == 1:
+                    candidate = app.sources.get(db, actor, ids[0])
                     if "https://github.com/" + candidate.repository_key == repository:
                         fixed_source = candidate.id
         target = {
@@ -149,6 +168,7 @@ def prepare_project_question(app, job, context, repository):
                 "question": job["question"],
                 "build_run_id": run_id,
                 "status": "building",
+                "repeated_question": repeated_question,
             },
             reply="已绑定指定项目，正在固定源码版本、提取并独立审核；完成后回答你的原问题。",
         )
@@ -201,20 +221,9 @@ async def complete_project_question(app, job, persist):
                 dict.fromkeys(e.payload["code"] for e in failures if e.payload.get("code"))
             )
             info["failure_codes"] = codes
-            relay_hint = (
-                "模型审核没有取得可确认的结果，请先核对运行记录。"
-                "重新提交原问题时会优先复用已固定的源码，重试可能产生新的模型费用。"
-                if {"MODEL_RESULT_UNCERTAIN", "MODEL_HTTP_ERROR"}.intersection(codes)
-                else ""
-            )
             job.update(
                 status=job.get("project_execution_status", "failed"),
-                reply=(
-                    "已收到项目和学习目标，但本次尚未获得可用的已审核知识，未完成架构讲解。"
-                    "请查看构建任务状态；这不代表项目没有该架构，无需重复提供相同仓库。"
-                    + ("本次阻塞原因：" + "、".join(codes) + "。" if codes else "")
-                    + relay_hint
-                ),
+                reply=project_recovery_reply(info),
             )
             return
         sources = list(
