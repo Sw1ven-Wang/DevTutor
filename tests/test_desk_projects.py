@@ -408,3 +408,28 @@ async def test_failed_project_review_keeps_specific_receipt_and_saved_source(env
         assert completed["status"] == "answered"
         assert completed["source_ids"] == [source]
         assert recovered["turns"][-1]["question"] == URL + " 学架构"
+
+
+def test_same_project_question_cannot_start_fourth_build(env):
+    from careerforge.desk_projects import prepare_project_question
+    from careerforge.errors import DomainError
+    from careerforge.models import AgentRun
+
+    app, actor = env["app"], env["actor"]
+    cid = app.conversations.create(actor)
+    for attempt in range(4):
+        job = {
+            "actor": actor,
+            "conversation_id": cid,
+            "funding_id": env["funding"],
+            "run_id": str(attempt),
+            "question": URL + " 学架构",
+        }
+        context = {"status_snapshot": app.workflows.status(actor, cid)}
+        if attempt == 3:
+            with pytest.raises(DomainError, match="尝试三次"):
+                prepare_project_question(app, job, context, URL)
+        else:
+            assert prepare_project_question(app, job, context, URL)
+            with app.db.transaction() as db:
+                db.get(AgentRun, job["project_question"]["build_run_id"]).status = "failed"

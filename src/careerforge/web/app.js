@@ -655,6 +655,9 @@ function turnsHTML() {
     const intentsHTML = action.routing
       ? `<div class="receipt-meta">意图路由：${(action.routing.intents || []).map(i => esc(INTENT_NAMES[i] || i)).join(" → ")}</div>`
       : "";
+    const recap = (state.conversation?.recent_lessons || [])
+      .filter(lesson => action.lesson_ids?.includes(lesson.turn_id))
+      .map(lesson => `<p>${esc(lesson.summary)} ${esc(lesson.location || "")}</p>`).join("");
     const renewalHTML = action.renewal_notice
       ? `<div class="receipt-meta">${esc(action.renewal_notice)}</div>`
       : "";
@@ -663,7 +666,7 @@ function turnsHTML() {
       html: `<article class="turn" data-request-id="${esc(action.request_id || "")}" data-status="${esc(action.status)}">
         <div class="user-bubble-row"><div class="user-bubble">${esc(action.question)}</div></div>
         <div class="assistant-head"><img src="/assets/mark.svg" alt=""><span class="assistant-role">${roleLabel}</span>${action.status === "running" ? '<span class="tag verified">运行中</span>' : ["partially_succeeded", "cancelled"].includes(action.status) ? badge(action.status) : ""}</div>
-        ${reviewedSupplementHTML(action)}<div class="receipt-body"><div class="receipt-text">${esc(action.reply)}</div>${renewalHTML}${intentsHTML ? `<details class="receipt-details" data-disclosure="route-${esc(action.request_id)}"><summary>路由详情</summary>${intentsHTML}</details>` : ""}</div>
+        ${reviewedSupplementHTML(action)}<div class="receipt-body"><div class="receipt-text">${esc(action.reply)}</div>${recap}${renewalHTML}${intentsHTML ? `<details class="receipt-details" data-disclosure="route-${esc(action.request_id)}"><summary>路由详情</summary>${intentsHTML}</details>` : ""}</div>
       </article>`,
     });
   }
@@ -696,12 +699,18 @@ function flowHTML() {
   let html = `<section class="flow-card" id="learning-flow" tabindex="-1" aria-label="当前学习流程">
     <div class="flow-card-head">
       <div>
-        <h3>${esc(STAGE_NAMES[v.milestone] || "学习进度")}</h3>
+        <h3>${esc(v.milestone === "awaiting_jd" && state.conversation?.recent_lessons?.length ? "项目自主学习" : STAGE_NAMES[v.milestone] || "学习进度")}</h3>
       </div>
       ${command("查询进度", "查询学习进度")}
     </div>`;
 
   html += workflowGuide();
+  const lessons = state.conversation?.recent_lessons || [];
+  if (lessons.length) {
+    html += `<details data-disclosure="lesson-recap"><summary>最近讲过（${lessons.length}）</summary>${lessons.map(lesson =>
+      `<p><strong>${esc(lesson.question)}</strong><br>${esc(lesson.summary)} ${esc(lesson.location || "")}${lesson.partial ? " · 仍有待补内容" : ""}</p>`
+    ).join("")}</details>`;
+  }
 
   if (v.workflow_id) {
     html += `<div class="flow-meta">已发布 ${v.publication_count || 0} 份材料 · 已消耗 ${v.calls_consumed || 0} 次模型调用 · 状态 ${esc(v.control_state)}</div>`;

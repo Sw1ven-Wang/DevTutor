@@ -24,6 +24,7 @@ TEACH = re.compile(
 )
 
 STAGES = {
+    "self_directed_learning": "项目自主学习",
     "awaiting_repository": "等待指定学习仓库",
     "awaiting_jd": "等待学习目标",
     "extracting": "提取岗位要求",
@@ -375,6 +376,47 @@ def reviewed_blocks(turn, view):
             and (not sources or all(c.get("source_id") in sources for c in block["citations"]))
         )
     ]
+
+
+def recent_lessons(turns, view):
+    lessons = []
+    seen = set()
+    for turn in reversed(turns):
+        if turn.get("status") != "completed":
+            continue
+        blocks = reviewed_blocks(turn, view)
+        if turn["question"] in seen:
+            continue
+        excerpts = []
+        locations = []
+        for block in blocks:
+            prose = re.split(r"```|(?:^|\s)来源[：:]", block.get("text", ""), maxsplit=1)[0].strip()
+            if not prose:
+                continue
+            excerpt = prose if len(prose) <= 200 else prose[:199].rstrip() + "…"
+            if excerpt in excerpts:
+                continue
+            excerpts.append(excerpt)
+            location = code_location([block])
+            if location and location not in locations:
+                locations.append(location)
+            if len(excerpts) == 2:
+                break
+        if not excerpts:
+            continue
+        seen.add(turn["question"])
+        lessons.append(
+            {
+                "turn_id": turn["id"],
+                "question": turn["question"][:200],
+                "summary": " ".join(excerpts),
+                "location": "、".join(locations) or None,
+                "partial": any(b.get("kind") == "evidence_gap" for b in visible_blocks(turn)),
+            }
+        )
+        if len(lessons) == 5:
+            break
+    return lessons
 
 
 def last_code_location(detail):

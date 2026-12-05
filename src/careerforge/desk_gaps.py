@@ -75,7 +75,7 @@ async def supplement_desk_question(service, job, persist=lambda: None):
         # less than its 15-call reservation; reanswer admission checks the actual
         # balance again, against its unchanged 24-call contract.
         supplement_cap = (
-            existing_build.call_cap if existing_build else max(15, min(34, available - 24))
+            existing_build.call_cap if existing_build else max(15, min(18, available - 24))
         )
         # Even the shortest successful build needs analysis and independent review.
         if not existing_build and available < 24 + 2:
@@ -105,7 +105,10 @@ async def supplement_desk_question(service, job, persist=lambda: None):
             max_units_per_project=1,
             duration_minutes=90,
             planning_call_seconds=120,
-            auto_evidence_retry=True,
+            desk_supplement=True,
+            auto_evidence_retry=bool(
+                existing_build and existing_build.input_manifest.get("auto_evidence_retry")
+            ),
             auto_reanswer=True,
         )
         from .desk_workflow import execute_desk_job
@@ -165,7 +168,11 @@ async def supplement_desk_question(service, job, persist=lambda: None):
     except DomainError as exc:
         job["gap_supplement"].update(status="blocked", reason=exc.code)
         job["reply"] = (
-            "这次没能补齐讲解材料。请回到当前学习项目，选择可访问的源码，再指出想了解的文件或函数。"
+            exc.message
+            if exc.code == "DESK_SUPPLEMENT_LIMIT"
+            else (
+                "这次没能补齐讲解材料。请回到当前学习项目，选择可访问的源码，再指出想了解的文件或函数。"
+            )
         )
         job["status"] = "completed"
     persist()

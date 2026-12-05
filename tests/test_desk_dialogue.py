@@ -127,3 +127,31 @@ def test_source_admission_failure_guides_learner_before_any_snapshot(code):
     reply = workflow_result_reply({"start_build"}, {"status": status})
     assert "仓库" in reply and "确认目标" in reply
     assert "补证重试" not in reply
+
+
+def test_lesson_memory_only_counts_visible_reviewed_deliveries():
+    from careerforge.desk_dialogue import recent_lessons
+
+    def event(kind, identifier, **content):
+        return {"type": kind, "payload": {"block_id": identifier, "content": content}}
+
+    fact = event("answer.block.validated", "fact", text="队列按批次读取。")
+    fact["payload"]["content"]["kind"] = "concept_fact"
+    gap = event("answer.block.validated", "gap", text="缺证")
+    gap["payload"]["content"]["kind"] = "evidence_gap"
+    turn = {"id": "turn", "status": "completed", "question": "如何读取队列", "events": [fact, gap]}
+    hidden = {
+        **turn,
+        "question": "已撤回",
+        "events": [fact, event("answer.block.retracted", "fact")],
+    }
+    recap = recent_lessons([turn, turn, hidden, {**turn, "status": "blocked"}], {})
+    assert recap == [
+        {
+            "question": "如何读取队列",
+            "turn_id": "turn",
+            "summary": "队列按批次读取。",
+            "location": None,
+            "partial": True,
+        }
+    ]

@@ -22,6 +22,34 @@ from .util import fingerprint
 NOTICE = "审核实现已升级，已创建续接会话并保留项目来源；旧会话与历史审核记录保持原样。"
 
 
+def learning_history_ids(db, actor, conversation):
+    """Only follow server-issued continuations inside the same owner's namespace."""
+    ids = [conversation.id]
+    current = conversation
+    while parent_id := current.preferences.get("predecessor_conversation_id"):
+        if parent_id in ids:
+            break
+        parent = db.get(Conversation, parent_id)
+        receipt = db.scalar(
+            select(Idempotency.id).where(
+                Idempotency.principal_id == actor,
+                Idempotency.operation == "desk.checker_successor.v1",
+                Idempotency.result["conversation_id"].as_string() == current.id,
+                Idempotency.request_hash == fingerprint({"predecessor_conversation_id": parent_id}),
+            )
+        )
+        if (
+            not receipt
+            or not parent
+            or parent.principal_id != actor
+            or parent.namespace_id != conversation.namespace_id
+        ):
+            break
+        ids.append(parent_id)
+        current = parent
+    return ids
+
+
 def renew_if_stale(app, actor, identifier, *, busy=False):
     with app.db.transaction() as db:
         locked(db, Principal, actor)

@@ -7,6 +7,7 @@ A completed build is not a resolved learner question.
 
 from __future__ import annotations
 
+import unicodedata
 from typing import Any
 
 from sqlalchemy import select
@@ -40,6 +41,44 @@ GAP_RECONCILIATION_CONTRACT = "terminal-state-gap-reconciliation-1.6.6"
 GAP_REANSWER_CONTRACT = "authorized-exact-gap-reanswer-v1"
 AUTO_GAP_STAGE = "gap.auto_reanswer"
 ANSWER_TERMINAL = {"completed", "failed", "interrupted", "cancelled"}
+
+
+def question_key(text):
+    return " ".join(unicodedata.normalize("NFKC", text).casefold().split()).rstrip("。!?？！ ")
+
+
+def _limit_desk_supplements(db, actor, conversation, source_id, question):
+    # Serialize admissions for distinct gap IDs, even under independent grants.
+    from ..desk_continuation import learning_history_ids
+
+    current = locked(db, Conversation, conversation)
+    lineage = learning_history_ids(db, actor, current)
+    previous = db.execute(
+        select(Turn.question, AgentRun.input_manifest)
+        .join(KnowledgeGap, KnowledgeGap.turn_id == Turn.id)
+        .join(AgentRun, KnowledgeGap.build_run_id == AgentRun.id)
+        .where(Turn.conversation_id.in_(lineage), AgentRun.principal_id == actor)
+    )
+    count = 0
+    for original, manifest in previous:
+        contract = manifest.get("gap_schedule") or {}
+        if contract.get("selected_source_id") != source_id or not contract.get("request", {}).get(
+            "auto_reanswer"
+        ):
+            continue
+        count += 1
+        if question_key(original) == question_key(question):
+            raise DomainError(
+                "DESK_SUPPLEMENT_LIMIT",
+                "这个问题已经在这份源码上补读过一次。请先回顾已有讲解和引用，再选择其中一步练习。",
+                409,
+            )
+    if count >= 3:
+        raise DomainError(
+            "DESK_SUPPLEMENT_LIMIT",
+            "本会话对这份源码的三次自动补读已用完。可以继续用已有材料学习、练习，或提供新的源码版本。",
+            409,
+        )
 
 
 def _recorded_gap_request(db, actor, gap_id):
@@ -150,6 +189,7 @@ def schedule_gap(
     planning_call_seconds=120,
     auto_reanswer=False,
     auto_evidence_retry=False,
+    desk_supplement=False,
 ):
     """Admit source-scoped work and its gap link in the same transaction."""
     with service.db.transaction() as db:
@@ -215,6 +255,10 @@ def schedule_gap(
         if max_projects != 1:
             raise DomainError("GAP_SOURCE_SCOPE", "单来源缺口调度的项目上限必须为1。", 422)
         source = service.app.sources.get(db, actor, selected)
+        if desk_supplement:
+            _limit_desk_supplements(
+                db, actor, origin["conversation_id"], selected, origin["question"]
+            )
         followup = bound_followup(db, actor, service, gap, source)
         body = KnowledgeBuildInput(
             namespace_id=gap.namespace_id,

@@ -308,3 +308,55 @@ async def test_acceptance_with_delivered_lesson_keeps_gap_without_starting_resea
     with env["app"].db.read() as db:
         assert db.get(KnowledgeGap, gap).build_run_id is None
     assert "gap_supplement" not in job
+
+
+def test_repeated_turns_cannot_reopen_automatic_research(env):
+    from test_gap_schedule_v166 import schedule
+
+    from careerforge.errors import DomainError
+
+    gap, tid, source, job = origin(env)
+    app = env["app"]
+
+    def admit(identifier):
+        return schedule(env, identifier, source, auto_reanswer=True, desk_supplement=True)
+
+    def another(question):
+        with app.db.transaction() as db:
+            parent = db.get(Turn, tid)
+            turn = Turn(
+                conversation_id=job["conversation_id"],
+                question=question,
+                focus_revision=1,
+                focus=parent.focus,
+                policy_versions={},
+                status="completed",
+                idempotency_key=question,
+            )
+            db.add(turn)
+            db.flush()
+            new = KnowledgeGap(
+                principal_id=job["actor"],
+                namespace_id=env["ns"],
+                turn_id=turn.id,
+                source_ids=[source],
+                topic_keys=[],
+                reason_codes=["no_relevant_reviewed_evidence"],
+            )
+            db.add(new)
+            db.flush()
+            return new.id
+
+    with app.db.transaction() as db:
+        db.get(FundingAgreement, job["funding_id"]).expires_at = now() + timedelta(hours=6)
+    first = admit(gap)
+    assert admit(gap)["run_id"] == first["run_id"]
+    with pytest.raises(DomainError, match="补读过一次"):
+        admit(another("  Explain the missing implementation exactly？"))
+    admit(another("Where does decoding begin?"))
+    admit(another("Where is the buffer consumed?"))
+    refused = another("Describe the pipeline another way")
+    with pytest.raises(DomainError, match="三次自动补读"):
+        admit(refused)
+    with app.db.read() as db:
+        assert db.get(KnowledgeGap, refused).build_run_id is None

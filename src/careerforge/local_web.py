@@ -329,6 +329,33 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     turns.append({"status": "blocked", "events": []})
         return {"flow": {"status": view}, "actions": history, "turns": turns}
 
+    def supplemented_lesson(user, cid, text):
+        from .services.gap_scheduling import question_key
+
+        key = question_key(text)
+        prior = next(
+            (
+                j
+                for j in reversed(jobs.values())
+                if j.get("actor") == user["id"]
+                and j.get("conversation_id") == cid
+                and j.get("status") in {"completed", "partially_succeeded"}
+                and (j.get("gap_supplement") or {}).get("status") in {"resolved", "unresolved"}
+                and question_key(j["question"]) == key
+            ),
+            None,
+        )
+        if not prior:
+            return None
+        detail = conversation(cid, user, compact=True)
+        flow = detail["flow"]
+        source = (flow.get("status", {}).get("project_context") or {}).get("source_id")
+        if flow.get("plan") or not source or prior["gap_supplement"].get("source_id") != source:
+            return None
+        return next(
+            (s for s in detail["recent_lessons"] if question_key(s["question"]) == key), None
+        )
+
     def intent_context(user, cid, text):
         detail = conversation(cid, user)
         history = [
@@ -452,7 +479,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 job.update(status="completed", reply=exc.message, error=exc.code)
                 return
         if intents == ["progress"]:
-            job["reply"] = learning_progress(user, cid, False)
+            job["reply"], job["lesson_ids"] = learning_progress(user, cid, False)
             return
         advisory = (
             intents == ["change_goal"]
@@ -763,6 +790,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 "turn_id",
                 "run_id",
                 "renewal_notice",
+                "lesson_ids",
             }
             view = {k: v for k, v in job.items() if k in fields}
             if project.get("status") == "needs_evidence":
@@ -920,10 +948,17 @@ def create_local_web(service: Application | None = None) -> FastAPI:
     def learning_progress(user, cid, running):
         from .desk_dialogue import progress_reply
 
-        flow = flow_detail(user, cid)
+        detail = conversation(cid, user, compact=True)
+        flow = detail["flow"]
         view = flow["status"]
 
+        if view["milestone"] == "awaiting_jd" and detail["recent_lessons"]:
+            view = {**view, "milestone": "self_directed_learning"}
         reply = progress_reply(view, running or bool(view["active_stages"]))
+        for lesson in detail["recent_lessons"]:
+            reply += f"\n已讲过「{lesson['question']}」。具体讲解和源码位置可在学习流程的「最近讲过」查看。"
+            if lesson["partial"]:
+                reply += " 这一题仍有证据缺口。"
         result = (flow.get("assessment") or {}).get("result")
         if result:
             decisions = result["rubric_item_decisions"]
@@ -966,7 +1001,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             reply += (
                 "\n当前模块尚无可确认的教学交付。请点击「开始当前模块讲解」，完成后再确认阅读。"
             )
-        return reply
+        return reply, [lesson["turn_id"] for lesson in detail["recent_lessons"]]
 
     def flow_detail(user, cid):
         from .models_dialogue import WorkflowRunLink, WorkflowSession
@@ -1130,7 +1165,47 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             flow = flow_detail(user, identifier)
         except DomainError as exc:
             flow = {"error": {"code": exc.code, "message": exc.message}}
-        return {**detail, "turns": rows, "actions": actions, "flow": flow}
+        from .desk_dialogue import recent_lessons
+
+        lessons = recent_lessons(rows, flow["status"]) if "status" in flow else []
+        if (
+            detail["preferences"].get("predecessor_conversation_id")
+            and len(lessons) < 5
+            and "status" in flow
+        ):
+            from .desk_continuation import learning_history_ids
+
+            with service.db.read() as db:
+                current = service.conversations._owned(db, user["id"], identifier)
+                ancestors = learning_history_ids(db, user["id"], current)[1:]
+                earlier = db.execute(
+                    select(Turn.id, Turn.question)
+                    .where(Turn.conversation_id.in_(ancestors), Turn.status == "completed")
+                    .order_by(Turn.created_at.desc(), Turn.id.desc())
+                ).all()
+            seen = {lesson["question"] for lesson in lessons}
+            for tid, question in earlier:
+                if question[:200] in seen:
+                    continue
+                try:
+                    events = service.answers.events(user["id"], tid)
+                except DomainError:
+                    continue
+                previous = recent_lessons(
+                    [{"id": tid, "question": question, **events}], flow["status"]
+                )
+                if previous:
+                    lessons.extend(previous)
+                    seen.add(question[:200])
+                    if len(lessons) == 5:
+                        break
+        return {
+            **detail,
+            "turns": rows,
+            "actions": actions,
+            "flow": flow,
+            "recent_lessons": lessons,
+        }
 
     async def start_job(user, key, operation, use_model, request_hash, call_cap=8, read_only=False):
         if key in jobs:
@@ -1343,6 +1418,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             reply = None
             override = None
             coordinator = False
+            lesson_ids = []
             from .desk_capabilities import HELP_REPLY, intake_reply
 
             reference = desk_dialogue.reference_kind(text) if not typed and not known else None
@@ -1351,7 +1427,21 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 if not typed and not known and not reference
                 else None
             )
-            if reference:
+            previous_lesson = (
+                supplemented_lesson(user, cid, text)
+                if not typed and not known and not reference and not running
+                else None
+            )
+            if previous_lesson:
+                from .services.learning_ext import _no_independent_assistance
+
+                with service.db.read() as db:
+                    _no_independent_assistance(db, user["id"])
+                lesson_ids = [previous_lesson["turn_id"]]
+                reply = "这个问题已用当前版本的源码补读过一次。下面是已讲过的内容，可以从其中一个函数继续学习。"
+                if previous_lesson["partial"]:
+                    reply += " 尚未核实的部分继续保留为缺口。"
+            elif reference:
                 detail = await asyncio.to_thread(reference_context, user, cid, reference)
                 prior_lesson = (
                     reference == "clarify"
@@ -1381,13 +1471,24 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 if guidance:
                     reply = guidance
                 elif desk_dialogue.START.fullmatch(text):
-                    reply = desk_dialogue.start_reply(flow_detail(user, cid), running)
+                    saved = conversation(cid, user, compact=True)
+                    flow = saved["flow"]
+                    if (
+                        not running
+                        and not flow.get("plan")
+                        and saved["recent_lessons"]
+                        and flow.get("status", {}).get("control_state", "active") == "active"
+                    ):
+                        last = saved["recent_lessons"][0]
+                        reply = f"上次已经讲过「{last['question']}」。可以打开学习流程中的「最近讲过」回顾，然后指出想继续的那一步。"
+                    else:
+                        reply = desk_dialogue.start_reply(flow, running)
                     if reply is None:
                         override = "开始讲解"
                 elif (known == [("query_progress", {})]) or re.fullmatch(
                     r"(?:现在|当前)?(?:在做什么|还在运行吗|还需要多久)[？?]?", text
                 ):
-                    reply = learning_progress(user, cid, running)
+                    reply, lesson_ids = learning_progress(user, cid, running)
                 elif desk_dialogue.HELP.fullmatch(text):
                     reply = HELP_REPLY
                 elif not known and body.agent == "dialogue":
@@ -1436,6 +1537,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                         "conversation_id": cid,
                         "question": body.question,
                         "agent": "dialogue",
+                        **({"lesson_ids": lesson_ids} if lesson_ids else {}),
                         "reply": reply or "对话协调 agent 正在回复；后台教学任务独立执行。",
                     }
                     if coordinator and funding_id:

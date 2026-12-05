@@ -86,13 +86,49 @@ def prepare_project_question(app, job, context, repository):
             and (previous.target.get("source_ids") or previous.goal_version_id)
         ):
             return False
+        from sqlalchemy import select
+
+        from .desk_continuation import learning_history_ids
+        from .models_dialogue import WorkflowRunLink, WorkflowSession
+        from .services.gap_scheduling import question_key
+
+        attempts = db.execute(
+            select(AgentRun.input_manifest["question"].as_string(), AgentRun.status)
+            .join(WorkflowRunLink, WorkflowRunLink.run_id == AgentRun.id)
+            .join(WorkflowSession, WorkflowSession.id == WorkflowRunLink.workflow_id)
+            .where(
+                WorkflowSession.conversation_id.in_(learning_history_ids(db, actor, conv)),
+                AgentRun.principal_id == actor,
+                AgentRun.workflow == "knowledge_build",
+                WorkflowSession.target["target"].as_string() == repository,
+                WorkflowSession.target["desk_project_question"].as_string().is_not(None),
+            )
+        ).all()
+        key = question_key(job["question"])
+        if sum(question_key(original or "") == key for original, _ in attempts) >= 3:
+            raise DomainError(
+                "DESK_PROJECT_LIMIT",
+                "这个项目问题已尝试三次。请回顾已有内容，或指出要学习的具体文件和函数。",
+                409,
+            )
+        if (
+            sum(
+                status in {"failed", "partially_succeeded", "budget_stopped"}
+                for _, status in attempts
+            )
+            >= 3
+        ):
+            project = context["status_snapshot"].get("project_context") or {}
+            if project.get("repository_url") == repository and project.get("source_id"):
+                return False
+            raise DomainError(
+                "DESK_PROJECT_LIMIT",
+                "这个仓库的自动构建已尝试三次。请先确认仓库可访问，或贴出想学习的代码。",
+                409,
+            )
         fixed_source = None
         repeated_question = False
         if previous and previous.target.get("target") == repository:
-            from sqlalchemy import select
-
-            from .models_dialogue import WorkflowRunLink
-
             prior_builds = db.scalars(
                 select(AgentRun)
                 .join(WorkflowRunLink, WorkflowRunLink.run_id == AgentRun.id)
