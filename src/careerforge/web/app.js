@@ -138,6 +138,7 @@ const state = {
   sending: false,
   polling: false,
   goals: null,
+  historyLimit: 18,
   runs: [],
   dialogPub: null,
   source: null,
@@ -369,7 +370,8 @@ async function loadOverview() {
 }
 
 function renderHistory() {
-  const items = state.data?.conversations.slice(0, 18) || [];
+  const history = state.data?.conversations || [];
+  const items = history.slice(0, state.historyLimit);
   $("#history").innerHTML = items.length
     ? items
         .map(
@@ -378,6 +380,9 @@ function renderHistory() {
         )
         .join("")
     : '<p class="history-empty">尚未创建学习会话。</p>';
+  if (items.length < history.length) {
+    $("#history").insertAdjacentHTML("beforeend", '<button class="history-item" data-action="more-history">显示更早的会话</button>');
+  }
 }
 
 async function loadConversation(cid) {
@@ -1769,6 +1774,11 @@ async function handleAction(button) {
   const id = button.dataset.id;
 
   if (a === "close-dialog") return $("#detail-dialog").close();
+  if (a === "more-history") {
+    state.historyLimit += 18;
+    renderHistory();
+    return;
+  }
   if (a === "show-flow") {
     const flow = $("#learning-flow");
     flow?.focus({ preventScroll: true });

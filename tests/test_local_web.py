@@ -382,3 +382,30 @@ async def test_restart_reconciles_whole_request_before_reporting_success(env, wo
         assert set(saved["run_refs"]) == set(ids)
         assert saved["funding_revoked"]
         assert not env["model"].calls
+
+
+@pytest.mark.asyncio
+async def test_history_keeps_old_lessons_when_newer_conversations_are_empty(env):
+    from careerforge.models import Conversation, Turn
+
+    app = env["app"]
+    oldest = app.conversations.create(env["actor"])
+    with app.db.transaction() as db:
+        db.add(
+            Turn(
+                conversation_id=oldest,
+                question="第一堂课的源码入口",
+                focus_revision=1,
+                focus={},
+                policy_versions={},
+                status="completed",
+                idempotency_key="intro",
+            )
+        )
+        db.flush()
+        db.add_all(
+            [Conversation(principal_id=env["actor"], namespace_id=env["ns"]) for _ in range(65)]
+        )
+    async with desk(env) as client:
+        history = (await client.get("/desk/overview?compact=true")).json()["conversations"]
+        assert [(c["id"], c["title"]) for c in history] == [(oldest, "第一堂课的源码入口")]

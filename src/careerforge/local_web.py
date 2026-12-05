@@ -831,49 +831,44 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     .order_by(LearningPlan.created_at.desc())
                 )
             )
-            convs = list(
-                db.scalars(
-                    select(Conversation)
-                    .where(
-                        Conversation.principal_id == user["id"],
-                        Conversation.namespace_id == user["namespace_id"],
-                    )
-                    .order_by(Conversation.created_at.desc())
-                    .limit(60)
-                )
+            from .models_dialogue import WorkflowSession
+
+            titles = {}
+            for job in jobs.values():
+                if job["actor"] == user["id"] and job.get("conversation_id"):
+                    titles.setdefault(job["conversation_id"], job.get("question") or "学习流程")
+            first_question = (
+                select(Turn.question)
+                .where(Turn.conversation_id == Conversation.id)
+                .order_by(Turn.created_at, Turn.id)
+                .limit(1)
+                .scalar_subquery()
             )
-            conversations = []
-            for conv in convs:
-                first = db.scalar(
-                    select(Turn)
-                    .where(Turn.conversation_id == conv.id)
-                    .order_by(Turn.created_at)
-                    .limit(1)
+            history = db.execute(
+                select(
+                    Conversation.id,
+                    Conversation.created_at,
+                    first_question,
+                    WorkflowSession.target["desk_goal_title"].as_string(),
                 )
-                local = next(
-                    (
-                        j
-                        for j in jobs.values()
-                        if j.get("conversation_id") == conv.id and j["actor"] == user["id"]
-                    ),
-                    None,
+                .outerjoin(
+                    WorkflowSession,
+                    (WorkflowSession.id == Conversation.focus["active_workflow_id"].as_string())
+                    & (WorkflowSession.conversation_id == Conversation.id)
+                    & (WorkflowSession.principal_id == Conversation.principal_id)
+                    & (WorkflowSession.namespace_id == Conversation.namespace_id),
                 )
-                if local:
-                    title = local.get("question", "学习流程")
-                elif first is not None:
-                    title = first.question
-                else:
-                    workflow = service.workflows.owned_in(db, conv)
-                    if not workflow or not workflow.target.get("desk_goal_title"):
-                        continue
-                    title = workflow.target["desk_goal_title"]
-                conversations.append(
-                    {
-                        "id": conv.id,
-                        "title": title[:70],
-                        "created_at": conv.created_at.isoformat(),
-                    }
+                .where(
+                    Conversation.principal_id == user["id"],
+                    Conversation.namespace_id == user["namespace_id"],
                 )
+                .order_by(Conversation.created_at.desc(), Conversation.id.desc())
+            )
+            conversations = [
+                {"id": identifier, "title": title[:70], "created_at": created.isoformat()}
+                for identifier, created, question, goal in history
+                if (title := titles.get(identifier) or question or goal)
+            ]
             observations = db.scalars(
                 select(TeachingObservation).where(TeachingObservation.principal_id == user["id"])
             ).all()
