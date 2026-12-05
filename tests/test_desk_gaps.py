@@ -138,6 +138,21 @@ async def test_desk_schedules_exact_gap_once_and_preserves_source(env, monkeypat
 
 
 @pytest.mark.asyncio
+async def test_cancelled_supplement_stops_before_reanswer(env, monkeypatch):
+    _, _, _, job = origin(env)
+
+    async def cancelled(service, job, *, status_key):
+        job[status_key] = "cancelled"
+
+    monkeypatch.setattr("careerforge.desk_workflow.execute_desk_job", cancelled)
+    monkeypatch.setattr(
+        "careerforge.desk_gaps.process_auto_gap", lambda *args: pytest.fail("Unexpected reanswer")
+    )
+    await supplement_desk_question(env["app"], job)
+    assert job["status"] == job["gap_supplement"]["status"] == "cancelled"
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("fence", ["ambiguous", "stale", "foreign_grant", "reanswer"])
 async def test_desk_does_not_expand_scope_or_loop(env, fence):
     gap, tid, source, job = origin(env)

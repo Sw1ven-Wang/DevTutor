@@ -93,6 +93,11 @@ async def supplement_desk_question(service, job, persist=lambda: None):
         from .desk_workflow import execute_desk_job
 
         await execute_desk_job(service, job, status_key="gap_execution_status")
+        if job.get("gap_execution_status") == "cancelled":
+            job["gap_supplement"]["status"] = "cancelled"
+            job.update(status="cancelled", reply="源码补充已取消，未启动后续复答。")
+            persist()
+            return
         if job.get("gap_execution_status") == "interrupted":
             job["status"] = "interrupted"
             job["reply"] = "源码补充任务尚未结束，请查看后台状态；当前不能判断该实现不存在。"

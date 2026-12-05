@@ -7,6 +7,19 @@ from .models_dialogue import WorkflowRunLink
 from .services.runtime import TERMINAL
 
 
+def desk_run_status(statuses):
+    states = set(statuses)
+    if states & {"failed", "budget_stopped"}:
+        return "failed"
+    if "cancelled" in states:
+        return "cancelled"
+    if states - TERMINAL - {"completed"}:
+        return "interrupted"
+    if "partially_succeeded" in states:
+        return "partially_succeeded"
+    return "completed"
+
+
 async def execute_desk_job(service, job, *, status_key="status"):
     # Only this newly granted request and descendants may execute, never drain old jobs.
     seeds = set(job.get("run_refs", [])) | ({job["run_id"]} if job.get("run_id") else set())
@@ -56,18 +69,35 @@ async def execute_desk_job(service, job, *, status_key="status"):
         if pending:
             await service.execute(pending.id)
             continue
-        if any(r.status not in TERMINAL for r in rows):
-            job[status_key] = "interrupted"
+        previous = set(job.get("prior_step_runs", []))
+        job[status_key] = desk_run_status(r.status for r in rows if r.id not in previous)
+        if job[status_key] == "interrupted":
             job["error"] = "WAITING_FOR_EXTERNAL_WORKER"
-        else:
-            job[status_key] = (
-                "failed"
-                if any(r.status in {"failed", "budget_stopped"} for r in rows)
-                else "completed"
-            )
         return
     job[status_key] = "interrupted"
     job["error"] = "DESK_EXECUTION_LIMIT"
+
+
+def lesson_delivered(service, job, outcome, view):
+    from .desk_dialogue import reviewed_blocks
+
+    turn_id = outcome.get("turn_id")
+    if not turn_id:
+        return False
+    with service.db.read() as db:
+        turn = db.get(Turn, turn_id)
+        if (
+            not turn
+            or turn.conversation_id != job["conversation_id"]
+            or turn.run_id not in outcome.get("run_refs", [])
+            or turn.run_id not in job["run_refs"]
+        ):
+            return False
+    events = service.answers.events(job["actor"], turn_id)
+    return events["status"] == "completed" and any(
+        block.get("publication_ids") and block.get("fact_atom_ids")
+        for block in reviewed_blocks(events, view)
+    )
 
 
 def recover_desk_job(service, job):
@@ -85,16 +115,21 @@ def recover_desk_job(service, job):
             .order_by(AgentRun.created_at, AgentRun.id)
         ).all()
         job["run_refs"] = [run.id for run in runs]
-        failed = sorted(
-            {run.workflow for run in runs if run.status in {"failed", "budget_stopped"}}
-        )
-        if failed:
+        outcome = desk_run_status(run.status for run in runs)
+        if outcome in {"failed", "cancelled", "partially_succeeded"}:
+            labels = {
+                "failed": "有失败的步骤",
+                "cancelled": "有已取消的步骤",
+                "partially_succeeded": "仅部分完成",
+            }
+            states = {"failed", "budget_stopped"} if outcome == "failed" else {outcome}
+            names = "、".join(sorted({run.workflow for run in runs if run.status in states}))
             job.update(
-                status="failed",
-                reply="本轮有未完成的步骤：" + "、".join(failed) + "。可在会话中查看已保存的记录。",
+                status=outcome,
+                reply=f"本轮{labels[outcome]}（{names}）。可在会话中查看已保存的记录。",
             )
             return
-        all_succeeded = bool(runs) and all(run.status == "succeeded" for run in runs)
+        all_succeeded = bool(runs) and outcome == "completed"
         steps = job.get("steps") or []
         single_reread = (job.get("routing") or {}).get("intents", ["reexplain"]) == ["reexplain"]
         if (

@@ -138,11 +138,17 @@ def prepare_project_question(app, job, context, repository):
 
 
 async def complete_project_question(app, job, persist):
-    from .desk_workflow import execute_desk_job
+    from .desk_workflow import desk_run_status, execute_desk_job
 
     persist()
     await execute_desk_job(app, job, status_key="project_execution_status")
     info = job["project_question"]
+    if job["project_execution_status"] in {"cancelled", "interrupted"}:
+        info["status"] = job["project_execution_status"]
+        job.update(
+            status=job["project_execution_status"], reply="项目构建已取消或中断，未启动后续讲解。"
+        )
+        return
     with app.db.transaction() as db:
         conv = app.workflows.conversation(db, job["actor"], job["conversation_id"], lock=True)
         workflow = app.workflows.owned_in(db, conv, job["workflow_id"])
@@ -218,7 +224,12 @@ async def complete_project_question(app, job, persist):
     )
     job.update(status="running", reply="指定项目的知识已通过审核发布，正在依据源码回答原问题。")
     persist()
-    await execute_desk_job(app, job, status_key="project_answer_status")
+    answer_phase = {**job, "prior_step_runs": list(job["run_refs"])}
+    await execute_desk_job(app, answer_phase, status_key="project_answer_status")
+    job.update(
+        run_refs=answer_phase["run_refs"],
+        project_answer_status=answer_phase["project_answer_status"],
+    )
     events = app.answers.events(job["actor"], outcome["turn_id"])
     answered = any(
         e.get("type") == "answer.completed"
@@ -227,7 +238,7 @@ async def complete_project_question(app, job, persist):
         for e in events["events"]
     )
     info["status"] = "answered" if answered else "needs_evidence"
-    job["status"] = job["project_answer_status"]
+    job["status"] = desk_run_status([job["project_execution_status"], job["project_answer_status"]])
     job["reply"] = (
         "已完成指定项目的知识提取、独立审核和原问题讲解，请查看回答及源码引用。"
         if answered

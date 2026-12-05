@@ -613,7 +613,7 @@ function turnsHTML() {
       time: turn.events?.[0]?.occurred_at || "",
       html: `<article class="turn"${receipt ? ` data-request-id="${esc(receipt.request_id)}" data-status="${esc(receipt.status)}"` : ""}>
         <div class="user-bubble-row"><div class="user-bubble">${esc(turn.status !== "blocked" && receipt ? receipt.question : turn.question)}</div></div>
-        <div class="assistant-head"><img src="/assets/mark.svg" alt=""><span class="assistant-role">教学 Agent</span></div>
+        <div class="assistant-head"><img src="/assets/mark.svg" alt=""><span class="assistant-role">教学 Agent</span>${receipt && ["partially_succeeded", "cancelled"].includes(receipt.status) ? badge(receipt.status) : ""}</div>
         ${blockHTML}${pendingHTML}${errHTML}${emptyReply}
       </article>`,
     };
@@ -639,7 +639,7 @@ function turnsHTML() {
       time: action.created_at || "",
       html: `<article class="turn" data-request-id="${esc(action.request_id || "")}" data-status="${esc(action.status)}">
         <div class="user-bubble-row"><div class="user-bubble">${esc(action.question)}</div></div>
-        <div class="assistant-head"><img src="/assets/mark.svg" alt=""><span class="assistant-role">${roleLabel}</span>${action.status === "running" ? '<span class="tag verified">运行中</span>' : ""}</div>
+        <div class="assistant-head"><img src="/assets/mark.svg" alt=""><span class="assistant-role">${roleLabel}</span>${action.status === "running" ? '<span class="tag verified">运行中</span>' : ["partially_succeeded", "cancelled"].includes(action.status) ? badge(action.status) : ""}</div>
         <div class="receipt-body"><div class="receipt-text">${esc(action.reply)}</div>${renewalHTML}${failedReceipts}${intentsHTML ? `<details class="receipt-details" data-disclosure="route-${esc(action.request_id)}"><summary>路由详情</summary>${intentsHTML}</details>` : ""}</div>
       </article>`,
     });

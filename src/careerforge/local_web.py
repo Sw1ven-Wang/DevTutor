@@ -174,18 +174,20 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 )
                 job["status"] = job.pop("execution_status")
             if (
-                job["status"] == "completed"
+                job["status"] in {"completed", "partially_succeeded"}
+                and not any(step["status"] == "blocked" for step in job.get("steps", []))
                 and job.get("agent") != "dialogue"
                 and not job.get("reviewed_only")
             ):
                 from .desk_gaps import supplement_desk_question
 
+                initial_status = job["status"]
                 job["status"] = "running"
                 await asyncio.to_thread(
                     lambda: asyncio.run(supplement_desk_question(service, job, publish_progress))
                 )
-                if job["status"] == "running":
-                    job["status"] = "completed"
+                if job["status"] in {"running", "completed"}:
+                    job["status"] = initial_status
             if job.get("agent") == "workflow":
                 receipts = list(job.get("action_receipts", []))
                 for step in job.get("steps", []):
@@ -232,11 +234,17 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                                     job["reply"] = summary + "\n另有步骤未完成："
                     reason = "、".join(f"{name} ({state})" for name, state in errors)
                     job["reply"] += reason or job.get("error", "")
+                elif job["status"] == "cancelled":
+                    job["reply"] = "本轮已取消。可在会话中查看取消前已保存的内容。"
                 elif (
-                    receipts
+                    job["status"] in {"completed", "partially_succeeded"}
+                    and receipts
                     and all(r["status"] in {"applied", "already_applied"} for r in receipts)
                     and not job.get("gap_supplement")
-                    and all(step["status"] == "completed" for step in job.get("steps", []))
+                    and all(
+                        step["status"] in {"completed", "partially_succeeded"}
+                        for step in job.get("steps", [])
+                    )
                 ):
                     from .desk_dialogue import workflow_result_reply
 
@@ -246,9 +254,15 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                         summary = workflow_result_reply({r["action_type"] for r in receipts}, flow)
                         if summary:
                             job["reply"] = summary
-            if (job.get("routing") or {}).get("application_guidance") and (
-                any(step["status"] == "completed" for step in job.get("steps", []))
-                or (job.get("project_question") or {}).get("answer_turn_id")
+                            if job["status"] == "partially_succeeded":
+                                job["reply"] += "\n本轮有步骤仅部分完成，详情可在运行记录中查看。"
+            if (
+                job["status"] in {"completed", "partially_succeeded"}
+                and (job.get("routing") or {}).get("application_guidance")
+                and (
+                    any(step["status"] == "completed" for step in job.get("steps", []))
+                    or (job.get("project_question") or {}).get("answer_turn_id")
+                )
             ):
                 from .desk_dialogue import application_advice
 
@@ -354,7 +368,11 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         decision = service.runtime.stage(job["run_id"], "result")
         job["routing"] = decision or {"intents": ["unknown"], "reasoning": "意图识别未完成"}
         if not decision or classification_status != "completed":
-            job["status"] = classification_status
+            job["status"] = (
+                "failed" if classification_status == "completed" else classification_status
+            )
+            if not decision and classification_status == "completed":
+                job["error"] = "INTENT_RESULT_MISSING"
             job["reply"] = "意图识别未完成，尚未启动学习动作。请重试或选择对话对象。"
             return
         user = {"id": job["actor"], "namespace_id": job["namespace_id"]}
@@ -513,6 +531,27 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                         "教学任务仍在执行，未重复启动。你可以继续询问进度或与协调 Agent 交谈。"
                     )
                     break
+                previous_runs = list(job["run_refs"])
+                if (
+                    index
+                    and intent == "practice"
+                    and intents[index - 1] in {"explain", "reexplain"}
+                ):
+                    from .desk_workflow import lesson_delivered
+
+                    if not lesson_delivered(service, job, job["steps"][-1]["result"], view):
+                        job["steps"].append(
+                            {
+                                "intent": intent,
+                                "status": "blocked",
+                                "code": "LESSON_DELIVERY_REQUIRED",
+                            }
+                        )
+                        job["status"] = "partially_succeeded"
+                        replies.append(
+                            "本轮讲解尚无可用的已审核内容，未自动出题。请先补充讲解依据。"
+                        )
+                        break
                 flow = flow_detail(user, cid)
                 from .desk_dialogue import last_code_location, reexplain_question, start_reply
 
@@ -604,29 +643,34 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 job["status"] = "running"
                 job["reply"] = "\n".join(replies)
                 publish_progress()
-            phase = dict(job)
+            phase = {**job, "prior_step_runs": previous_runs}
             await asyncio.to_thread(
                 lambda phase=phase: asyncio.run(execute_desk_job(service, phase))
             )
             job["run_refs"] = phase.get("run_refs", [])
             job["steps"][-1]["status"] = phase["status"]
-            if phase["status"] != "completed":
+            if phase["status"] not in {"completed", "partially_succeeded"}:
                 job["status"] = phase["status"]
-                replies.append("前一步未完成，后续动作未执行。")
+                replies.append(
+                    "前一步未完成，后续动作未执行。"
+                    if index + 1 < len(intents)
+                    else "本步骤未完成。"
+                )
                 break
-            if (
-                intent in {"explain", "reexplain"}
-                and index + 1 < len(intents)
-                and outcome.get("turn_id")
-            ):
-                events = service.answers.events(user["id"], outcome["turn_id"])
-                if '"repository_fact"' not in json.dumps(events):
-                    job["steps"][-1]["status"] = "blocked"
-                    replies.append(
-                        "本次讲解未返回已审核源码事实，暂不自动出题。请先明确学习材料或补充证据。"
-                    )
-                    break
+            if phase["status"] == "partially_succeeded":
+                replies.append("本步骤仅部分完成。")
             expected = service.workflows.status(user["id"], cid)["focus_revision"]
+        finished = [
+            step["status"]
+            for step in job["steps"]
+            if step["status"] in {"completed", "partially_succeeded"}
+        ]
+        if (
+            job["status"] == "running"
+            and finished
+            and ("partially_succeeded" in finished or len(finished) < len(intents))
+        ):
+            job["status"] = "partially_succeeded"
         job["reply"] = "\n".join(replies)
 
     @asynccontextmanager
@@ -1008,7 +1052,11 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             for j in jobs.values()
             if j["actor"] == user["id"]
             and j.get("conversation_id") == identifier
-            and (j.get("reply") or delivered_turn_id(j))
+            and (
+                j.get("reply")
+                or delivered_turn_id(j)
+                or j["status"] in {"cancelled", "partially_succeeded"}
+            )
         ]
         try:
             flow = flow_detail(user, identifier)

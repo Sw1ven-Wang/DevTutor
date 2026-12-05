@@ -57,7 +57,13 @@ def test_changed_focus_cannot_start_old_project_build(env):
 
 
 @pytest.mark.asyncio
-async def test_failed_build_does_not_claim_question_answered(env, monkeypatch):
+@pytest.mark.parametrize(
+    ("terminal", "project_state", "reply"),
+    [("failed", "needs_evidence", "未完成架构讲解"), ("cancelled", "cancelled", "未启动后续讲解")],
+)
+async def test_failed_build_does_not_claim_question_answered(
+    env, monkeypatch, terminal, project_state, reply
+):
     import careerforge.desk_workflow as worker
     from careerforge.desk_projects import complete_project_question, prepare_project_question
 
@@ -73,12 +79,13 @@ async def test_failed_build_does_not_claim_question_answered(env, monkeypatch):
     prepare_project_question(app, job, {"status_snapshot": {"focus_revision": 1}}, URL)
 
     async def failed(service, job, *, status_key="status"):
-        job[status_key] = "failed"
+        job[status_key] = terminal
 
     monkeypatch.setattr(worker, "execute_desk_job", failed)
     await complete_project_question(app, job, lambda: None)
-    assert job["project_question"]["status"] == "needs_evidence"
-    assert "未完成架构讲解" in job["reply"]
+    assert job["status"] == terminal
+    assert job["project_question"]["status"] == project_state
+    assert reply in job["reply"]
     assert not job["project_question"].get("answer_turn_id")
 
 
@@ -148,7 +155,9 @@ async def test_project_question_builds_reviews_and_answers_in_same_conversation(
 
     env["repos"].snapshot = record
     async with desk(env) as client:
-        job, detail = await send(client, URL + " 学这个的架构")
+        job, detail = await send(
+            client, URL + " 学这个的架构", expected_status="partially_succeeded"
+        )
         assert seen == [URL]
         from careerforge.models import AgentRun
 
@@ -215,7 +224,7 @@ async def test_project_intake_survives_progress_and_builds_selected_repository(e
             assert detail["flow"]["status"]["workflow_id"] == workflow
             assert detail["flow"]["status"]["milestone"] == "awaiting_goal_confirmation"
         assert not env["model"].calls
-        _, detail = await send(client, "搜项目并入库", cid)
+        _, detail = await send(client, "搜项目并入库", cid, expected_status="partially_succeeded")
         status = detail["flow"]["status"]
         assert status["workflow_id"] == workflow and status["target"] == repository
         assert status["publication_count"] > 0

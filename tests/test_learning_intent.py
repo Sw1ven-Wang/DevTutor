@@ -59,7 +59,23 @@ def test_fusion_uncertainty_and_bounded_compound(confidence, secondary, expected
 
 
 @pytest.mark.asyncio
-async def test_semantic_reexplain_then_real_practice(env):
+@pytest.mark.parametrize(
+    ("delivery", "expected", "step_statuses", "practice"),
+    [
+        ("complete", "completed", ["completed", "completed"], True),
+        ("partial", "partially_succeeded", ["partially_succeeded", "completed"], True),
+        ("cancel", "cancelled", ["cancelled"], False),
+        ("retracted", "partially_succeeded", ["completed", "blocked"], False),
+        ("missing_turn", "partially_succeeded", ["completed", "blocked"], False),
+    ],
+)
+async def test_semantic_reexplain_then_real_practice(
+    env, monkeypatch, delivery, expected, step_statuses, practice
+):
+    from sqlalchemy import select
+
+    from careerforge.models import AgentRun, Turn
+
     _, pid, _ = await publish_fixture(env)
     planner(env)
     configured(env)
@@ -69,11 +85,54 @@ async def test_semantic_reexplain_then_real_practice(env):
         version = d["flow"]["plan"]["versions"][-1]["version_id"]
         await send(client, "确认学习计划", cid, confirm_version=version)
         seen = classifier(env, "reexplain", ["practice"])
-        job, d = await send(client, "刚才那个我还不懂，换个方式讲，然后给我一道题", cid)
-        assert d["flow"]["activity"] and d["flow"]["attempt"]
+        app = env["app"]
+        original_execute = app.execute
+        original_events = app.answers.events
+        original_dispatch = app.dialogue.dispatch
+        teaching_turns = set()
+
+        async def execute(rid):
+            result = await original_execute(rid)
+            with app.db.transaction() as db:
+                run = db.get(AgentRun, rid)
+                if run.workflow == "chat":
+                    teaching_turns.update(db.scalars(select(Turn.id).where(Turn.run_id == rid)))
+                    if delivery in {"partial", "cancel"}:
+                        run.status = "cancelled" if delivery == "cancel" else "partially_succeeded"
+            return result
+
+        def events(actor, turn_id):
+            result = original_events(actor, turn_id)
+            if delivery == "retracted" and turn_id in teaching_turns:
+                retractions = [
+                    {
+                        "type": "answer.block.retracted",
+                        "payload": {"block_id": e["payload"]["block_id"]},
+                    }
+                    for e in result["events"]
+                    if e["type"] == "answer.block.validated"
+                ]
+                return {**result, "events": [*result["events"], *retractions]}
+            return result
+
+        def dispatch(*args, **kwargs):
+            result = original_dispatch(*args, **kwargs)
+            if delivery == "missing_turn":
+                return {k: v for k, v in result.items() if k != "turn_id"}
+            return result
+
+        monkeypatch.setattr(app, "execute", execute)
+        monkeypatch.setattr(app.answers, "events", events)
+        monkeypatch.setattr(app.dialogue, "dispatch", dispatch)
+        job, d = await send(
+            client, "刚才那个我还不懂，换个方式讲，然后给我一道题", cid, expected_status=expected
+        )
+        assert bool(d["flow"].get("attempt")) == practice
         action = d["actions"][-1]
         assert action["routing"]["intents"] == ["reexplain", "practice"]
-        assert [s["status"] for s in action["steps"]] == ["completed", "completed"]
+        assert [s["status"] for s in action["steps"]] == step_statuses
+        if step_statuses[-1] == "blocked":
+            assert action["steps"][-1]["code"] == "LESSON_DELIVERY_REQUIRED"
         assert len(d["turns"]) == 2
         assert seen[0]["teaching_history"]
         assert seen[0]["status_snapshot"]["workflow_id"]
@@ -101,9 +160,38 @@ async def test_semantic_compound_stops_without_accepted_plan(env):
     configured(env)
     classifier(env, "reexplain", ["practice"])
     async with desk(env) as client:
-        _, d = await send(client, "刚才那个我没懂，换个方式讲，然后出一道题")
+        _, d = await send(
+            client,
+            "刚才那个我没懂，换个方式讲，然后出一道题",
+            expected_status="partially_succeeded",
+        )
         assert not d["flow"].get("attempt")
-        assert d["actions"][-1]["steps"][-1]["status"] in {"blocked", "completed"}
+        assert d["actions"][-1]["steps"][-1]["code"] == "LESSON_DELIVERY_REQUIRED"
+
+
+@pytest.mark.asyncio
+async def test_completed_classifier_without_a_decision_does_not_dispatch(env, monkeypatch):
+    from careerforge.models import AgentRun
+
+    configured(env)
+    classifier(env, "practice")
+    stage = env["app"].runtime.stage
+
+    def missing_result(run_id, key, *args, **kwargs):
+        if key == "result":
+            with env["app"].db.read() as db:
+                run = db.get(AgentRun, run_id)
+                if run and run.workflow == "desk_intent" and run.status == "succeeded":
+                    return None
+        return stage(run_id, key, *args, **kwargs)
+
+    monkeypatch.setattr(env["app"].runtime, "stage", missing_result)
+    async with desk(env) as client:
+        _, detail = await send(client, "考考我之前学的东西", expected_status="failed")
+        action = detail["actions"][-1]
+        assert "意图识别未完成" in action["reply"]
+        assert not action.get("steps")
+        assert not detail["flow"].get("attempt")
 
 
 @pytest.mark.asyncio
@@ -205,7 +293,7 @@ async def test_personal_role_intake_binds_original_scope_and_repository(env, quo
 
         from careerforge.models import AgentRun
 
-        _, built = await send(client, "确认目标", cid)
+        _, built = await send(client, "确认目标", cid, expected_status="partially_succeeded")
         assert built["flow"]["status"]["waiting_user_action"] == "select_compatible_material"
         assert "尚未生成计划" in built["actions"][-1]["reply"]
         with env["app"].db.read() as db:

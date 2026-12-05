@@ -284,7 +284,13 @@ async def test_new_source_build_review_publication_and_plan_in_same_chat(env):
     source = fixed_source(env, "desk-new-source")
     async with desk(env) as client:
         job, _ = await send(client, "我想学习 Tool Calling")
-        _, detail = await send(client, "确认目标", job["conversation_id"], source_ids=[source])
+        _, detail = await send(
+            client,
+            "确认目标",
+            job["conversation_id"],
+            source_ids=[source],
+            expected_status="partially_succeeded",
+        )
         assert detail["flow"]["status"]["publication_count"] > 0, detail["flow"]
         assert detail["flow"]["plan"]["active_version_id"] is None
         assert "build" in detail["flow"]["status"]["completed_stages"]

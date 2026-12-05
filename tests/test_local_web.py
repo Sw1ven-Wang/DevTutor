@@ -346,6 +346,8 @@ async def test_standalone_extracted_goal_opens_one_owned_resumable_conversation(
         ([("desk_intent", "succeeded")], "interrupted"),
         ([("desk_intent", "succeeded"), ("analysis", "failed")], "failed"),
         ([("desk_intent", "succeeded"), ("chat", "queued")], "interrupted"),
+        ([("desk_intent", "succeeded"), ("chat", "cancelled")], "cancelled"),
+        ([("desk_intent", "succeeded"), ("chat", "partially_succeeded")], "partially_succeeded"),
     ],
 )
 async def test_restart_reconciles_whole_request_before_reporting_success(env, workflows, expected):
