@@ -251,3 +251,69 @@ async def test_applied_guidance_is_private_coaching_separate_from_teaching(env):
         assert "先在样本上验证" in detail["actions"][-1]["reply"]
         assert "evidence_pack" not in seen[-1]
         assert detail["flow"]["status"]["publication_count"] == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "question", ["再解释一下上面那段代码", "刚才那个我还不懂，换个方式讲", "你刚刚说的什么意思"]
+)
+async def test_rephrasing_a_lesson_keeps_the_same_evidence_scope(env, monkeypatch, question):
+    import json
+    from types import SimpleNamespace
+
+    from careerforge.desk_workflow import recover_desk_job
+    from careerforge.learning_intent import teaching_context
+    from careerforge.services.dependencies import invalidate
+
+    source, _, _ = await publish_fixture(env)
+    configured(env)
+    async with desk(env) as client:
+        initial, detail = await send(
+            client, "请讲解 Tool Calling 返回值示例", agent="tutor", source_ids=[source]
+        )
+        cid = initial["conversation_id"]
+        lesson = detail["turns"][-1]
+        block = next(
+            e["payload"]["content"]
+            for e in lesson["events"]
+            if e["type"] == "answer.block.validated"
+            and e["payload"]["content"]["kind"] == "repository_fact"
+        )
+        seen = classifier(env, "reexplain")
+        supplements = []
+
+        async def observe_supplement(service, job, persist):
+            supplements.append(job["request_id"])
+
+        monkeypatch.setattr("careerforge.desk_gaps.supplement_desk_question", observe_supplement)
+        request, after = await send(client, question, cid)
+        job = (await client.get("/desk/messages/" + request["request_id"])).json()["job"]
+        assert job["reviewed_only"] and not supplements
+        journal = env["app"].settings.state_dir / "web-jobs.json"
+        persisted = json.loads(journal.read_text())["message:" + request["request_id"]]
+        persisted["status"] = "running"
+        recover_desk_job(env["app"], persisted)
+        assert (
+            persisted["status"] == "completed" and persisted["turn_id"] == after["turns"][-1]["id"]
+        )
+        assert len(after["turns"]) == len(detail["turns"]) + 1
+        assert block["citations"][0]["path"] in after["turns"][-1]["question"]
+        if seen:
+            prior = seen[0]["teaching_history"][-1]
+            assert prior["turn_id"] == lesson["id"] and prior["reviewed_excerpts"]
+            assert block["text"][:12] in " ".join(prior["reviewed_excerpts"])
+            assert any(h["question"] == initial["question"] for h in seen[0]["history"])
+        elif question.startswith("刚才那个"):
+            pytest.fail("The paraphrase must exercise the model-classified route")
+        with env["app"].db.transaction() as db:
+            invalidate(db, env["actor"], source, "revoked", "removed")
+        run = SimpleNamespace(
+            principal_id=env["actor"],
+            input_manifest={
+                "conversation_id": cid,
+                "context": {"teaching_history": [{"turn_id": lesson["id"]}]},
+            },
+        )
+        context, deps = teaching_context(env["app"], run)
+        assert not deps
+        assert all("reviewed_excerpts" not in h for h in context["teaching_history"])

@@ -2,7 +2,7 @@
 
 from sqlalchemy import select
 
-from .models import AgentRun, Outbox
+from .models import AgentRun, Outbox, Turn
 from .models_dialogue import WorkflowRunLink
 from .services.runtime import TERMINAL
 
@@ -68,3 +68,67 @@ async def execute_desk_job(service, job, *, status_key="status"):
         return
     job[status_key] = "interrupted"
     job["error"] = "DESK_EXECUTION_LIMIT"
+
+
+def recover_desk_job(service, job):
+    """Reconcile an unfinished desk receipt without repeating any paid or learning action."""
+    refs = set(job.get("run_refs", []))
+    refs.update(rid for rid in (job.get("run_id"), job.get("dialogue_run_id")) if rid)
+    funding = job.get("funding_id")
+    with service.db.read() as db:
+        runs = db.scalars(
+            select(AgentRun)
+            .where(
+                AgentRun.principal_id == job["actor"],
+                AgentRun.funding_id == funding if funding else AgentRun.id.in_(refs),
+            )
+            .order_by(AgentRun.created_at, AgentRun.id)
+        ).all()
+        job["run_refs"] = [run.id for run in runs]
+        failed = sorted(
+            {run.workflow for run in runs if run.status in {"failed", "budget_stopped"}}
+        )
+        if failed:
+            job.update(
+                status="failed",
+                reply="本轮有未完成的步骤：" + "、".join(failed) + "。可在会话中查看已保存的记录。",
+            )
+            return
+        all_succeeded = bool(runs) and all(run.status == "succeeded" for run in runs)
+        steps = job.get("steps") or []
+        single_reread = (job.get("routing") or {}).get("intents", ["reexplain"]) == ["reexplain"]
+        if (
+            all_succeeded
+            and job.get("reviewed_only")
+            and single_reread
+            and not (job.get("routing") or {}).get("application_guidance")
+        ):
+            turn_id = job.get("turn_id") or (
+                steps[-1]["result"].get("turn_id") if steps and steps[-1].get("result") else None
+            )
+            turn = db.get(Turn, turn_id) if turn_id else None
+            if (
+                turn
+                and turn.conversation_id == job.get("conversation_id")
+                and turn.run_id in job["run_refs"]
+                and turn.status == "completed"
+            ):
+                if steps:
+                    steps[-1]["status"] = "completed"
+                job.update(status="completed", turn_id=turn.id, reply="")
+                return
+        # A saved coordination result is a final deliverable. A classifier result,
+        # including a successful one, is only a handoff to another stage.
+        reply_id = job.get("dialogue_run_id") or job.get("run_id")
+        complete_reply = (
+            any(run.id == reply_id and run.workflow == "desk_dialogue" for run in runs)
+            and all_succeeded
+        )
+    if complete_reply:
+        result = service.runtime.stage(reply_id, "result")
+        if result and result.get("reply"):
+            job.update(status="completed", reply=result["reply"])
+            return
+    job.update(
+        status="interrupted", reply="工作台重启前未保存本轮最终回执。可查看已交付的内容和运行记录。"
+    )

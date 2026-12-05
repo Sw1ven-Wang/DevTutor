@@ -314,34 +314,58 @@ def reference_kind(text):
     return next((k for k, pattern in _REFERENCES.items() if re.fullmatch(pattern, phrase)), None)
 
 
-def last_code_location(detail):
-    """Use the latest visible lesson and apply retractions before choosing a citation."""
-    if "status" not in detail["flow"] or not detail["turns"]:
-        return None
-    turn = detail["turns"][-1]
-    if turn["status"] == "blocked":
-        return None
+def reexplain_question(question, location=None, previous=None):
+    anchor = f"上一轮引用：{location}。" if location else ""
+    prior = f"上一轮问题：{previous}。" if previous else ""
+    return f"请基于已有审核材料重新讲解。{prior}{anchor}用户追问：{question}。用一个小例子说明，并指出证据边界。"
+
+
+def visible_blocks(turn):
     blocks = {}
     for event in turn["events"]:
         payload = event["payload"]
         key = payload.get("block_id")
         if event["type"] == "answer.block.validated":
-            blocks[key] = payload["content"]
+            blocks[key] = {**payload["content"], "block_id": key}
         elif event["type"] in {"answer.block.retracted", "answer.evidence_invalidated"}:
             blocks.pop(key, None)
-    view = detail["flow"]["status"]
+    return list(blocks.values())
+
+
+def reviewed_blocks(turn, view):
+    if turn["status"] == "blocked":
+        return []
     sources = set(view.get("source_ids") or [])
     project = view.get("project_context") or {}
     if project.get("source_id"):
         sources.add(project["source_id"])
     if project.get("repository_url") and not sources:
+        return []
+    return [
+        block
+        for block in visible_blocks(turn)
+        if block.get("kind") == "concept_fact"
+        or (
+            block.get("kind") == "repository_fact"
+            and block.get("citations")
+            and (not sources or all(c.get("source_id") in sources for c in block["citations"]))
+        )
+    ]
+
+
+def last_code_location(detail):
+    """Use the latest visible lesson and apply retractions before choosing a citation."""
+    if "status" not in detail["flow"] or not detail["turns"]:
         return None
-    for block in reversed(list(blocks.values())):
+    turn = detail["turns"][-1]
+    return code_location(reviewed_blocks(turn, detail["flow"]["status"]))
+
+
+def code_location(blocks):
+    for block in reversed(blocks):
         if block.get("kind") != "repository_fact":
             continue
         for cite in block.get("citations", []):
-            if sources and cite.get("source_id") not in sources:
-                continue
             path = cite["path"]
             if path.lower().endswith((".md", ".rst", ".adoc", ".txt")):
                 continue

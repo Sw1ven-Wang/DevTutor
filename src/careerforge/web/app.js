@@ -564,9 +564,12 @@ function citationButton(c, turnIndex, blockIndex, index, blockId) {
 
 function turnsHTML() {
   const turns = state.conversation?.turns || [];
+  const actions = state.conversation?.actions || [];
+  const teachingReceipts = new Map(actions.filter(a => !a.reply && a.turn_id).map(a => [a.turn_id, a]));
   const rendered = turns.map((turn, ti) => {
     const blocks = blockList(turn);
     const job = state.data.jobs.find(j => j.turn_id === turn.id);
+    const receipt = teachingReceipts.get(turn.id);
     const interrupted = job?.status === "interrupted";
     const blockHTML = blocks
       .map((b, bi) => {
@@ -608,15 +611,16 @@ function turnsHTML() {
 
     return {
       time: turn.events?.[0]?.occurred_at || "",
-      html: `<article class="turn">
-        <div class="user-bubble-row"><div class="user-bubble">${esc(turn.question)}</div></div>
+      html: `<article class="turn"${receipt ? ` data-request-id="${esc(receipt.request_id)}" data-status="${esc(receipt.status)}"` : ""}>
+        <div class="user-bubble-row"><div class="user-bubble">${esc(turn.status !== "blocked" && receipt ? receipt.question : turn.question)}</div></div>
         <div class="assistant-head"><img src="/assets/mark.svg" alt=""><span class="assistant-role">教学 Agent</span></div>
         ${blockHTML}${pendingHTML}${errHTML}${emptyReply}
       </article>`,
     };
   });
 
-  for (const action of state.conversation?.actions || []) {
+  for (const action of actions) {
+    if (!action.reply && turns.some(turn => turn.id === action.turn_id)) continue;
     const roleLabel = ["dialogue", "intent"].includes(action.agent)
       ? "对话协调 Agent"
       : "学习流程回执";

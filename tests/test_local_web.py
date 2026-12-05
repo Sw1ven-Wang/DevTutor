@@ -337,3 +337,46 @@ async def test_standalone_extracted_goal_opens_one_owned_resumable_conversation(
             _, _, token = create_principal(db, "another-goal-owner")
         (app.settings.state_dir / "client.json").write_text(json.dumps({"token": token}))
         assert (await client.post(path, json={})).status_code == 404
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("workflows", "expected"),
+    [
+        ([("desk_intent", "succeeded")], "interrupted"),
+        ([("desk_intent", "succeeded"), ("analysis", "failed")], "failed"),
+        ([("desk_intent", "succeeded"), ("chat", "queued")], "interrupted"),
+    ],
+)
+async def test_restart_reconciles_whole_request_before_reporting_success(env, workflows, expected):
+    from careerforge.models import AgentRun
+
+    app = env["app"]
+    ids = [
+        app.runtime.create(env["actor"], env["ns"], env["funding"], workflow, {}, 1, workflow)
+        for workflow, _ in workflows
+    ]
+    with app.db.transaction() as db:
+        for rid, (_, status) in zip(ids, workflows, strict=True):
+            db.get(AgentRun, rid).status = status
+    journal = app.settings.state_dir / "web-jobs.json"
+    journal.write_text(
+        json.dumps(
+            {
+                "message:r": {
+                    "actor": env["actor"],
+                    "funding_id": env["funding"],
+                    "run_id": ids[0],
+                    "status": "running",
+                    "request_id": "r",
+                }
+            }
+        )
+    )
+    web = create_local_web(app)
+    async with web.router.lifespan_context(web):
+        saved = json.loads(journal.read_text())["message:r"]
+        assert saved["status"] == expected
+        assert set(saved["run_refs"]) == set(ids)
+        assert saved["funding_revoked"]
+        assert not env["model"].calls

@@ -274,15 +274,30 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             jobs[key] = job
             persist()
 
+    def delivered_turn_id(job):
+        for step in reversed(job.get("steps", [])):
+            if turn_id := step.get("result", {}).get("turn_id"):
+                return turn_id
+        return (job.get("project_question") or {}).get("answer_turn_id") or job.get("turn_id")
+
     def reference_context(user, cid, kind):
         view = dialogue_status(user, cid)
         history = [
-            {"question": j["question"]}
+            {
+                "question": j["question"],
+                "turn_id": delivered_turn_id(j),
+                "has_reply": bool(j.get("reply")),
+            }
             for j in jobs.values()
             if j["actor"] == user["id"] and j.get("conversation_id") == cid
         ]
         turns = []
-        if kind == "code":
+        if kind == "code" or (
+            kind == "clarify"
+            and history
+            and history[-1]["turn_id"]
+            and not history[-1]["has_reply"]
+        ):
             with service.db.read() as db:
                 latest = db.scalar(
                     select(Turn.id)
@@ -290,7 +305,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     .order_by(Turn.created_at.desc(), Turn.id.desc())
                     .limit(1)
                 )
-            if latest:
+            if latest and (kind == "code" or latest == history[-1]["turn_id"]):
                 try:
                     turns.append(service.answers.events(user["id"], latest))
                 except DomainError:
@@ -300,21 +315,24 @@ def create_local_web(service: Application | None = None) -> FastAPI:
     def intent_context(user, cid, text):
         detail = conversation(cid, user)
         history = [
-            {"question": a["question"], "answer": a.get("reply", "")[:1500]}
+            {"question": a["question"], "answer": (a.get("reply") or "")[:1500]}
             for a in detail["actions"]
         ][-6:]
         # Include actual teaching turns, not only the coordination journal.
+        questions = {
+            delivered_turn_id(j): j["question"] for j in detail["actions"] if delivered_turn_id(j)
+        }
         teaching = []
         for turn in detail["turns"][-3:]:
             if turn.get("status") == "blocked":
                 continue
-            teaching.append({"question": turn["question"][:2000], "status": turn["status"]})
-        if teaching and teaching[-1]["question"] == detail["turns"][-1]["question"][:2000]:
-            from .desk_dialogue import last_code_location
-
-            location = last_code_location(detail)
-            if location:
-                teaching[-1]["source_location"] = location
+            teaching.append(
+                {
+                    "turn_id": turn["id"],
+                    "question": questions.get(turn["id"], turn["question"])[:2000],
+                    "status": turn["status"],
+                }
+            )
         flow = detail.get("flow", {})
         plan = flow.get("plan") or {}
         return {
@@ -377,7 +395,6 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             intents = ["set_repository"]
         elif repository and intents in (
             ["explain"],
-            ["reexplain"],
             ["unknown"],
             ["start"],
             ["discover"],
@@ -497,7 +514,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     )
                     break
                 flow = flow_detail(user, cid)
-                from .desk_dialogue import start_reply
+                from .desk_dialogue import last_code_location, reexplain_question, start_reply
 
                 if intent == "start":
                     guidance = start_reply(flow, False)
@@ -521,26 +538,30 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                         break
                     forced = [("import_jd", {"text": text})]
                 elif intent in {"explain", "reexplain"}:
-                    if intent == "reexplain" and context.get("teaching_history"):
-                        location = context["teaching_history"][-1].get("source_location")
-                        if location:
-                            text += f"（上一轮审核引用：{location}）"
+                    if (flow.get("plan") or {}).get("active_version_id") and intents[
+                        index + 1 :
+                    ] == ["practice"]:
+                        # Split the current user request before adding prior teaching context.
+                        topic = re.split(
+                            r"[，,。；;]?\s*(?:然后|接着|随后|再给我|并给我)", text, maxsplit=1
+                        )[0]
+                        text = "请依据当前模块的已审核源码回答：" + topic
+                    if intent == "reexplain":
+                        job["reviewed_only"] = "reexplain" in intents
+                        history = context.get("teaching_history") or []
+                        if history:
+                            prior = history[-1]
+                            location = None
+                            if prior.get("turn_id"):
+                                events = service.answers.events(user["id"], prior["turn_id"])
+                                if events["status"] == "blocked":
+                                    replies.append("上一轮教学记录当前不可用，请指出要讲解的内容。")
+                                    break
+                                location = last_code_location({"turns": [events], "flow": flow})
+                            text = reexplain_question(text, location, prior["question"])
                     if (flow.get("plan") or {}).get("active_version_id"):
-                        if intents[index + 1 :] == ["practice"]:
-                            # The next action schedules practice. The tutor receives only the lesson.
-                            topic = re.split(
-                                r"[，,。；;]?\s*(?:然后|接着|随后|再给我|并给我)", text, maxsplit=1
-                            )[0]
-                            text = "请依据当前模块的已审核源码回答：" + topic
                         text = "开始讲解，" + text
                         forced = [("start_tutor", {})]
-                    elif intent == "reexplain" and context.get("teaching_history"):
-                        text = (
-                            "请基于已审核知识回答。原问题："
-                            + context["teaching_history"][-1]["question"]
-                            + "\n用户追问："
-                            + text
-                        )
                 elif intent not in actions:
                     replies.append("此意图尚未支持自动执行，请使用页面操作。")
                     break
@@ -613,13 +634,9 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         # Do not silently repeat an uncertain paid attempt after restart.
         for job in jobs.values():
             if job.get("status") == "running":
-                with service.db.read() as db:
-                    run = db.get(AgentRun, job.get("run_id"))
-                    job["status"] = (
-                        "interrupted"
-                        if job.get("workflow_id")
-                        else (run.status if run and run.status in TERMINAL else "interrupted")
-                    )
+                from .desk_workflow import recover_desk_job
+
+                recover_desk_job(service, job)
             if job.get("funding_id") and not job.get("funding_revoked"):
                 service.runtime.revoke_funding(job["actor"], job["funding_id"])
                 job["funding_revoked"] = True
@@ -991,7 +1008,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             for j in jobs.values()
             if j["actor"] == user["id"]
             and j.get("conversation_id") == identifier
-            and j.get("reply")
+            and (j.get("reply") or delivered_turn_id(j))
         ]
         try:
             flow = flow_detail(user, identifier)
@@ -1214,18 +1231,24 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 else None
             )
             if reference:
-                if reference == "code":
+                detail = await asyncio.to_thread(reference_context, user, cid, reference)
+                prior_lesson = (
+                    reference == "clarify"
+                    and detail["turns"]
+                    and desk_dialogue.reviewed_blocks(detail["turns"][-1], detail["flow"]["status"])
+                )
+                if reference == "code" or prior_lesson:
                     from .services.learning_ext import _no_independent_assistance
 
                     with service.db.read() as db:
                         _no_independent_assistance(db, user["id"])
-                detail = await asyncio.to_thread(reference_context, user, cid, reference)
-                location = desk_dialogue.last_code_location(detail) if reference == "code" else None
-                if location and body.use_model:
-                    override = (
-                        f"请重新讲解上一轮引用的 {location}。用一个小例子说明输入、"
-                        "关键步骤和结果，只使用当前项目已审核的源码。"
-                    )
+                location = desk_dialogue.last_code_location(detail)
+                if (location or prior_lesson) and body.use_model:
+                    reference = "code"
+                    previous = detail["actions"][-1]["question"] if prior_lesson else None
+                    override = desk_dialogue.reexplain_question(text, location, previous)
+                    if (flow_detail(user, cid).get("plan") or {}).get("active_version_id"):
+                        override = "开始讲解，" + override
                 elif location:
                     reply = f"上一段讲解对应 {location}。可以点击原回答的源码引用查看高亮行；如需换个例子讲解，请开启 AI。"
                 else:
@@ -1300,7 +1323,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                         with service.db.read() as db:
                             _no_independent_assistance(db, user["id"])
                         history = [
-                            {"question": j["question"], "reply": j.get("reply", "")[:2000]}
+                            {"question": j["question"], "reply": (j.get("reply") or "")[:2000]}
                             for j in jobs.values()
                             if j["actor"] == user["id"] and j.get("conversation_id") == cid
                         ][-8:]
