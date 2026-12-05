@@ -155,9 +155,20 @@ async def test_project_question_builds_reviews_and_answers_in_same_conversation(
 
     env["repos"].snapshot = record
     async with desk(env) as client:
-        job, detail = await send(
-            client, URL + " 学这个的架构", expected_status="partially_succeeded"
-        )
+        question = URL + " 学这个的架构"
+        cid = None
+        workflow = None
+        if recognized == "explain" and not malformed:
+            intro, initial = await send(client, "能否帮我学习某个项目")
+            cid = intro["conversation_id"]
+            workflow = initial["flow"]["status"]["workflow_id"]
+            await send(client, URL + " 这个吧", cid)
+            _, progress = await send(client, "查询学习进度", cid)
+            assert progress["flow"]["status"]["workflow_id"] == workflow
+            question = "从整体架构上讲一下"
+        job, detail = await send(client, question, cid, expected_status="partially_succeeded")
+        if workflow:
+            assert detail["flow"]["status"]["workflow_id"] == workflow
         assert seen == [URL]
         from careerforge.models import AgentRun
 
@@ -176,7 +187,7 @@ async def test_project_question_builds_reviews_and_answers_in_same_conversation(
             assert corrections[0][0]["type"] == "missing"
         action = detail["actions"][-1]
         assert action["project_question"]["status"] == "answered", action
-        assert detail["turns"][-1]["question"] == URL + " 学这个的架构"
+        assert detail["turns"][-1]["question"] == question
         assert not detail["flow"].get("plan"), "A project question must not silently create a plan"
         classifier(env, "explain")
         await send(client, "agent架构能力", job["conversation_id"])
@@ -317,3 +328,37 @@ async def test_exhausted_analysis_budget_reports_terminal_build_with_pinned_sour
                 == focus["source_path_source_ids"]
                 == [project["source_id"]]
             )
+
+
+@pytest.mark.parametrize(
+    "question", ["从整体架构上讲一下", "请介绍核心模块职责", "执行流程是什么？"]
+)
+def test_implicit_overview_uses_current_project_only(question):
+    active = {"status_snapshot": {"project_context": {"repository_url": URL}}}
+    assert repository_question(question, active) == URL
+    assert repository_question(question, {"history": [{"question": URL + " 学架构"}]}) is None
+    assert repository_question("请介绍 Kafka 的整体架构", active) is None
+    assert repository_question("不要讲整体架构", active) is None
+
+
+@pytest.mark.asyncio
+async def test_failed_project_review_keeps_specific_receipt_and_saved_source(env):
+    from careerforge.errors import DomainError
+
+    configured(env)
+    classifier(env, "explain")
+    configure_review_outputs(env)
+    original = env["model"].complete
+
+    async def uncertain_review(request):
+        if request["role"] == "reviewer" and not request.get("tools"):
+            raise DomainError("MODEL_RESULT_UNCERTAIN", "offline uncertain receipt")
+        return await original(request)
+
+    env["model"].complete = uncertain_review
+    async with desk(env) as client:
+        _, detail = await send(client, URL + " 学架构", expected_status="failed")
+        action = detail["actions"][-1]
+        assert "MODEL_RESULT_UNCERTAIN" in action["reply"]
+        assert "复用已固定的源码" in action["reply"]
+        assert detail["flow"]["status"]["project_context"]["source_id"]

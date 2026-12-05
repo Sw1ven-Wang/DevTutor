@@ -11,6 +11,16 @@ LEARN = re.compile(
     r"学|讲解|讲一下|讲讲|讲这个|讲该项目|解释|分析|架构|源码|实现|architecture", re.I
 )
 
+# A subjectless structural question can inherit a saved project. Anchor both
+# ends so a named framework, comparison, or unrelated lesson cannot inherit it.
+_PROJECT_ASPECT = r"(?:整体|总体|核心|主要)?(?:架构|目录结构|模块职责|调用流程|工作流程|执行流程)"
+_EXPLAIN = r"(?:讲(?:解|讲|一下)?|介绍|分析|解释|梳理|说明)(?:一下)?"
+_PROJECT_OVERVIEW = re.compile(
+    rf"(?:请|帮我|先)?(?:从{_PROJECT_ASPECT}(?:上|方面|角度)?{_EXPLAIN}|"
+    rf"{_EXPLAIN}(?:其|它的|项目的)?{_PROJECT_ASPECT}|{_PROJECT_ASPECT}(?:是怎样的|是什么|怎么设计的))"
+    r"(?:吧|呢)?[。？?！!]*"
+)
+
 
 def repository_question(text, context):
     # Never interpret quoted examples, negations or unrelated executable actions.
@@ -21,12 +31,13 @@ def repository_question(text, context):
         if len(set(urls)) != 1 or not LEARN.search(REPOSITORY.sub("", text)):
             return None
         return "https://github.com/" + urls[0].removesuffix(".git")
+    status = context.get("status_snapshot", {})
+    active = (status.get("project_context") or {}).get("repository_url") or status.get("target")
+    if active and REPOSITORY.fullmatch(active) and _PROJECT_OVERVIEW.fullmatch(text.strip()):
+        return active
     if not LEARN.search(text):
         return None
-    status = context.get("status_snapshot", {})
-    target = (
-        (status.get("project_context") or {}).get("repository_url") or status.get("target") or ""
-    )
+    target = active or ""
     candidates = [target] if REPOSITORY.fullmatch(target) else []
     if not candidates:
         # Recover previously unbound URLs only from caller messages, never agent replies.
@@ -86,17 +97,26 @@ def prepare_project_question(app, job, context, repository):
                     candidate = app.sources.get(db, actor, saved["source_ids"][0])
                     if "https://github.com/" + candidate.repository_key == repository:
                         fixed_source = candidate.id
-        workflow = app.workflows.create_in(
-            db,
-            conv,
-            parent=previous,
-            target={
-                "entry": "set_repository",
-                "target": repository,
-                "desk_project_question": job["question"],
-                "funding_ref": job["funding_id"],
-            },
-        )
+        target = {
+            "entry": "set_repository",
+            "target": repository,
+            "desk_project_question": job["question"],
+            "funding_ref": job["funding_id"],
+        }
+        if (
+            previous
+            and previous.target.get("entry") == "set_repository"
+            and previous.target.get("target") == repository
+            and previous.milestone == "awaiting_goal_confirmation"
+            and not previous.source_jd_revision_id
+        ):
+            workflow = previous
+            workflow.target = {**workflow.target, **target}
+            workflow.target.pop("waiting_user_action", None)
+            workflow.revision += 1
+            app.workflows.focus_in(db, conv, workflow)
+        else:
+            workflow = app.workflows.create_in(db, conv, parent=previous, target=target)
         # This question requests explanation, not a new plan or external project search.
         run_id = app.build.start(
             actor,
@@ -182,9 +202,9 @@ async def complete_project_question(app, job, persist):
             )
             info["failure_codes"] = codes
             relay_hint = (
-                "中转站模型请求失败，源码已保留。该次调用结果未知，系统没有自动重放。"
-                "请先核对中转站的失败记录；恢复后可重新提交同一问题，复用固定源码重新构建，可能产生新的模型费用。"
-                if "MODEL_HTTP_ERROR" in codes
+                "模型审核没有取得可确认的结果，请先核对运行记录。"
+                "重新提交原问题时会优先复用已固定的源码，重试可能产生新的模型费用。"
+                if {"MODEL_RESULT_UNCERTAIN", "MODEL_HTTP_ERROR"}.intersection(codes)
                 else ""
             )
             job.update(

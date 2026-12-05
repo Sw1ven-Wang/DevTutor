@@ -215,8 +215,11 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                         and not job.get("gap_supplement")
                     ):
                         job["reply"] = "本轮讲解未完成。可查看已有讲解，或重试当前问题。"
-                    elif job.get("gap_supplement") and job.get("reply"):
-                        # The supplement has already reconciled the question and its evidence.
+                    elif (
+                        job.get("gap_supplement")
+                        or (job.get("project_question") or {}).get("status") == "needs_evidence"
+                    ) and job.get("reply"):
+                        # Keep the source-specific recovery guidance and append the failed stages.
                         job["reply"] += "\n未完成的步骤："
                     else:
                         job["reply"] = "本轮执行未完成。请查看运行记录。"
