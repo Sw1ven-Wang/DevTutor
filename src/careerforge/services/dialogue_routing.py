@@ -13,11 +13,12 @@ _PROGRESS = re.compile(
     r"(?:status|progress|/status)",
     re.I,
 )
+PROJECT_DISCOVERY_COMMANDS = {"搜项目并入库", "搜索项目并入库", "搜集项目并入库", "/projects"}
 _ADD = re.compile(
     r"(?:我)?(?:需要|想|请)?\s*(?:补充|增补|加上)\s*([\w.+# /-]+?)(?:技术栈|学习目标)?$", re.I
 )
 _REPO = re.compile(
-    r"(?:请|帮我)?(?:把)?(?:学习|导入|分析)?\s*(https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)(?:\s*(?:入库|导入知识库))?",
+    r"(?:请|帮我)?(?:把)?(?:学习|导入|分析|就选|我选|选择)?\s*(https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/?(?:\s*(?:入库|导入知识库|(?:就)?(?:这个|这个项目|这个仓库)(?:吧|好了)?))?",
     re.I,
 )
 _TOPIC = re.compile(r"(?:我想学习|我想学|学习|开始学习)\s*([^？?。！!，,]{1,120})")
@@ -41,6 +42,14 @@ _MATERIAL_PLAN = re.compile(
 _ASSESS_SUFFIX = re.compile(
     r"(?<=[。；;])\s*请评估答案(?:、记录练习反馈)?(?:并更新学习进度)?[。]?$"
 )
+
+
+def project_learning_request(text):
+    return re.fullmatch(
+        r"(?:我想|我希望|请|能否|可不可以|可以|能不能|能)?(?:帮我|带我|教我)?"
+        r"(?:学习|了解|学)(?:一下)?(?:某个|一个|某个开源|一个开源)?(?:项目|仓库)(?:吗|么|吧)?[。？?！!]*",
+        text.strip(),
+    )
 
 
 def explicit_actions(message):
@@ -86,7 +95,7 @@ def explicit_actions(message):
         phrase,
     ):
         return [("start_project_discovery", {})]
-    if phrase in {"搜项目并入库", "搜索项目并入库", "搜集项目并入库", "/projects"}:
+    if phrase in PROJECT_DISCOVERY_COMMANDS:
         return [("start_project_discovery", {})]
     if re.fullmatch(r"/language(?:\s.*)?", original.strip(), re.I) or re.fullmatch(
         LANGUAGE_PREFIX + r".+", phrase, re.I
@@ -202,6 +211,8 @@ def explicit_actions(message):
     implementation_question = bool(re.search(r"如何|怎么|实现|调用关系|源码|函数", phrase))
     if repo and not implementation_question:
         return [("set_repository", {"target": repo.group(1)})]
+    if project_learning_request(original):
+        return [("set_learning_topic", {"target": "项目学习"})]
     topic = _TOPIC.fullmatch(phrase)
     if topic and not implementation_question:
         return [("set_learning_topic", {"target": topic.group(1)})]

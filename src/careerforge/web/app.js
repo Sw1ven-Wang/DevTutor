@@ -98,6 +98,7 @@ const INTENT_NAMES = {
 };
 
 const STAGE_NAMES = {
+  awaiting_repository: "等待指定学习仓库",
   awaiting_jd: "等待学习目标",
   awaiting_extraction: "等待提取岗位要求",
   extracting: "正在提取要求",
@@ -695,7 +696,11 @@ function flowHTML() {
     html += `<div class="flow-section"><p>${esc(v.language_question)}</p><div class="flow-actions">${command("选择 Python", "实现语言选择 Python", "", true)}</div></div>`;
   }
 
-  if (v.waiting_user_action === "select_compatible_material") {
+  if (v.milestone === "awaiting_repository") {
+    html += '<p class="form-help">把想学习的 GitHub 仓库地址发到当前对话即可。</p>';
+  } else if (!v.goal_version_id && v.milestone === "awaiting_goal_confirmation" && v.target?.startsWith("https://github.com/")) {
+    html += `<p class="form-help">当前学习仓库：${esc(v.target)}</p><div class="flow-actions">${command("确认目标并构建知识（最多 32 次）", "确认目标", "", true)}</div>`;
+  } else if (v.waiting_user_action === "select_compatible_material") {
     html += '<p class="form-help">已审核的材料未满足所选实现语言要求。请在输入框发送匹配语言的仓库地址，再确认新的构建范围。</p>';
   } else if (v.goal_version_id && !version && v.milestone !== "awaiting_language_choice") {
     html += `<div class="flow-actions">${command("调研候选项目（最多 32 次）", "搜项目并入库")}${command("确认目标并构建知识（最多 32 次）", "确认目标", "", true)}</div>`;

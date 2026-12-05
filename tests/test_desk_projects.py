@@ -171,3 +171,57 @@ async def test_project_question_builds_reviews_and_answers_in_same_conversation(
         classifier(env, "explain")
         await send(client, "agent架构能力", job["conversation_id"])
         assert seen == [URL], "Bound project follow-up must not rebuild the same repository"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "不要选 https://github.com/example/ledger 这个吧",
+        "https://github.com/a/b 或者 https://github.com/c/d 这个吧",
+        "请解释这句：能否帮我学习某个项目",
+    ],
+)
+def test_project_intake_requires_an_unambiguous_choice(text):
+    from careerforge.contracts_conversation_actions_v1 import DialogueMessage
+    from careerforge.services.dialogue_routing import explicit_actions
+
+    message = DialogueMessage(text=text, expected_focus_revision=1, idempotency_key="selection")
+    assert explicit_actions(message) is None
+
+
+@pytest.mark.asyncio
+async def test_project_intake_survives_progress_and_builds_selected_repository(env):
+    configured(env)
+    configure_review_outputs(env)
+    from test_session_plans_v166 import planner
+
+    from careerforge.models import AgentRun
+
+    planner(env)
+    repository = "https://github.com/example/ledger"
+    async with desk(env) as client:
+        job, detail = await send(client, "能否帮我学习某个项目")
+        cid = job["conversation_id"]
+        status = detail["flow"]["status"]
+        assert status["milestone"] == "awaiting_repository"
+        workflow = status["workflow_id"]
+        _, detail = await send(client, repository + " 这个吧", cid)
+        assert detail["flow"]["status"]["target"] == repository
+    async with desk(env) as client:
+        for _ in range(3):
+            progress, detail = await send(client, "查询学习进度", cid)
+            assert repository in progress["reply"]
+            assert detail["flow"]["status"]["workflow_id"] == workflow
+            assert detail["flow"]["status"]["milestone"] == "awaiting_goal_confirmation"
+        assert not env["model"].calls
+        _, detail = await send(client, "搜项目并入库", cid)
+        status = detail["flow"]["status"]
+        assert status["workflow_id"] == workflow and status["target"] == repository
+        assert status["publication_count"] > 0
+        assert detail["flow"]["plan"]["versions"]
+        with env["app"].db.read() as db:
+            roots = [db.get(AgentRun, rid) for rid in status["run_refs"]]
+            assert [
+                r.input_manifest["repository_url"] for r in roots if r.workflow == "knowledge_build"
+            ] == [repository]
+            assert all(r.workflow != "project_discovery" for r in roots)

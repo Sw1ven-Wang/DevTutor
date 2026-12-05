@@ -24,6 +24,7 @@ TEACH = re.compile(
 )
 
 STAGES = {
+    "awaiting_repository": "等待指定学习仓库",
     "awaiting_jd": "等待学习目标",
     "extracting": "提取岗位要求",
     "awaiting_extraction": "等待确认提取",
@@ -45,6 +46,12 @@ STAGES = {
 def progress_reply(view, running):
     stage = STAGES.get(view.get("milestone"), view.get("milestone", "等待学习目标"))
     lines = [f"当前阶段：{stage}。"]
+    if view.get("milestone") == "awaiting_repository":
+        lines.append("已记录项目学习意图。请发送要学习的 GitHub 仓库地址。")
+    elif str(view.get("target") or "").startswith("https://github.com/"):
+        lines.append(f"当前学习仓库：{view['target']}。")
+        if view.get("milestone") == "awaiting_goal_confirmation":
+            lines.append("请发送「确认目标」，按当前授权范围固定源码并开始提取和审核。")
     active = view.get("active_stages", [])
     if active:
         lines.append(

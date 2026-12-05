@@ -1377,7 +1377,8 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 user,
                 "message:" + body.request_id,
                 operation,
-                body.use_model,
+                body.use_model
+                and not (known and known[0][0] in {"set_learning_topic", "set_repository"}),
                 fingerprint(body.model_dump()),
                 call_cap=32
                 if re.fullmatch(

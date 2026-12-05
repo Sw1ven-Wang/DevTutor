@@ -9,7 +9,7 @@ from ..errors import DomainError
 from ..models import AgentRun, FundingAgreement, Principal
 from ..models_dialogue import ConversationActionReceipt, GoalAddendum
 from ..util import fingerprint
-from .dialogue_routing import bound_plan
+from .dialogue_routing import PROJECT_DISCOVERY_COMMANDS, bound_plan, project_learning_request
 from .run_pause import request_pause_in, resume_family, resume_precheck
 from .runtime import TERMINAL, lock_run
 from .workflow_status import ONBOARDING, workflow_runs
@@ -564,6 +564,25 @@ class ActionExecutor:
             except ValueError as exc:
                 raise DomainError("LANGUAGE_INPUT", str(exc), 422) from exc
         if name in {"set_learning_topic", "set_repository"}:
+            if name == "set_learning_topic" and project_learning_request(message.text):
+                if workflow is None:
+                    workflow = self.workflows.create_in(db, conv)
+                    workflow.target = {"entry": name, "target": action.target}
+                    self._set_wait(workflow, "provide_repository", "awaiting_repository")
+                elif workflow.target.get("entry") == "set_repository":
+                    return workflow, {
+                        "reply": f"当前学习仓库是 {workflow.target['target']}。可查询学习进度或提出源码问题。"
+                    }
+                return workflow, {
+                    "reply": "可以。请发送你想学习的 GitHub 仓库地址；"
+                    "如果还没选定模块，可以先从项目架构和核心流程开始。"
+                }
+            if (
+                workflow
+                and workflow.milestone == "awaiting_repository"
+                and workflow.control_state != "active"
+            ):
+                raise DomainError("WORKFLOW_NOT_ACTIVE", "请先恢复当前工作流。", 409)
             if name == "set_repository" and not action.target.startswith("https://github.com/"):
                 raise DomainError("REPOSITORY_REQUIRED", "请输入明确的 GitHub 仓库地址。", 422)
             if (
@@ -606,10 +625,17 @@ class ActionExecutor:
                 )
                 return workflow, {"reply": "已为当前岗位保存指定项目地址。" + next_step}
             if (
+                name == "set_repository"
+                and workflow is not None
+                and workflow.target.get("target") == action.target
+                and workflow.target.get("entry") == name
+            ):
+                return workflow, {"reply": f"当前学习项目已保存：{action.target}。可查询学习进度。"}
+            if (
                 workflow is None
                 or workflow.source_jd_revision_id
                 or workflow.goal_version_id
-                or workflow.target.get("entry")
+                or (workflow.target.get("entry") and workflow.milestone != "awaiting_repository")
             ):
                 workflow = self.workflows.create_in(db, conv, parent=workflow)
             workflow.target = {"entry": name, "target": action.target}
@@ -992,6 +1018,19 @@ class ActionExecutor:
             raise DomainError("WORKFLOW_FOCUS", "请先切换到该工作流。", 409)
         if action.type == "retry_build":
             return self.app.continuation.retry_build(db, actor, conv, workflow, message)
+        if action.type in {"start_build", "start_project_discovery"}:
+            if workflow.milestone == "awaiting_repository":
+                return workflow, {
+                    "status": "waiting_confirmation",
+                    "reply": "请先发送要学习的 GitHub 仓库地址。",
+                }
+            if (
+                action.type == "start_project_discovery"
+                and message.text.strip().rstrip("。？?！!；;") in PROJECT_DISCOVERY_COMMANDS
+                and not workflow.goal_version_id
+                and workflow.target.get("entry") == "set_repository"
+            ):
+                return workflow, handler.start_build(db, actor, conv, workflow, message)
         if action.type == "start_build":
             if (
                 workflow.goal_version_id

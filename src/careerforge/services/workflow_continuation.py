@@ -822,6 +822,7 @@ class WorkflowContinuation:
             message.research_question
             or (goal_question or "")[:6000]
             or (workflow.target.get("target") if not repository else None)
+            or ("学习指定仓库的项目架构和核心流程，定位相关源码" if repository else None)
             or "按已确认岗位要求，研究可核验的项目机制"
         )
         if message.research_question is None and workflow.target.get("user_topics"):
