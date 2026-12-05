@@ -25,13 +25,14 @@ def request_body(chat):
     body = {
         "model": chat["model"],
         "input": items,
-        "reasoning": {"effort": chat["reasoning_effort"]},
         "max_output_tokens": chat["max_completion_tokens"],
         "store": False,
         "tools": [
             {"type": "function", "strict": False, **tool["function"]} for tool in chat["tools"]
         ],
     }
+    if effort := chat.get("reasoning_effort"):
+        body["reasoning"] = {"effort": effort}
     if chat.get("stream"):
         body["stream"] = True
     if fmt := chat.get("response_format"):

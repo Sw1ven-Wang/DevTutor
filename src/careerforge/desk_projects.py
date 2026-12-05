@@ -7,7 +7,9 @@ from .errors import DomainError
 from .models import AgentRun, RunEvent
 
 REPOSITORY = re.compile(r"https://github\.com/([\w.-]+/[\w.-]+)(?![\w/-])", re.I)
-LEARN = re.compile(r"学|讲解|讲这个|讲该项目|解释|分析|架构|源码|实现|architecture", re.I)
+LEARN = re.compile(
+    r"学|讲解|讲一下|讲讲|讲这个|讲该项目|解释|分析|架构|源码|实现|architecture", re.I
+)
 
 
 def repository_question(text, context):

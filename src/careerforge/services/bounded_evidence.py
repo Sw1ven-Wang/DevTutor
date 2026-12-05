@@ -10,6 +10,7 @@ their referenced claims. Full immutable publication records are never edited.
 from __future__ import annotations
 
 import math
+import re
 from collections import Counter
 from typing import Any
 
@@ -231,6 +232,32 @@ def _paired_facet_dependencies(
     return pairs
 
 
+def cited_fact_ids(question, supports):
+    """Resolve explicit file spans against reviewed support edges within the retrieval scope."""
+    preferred = []
+    for match in re.finditer(
+        r"(?<![\w./-])([\w./-]+):L([0-9]{1,8})(?:[–-]L?([0-9]{1,8}))?", question
+    ):
+        path, first, last = match.groups()
+        start, end = int(first), int(last or first)
+        if not 1 <= start <= end:
+            continue
+        sources = set()
+        hits = []
+        for bindings, citations in supports.values():
+            for fid, binding in bindings.items():
+                for ref in binding["support_refs"]:
+                    cite = citations[ref]
+                    if cite["path"] != path or cite["start_line"] > end or cite["end_line"] < start:
+                        continue
+                    sources.add((cite["source_id"], cite["commit"]))
+                    exact = (start, end) == (cite["start_line"], cite["end_line"])
+                    hits.append((not exact, fid))
+        if len(sources) == 1:
+            preferred.extend(fid for _, fid in sorted(hits))
+    return list(dict.fromkeys(preferred))
+
+
 def select_bounded_facts(
     packs: dict[str, dict],
     supports: dict[str, tuple[dict, dict]],
@@ -269,6 +296,9 @@ def select_bounded_facts(
             validate_preferred_facts(preferred_fact_ids or [], {r["fact_atom_id"] for r in ranked})
         )
     }
+    if coverage_contract:
+        ordered = dict.fromkeys([*cited_fact_ids(question, supports), *preference])
+        preference = {fid: index for index, fid in enumerate(ordered)}
     has_match = any(r["question_score"] or r["alias_score"] for r in ranked)
     selected: dict[str, set[str]] = {}
     units: dict[str, dict] = {}

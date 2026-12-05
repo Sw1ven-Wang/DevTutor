@@ -106,6 +106,7 @@ const STAGE_NAMES = {
   awaiting_goal_confirmation: "确认目标与材料",
   awaiting_project_selection: "选择调研项目",
   building: "分析与独立审核",
+  project_material_ready: "项目材料已审核",
   build_incomplete: "源码已固定，分析或审核未完成",
   planning: "生成计划",
   awaiting_plan_acceptance: "确认学习计划",
@@ -154,6 +155,7 @@ let conversationRevision = 0;
 let detailRevision = 0;
 let overviewRevision = 0;
 let needsDetailRefresh = false;
+let lastDetailRead = 0;
 const requests = new Map();
 
 function hydrate(root = document) {
@@ -290,6 +292,16 @@ function planById(id) {
   return state.data?.plans.find(p => p.plan_id === id);
 }
 
+function selectConversation(id) {
+  state.cid = id;
+  try {
+    if (id) sessionStorage.setItem("devtutor.activeConversation", id);
+    else sessionStorage.removeItem("devtutor.activeConversation");
+  } catch {
+    // A browser that disables storage can still use the desk in this page.
+  }
+}
+
 function activeJobs() {
   return state.data?.jobs.filter(j => j.status === "running") || [];
 }
@@ -316,6 +328,14 @@ async function loadOverview() {
   const revision = overviewRevision;
   const data = await readProjection("/overview?compact=true", revision);
   if (revision !== overviewRevision) return;
+  if (!state.data && !state.cid) {
+    try {
+      const saved = sessionStorage.getItem("devtutor.activeConversation");
+      if (saved && data.conversations.some(c => c.id === saved)) state.cid = saved;
+    } catch {
+      // Session storage is optional in private or embedded browsers.
+    }
+  }
   state.data = data;
   if (!state.data.model_configured) state.useModel = false;
 
@@ -372,6 +392,7 @@ async function loadConversation(cid) {
   }
   if (!current()) return false;
   needsDetailRefresh = false;
+  lastDetailRead = performance.now();
   if ($("#global-error").dataset.conversationRead === cid) clearError();
   if (state.conversation !== detail) {
     state.conversation = detail;
@@ -1484,7 +1505,7 @@ async function newChat() {
   sourceDismissed = false;
   state.source = null;
   state.selected.clear();
-  state.cid = null;
+  selectConversation(null);
   state.conversation = null;
   state.draft = "";
   await navigate("chat", { keepDraft: false });
@@ -1497,7 +1518,7 @@ async function openConversation(id) {
   detailRevision++;
   sourceDismissed = false;
   state.source = null;
-  state.cid = id;
+  selectConversation(id);
   state.conversation = null;
   state.draft = "";
   await navigate("chat", { keepDraft: false });
@@ -1560,7 +1581,7 @@ async function sendQuestion(event, extra = {}) {
     detailRevision++;
     overviewRevision++;
     if (state.cid !== job.conversation_id) state.conversation = null;
-    state.cid = job.conversation_id;
+    selectConversation(job.conversation_id);
     const detail = state.conversation || {turns: [], actions: []};
     state.conversation = {
       ...detail,
@@ -1623,7 +1644,11 @@ async function poll() {
   if (state.polling || document.hidden || !state.data) return;
   state.polling = true;
   try {
-    if (state.view === "chat" && await syncPendingReceipts()) return;
+    if (state.view === "chat" && await syncPendingReceipts()) {
+      // Reviewed blocks can arrive before evidence collection or a follow-up job finishes.
+      if (state.cid && performance.now() - lastDetailRead >= 15000) await loadConversation(state.cid);
+      return;
+    }
     if (
       (needsDetailRefresh && state.cid && state.view === "chat") ||
       activeJobs().length ||

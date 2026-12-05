@@ -173,7 +173,11 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     )
                 )
                 job["status"] = job.pop("execution_status")
-            if job["status"] == "completed" and job.get("agent") != "dialogue":
+            if (
+                job["status"] == "completed"
+                and job.get("agent") != "dialogue"
+                and not job.get("reviewed_only")
+            ):
                 from .desk_gaps import supplement_desk_question
 
                 job["status"] = "running"
@@ -270,6 +274,29 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             jobs[key] = job
             persist()
 
+    def reference_context(user, cid, kind):
+        view = dialogue_status(user, cid)
+        history = [
+            {"question": j["question"]}
+            for j in jobs.values()
+            if j["actor"] == user["id"] and j.get("conversation_id") == cid
+        ]
+        turns = []
+        if kind == "code":
+            with service.db.read() as db:
+                latest = db.scalar(
+                    select(Turn.id)
+                    .where(Turn.conversation_id == cid)
+                    .order_by(Turn.created_at.desc(), Turn.id.desc())
+                    .limit(1)
+                )
+            if latest:
+                try:
+                    turns.append(service.answers.events(user["id"], latest))
+                except DomainError:
+                    turns.append({"status": "blocked", "events": []})
+        return {"flow": {"status": view}, "actions": history, "turns": turns}
+
     def intent_context(user, cid, text):
         detail = conversation(cid, user)
         history = [
@@ -282,6 +309,12 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             if turn.get("status") == "blocked":
                 continue
             teaching.append({"question": turn["question"][:2000], "status": turn["status"]})
+        if teaching and teaching[-1]["question"] == detail["turns"][-1]["question"][:2000]:
+            from .desk_dialogue import last_code_location
+
+            location = last_code_location(detail)
+            if location:
+                teaching[-1]["source_location"] = location
         flow = detail.get("flow", {})
         plan = flow.get("plan") or {}
         return {
@@ -488,6 +521,10 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                         break
                     forced = [("import_jd", {"text": text})]
                 elif intent in {"explain", "reexplain"}:
+                    if intent == "reexplain" and context.get("teaching_history"):
+                        location = context["teaching_history"][-1].get("source_location")
+                        if location:
+                            text += f"（上一轮审核引用：{location}）"
                     if (flow.get("plan") or {}).get("active_version_id"):
                         if intents[index + 1 :] == ["practice"]:
                             # The next action schedules practice. The tutor receives only the lesson.
@@ -1170,10 +1207,33 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             coordinator = False
             from .desk_capabilities import HELP_REPLY, intake_reply
 
+            reference = desk_dialogue.reference_kind(text) if not typed and not known else None
             guidance = (
-                intake_reply(text, dialogue_status(user, cid)) if not typed and not known else None
+                intake_reply(text, dialogue_status(user, cid))
+                if not typed and not known and not reference
+                else None
             )
-            if not typed and body.agent != "tutor":
+            if reference:
+                if reference == "code":
+                    from .services.learning_ext import _no_independent_assistance
+
+                    with service.db.read() as db:
+                        _no_independent_assistance(db, user["id"])
+                detail = await asyncio.to_thread(reference_context, user, cid, reference)
+                location = desk_dialogue.last_code_location(detail) if reference == "code" else None
+                if location and body.use_model:
+                    override = (
+                        f"请重新讲解上一轮引用的 {location}。用一个小例子说明输入、"
+                        "关键步骤和结果，只使用当前项目已审核的源码。"
+                    )
+                elif location:
+                    reply = f"上一段讲解对应 {location}。可以点击原回答的源码引用查看高亮行；如需换个例子讲解，请开启 AI。"
+                else:
+                    reply = desk_dialogue.reference_reply(
+                        reference, detail, running, use_model=body.use_model
+                    )
+                    coordinator = reply is None
+            elif not typed and body.agent != "tutor":
                 if guidance:
                     reply = guidance
                 elif desk_dialogue.START.fullmatch(text):
@@ -1381,6 +1441,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     "conversation_id": cid,
                     "question": body.question,
                     "agent": "workflow" if known or override or typed else "tutor",
+                    **({"reviewed_only": True} if reference == "code" and override else {}),
                     "run_id": result.get("run_id") or next(iter(result.get("run_refs", [])), None),
                 }
 

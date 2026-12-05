@@ -32,6 +32,7 @@ STAGES = {
     "awaiting_goal_confirmation": "等待确认目标和材料",
     "awaiting_project_selection": "等待选择项目",
     "building": "构建并审核知识",
+    "project_material_ready": "项目材料已审核，可继续提问",
     "build_incomplete": "源码已固定，分析或审核未完成",
     "planning": "生成学习计划",
     "awaiting_plan_acceptance": "等待确认学习计划",
@@ -83,11 +84,13 @@ def progress_reply(view, running):
             f"记录中的最近错误：{view['last_error_code']}；历史错误不代表当前任务仍在失败。"
         )
     lines.append(
-        f"已发布 {view.get('publication_count', 0)} 份材料，工作流已使用 {view.get('calls_consumed', 0)} 次模型调用。"
+        f"本工作流已发布 {view.get('publication_count', 0)} 份材料，工作流已使用 {view.get('calls_consumed', 0)} 次模型调用。"
     )
     if not running and not active and view.get("milestone") == "awaiting_jd":
         lines.append(
-            "还未启动构建或课程。请发送「JD：岗位要求」或「我想学习」加上主题，建立学习目标。"
+            "已保留固定源码。可以继续问这个项目的具体问题；要生成课程，请说明想学的方向。"
+            if view.get("source_ids")
+            else "还未启动构建或课程。请发送「JD：岗位要求」或「我想学习」加上主题，建立学习目标。"
         )
     if view.get("module_read_acknowledged"):
         lines.append(
@@ -291,3 +294,113 @@ async def execute(app, run, epoch, worker):
     )
     value = DialogueReply.model_validate(result.structured)
     app.runtime.save_stage(run.id, epoch, worker, "result", value.model_dump())
+
+
+# Only complete conversational references take this path. Quoted commands, new
+# topics and mixed instructions still go through the ordinary intent resolver.
+_REFERENCES = {
+    "code": r"(?:请|能不能|麻烦)?(?:再|重新)?(?:解释|讲解|讲讲|说说)(?:一下|一遍)?(?:刚才|刚刚|上面|上一条|前面|之前)(?:的)?(?:那段|这段|那个|那几行)?(?:源码|代码|函数)(?:吗|吧)?",
+    "recall": r"我(?:刚刚|刚才|前面|之前|上次)(?:提的|问的|说的|提到的|问了|说了)(?:是)?(?:哪方面的|哪一类|哪个|什么)(?:问题|内容|主题|项目)?",
+    "pause": r"(?:为什么|为啥|怎么)(?:会|又|就|突然|还)?(?:暂停|停下|停住|停)(?:了|啦|的|着)?",
+    "clarify": r"(?:你)?(?:刚才|刚刚|上面|之前|前面)?(?:说的|提到的)?(?:你)?(?:这条|这个|那个|上条|那条)?(?:指令|命令|操作|步骤|回复|这句|那句|这句话)?(?:到底|是)?(?:什么意思|啥意思)|(?:我)?(?:没看懂|没听懂)(?:刚才|刚刚|上面|你说的)(?:那句|那段|这步|的)?",
+}
+
+
+def reference_kind(text):
+    text = text.strip()
+    if re.fullmatch(r"[？?]+", text):
+        return "clarify"
+    phrase = text.rstrip("。？?！!呀呢啊 ").strip()
+    return next((k for k, pattern in _REFERENCES.items() if re.fullmatch(pattern, phrase)), None)
+
+
+def last_code_location(detail):
+    """Use the latest visible lesson and apply retractions before choosing a citation."""
+    if "status" not in detail["flow"] or not detail["turns"]:
+        return None
+    turn = detail["turns"][-1]
+    if turn["status"] == "blocked":
+        return None
+    blocks = {}
+    for event in turn["events"]:
+        payload = event["payload"]
+        key = payload.get("block_id")
+        if event["type"] == "answer.block.validated":
+            blocks[key] = payload["content"]
+        elif event["type"] in {"answer.block.retracted", "answer.evidence_invalidated"}:
+            blocks.pop(key, None)
+    view = detail["flow"]["status"]
+    sources = set(view.get("source_ids") or [])
+    project = view.get("project_context") or {}
+    if project.get("source_id"):
+        sources.add(project["source_id"])
+    if project.get("repository_url") and not sources:
+        return None
+    for block in reversed(list(blocks.values())):
+        if block.get("kind") != "repository_fact":
+            continue
+        for cite in block.get("citations", []):
+            if sources and cite.get("source_id") not in sources:
+                continue
+            path = cite["path"]
+            if path.lower().endswith((".md", ".rst", ".adoc", ".txt")):
+                continue
+            return f"{path}:L{cite['start_line']}–L{cite['end_line']}"
+    return None
+
+
+def reference_reply(kind, detail, running, *, use_model=False):
+    if "status" not in detail["flow"]:
+        return "当前学习状态未能读取。请刷新会话重试，或指出需要解释的具体内容。"
+    view = detail["flow"]["status"]
+    history = detail["actions"]
+    if kind == "pause":
+        state = view.get("control_state")
+        explanation = {
+            "paused": "当前工作流已暂停。需要继续时，可以发送「/resume」。",
+            "pause_requested": "暂停请求已收到，正在等待当前步骤结束。",
+        }.get(state, "当前没有已生效的暂停。")
+        return explanation + "\n" + progress_reply(view, running)
+    if kind == "code":
+        return "当前对话里还没有可以定位的已审核代码片段。请告诉我文件名和行号，或贴出那几行代码。"
+    if kind == "recall":
+        last = next(
+            (
+                a
+                for a in reversed(history)
+                if reference_kind(a["question"]) not in {"clarify", "recall"}
+            ),
+            None,
+        )
+        if last:
+            text = last["question"]
+            topic = {"pause": "任务的暂停状态", "code": "上一段代码的实现"}.get(
+                reference_kind(text)
+            )
+            if topic:
+                return f"你刚才问的是{topic}，原话是「{text[:500]}」。"
+            return f"你前面问的是「{text[:500]}」。"
+        return "这是当前会话里最早的提问，我还没有可以回顾的学习问题。"
+    last = history[-1] if history else None
+    if not last:
+        return "你想问哪一部分？可以发项目地址让我带你读源码，也可以贴出没看懂的那句话。"
+    milestone = view["milestone"]
+    if view.get("control_state") in {"paused", "pause_requested"}:
+        return "暂停会让当前工作流停止推进，并保留项目和学习记录。发送「/resume」才会请求恢复。"
+    if milestone == "awaiting_repository":
+        return (
+            "我的意思是：先把你想学的 GitHub 项目链接发到这里，我会记住它。等你确认后再读取源码。"
+        )
+    if milestone == "awaiting_goal_confirmation" and str(view.get("target") or "").startswith(
+        "https://github.com/"
+    ):
+        return f"你已经选了 {view['target']}。「确认目标」表示同意按本轮额度读取并审核这个仓库；只问指令的含义不会启动构建。"
+    if milestone == "awaiting_plan_acceptance":
+        return (
+            "材料和计划已经准备好。确认计划表示采用这份模块顺序并开始第一课，你也可以先查看各模块。"
+        )
+    if milestone == "build_incomplete":
+        return "当前还缺审核材料。「补证重试」会复用已固定的源码，继续核验缺口。"
+    if use_model:
+        return None  # Explain the actual prior reply through the read-only coordinator.
+    return f"关于你上一轮的「{last['question'][:300]}」，目前处于{STAGES.get(milestone, milestone)}。你想让我解释回复里的哪句话或哪条指令？"

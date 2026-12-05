@@ -13,6 +13,7 @@ from careerforge.errors import DomainError
 from careerforge.models import FactAtom, ObjectRow
 from careerforge.services.bounded_evidence import (
     byte_size,
+    cited_fact_ids,
     project_pack,
     select_bounded_facts,
 )
@@ -95,6 +96,34 @@ def pack(pid="p", *, source="s", support_size=20):
         pid + "-b": {"support_refs": [pid + "-e1"], "counterevidence_refs": []},
     }
     return value, (bindings, {c["citation_id"]: c for c in citations})
+
+
+def test_explicit_span_uses_reviewed_support_and_keeps_ambiguous_sources_separate():
+    _, first = pack("audit", source="first")
+    _, other = pack("mirror", source="second")
+    assert cited_fact_ids("请解释 source.py:L2–L2。", {"a": first}) == ["audit-b"]
+    assert cited_fact_ids("source.py:L3", {"a": first}) == []  # counterevidence only
+    assert cited_fact_ids("source.py:L2", {"a": first, "b": other}) == []
+    assert cited_fact_ids("another/source.py:L2", {"a": first}) == []
+
+
+def test_explicit_span_gets_budget_before_incidental_text_match():
+    from careerforge.services.question_coverage import QUESTION_COVERAGE_CONTRACT
+
+    value, support = pack(support_size=80)
+    size = byte_size(project_pack(value, {"p-b"}, *support, "manifest"))
+    units, _ = select_bounded_facts(
+        {"p": value},
+        {"p": support},
+        question="Explain Alpha circuit at source.py:L2",
+        variants=[],
+        limit=size,
+        per_project_limit=1,
+        max_project_samples=1,
+        selection_manifest_id="manifest",
+        coverage_contract=QUESTION_COVERAGE_CONTRACT,
+    )
+    assert [f["fact_atom_id"] for unit in units for f in unit["facts"]] == ["p-b"]
 
 
 def choose(packs, supports, *, question="Alpha circuit", limit=12000, **changes):

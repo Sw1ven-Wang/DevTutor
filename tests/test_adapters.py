@@ -244,16 +244,19 @@ def test_source_input_preserves_exact_crlf_and_outer_whitespace(env):
         assert SourceService.get(db, env["actor"], identifier).files["main.py"] == raw
 
 
+@pytest.mark.parametrize(
+    "model,effort", [("gpt-6.2-sol", "low"), ("gpt-6.1-terra", "low"), ("gpt-6.1-terra", "")]
+)
 @pytest.mark.parametrize("streaming", [False, True])
 async def test_official_reasoning_tool_uses_responses_and_keeps_call_identity(
-    monkeypatch, streaming
+    monkeypatch, streaming, model, effort
 ):
     import json
 
-    monkeypatch.setenv("CAREERFORGE_MODEL_REASONING_EFFORT", "low")
+    monkeypatch.setenv("CAREERFORGE_MODEL_REASONING_EFFORT", effort)
     settings = replace(
         Settings.from_env(),
-        model_name="gpt-6.2-sol",
+        model_name=model,
         model_streaming=streaming,
         model_api_key="test",
         model_base_url="https://api.openai.com/v1",
@@ -262,7 +265,8 @@ async def test_official_reasoning_tool_uses_responses_and_keeps_call_identity(
     def respond(req):
         assert req.url.path == "/v1/responses"
         body = json.loads(req.content)
-        assert body["reasoning"] == {"effort": "low"} and body["store"] is False
+        assert body.get("reasoning") == ({"effort": effort} if effort else None)
+        assert body["store"] is False
         assert body["tools"][0]["name"] == "read_span"
         assert [item.get("call_id") for item in body["input"][-2:]] == ["c1", "c1"]
         result = {

@@ -440,6 +440,15 @@ class StatusProjector:
             and source_ids
         ):
             milestone = "build_incomplete"
+        if (
+            milestone == "building"
+            and workflow.target.get("desk_project_question")
+            and control == "active"
+            and execution in TERMINAL
+            and publication_ids
+            and not stages
+        ):
+            milestone = "project_material_ready"
         project_context = self.project_context(
             db, actor, conversation, workflow, source_ids, builds
         )

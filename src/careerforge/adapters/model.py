@@ -255,9 +255,11 @@ class OpenAICompatibleProvider:
     def _uses_responses(self, chat):
         return (
             self.settings.model_base_url.rstrip("/") == "https://api.openai.com/v1"
-            and chat["model"].startswith("gpt-6.2-sol")
             and bool(chat.get("tools"))
-            and bool(chat.get("reasoning_effort"))
+            and (
+                chat["model"].startswith("gpt-6.1-terra")
+                or (chat["model"].startswith("gpt-6.2-sol") and bool(chat.get("reasoning_effort")))
+            )
         )
 
     def _chat_body(self, request: dict[str, Any]) -> dict[str, Any]:

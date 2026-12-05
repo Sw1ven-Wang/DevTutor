@@ -161,6 +161,7 @@ async def test_project_question_builds_reviews_and_answers_in_same_conversation(
             )
         assert detail["flow"]["status"]["target"] == URL
         assert detail["flow"]["status"]["publication_count"] > 0
+        assert detail["flow"]["status"]["milestone"] == "project_material_ready"
         if malformed:
             assert len(corrections) == 1
             assert corrections[0][0]["type"] == "missing"
