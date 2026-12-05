@@ -667,6 +667,14 @@ function turnsHTML() {
     const recap = (state.conversation?.recent_lessons || [])
       .filter(lesson => action.lesson_ids?.includes(lesson.turn_id))
       .map(lesson => `<p>${esc(lesson.summary)} ${esc(lesson.location || "")}</p>`).join("");
+    const failed = ["failed", "interrupted"].includes(action.status);
+    const previous = turns.find(turn => turn.id === action.reused_turn_id && turn.status === "completed")
+      || (failed && turns.findLast(turn => turn.status === "completed" && turn.question === action.question
+        && state.conversation.recent_lessons?.some(lesson => lesson.turn_id === turn.id)));
+    const recovery = previous
+      ? `<button class="btn-ghost btn-sm" data-action="prior-lesson" data-id="${esc(previous.id)}">查看原讲解和引用</button>`
+      : failed && action.question && ["workflow", "tutor", "intent", "dialogue"].includes(action.agent)
+        ? `<button class="btn-ghost btn-sm" data-action="restore-question" data-id="${esc(action.request_id)}">取回原问题</button>` : "";
     const assessment = state.conversation?.flow?.assessment;
     const assessmentRecap = action.assessment_ref && assessment?.run_id === action.assessment_ref && assessment.result
       ? `<p>已提交的练习：${esc(assessment.prompt || "本模块理解练习")}</p><ul>${assessment.result.rubric_item_decisions.map(item =>
@@ -680,7 +688,7 @@ function turnsHTML() {
       html: `<article class="turn" data-request-id="${esc(action.request_id || "")}" data-status="${esc(action.status)}">
         <div class="user-bubble-row"><div class="user-bubble">${esc(action.question)}</div></div>
         <div class="assistant-head"><img src="/assets/mark.svg" alt=""><span class="assistant-role">${roleLabel}</span>${action.status === "running" ? '<span class="tag verified">运行中</span>' : ["partially_succeeded", "cancelled"].includes(action.status) ? badge(action.status) : ""}</div>
-        ${reviewedSupplementHTML(action)}<div class="receipt-body"><div class="receipt-text">${esc(action.reply)}</div>${recap}${assessmentRecap}${action.reused_turn_id && turns.some(t => t.id === action.reused_turn_id && t.status === "completed") ? `<button class="btn-ghost btn-sm" data-action="prior-lesson" data-id="${esc(action.reused_turn_id)}">查看原讲解和引用</button>` : ""}${renewalHTML}${intentsHTML ? `<details class="receipt-details" data-disclosure="route-${esc(action.request_id)}"><summary>路由详情</summary>${intentsHTML}</details>` : ""}</div>
+        ${reviewedSupplementHTML(action)}<div class="receipt-body"><div class="receipt-text">${esc(action.reply)}</div>${recap}${assessmentRecap}${recovery}${renewalHTML}${intentsHTML ? `<details class="receipt-details" data-disclosure="route-${esc(action.request_id)}"><summary>路由详情</summary>${intentsHTML}</details>` : ""}</div>
       </article>`,
     });
   }
@@ -1795,6 +1803,13 @@ async function handleAction(button) {
   const id = button.dataset.id;
 
   if (a === "close-dialog") return $("#detail-dialog").close();
+  if (a === "restore-question") {
+    const action = state.conversation?.actions.find(item => item.request_id === id);
+    if (!action?.question) return;
+    preserveDraft();
+    if (state.draft.trim() && state.draft !== action.question) return toast("请先发送或清空当前草稿。");
+    return suggest(action.question);
+  }
   if (a === "prior-lesson") {
     const lesson = document.getElementById("lesson-" + id);
     lesson?.focus({preventScroll: true});
