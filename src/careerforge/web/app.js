@@ -724,8 +724,12 @@ function flowHTML() {
       .join("；")}，每 2.5 秒自动更新。</span></div>`;
   }
   if (f.error) html += `<div class="inline-error">${esc(f.error.message)}</div>`;
-  if (v.milestone === "build_incomplete") {
-    const attempt = actions.findLast(a => a.workflow_id === v.workflow_id && a.project_question?.status === "needs_evidence");
+  const lastProjectRequest = actions.findLast(a => a.workflow_id === v.workflow_id && a.project_question);
+  const attempt = lastProjectRequest?.project_question.status === "needs_evidence" ? lastProjectRequest : null;
+  const stoppedProject = v.milestone === "building" && !busy && !v.publication_count && attempt
+    && project?.last_build?.workflow_id === v.workflow_id
+    && ["failed", "partially_succeeded", "budget_stopped"].includes(project.last_build.status);
+  if (v.milestone === "build_incomplete" || stoppedProject) {
     if (attempt && project?.source_id) {
       if (attempt.project_question.repeated_question) {
         if (/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/.test(project.repository_url) && /^[a-f0-9]{40}$/i.test(project.commit)) {
