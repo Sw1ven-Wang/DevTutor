@@ -72,3 +72,27 @@ async def test_successor_carries_only_accessible_project(env, monkeypatch, focus
     detail = app.conversations.detail(actor, new)
     assert detail["focus"]["project_source_ids"] == [source]
     assert "evidence_answer_state" not in detail["focus"]
+
+
+@pytest.mark.asyncio
+async def test_progress_and_recall_stay_in_original_conversation_after_upgrade(env, monkeypatch):
+    from test_local_web import desk
+
+    async with desk(env) as client:
+        old = await client.post(
+            "/desk/messages", json={"question": "我想学习 回调取消", "request_id": "original-topic"}
+        )
+        cid = old.json()["conversation_id"]
+        original = ordinary_checker.ordinary_checker_identity()
+        monkeypatch.setattr(
+            "careerforge.desk_continuation.ordinary_checker_identity",
+            lambda: {**original, "implementation_hash": "upgraded"},
+        )
+        for key, question in [("history", "我刚才问的是什么问题？"), ("status", "查询学习进度")]:
+            response = await client.post(
+                "/desk/messages",
+                json={"conversation_id": cid, "question": question, "request_id": key},
+            )
+            assert response.status_code == 202
+            assert response.json()["conversation_id"] == cid
+            assert "回调取消" in response.json()["reply"]

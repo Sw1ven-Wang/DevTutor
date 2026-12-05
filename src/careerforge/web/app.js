@@ -397,8 +397,7 @@ async function loadConversation(cid) {
   if (state.conversation !== detail) {
     state.conversation = detail;
     reconcileSource();
-    const turns = $("#turns");
-    if (turns) turns.innerHTML = turnsHTML();
+    refreshTurns();
   }
   return true;
 }
@@ -439,6 +438,29 @@ async function navigate(view, { keepDraft = true } = {}) {
   }
 }
 
+function disclosureChoices(root) {
+  const choices = new Map();
+  for (const item of root.querySelectorAll("details[data-disclosure]")) {
+    if (item.open !== item.hasAttribute("data-default-open")) choices.set(item.dataset.disclosure, item.open);
+  }
+  return choices;
+}
+
+function restoreDisclosures(root, choices) {
+  for (const item of root.querySelectorAll("details[data-disclosure]")) {
+    item.toggleAttribute("data-default-open", item.open);
+    if (choices.has(item.dataset.disclosure)) item.open = choices.get(item.dataset.disclosure);
+  }
+}
+
+function refreshTurns() {
+  const turns = $("#turns");
+  if (!turns) return;
+  const choices = disclosureChoices(turns);
+  turns.innerHTML = turnsHTML();
+  restoreDisclosures(turns, choices);
+}
+
 function render() {
   if (!state.data) return;
   const views = {
@@ -450,13 +472,8 @@ function render() {
   };
   const main = $("#main-content");
   const scope = JSON.stringify([state.view, state.cid]);
-  const disclosures = new Map();
-  if (main.dataset.scope === scope) {
-    for (const item of main.querySelectorAll("details[data-disclosure]")) {
-      if (item.open !== item.hasAttribute("data-default-open")) disclosures.set(item.dataset.disclosure, item.open);
-    }
-  }
   const sameScope = main.dataset.scope === scope;
+  const disclosures = sameScope ? disclosureChoices(main) : new Map();
   const treeTop = sameScope && $(".snapshot-tree")?.scrollTop;
   const chatTop = sameScope && $("#conversation-scroll")?.scrollTop;
   const codeTop = sameScope && $(".source-code")?.scrollTop;
@@ -470,10 +487,7 @@ function render() {
     scheduleSourceFollow();
   }
   main.dataset.scope = scope;
-  for (const item of main.querySelectorAll("details[data-disclosure]")) {
-    item.toggleAttribute("data-default-open", item.open);
-    if (disclosures.has(item.dataset.disclosure)) item.open = disclosures.get(item.dataset.disclosure);
-  }
+  restoreDisclosures(main, disclosures);
   hydrate(main);
 }
 
@@ -661,7 +675,12 @@ function flowHTML() {
   const v = f.status || {};
   const plan = f.plan;
   const version = plan?.versions.at(-1);
-  const busy = activeJobs().length > 0 || (v.active_stages || []).length > 0;
+  const actions = state.conversation?.actions || [];
+  const liveJobs = actions.filter(a => a.status === "running");
+  for (const job of activeJobs()) {
+    if (job.conversation_id === state.cid && !actions.some(a => a.request_id === job.request_id)) liveJobs.push(job);
+  }
+  const busy = liveJobs.length > 0 || (v.active_stages || []).length > 0;
   const command = (label, text, versionId = "", primary = false) =>
     `<button class="${primary ? "btn-primary" : "btn-secondary"} btn-sm" data-action="flow-command" data-command="${esc(text)}" data-version="${esc(versionId)}" ${busy && text !== "查询学习进度" ? "disabled" : ""}>${esc(label)}</button>`;
 
@@ -684,7 +703,6 @@ function flowHTML() {
     html += `<p class="form-help">当前学习仓库：${esc(project.repository_url)} · 固定版本 <code title="${esc(project.commit)}">${esc(project.commit.slice(0, 12))}</code></p>`;
   }
 
-  const liveJobs = activeJobs().filter(j => j.conversation_id === state.cid);
   if (liveJobs.length) {
     html += `<div class="pending-banner" role="status" aria-live="polite"><span class="spinner"></span><span>${liveJobs
       .map(j =>
@@ -758,7 +776,7 @@ function flowHTML() {
   }
 
   if (!version && state.data.publications.length) {
-    html += `<details class="flow-details"><summary>从已有的 ${state.data.publications.length} 份审核材料生成计划</summary>
+    html += `<details class="flow-details" data-disclosure="material-selection"><summary>从已有的 ${state.data.publications.length} 份审核材料生成计划</summary>
       <div class="flow-material-list">${state.data.publications
         .map(
           p =>
@@ -775,7 +793,15 @@ function flowHTML() {
       <span class="tag ${version.accepted ? "verified" : "amber"}">${version.accepted ? "已启用" : "待确认"} · 第 ${version.version} 版</span>
       <details class="flow-details" data-disclosure="modules-${esc(version.version_id)}" ${version.accepted ? "" : "open"}>
         <summary>模块目录 · ${version.modules.length}</summary>
-        <ol>${version.modules.map(m => `<li>${esc(m.content.title || "材料暂不可用")}</li>`).join("")}</ol>
+        <ol>${version.modules.map(m => {
+          const source = pubById(m.content.publication_id);
+          const repo = source?.repository || m.content.citations?.[0]?.repository;
+          const fact = m.content.focused_facts?.[0];
+          return `<li>${repo ? `<strong>${esc(repo)}</strong> · ` : ""}${esc(m.content.title || "材料暂不可用")}
+            ${m.available && fact ? `<p>${esc(fact.text)}</p>` : ""}
+            ${source ? `<button class="btn-ghost btn-sm" data-action="publication" data-id="${esc(source.publication_id)}">查看材料与源码</button>` : ""}</li>`;
+        }).join("")}</ol>
+        ${version.uncovered_goal_requirements?.length ? `<p>材料尚未完整覆盖的目标</p><ul>${version.uncovered_goal_requirements.map(gap => `<li>${esc(gap.requirement?.quote || gap.text)}</li>`).join("")}</ul>` : ""}
       </details>
       <div class="flow-actions">
         ${!version.accepted ? command("确认此版本并开始学习", "确认学习计划", version.version_id, true)
@@ -805,13 +831,17 @@ function flowHTML() {
       ${
         r
           ? (r.rubric_item_decisions || [])
-              .map(
-                x =>
-                  `<p><span class="tag ${x.outcome === "demonstrated" ? "verified" : "amber"}">${esc({ demonstrated: "已体现", not_yet: "待补充", unknown: "尚不确定" }[x.outcome] || x.outcome)}</span> ${esc(x.explanation)}</p>`
-              )
+              .map(x => {
+                const sameAttempt = f.attempt?.attempt_id === r.attempt_id;
+                const facts = sameAttempt ? (spec?.facts || []).filter(fact => x.fact_atom_ids?.includes(fact.fact_atom_id)) : [];
+                return `<p><span class="tag ${x.outcome === "demonstrated" ? "verified" : "amber"}">${esc({ demonstrated: "已体现", not_yet: "待补充", unknown: "尚不确定" }[x.outcome] || x.outcome)}</span> ${esc(x.explanation)}</p>
+                  ${x.submission_quote ? `<blockquote>你的作答：${esc(x.submission_quote)}</blockquote>` : ""}
+                  ${facts.map(fact => `<p>对照材料：${esc(fact.text)}</p>`).join("")}`;
+              })
               .join("")
           : "<p>等待评估结果；若失败可重新发起评估。</p>"
       }
+      ${r?.rubric_item_decisions?.some(x => x.outcome !== "demonstrated") ? '<p>复习步骤：打开本次材料的源码定位，找出遗漏的条件，分别解释条件成立和不成立时的结果，再开始练习。</p>' : ""}
       <p class="form-help">模型评估仅作复核参考，不会自动判定能力掌握。</p>
     </div>`;
   }
@@ -1644,8 +1674,7 @@ async function syncPendingReceipts() {
     if (fresh) detail.flow = fresh;
     detail.flowPending = !fresh;
   }
-  const turns = $("#turns");
-  if (turns) turns.innerHTML = turnsHTML();
+  refreshTurns();
   return stillRunning;
 }
 

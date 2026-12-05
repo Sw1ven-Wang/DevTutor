@@ -10,6 +10,18 @@ from .services.gap_scheduling import process_auto_gap
 async def supplement_desk_question(service, job, persist=lambda: None):
     if not job.get("funding_id") or not job.get("conversation_id"):
         return
+    # Confirming a curriculum starts a lesson from its reviewed material. Once
+    # delivered, leave the remaining gap visible for a learner-directed follow-up.
+    if any(
+        item.get("action_type") == "accept_plan"
+        and item.get("status") in {"applied", "already_applied"}
+        for item in job.get("action_receipts", [])
+    ):
+        from .desk_workflow import lesson_delivered
+
+        view = service.workflows.status(job["actor"], job["conversation_id"])
+        if lesson_delivered(service, job, job, view):
+            return
     with service.db.read() as db:
         candidates = list(
             db.execute(

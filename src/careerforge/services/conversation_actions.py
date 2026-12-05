@@ -614,6 +614,27 @@ class ActionExecutor:
             if (
                 name == "set_repository"
                 and workflow is not None
+                and workflow.target.get("entry") == "set_learning_topic"
+                and workflow.milestone == "awaiting_goal_confirmation"
+                and not workflow.goal_version_id
+            ):
+                if workflow.control_state != "active":
+                    raise DomainError("WORKFLOW_NOT_ACTIVE", "请先恢复当前工作流。", 409)
+                topic = workflow.target["target"]
+                workflow.target = {
+                    **workflow.target,
+                    "entry": name,
+                    "target": action.target,
+                    "learning_topic": topic,
+                }
+                workflow.revision += 1
+                self.workflows.focus_in(db, conv, workflow)
+                return workflow, {
+                    "reply": f"已为「{topic}」保存源码来源 {action.target}。发送「确认目标」后，会按这个主题分析并审核材料。"
+                }
+            if (
+                name == "set_repository"
+                and workflow is not None
                 and workflow.source_jd_revision_id
                 and workflow.target.get("waiting_user_action") == "select_compatible_material"
                 and not (
@@ -657,6 +678,11 @@ class ActionExecutor:
                 and workflow.target.get("entry") == name
             ):
                 return workflow, {"reply": f"当前学习项目已保存：{action.target}。可查询学习进度。"}
+            topic = (
+                workflow.target.get("learning_topic")
+                if name == "set_repository" and workflow and workflow.control_state == "active"
+                else None
+            )
             if (
                 workflow is None
                 or workflow.source_jd_revision_id
@@ -666,12 +692,17 @@ class ActionExecutor:
                 workflow = self.workflows.create_in(db, conv, parent=workflow)
             workflow.target = {"entry": name, "target": action.target}
             self._set_wait(workflow, "confirm_scope", "awaiting_goal_confirmation")
+            if topic:
+                workflow.target = {**workflow.target, "learning_topic": topic}
+                return workflow, {
+                    "reply": f"学习方向仍为「{topic}」，来源已换为 {action.target}。请确认目标，随后会固定新版本并审核对应材料。"
+                }
             return workflow, {
                 "reply": (
                     "已保存指定项目地址，尚未完成知识入库。请明确学习范围（也可从项目架构和核心流程开始），"
                     "并确认来源与构建额度；之后会固定源码版本、提取知识、独立审核，通过后发布。"
                     if name == "set_repository"
-                    else "已保存学习方向，请确认来源与构建额度。"
+                    else f"已保存学习方向「{action.target}」。可以从知识库选择相关材料生成学习计划，或发送要学习的 GitHub 仓库地址，再确认源码分析范围。"
                 )
             }
         if name == "add_learning_objective" or (

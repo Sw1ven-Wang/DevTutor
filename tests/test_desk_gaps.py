@@ -295,3 +295,16 @@ async def test_supplement_respects_remaining_message_budget(
         else:
             build = db.get(AgentRun, build_id)
             assert build.call_cap == expected_build_cap
+
+
+@pytest.mark.asyncio
+async def test_acceptance_with_delivered_lesson_keeps_gap_without_starting_research(
+    env, monkeypatch
+):
+    gap, _, _, job = origin(env)
+    job["action_receipts"] = [{"action_type": "accept_plan", "status": "applied"}]
+    monkeypatch.setattr("careerforge.desk_workflow.lesson_delivered", lambda *args: True)
+    await supplement_desk_question(env["app"], job)
+    with env["app"].db.read() as db:
+        assert db.get(KnowledgeGap, gap).build_run_id is None
+    assert "gap_supplement" not in job

@@ -1,0 +1,59 @@
+{
+  "selected_projects": [
+    {
+      "id": "17b4152b-38e0-4b6e-ae66-8a631fb5dd35",
+      "repo": "Sw1ven-Wang/RepoHarness",
+      "title": "已独立核验的部分事实\nSw1ven-Wang/RepoHarness"
+    },
+    {
+      "id": "cd9c1b4e-0212-4ace-bb00-c4c07bdfa8e4",
+      "repo": "pypa/pyproject-hooks",
+      "title": "已独立核验的部分事实\npypa/pyproject-hooks"
+    }
+  ],
+  "grading": {
+    "assess": {
+      "attempt": "8790a846-5e61-431b-b82b-c058cb56e4e4",
+      "source_job": "649eab93-824c-4e0c-8c08-ecad55bd7191",
+      "decisions": [
+        [
+          "evidence_and_version",
+          "not_yet"
+        ],
+        [
+          "conditions",
+          "not_yet"
+        ]
+      ],
+      "competence_verified": false
+    },
+    "positive": {
+      "attempt": "89d754ec-7046-4e7b-b169-e93dde42157b",
+      "source_job": "be1a1697-a8f0-4d4b-a6da-ed25d6f017d0",
+      "decisions": [
+        [
+          "evidence_and_version",
+          "demonstrated"
+        ],
+        [
+          "conditions",
+          "demonstrated"
+        ]
+      ],
+      "competence_verified": false
+    }
+  },
+  "reader": {
+    "citation": "aiojobs/_job.py:L142–L147",
+    "highlight": [
+      "142\n        except TimeoutError as exc:",
+      "143\n            if self._explicit:",
+      "144\n                raise",
+      "145\n            context: ExceptionHandlerDict = {",
+      "146\n                \"message\": \"Job closing timed out\",",
+      "147\n                \"job\": self,"
+    ],
+    "editable": false
+  },
+  "end": "learning_completed"
+}

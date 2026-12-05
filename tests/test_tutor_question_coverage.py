@@ -271,3 +271,9 @@ def test_secondary_facts_after_six_representatives_still_reach_bounded_allocator
     preferred, required = interleave_groups(groups, include_all=True)
     assert preferred == required + [f"sink{i}" for i in range(6)]
     assert interleave_groups(groups)[0] == required
+
+
+def test_single_mechanism_question_uses_reviewed_fact_preferences():
+    assert needs_coverage_selection("这个解码器如何工作？")
+    assert needs_coverage_selection("How is the retry queue implemented?")
+    assert not needs_coverage_selection("请定位 decode 函数")

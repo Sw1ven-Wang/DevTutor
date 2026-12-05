@@ -1,0 +1,33 @@
+[
+  {
+    "run_id": "8d038a9a-dc15-4791-895e-5553b0f5c5eb",
+    "question": "agentloop怎么实现的",
+    "scope": [
+      "eb6661bf-aa80-42ae-951b-c5ea5afe1a90"
+    ],
+    "candidates": 3,
+    "selection": "not_needed",
+    "facts": [
+      "RepoHarness 的实现映射文档描述了 CLI/SDK、RepoHarness 装配入口、CodingAgent、Broker、Runtime、Context、Workspace/Sandbox、存储和外部验收之间的分层；还描述了观察、演化与嵌套评测路径。这是文档所述结构，不代表本次逐一核实了各模块实现。",
+      "RepoHarness 实现映射文档明确指出，阶段表不证明 S0—S6 全部退出条件已满足；真实模型任务质量、演化泛化收益、目标部署平台隔离和压力验证仍未完成。"
+    ]
+  },
+  {
+    "run_id": "e6fb9fc5-5733-4f5d-bc65-9f752a947e35",
+    "question": "agentloop怎么实现的",
+    "scope": [
+      "eb6661bf-aa80-42ae-951b-c5ea5afe1a90"
+    ],
+    "candidates": 3,
+    "selection": "model_proposed",
+    "facts": [
+      "RepoHarness.new_task 调用 Runtime.create 创建运行，随后通过 Broker.authorize_run 设置写入和进程授权，并返回 Runtime.run 的结果。",
+      "CodingAgent.execute 在模型回复包含工具调用时，对每个调用执行 Broker.register_call 并保存为 pending_turn；注册异常被记录为无效调用，而不是作为有效请求执行。",
+      "CodingAgent._pending 对有效待办请求执行 OperationRequest.model_validate，且尚未发生工具预算停止时调用 Broker.submit(req)；Broker.submit 检查已注册的 host_call、语义、工具 schema 和参数，并注册新操作或返回已有操作回执。",
+      "CodingAgent.execute 在派发模型请求前消耗 model_calls 预算、检查派发时限，并在超时上下文中以 system、messages、tools 和 on_delta 调用 provider.complete。",
+      "CodingAgent.execute 在无内部验收合同且非会话模式时，将无工具最终答复标为等待外部评估的 PARTIAL；有合同时则准备验收意图，交给 Grader.evaluate 后尝试提交决定。",
+      "CodingAgent 的执行循环拒绝因 length 或 max_tokens 截断的回复的全部部分效果，并提示模型缩短后续回复；回复的 stop_reason 为 error 时抛出 INCOMPLETE_MODEL_RESPONSE。",
+      "RepoHarness 实现映射文档明确指出，阶段表不证明 S0—S6 全部退出条件已满足；真实模型任务质量、演化泛化收益、目标部署平台隔离和压力验证仍未完成。"
+    ]
+  }
+]

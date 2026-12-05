@@ -515,6 +515,8 @@ class WorkflowContinuation:
         named = list(workflow.target.get("user_topics", []))
         if workflow.target.get("entry") == "set_learning_topic":
             named.append(workflow.target["target"])
+        if workflow.target.get("learning_topic"):
+            named.append(workflow.target["learning_topic"])
         explicit = [
             row.key
             for row in rows
@@ -821,6 +823,7 @@ class WorkflowContinuation:
         q = (
             message.research_question
             or (goal_question or "")[:6000]
+            or workflow.target.get("learning_topic")
             or (workflow.target.get("target") if not repository else None)
             or ("学习指定仓库的项目架构和核心流程，定位相关源码" if repository else None)
             or "按已确认岗位要求，研究可核验的项目机制"
@@ -1028,6 +1031,7 @@ class WorkflowContinuation:
             **(
                 {"desk_reading_plan": "desk-reading-v1"}
                 if workflow.target.get("desk_reading_plan") == "desk-reading-v1"
+                or not workflow.goal_version_id
                 else {}
             ),
         }
@@ -1043,6 +1047,9 @@ class WorkflowContinuation:
             )
             validate_dialogue_goal(db, actor, scope)
         profile = _profile(db, actor)
+        topic = workflow.target.get("learning_topic")
+        if not topic and workflow.target.get("entry") == "set_learning_topic":
+            topic = workflow.target.get("target")
         result = self.app.learning.start_session_plan(
             actor,
             SessionPlanInput(
@@ -1050,7 +1057,7 @@ class WorkflowContinuation:
                 funding_id=funding.id,
                 publication_ids=valid,
                 learning_intent="function",
-                title="按已审核项目知识学习",
+                title=topic[:200] if topic else "按已审核项目知识学习",
                 total_minutes=25,
                 preferences=SessionPreferences(practice=False, requested_style="code_first"),
                 expected_profile_revision=profile.revision,

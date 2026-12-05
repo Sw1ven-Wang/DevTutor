@@ -112,3 +112,18 @@ async def test_coordinator_model_is_separate_and_running_teacher_does_not_block_
         finally:
             release.set()
             await asyncio.sleep(0.1)
+
+
+@pytest.mark.parametrize("code", ["GITHUB_UNAVAILABLE", "SOURCE_POLICY"])
+def test_source_admission_failure_guides_learner_before_any_snapshot(code):
+    from careerforge.desk_dialogue import workflow_result_reply
+
+    status = {
+        "last_error_code": code,
+        "project_context": {"repository_url": "https://github.com/example/material"},
+        "source_ids": [],
+        "publication_count": 0,
+    }
+    reply = workflow_result_reply({"start_build"}, {"status": status})
+    assert "仓库" in reply and "确认目标" in reply
+    assert "补证重试" not in reply

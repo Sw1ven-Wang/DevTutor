@@ -525,6 +525,12 @@ class StatusProjector:
             ),
             "coverage_gaps": workflow.target.get("coverage_gaps", []),
             "target": workflow.target.get("target"),
+            "learning_topic": workflow.target.get("learning_topic")
+            or (
+                workflow.target.get("target")
+                if workflow.target.get("entry") == "set_learning_topic"
+                else None
+            ),
             "source_ids": source_ids,
             "build_repository": build_repository,
             "project_context": project_context,

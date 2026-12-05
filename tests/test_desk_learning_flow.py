@@ -133,6 +133,7 @@ async def test_conversation_learning_plan_practice_feedback_and_advance(env):
         _, detail = await send(client, "查询学习进度", cid)
         assert detail["flow"]["status"]["milestone"] == "learning_completed"
         assert "已完成练习评估" in detail["actions"][-1]["reply"]
+        assert "下一步" in detail["actions"][-1]["reply"]
 
 
 @pytest.mark.asyncio
@@ -295,3 +296,30 @@ async def test_new_source_build_review_publication_and_plan_in_same_chat(env):
         assert detail["flow"]["plan"]["active_version_id"] is None
         assert "build" in detail["flow"]["status"]["completed_stages"]
         assert "plan" in detail["flow"]["status"]["completed_stages"]
+
+
+@pytest.mark.asyncio
+async def test_technical_learning_direction_survives_repository_selection(env):
+    from sqlalchemy import select
+
+    from careerforge.models import AgentRun
+
+    configured(env)
+    planner(env)
+    topic = "事件分发与回调异常处理"
+    repo = "https://github.com/example/events"
+    async with desk(env) as client:
+        job, detail = await send(client, "我想学习 " + topic)
+        cid = job["conversation_id"]
+        workflow = detail["flow"]["status"]["workflow_id"]
+        progress, _ = await send(client, "查询学习进度", cid)
+        assert topic in progress["reply"] and "知识库" in progress["reply"]
+        _, detail = await send(client, repo + " 这个吧", cid)
+        status = detail["flow"]["status"]
+        assert status["workflow_id"] == workflow
+        assert status["learning_topic"] == topic and status["target"] == repo
+        await send(client, "确认目标", cid, expected_status="partially_succeeded")
+        with env["app"].db.read() as db:
+            build = db.scalars(select(AgentRun).where(AgentRun.workflow == "knowledge_build")).one()
+            assert build.input_manifest["question"] == topic
+            assert build.input_manifest["repository_url"] == repo

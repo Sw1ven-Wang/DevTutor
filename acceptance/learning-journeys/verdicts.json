@@ -1,0 +1,506 @@
+[
+  {
+    "batch": "final-jd-assessment",
+    "case": "jd-plan.final",
+    "request_id": "cf04af80-8f24-4d92-b193-9f4674d24b41",
+    "judge_receipt": "chatcmpl-Erk8pbIzLQVnCHn6kHKIDLAOlKNNd",
+    "question": "使用所选已审核材料创建学习计划",
+    "scores": [
+      2,
+      1,
+      2
+    ],
+    "passed": true,
+    "reason": "计划列出一个审核材料模块和未完整覆盖的岗位目标，但模块学习安排不够具体；可直接确认版本开始学习。"
+  },
+  {
+    "batch": "final-jd-assessment",
+    "case": "practice.jd",
+    "request_id": "c53faf1c-f88b-417d-b9ac-f68d35845854",
+    "judge_receipt": "chatcmpl-Erk8pbIzLQVnCHn6kHKIDLAOlKNNd",
+    "question": "开始练习",
+    "scores": [
+      2,
+      2,
+      2
+    ],
+    "passed": true,
+    "reason": "页面实际展示了针对审核事实及其边界的题干，并提供明确的提交格式和填写入口。"
+  },
+  {
+    "batch": "final-jd-assessment",
+    "case": "positive",
+    "request_id": "be1a1697-a8f0-4d4b-a6da-ed25d6f017d0",
+    "judge_receipt": "chatcmpl-Erk8pbIzLQVnCHn6kHKIDLAOlKNNd",
+    "question": "评估我的答案",
+    "scores": [
+      2,
+      1,
+      2
+    ],
+    "passed": true,
+    "reason": "反馈引用作答和对照材料，指出已体现内容及行号引用的局限，但未逐项明确缺失或不确定内容；可继续确认阅读。"
+  },
+  {
+    "batch": "final-multi-trace",
+    "case": "multi-plan.final",
+    "request_id": "de362e3b-6d1b-48ee-8bbf-cd1bebc884b1",
+    "judge_receipt": "chatcmpl-ErkBan6Vmg90IklqAipqniiAgWTqu",
+    "question": "使用所选已审核材料创建学习计划",
+    "scores": [
+      2,
+      2,
+      2
+    ],
+    "passed": true,
+    "reason": "学习计划已启用，目录包含两个仓库各自的已审核学习任务及材料入口，并提供讲解、练习和复习操作。"
+  },
+  {
+    "batch": "final-progress-recheck",
+    "case": "advance.final",
+    "request_id": "0d0cddc4-1ff5-4723-9c15-18812085610d",
+    "judge_receipt": "chatcmpl-ErkAw61BxFdO8FF6sdryxsM0BQ6fv",
+    "question": "查询学习进度",
+    "scores": [
+      2,
+      2,
+      2
+    ],
+    "passed": true,
+    "reason": "答复与页面记录一致，区分阅读确认和练习评估，指出 Python 覆盖不足，并给出选材及新案例练习的下一步。"
+  },
+  {
+    "batch": "final-project-recovery",
+    "case": "project-recover",
+    "request_id": "1801c410-eaa6-499f-a975-10388d252906",
+    "judge_receipt": "chatcmpl-ErkBH7GLsZNzYB9NjeonuUG8DPKyX",
+    "question": "使用所选已审核材料创建学习计划",
+    "scores": [
+      2,
+      2,
+      2
+    ],
+    "passed": true,
+    "reason": "卡片显示已发布一份独立核验材料，并生成包含具体仓库、模块及确认入口的单项目学习计划；未见事实矛盾。"
+  },
+  {
+    "batch": "final-reading",
+    "case": "read",
+    "request_id": "527095ce-e3ea-4dce-8949-170f608c923c",
+    "judge_receipt": "chatcmpl-Erk9OZ6OBC4ixHGzEQR4SkQ8wJ95q",
+    "question": "接受材料缺口并确认阅读完成，进入下一模块",
+    "scores": [
+      2,
+      2,
+      2
+    ],
+    "passed": true,
+    "reason": "回复确认已记录阅读、明确不等于掌握，并说明全部模块已走完及可回顾反馈。"
+  },
+  {
+    "batch": "final-reading",
+    "case": "advance.after-reading",
+    "request_id": "f0bd6140-19da-4ec6-96cd-b1efcf47dcfe",
+    "judge_receipt": "chatcmpl-Erk9OZ6OBC4ixHGzEQR4SkQ8wJ95q",
+    "question": "查询学习进度",
+    "scores": [
+      2,
+      1,
+      1
+    ],
+    "passed": false,
+    "reason": "回复区分了阅读记录和练习评估，也指向评估区，但未具体指出需复习的目标或下一项具体任务。"
+  },
+  {
+    "batch": "intermediate-scope-review",
+    "case": "stack-build.fixed",
+    "request_id": "4f6da447-599f-40c2-8c1e-df12274abaa8",
+    "judge_receipt": "chatcmpl-ErkBkTkpO6aVD97kUQcbgcxyqcqAR",
+    "question": "确认目标",
+    "scores": [
+      2,
+      0,
+      1
+    ],
+    "passed": false,
+    "reason": "回复与页面显示的零发布材料一致，但未完成审核发布或生成计划；建议补证重试，操作所需的固定版本和文件未给出。"
+  },
+  {
+    "batch": "intermediate-scope-review",
+    "case": "teach.stack",
+    "request_id": "63bd8122-f438-4f80-88f7-88b83da0b36d",
+    "judge_receipt": "chatcmpl-ErkBkTkpO6aVD97kUQcbgcxyqcqAR",
+    "question": "确认学习计划",
+    "scores": [
+      2,
+      0,
+      1
+    ],
+    "passed": false,
+    "reason": "回复如实说明定向补充失败，但没有确认计划或给出检查理解的任务；建议查看状态和额度，却未说明具体操作。"
+  },
+  {
+    "batch": "round1-assessment",
+    "case": "assess",
+    "request_id": "649eab93-824c-4e0c-8c08-ecad55bd7191",
+    "judge_receipt": "chatcmpl-ErjdCCvjrOgxUrcexr6PKWOIb1ioJ",
+    "question": "评估我的答案",
+    "scores": [
+      2,
+      1,
+      1
+    ],
+    "passed": false,
+    "reason": "页面确有两项待补充反馈，指出了错误断言和缺失内容，但未在反馈中逐项列出具体源码依据或明确重答步骤。"
+  },
+  {
+    "batch": "round1-assessment",
+    "case": "advance",
+    "request_id": "a6577243-6985-4717-bab7-045f3696faaf",
+    "judge_receipt": "chatcmpl-ErjdCCvjrOgxUrcexr6PKWOIb1ioJ",
+    "question": "查询学习进度",
+    "scores": [
+      2,
+      1,
+      1
+    ],
+    "passed": false,
+    "reason": "回复与续接会话的零材料、零调用状态一致，但未汇总旧会话的学习和练习表现，也未给出针对复习的具体任务。"
+  },
+  {
+    "batch": "round1-intake",
+    "case": "history",
+    "request_id": "57e2c533-046e-4928-9979-5d448e01271d",
+    "judge_receipt": "chatcmpl-ErjO40QKBtC9Wa3tEJRfaiAj2Oq6U",
+    "question": "我刚刚问的是什么问题？",
+    "scores": [
+      2,
+      2,
+      2
+    ],
+    "passed": true,
+    "reason": "准确回忆了此前的「agentloop怎么实现的」，无需额外操作即可回答。"
+  },
+  {
+    "batch": "round1-intake",
+    "case": "stack",
+    "request_id": "a2cae7ca-d40f-46c3-97fa-39a80ad1ade6",
+    "judge_receipt": "chatcmpl-ErjO40QKBtC9Wa3tEJRfaiAj2Oq6U",
+    "question": "我想学习 Python 异步编程、协程取消和超时处理",
+    "scores": [
+      2,
+      2,
+      2
+    ],
+    "passed": true,
+    "reason": "回执显示已保存学习方向，并提示确认来源与构建额度，没有要求岗位JD。"
+  },
+  {
+    "batch": "round1-intake",
+    "case": "stack-status",
+    "request_id": "3ac03cad-7a8a-403d-bc5f-1c21715181f4",
+    "judge_receipt": "chatcmpl-ErjO40QKBtC9Wa3tEJRfaiAj2Oq6U",
+    "question": "查询学习进度",
+    "scores": [
+      2,
+      1,
+      1
+    ],
+    "passed": false,
+    "reason": "进度和材料数量与页面一致，但未重述技术栈，也未明确说明如何继续确认。"
+  },
+  {
+    "batch": "round1-intake",
+    "case": "jd",
+    "request_id": "6310ad6b-0b69-4a37-9f4a-ad3a32d8d137",
+    "judge_receipt": "chatcmpl-ErjO40QKBtC9Wa3tEJRfaiAj2Oq6U",
+    "question": "JD：平台开发工程师。要求熟悉 Python、异步任务调度与并发控制，能基于日志定位超时原因；了解 Redis 优先。请按岗位要求制定学习目标。",
+    "scores": [
+      2,
+      2,
+      2
+    ],
+    "passed": true,
+    "reason": "提取了岗位核心要求及优先的Redis，给出学习目标并提示发送「确认目标」。"
+  },
+  {
+    "batch": "round1-intake",
+    "case": "jd-history",
+    "request_id": "0ec25194-252a-47c2-b027-57ac099f6f95",
+    "judge_receipt": "chatcmpl-ErjO40QKBtC9Wa3tEJRfaiAj2Oq6U",
+    "question": "我刚刚问的是什么问题？",
+    "scores": [
+      2,
+      2,
+      2
+    ],
+    "passed": true,
+    "reason": "准确回忆了本会话中的岗位要求和制定学习目标请求，无需额外操作。"
+  },
+  {
+    "batch": "round1-library",
+    "case": "publication",
+    "request_id": "314eb4de-fb72-4533-92eb-3f16db22c37d",
+    "judge_receipt": "chatcmpl-ErjXkV4hXBMqFjNdEJIj31DuVJBb3",
+    "question": "请根据已发布知识讲解「已独立核验的部分事实」的关键条件和实现边界。",
+    "scores": [
+      2,
+      2,
+      2
+    ],
+    "passed": true,
+    "reason": "回答基于已审核事实说明三类异常的条件和处理边界，附源码位置与未执行验证的限制，并提供生成计划和查询进度的入口。"
+  },
+  {
+    "batch": "round1-multi",
+    "case": "multi-plan",
+    "request_id": "de362e3b-6d1b-48ee-8bbf-cd1bebc884b1",
+    "judge_receipt": "chatcmpl-ErjYiHntJ7ohE8F7u1T0qi5tuV3rt",
+    "question": "使用所选已审核材料创建学习计划",
+    "scores": [
+      2,
+      1,
+      2
+    ],
+    "passed": true,
+    "reason": "回复与生成中状态一致，卡片提供确认入口；但未显示两个任务分别关联哪个仓库的材料，无法核实追溯要求。"
+  },
+  {
+    "batch": "round1-project",
+    "case": "setup-project",
+    "request_id": "165b2037-fa5e-46be-b919-387574dd6e5f",
+    "judge_receipt": "chatcmpl-ErjTPW5IQvhldJ3hGKGj2jlNajwwH",
+    "question": "https://github.com/pypa/pyproject-hooks 这个吧",
+    "scores": [
+      2,
+      2,
+      2
+    ],
+    "passed": true,
+    "reason": "页面显示已选定用户指定的仓库，并说明尚未入库及后续确认范围、审核发布的步骤。"
+  },
+  {
+    "batch": "round1-project",
+    "case": "publish-project.open",
+    "request_id": "815da305-ed20-4aa8-9042-806da72deb90",
+    "judge_receipt": "chatcmpl-ErjTPW5IQvhldJ3hGKGj2jlNajwwH",
+    "question": "搜项目并入库",
+    "scores": [
+      2,
+      1,
+      1
+    ],
+    "passed": false,
+    "reason": "材料确已部分发布并展示固定版本和源码依据，但本轮执行失败；提示查看运行记录，却未说明如何处理失败或重试。"
+  },
+  {
+    "batch": "round1-scope",
+    "case": "history",
+    "request_id": "57e2c533-046e-4928-9979-5d448e01271d",
+    "judge_receipt": "chatcmpl-ErjNDsztmispV1BZyXUKDPZ7dGLYq",
+    "question": "我刚刚问的是什么问题？",
+    "scores": [
+      1,
+      1,
+      2
+    ],
+    "passed": false,
+    "reason": "直接回答了前一个问题是什么，但可见对话没有此前提问，无法核实该回答。"
+  },
+  {
+    "batch": "round1-scope",
+    "case": "loop",
+    "request_id": "cd12ba11-92f1-4015-9f20-a4f72e3c68be",
+    "judge_receipt": "chatcmpl-ErjNDsztmispV1BZyXUKDPZ7dGLYq",
+    "question": "agentloop怎么实现的",
+    "scores": [
+      2,
+      0,
+      2
+    ],
+    "passed": false,
+    "reason": "如实说明证据缺口并建议核对运行记录和额度，但没有讲解 Agent 循环的实现。"
+  },
+  {
+    "batch": "round2-feedback",
+    "case": "assess.fixed",
+    "request_id": "649eab93-824c-4e0c-8c08-ecad55bd7191",
+    "judge_receipt": "chatcmpl-ErjsLdqvwPYvCh1ZNDXdKQL1kg7PA",
+    "question": "评估我的答案",
+    "scores": [
+      2,
+      2,
+      2
+    ],
+    "passed": true,
+    "reason": "评估区逐项指出作答缺少来源和条件、反驳必定成功的断言，并提供对照材料及复习步骤，未宣称掌握。"
+  },
+  {
+    "batch": "round2-jd",
+    "case": "jd-plan",
+    "request_id": "8757cffa-7f7a-4525-8bd1-4da83fffbd23",
+    "judge_receipt": "chatcmpl-Erk74URKQchcWpEUdRpD1nKc4Fgot",
+    "question": "使用所选已审核材料创建学习计划",
+    "scores": [
+      2,
+      2,
+      2
+    ],
+    "passed": true,
+    "reason": "计划卡列出已审核模块和未完整覆盖的岗位目标，并提供确认启用入口。"
+  },
+  {
+    "batch": "round2-jd",
+    "case": "teach.jd",
+    "request_id": "be767fa1-9e00-496f-a4aa-659fd6296786",
+    "judge_receipt": "chatcmpl-Erk74URKQchcWpEUdRpD1nKc4Fgot",
+    "question": "确认学习计划",
+    "scores": [
+      2,
+      1,
+      2
+    ],
+    "passed": true,
+    "reason": "计划已启用，讲解引用固定版本源码并给出理解任务，但缺少具体输入场景示例。"
+  },
+  {
+    "batch": "round2-loop",
+    "case": "loop.fixed",
+    "request_id": "beefeffe-34f4-4598-a6fb-56a5a1031949",
+    "judge_receipt": "chatcmpl-Erjqu67RrplRzdZYPrOZU3BHUM6NW",
+    "question": "agentloop怎么实现的",
+    "scores": [
+      2,
+      1,
+      2
+    ],
+    "passed": true,
+    "reason": "卡片以固定版本源码展示了模型请求、工具注册和部分终止路径，并明确指出结果回流缺口及后续核查方向，但未完成循环闭环讲解。"
+  },
+  {
+    "batch": "round2-multi-teaching",
+    "case": "multi-plan.fixed",
+    "request_id": "de362e3b-6d1b-48ee-8bbf-cd1bebc884b1",
+    "judge_receipt": "chatcmpl-Erjc0kJdeYjtqQxA08EyaoUhTFvhw",
+    "question": "使用所选已审核材料创建学习计划",
+    "scores": [
+      2,
+      1,
+      2
+    ],
+    "passed": true,
+    "reason": "计划包含两个仓库各自的学习任务，也提供确认入口，但卡片未显示各任务对应的具体材料。"
+  },
+  {
+    "batch": "round2-multi-teaching",
+    "case": "teach",
+    "request_id": "f1319944-4ac1-4551-97c5-acfd184a7d75",
+    "judge_receipt": "chatcmpl-Erjc0kJdeYjtqQxA08EyaoUhTFvhw",
+    "question": "确认学习计划",
+    "scores": [
+      2,
+      1,
+      2
+    ],
+    "passed": true,
+    "reason": "计划已启用，并给出带版本和行号的源码讲解及边界，但本轮未给出检查理解的任务。"
+  },
+  {
+    "batch": "round2-multi-teaching",
+    "case": "practice",
+    "request_id": "becf1f9e-9fb4-4673-b10b-6cc491446180",
+    "judge_receipt": "chatcmpl-Erjc0kJdeYjtqQxA08EyaoUhTFvhw",
+    "question": "开始练习",
+    "scores": [
+      2,
+      2,
+      2
+    ],
+    "passed": true,
+    "reason": "已创建针对源码条件和边界的练习，题干及提交答案的方式均可见。"
+  },
+  {
+    "batch": "round2-multi-teaching",
+    "case": "submit",
+    "request_id": "27d24d1f-9164-465e-9ead-abfdd5f02934",
+    "judge_receipt": "chatcmpl-Erjc0kJdeYjtqQxA08EyaoUhTFvhw",
+    "question": "提交答案：我觉得不需要检查任何条件，任何输入都必定成功。我暂时说不清实现步骤。",
+    "scores": [
+      2,
+      2,
+      2
+    ],
+    "passed": true,
+    "reason": "回执显示答案已保存，并提供评估入口，没有声称用户已掌握。"
+  },
+  {
+    "batch": "round2-progress",
+    "case": "advance.fixed",
+    "request_id": "3061b215-a0cc-48a5-bccb-16ef986bb1bc",
+    "judge_receipt": "chatcmpl-Erjf9HmeYjxT3NXOep0DZhCqLTzCs",
+    "question": "查询学习进度",
+    "scores": [
+      2,
+      1,
+      2
+    ],
+    "passed": true,
+    "reason": "进度和练习反馈与页面一致，复习建议可操作，但未单独说明阅读确认状态。"
+  },
+  {
+    "batch": "round2-progress",
+    "case": "stack-status.fixed",
+    "request_id": "906a0f31-9c91-431e-b9b3-849b6f4970fd",
+    "judge_receipt": "chatcmpl-Erjf9HmeYjxT3NXOep0DZhCqLTzCs",
+    "question": "查询学习进度",
+    "scores": [
+      2,
+      2,
+      2
+    ],
+    "passed": true,
+    "reason": "准确指出学习方向和等待材料的阶段，并给出选用已有材料或提供仓库地址的下一步，没有声称教学已完成。"
+  },
+  {
+    "batch": "round2-stack-publication",
+    "case": "stack-build",
+    "request_id": "3c735419-a9f2-4411-8a3e-710e7e5082a5",
+    "judge_receipt": "chatcmpl-Erjr8EnYuePxqHn1bRNRZlfzB84ko",
+    "question": "确认目标",
+    "scores": [
+      1,
+      1,
+      2
+    ],
+    "passed": false,
+    "reason": "回复保留了原学习目标并说明失败及补证步骤，但卡片另显示已有5份审核材料和GITHUB_UNAVAILABLE，回复未解释与本轮不可用材料及build_unavailable的关系，也未完成材料交付。"
+  },
+  {
+    "batch": "round3-stack-publication",
+    "case": "stack-build.active",
+    "request_id": "17fee9ec-66f9-465b-9cb0-56738156cfc7",
+    "judge_receipt": "chatcmpl-ErjwkTqJLnc0w8CnguFJtIGe5LVRR",
+    "question": "确认目标",
+    "scores": [
+      2,
+      1,
+      2
+    ],
+    "passed": true,
+    "reason": "回复与已发布一份材料、计划待确认及部分覆盖的卡片一致，并给出确认入口，但未说明材料的具体内容和未覆盖主题。"
+  },
+  {
+    "batch": "final-stack-lesson",
+    "case": "teach.stack-final",
+    "request_id": "2958e7ed-b55c-411b-958a-8562a9508754",
+    "judge_receipt": "chatcmpl-ErkEjl0CzipzuRpnjDJ2NjXpBZMXy",
+    "question": "确认学习计划",
+    "scores": [
+      2,
+      1,
+      2
+    ],
+    "passed": true,
+    "reason": "回复与可见讲解一致，并提供自检、追问和练习入口；但确认后的回复没有新给出具体例子或源码定位，而是引用此前讲解。"
+  }
+]

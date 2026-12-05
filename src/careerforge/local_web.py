@@ -228,7 +228,9 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                             )
                             if receipts[-1]["workflow_id"] == flow["status"].get("workflow_id"):
                                 summary = workflow_result_reply(
-                                    {r["action_type"] for r in receipts}, flow
+                                    {r["action_type"] for r in receipts},
+                                    flow,
+                                    failed_workflows={name for name, _ in errors},
                                 )
                                 if summary:
                                     job["reply"] = summary + "\n另有步骤未完成："
@@ -555,6 +557,14 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 flow = flow_detail(user, cid)
                 from .desk_dialogue import last_code_location, reexplain_question, start_reply
 
+                topic = None
+                if intent == "start" and not view.get("workflow_id") and not repository:
+                    from .services.dialogue_routing import _TOPIC
+
+                    match = _TOPIC.fullmatch(job["question"].strip().rstrip("。！!"))
+                    if match and job["question"].lstrip().startswith("我想学"):
+                        topic = match.group(1).strip()
+                        intent = "set_learning_topic"
                 if intent == "start":
                     guidance = start_reply(flow, False)
                     if guidance:
@@ -568,7 +578,9 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     "plan": "propose_plan",
                 }
                 forced = [(actions[intent], {})] if intent in actions else None
-                if intent == "set_repository":
+                if intent == "set_learning_topic" and topic:
+                    forced = [("set_learning_topic", {"target": topic})]
+                elif intent == "set_repository":
                     forced = [("set_repository", {"target": repository})]
                 elif intent == "import_jd":
                     quote = decision["sources"]["llm"].get("requirement_quote", "").strip()
@@ -886,8 +898,36 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         reply = progress_reply(view, running or bool(view["active_stages"]))
         result = (flow.get("assessment") or {}).get("result")
         if result:
-            count = len(result["rubric_item_decisions"])
-            reply += f"\n已完成练习评估，共 {count} 项反馈，可在评估区逐项查看。"
+            decisions = result["rubric_item_decisions"]
+            reply += f"\n已完成练习评估，共 {len(decisions)} 项反馈，可在评估区逐项查看。"
+            pending = [
+                item["explanation"] for item in decisions if item["outcome"] != "demonstrated"
+            ]
+            if pending:
+                reply += (
+                    "\n建议先复习："
+                    + pending[0]
+                    + " 请打开对应源码，重新解释条件和结果，再开始一次练习。"
+                )
+        if view["milestone"] == "learning_completed" and flow.get("plan"):
+            plan = flow["plan"]
+            version = next(
+                (v for v in plan["versions"] if v["version_id"] == plan.get("active_version_id")),
+                None,
+            )
+            gaps = (version or {}).get("uncovered_goal_requirements") or []
+            remaining = next(
+                (
+                    g["requirement"]["quote"]
+                    for g in gaps
+                    if (g.get("requirement") or {}).get("quote")
+                ),
+                None,
+            )
+            if remaining:
+                reply += f"\n尚未完整覆盖「{remaining}」。下一步请在知识库选择能说明这一目标的材料，生成下一份计划；练习时用一个新案例解释代码的行为和依据。"
+            else:
+                reply += "\n下一步可打开本次材料，自选一个与练习不同的输入，先写下预期结果，再用源码核对。"
         if (
             (flow.get("plan") or {}).get("active_version_id")
             and not (flow.get("teaching") or {}).get("delivery")
@@ -1219,18 +1259,6 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 ]
             from .desk_continuation import renew_if_stale
 
-            cid = renew_if_stale(
-                service,
-                user["id"],
-                cid,
-                busy=any(
-                    j["actor"] == user["id"]
-                    and j.get("conversation_id") == cid
-                    and j["status"] == "running"
-                    for j in jobs.values()
-                ),
-            )
-            conv = await call(user, "GET", "/api/v1/conversations/" + cid)
             text = body.question.strip()
             typed = bool(
                 body.publication_ids
@@ -1241,11 +1269,28 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     text,
                 )
             )
+            conv = await call(user, "GET", "/api/v1/conversations/" + cid)
             known = explicit_actions(
                 DialogueMessage(
                     text=text, expected_focus_revision=conv["revision"], idempotency_key="route"
                 )
             )
+            read_only_history = not typed and (
+                desk_dialogue.reference_kind(text) == "recall"
+                or (body.agent != "tutor" and known == [("query_progress", {})])
+            )
+            if not read_only_history:
+                cid = renew_if_stale(
+                    service,
+                    user["id"],
+                    cid,
+                    busy=any(
+                        j["actor"] == user["id"]
+                        and j.get("conversation_id") == cid
+                        and j["status"] == "running"
+                        for j in jobs.values()
+                    ),
+                )
             if not known and not typed:
                 from .services.learning_language import bare_language_choice
 

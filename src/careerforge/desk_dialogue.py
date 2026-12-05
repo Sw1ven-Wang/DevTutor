@@ -56,6 +56,15 @@ def progress_reply(view, running):
         lines.append(f"当前学习仓库：{view['target']}。")
         if view.get("milestone") == "awaiting_goal_confirmation":
             lines.append("请发送「确认目标」，按当前授权范围固定源码并开始提取和审核。")
+    if topic := view.get("learning_topic"):
+        if view.get("milestone") != "awaiting_repository":
+            lines.append(f"当前学习方向：{topic}。")
+            if view.get("milestone") == "awaiting_goal_confirmation" and not str(
+                view.get("target") or ""
+            ).startswith("https://github.com/"):
+                lines.append(
+                    "可在知识库勾选相关材料生成计划；如果需要新的源码材料，请发送具体的 GitHub 仓库地址。"
+                )
     active = view.get("active_stages", [])
     if active:
         lines.append(
@@ -94,7 +103,9 @@ def progress_reply(view, running):
         )
     if view.get("module_read_acknowledged"):
         lines.append(
-            "已记录模块阅读确认，逐项评估可在会话中回顾。阅读记录不能证明已掌握；可继续当前模块或复习未覆盖内容。"
+            "已记录模块阅读确认，逐项评估可在会话中回顾。阅读记录不能证明已掌握。"
+            if view.get("milestone") == "learning_completed"
+            else "已记录模块阅读确认，逐项评估可在会话中回顾。阅读记录不能证明已掌握；可继续当前模块或复习未覆盖内容。"
         )
     if running or active:
         lines.append("后台没有提供可靠的剩余时间，我不会猜测完成时间。")
@@ -108,7 +119,7 @@ def acquisition_reply(repository):
     )
 
 
-def workflow_result_reply(actions, flow):
+def workflow_result_reply(actions, flow, *, failed_workflows=()):
     """Describe a finished action using its own workflow's authorized projection."""
     view = flow["status"]
     if actions & {"import_jd", "start_extraction"} and flow.get("goal"):
@@ -135,10 +146,33 @@ def workflow_result_reply(actions, flow):
             + "\n"
             + (view.get("language_question") or "确认范围后发送「确认目标」，继续分析和审核源码。")
         )
-    if actions & {"start_build", "retry_build", "propose_plan", "start_project_discovery"}:
+    if actions & {
+        "start_build",
+        "retry_build",
+        "propose_plan",
+        "use_reviewed_material",
+        "start_project_discovery",
+    }:
         if view.get("retry_repository"):
             return acquisition_reply(view["retry_repository"])
+        if (
+            view.get("last_error_code") in {"GITHUB_UNAVAILABLE", "SOURCE_POLICY"}
+            and not view.get("source_ids")
+            and (view.get("project_context") or {}).get("repository_url")
+        ):
+            if view["last_error_code"] == "SOURCE_POLICY":
+                return (
+                    "所选仓库没有通过源码准入检查，本轮没有固定版本或发布材料。"
+                    "请换一个公开、未归档、非 fork 且许可证受支持的仓库地址，然后确认目标；"
+                    "也可以从知识库选择已有材料继续学习。"
+                )
+            return (
+                f"尚未取得 {view['project_context']['repository_url']} 的源码快照。"
+                "请确认仓库可以访问；如仓库已迁移，请把浏览器显示的当前 GitHub 仓库地址发到本会话，再确认目标。"
+            )
         published = view["publication_count"]
+        if published and "learning_plan" in failed_workflows and not flow.get("plan"):
+            return f"已发布 {published} 份审核材料，可在项目知识库打开。学习计划尚未生成。发送「生成学习计划」可复用这些材料重新规划。"
         if view.get("pending_confirmation") and flow.get("plan"):
             coverage = "当前材料仅覆盖部分目标。" if view.get("coverage") == "partial" else ""
             return f"已发布 {published} 份审核材料，学习计划已生成。{coverage}请核对模块后点击「确认此版本并开始学习」。"
@@ -174,7 +208,7 @@ def workflow_result_reply(actions, flow):
         return "本模块练习已就绪。请阅读题目并用「提交答案：」提交本次作答。"
     if actions & {"start_tutor", "accept_plan"} and flow.get("teaching"):
         if flow["teaching"].get("delivery_status") == "completed":
-            return "当前模块讲解已完成。请查看本轮讲解正文、引用和覆盖边界，也可以针对其中一步继续提问。"
+            return "当前模块讲解已完成。请打开讲解中的源码引用，试着用自己的话解释一个分支：什么输入会走到这里？条件改变后结果会怎样？可以针对卡住的一步追问，或点击「开始练习」检验理解。"
     if "assess_practice" in actions and (flow.get("assessment") or {}).get("result"):
         return "本次作答的评估已完成，可在评估区查看逐项反馈、依据和仍需补充的内容。"
     return None

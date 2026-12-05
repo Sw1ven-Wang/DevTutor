@@ -17,6 +17,13 @@ def needs_coverage_selection(question):
     text = re.sub(r"https?://\S+", "", question)
     return (
         bool(re.search(r"架构|architecture|architectural|系统设计|整体设计", text, re.I))
+        # A mechanism question needs connected evidence for entry, transformation
+        # and outcome even when the learner uses a name absent from the source.
+        or bool(
+            re.search(
+                r"(?:怎么|如何)(?:实现|运作|工作)|how\s+.+?\s+(?:work|implemented)\b", text, re.I
+            )
+        )
         or len([p for p in re.split(r"[?？;；]", question) if p.strip()]) > 1
     )
 
