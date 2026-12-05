@@ -403,6 +403,16 @@ class ConversationService:
                 )
             if guided:
                 session_value = value = self._active_session_request(db, actor, conv, value)
+            focus = conv.focus
+            if (
+                not session_value
+                and not gap_reanswer
+                and not focus.get("project_source_ids")
+                and focus.get("active_workflow_id")
+            ):
+                sources = self.app.workflows.project_sources_in(db, actor, conv)
+                if sources:
+                    focus = {**focus, "project_source_ids": sources}
             policies = ensure_policies(db, actor, conv.namespace_id)
             turn = Turn(
                 conversation_id=identifier,
@@ -411,7 +421,7 @@ class ConversationService:
                 focus={
                     **{
                         k: v
-                        for k, v in conv.focus.items()
+                        for k, v in focus.items()
                         if k
                         not in {
                             EVIDENCE_ANSWER_STATE,
@@ -458,7 +468,7 @@ class ConversationService:
                     **(
                         {
                             "source_path_source_ids": self.app.coordinator.freeze_path_source_ids(
-                                db, actor, value.question, conv.focus
+                                db, actor, value.question, focus
                             )
                         }
                         if requested_source_path(value.question) is not None
@@ -505,7 +515,7 @@ class ConversationService:
             projection = preference_projection_in(
                 db,
                 actor,
-                {**conv.focus, "preferences": conv.preferences},
+                {**focus, "preferences": conv.preferences},
                 conversation_id=conv.id,
                 turn_id=turn.id,
             )
@@ -527,7 +537,7 @@ class ConversationService:
                 **turn.focus,
                 "preferences": projection["preferences"],
                 "learning_preferences": projection,
-                "learning_intent": learning_intent(value.question, conv.focus),
+                "learning_intent": learning_intent(value.question, focus),
                 "preference_event_ids": [event["event_id"] for event in preference_events],
                 "preference_clarification": preference_clarifications[0]
                 if preference_clarifications

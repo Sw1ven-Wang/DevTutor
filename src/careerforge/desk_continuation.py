@@ -57,7 +57,7 @@ def renew_if_stale(app, actor, identifier, *, busy=False):
             successor = app.conversations._owned(db, actor, receipt.result["conversation_id"])
             conversation_contract_in(db, actor, successor)
             return successor.id
-        sources = list(dict.fromkeys(old.focus.get("project_source_ids", [])))
+        sources = app.workflows.project_sources_in(db, actor, old)
         for source in sources:
             require_object(db, actor, source, "source_set")
         row = Conversation(

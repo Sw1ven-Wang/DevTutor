@@ -51,18 +51,23 @@ def test_busy_and_inaccessible_source_do_not_create_successor(env, monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_successor_carries_only_accessible_project(env, monkeypatch):
+@pytest.mark.parametrize("focus_missing", [False, True])
+async def test_successor_carries_only_accessible_project(env, monkeypatch, focus_missing):
     from conftest import publish_fixture
 
     app, actor = env["app"], env["actor"]
-    source, _, _ = await publish_fixture(env)
+    source, _, _ = await publish_fixture(env, repository="example/repo")
     cid = stale(env, monkeypatch)
     with app.db.transaction() as db:
         conv = db.get(Conversation, cid)
         app.workflows.create_in(
             db, conv, target={"target": "https://github.com/example/repo", "source_ids": [source]}
         )
-        conv.focus = {**conv.focus, "evidence_answer_state": {"unsafe": True}}
+        conv.focus = {
+            **conv.focus,
+            "project_source_ids": [] if focus_missing else [source],
+            "evidence_answer_state": {"unsafe": True},
+        }
     new = renew_if_stale(app, actor, cid)
     detail = app.conversations.detail(actor, new)
     assert detail["focus"]["project_source_ids"] == [source]

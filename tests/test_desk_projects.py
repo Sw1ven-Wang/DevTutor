@@ -291,3 +291,29 @@ async def test_exhausted_analysis_budget_reports_terminal_build_with_pinned_sour
         _, followup = await send(client, "按照你的节奏给我讲这个项目", cid)
         assert "你要继续学习的是 example/ledger" in followup["actions"][-1]["reply"]
         assert followup["flow"]["status"]["run_refs"] == status["run_refs"]
+
+        # An older workflow may only have the acquisition receipt (no published materials).
+        from careerforge.contracts import TurnInput
+        from careerforge.models import Conversation, Turn
+
+        app = env["app"]
+        with app.db.transaction() as db:
+            conv = db.get(Conversation, cid)
+            conv.focus = {**conv.focus, "project_source_ids": []}
+            revision = conv.revision
+        turn = app.conversations.submit(
+            env["actor"],
+            cid,
+            TurnInput(
+                question="请定位 src/ledger.py",
+                expected_revision=revision,
+                idempotency_key="pinned-followup",
+            ),
+        )
+        with app.db.read() as db:
+            focus = db.get(Turn, turn["turn_id"]).focus
+            assert (
+                focus["project_source_ids"]
+                == focus["source_path_source_ids"]
+                == [project["source_id"]]
+            )

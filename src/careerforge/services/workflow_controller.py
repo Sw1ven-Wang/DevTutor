@@ -30,6 +30,19 @@ class WorkflowController:
             raise DomainError("NOT_FOUND", "工作流不存在。", 404)
         return workflow
 
+    def project_sources_in(self, db, actor, conversation):
+        """Resolve the pinned sources used by ordinary questions and checker successors."""
+        selected = conversation.focus.get("project_source_ids")
+        if selected:
+            return list(dict.fromkeys(selected))
+        workflow = self.owned_in(db, conversation)
+        repository = workflow.target.get("target") if workflow else None
+        if not isinstance(repository, str) or not repository.startswith("https://github.com/"):
+            return []
+        view = self.projector.current(db, actor, conversation, workflow)
+        pinned = (view.get("project_context") or {}).get("source_id")
+        return [pinned] if pinned and view["source_ids"] in ([], [pinned]) else []
+
     def create_in(self, db, conversation, *, parent=None, target=None):
         workflow = WorkflowSession(
             orchestration_engine=self.app.settings.workflow_engine,

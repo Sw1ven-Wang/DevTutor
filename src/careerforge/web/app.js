@@ -679,6 +679,11 @@ function flowHTML() {
     html += `<div class="flow-meta">已发布 ${v.publication_count || 0} 份材料 · 已消耗 ${v.calls_consumed || 0} 次模型调用 · 状态 ${esc(v.control_state)}</div>`;
   }
 
+  const project = v.project_context;
+  if (project?.source_id && project.commit) {
+    html += `<p class="form-help">当前学习仓库：${esc(project.repository_url)} · 固定版本 <code title="${esc(project.commit)}">${esc(project.commit.slice(0, 12))}</code></p>`;
+  }
+
   const liveJobs = activeJobs().filter(j => j.conversation_id === state.cid);
   if (liveJobs.length) {
     html += `<div class="pending-banner" role="status" aria-live="polite"><span class="spinner"></span><span>${liveJobs
@@ -699,7 +704,7 @@ function flowHTML() {
     };
     const reason = buildErrors[v.last_error_code] || (v.last_error_code
       ? `本轮结束原因：${esc(v.last_error_code)}。` : "本轮未生成可发布的审核材料。");
-    html += `<div class="inline-error">${v.build_repository ? `当前学习仓库：${esc(v.build_repository)}。` : ""}${reason}</div>`;
+    html += `<div class="inline-error">${v.build_repository && !project?.source_id ? `当前学习仓库：${esc(v.build_repository)}。` : ""}${reason}</div>`;
     if (v.source_ids?.length === 1) {
       html += `<div class="flow-actions">${command("复用固定源码重试", "补证重试", "", true)}</div>`;
     }
