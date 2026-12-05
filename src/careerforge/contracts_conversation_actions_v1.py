@@ -110,12 +110,14 @@ class TargetAction(Contract):
 
 class SwitchAction(Contract):
     type: Literal["switch_focus"] = "switch_focus"
-    mode: Literal["new", "previous", "selected"] = "new"
+    mode: Literal["new", "previous", "selected", "project_build"] = "new"
 
 
 class ClarifyAction(Contract):
     type: Literal["ask_clarification"] = "ask_clarification"
-    slot: Literal["target_to_modify", "new_jd_or_topic", "scope_or_confirmation"]
+    slot: Literal[
+        "target_to_modify", "new_jd_or_topic", "scope_or_confirmation", "evidence_or_topic"
+    ]
 
 
 Action = Annotated[

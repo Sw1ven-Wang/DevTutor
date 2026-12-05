@@ -106,6 +106,7 @@ const STAGE_NAMES = {
   awaiting_goal_confirmation: "确认目标与材料",
   awaiting_project_selection: "选择调研项目",
   building: "分析与独立审核",
+  build_incomplete: "源码已固定，分析或审核未完成",
   planning: "生成计划",
   awaiting_plan_acceptance: "确认学习计划",
   tutoring: "模块学习",
@@ -666,7 +667,18 @@ function flowHTML() {
       .join("；")}，每 2.5 秒自动更新。</span></div>`;
   }
   if (f.error) html += `<div class="inline-error">${esc(f.error.message)}</div>`;
-  if (v.last_error_code) {
+  if (v.milestone === "build_incomplete") {
+    const buildErrors = {
+      MODEL_CONTEXT_LIMIT: "必要的源码证据超出单次模型请求预算。",
+      MODEL_RESULT_UNCERTAIN: "未收到可确认完整的模型结果，本轮已停止。",
+    };
+    const reason = buildErrors[v.last_error_code] || (v.last_error_code
+      ? `本轮结束原因：${esc(v.last_error_code)}。` : "本轮未生成可发布的审核材料。");
+    html += `<div class="inline-error">${v.build_repository ? `当前学习仓库：${esc(v.build_repository)}。` : ""}${reason}</div>`;
+    if (v.source_ids?.length === 1) {
+      html += `<div class="flow-actions">${command("复用固定源码重试", "补证重试", "", true)}</div>`;
+    }
+  } else if (v.last_error_code) {
     html += `<div class="inline-error">${v.execution_state === "succeeded" ? "历史步骤曾失败（当前流程已继续）" : "最近步骤未完成"}：${esc(v.last_error_code)}。已完成的材料与答案会保留。</div>`;
   }
   if (v.active_stages?.length) {
@@ -702,7 +714,7 @@ function flowHTML() {
     html += `<p class="form-help">当前学习仓库：${esc(v.target)}</p><div class="flow-actions">${command("确认目标并构建知识（最多 32 次）", "确认目标", "", true)}</div>`;
   } else if (v.waiting_user_action === "select_compatible_material") {
     html += '<p class="form-help">已审核的材料未满足所选实现语言要求。请在输入框发送匹配语言的仓库地址，再确认新的构建范围。</p>';
-  } else if (v.goal_version_id && !version && v.milestone !== "awaiting_language_choice") {
+  } else if (v.goal_version_id && !version && !["awaiting_language_choice", "build_incomplete"].includes(v.milestone)) {
     html += `<div class="flow-actions">${command("调研候选项目（最多 32 次）", "搜项目并入库")}${command("确认目标并构建知识（最多 32 次）", "确认目标", "", true)}</div>`;
   }
 

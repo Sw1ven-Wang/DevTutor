@@ -17,6 +17,9 @@ PROJECT_DISCOVERY_COMMANDS = {"搜项目并入库", "搜索项目并入库", "�
 _ADD = re.compile(
     r"(?:我)?(?:需要|想|请)?\s*(?:补充|增补|加上)\s*([\w.+# /-]+?)(?:技术栈|学习目标)?$", re.I
 )
+_EVIDENCE_OR_TOPIC = re.compile(
+    r"(?:我)?(?:需要|想|请)?\s*(?:补充|增补|加上)\s*(?:证明|证据|佐证|依据|材料)(?:吧|一下)?"
+)
 _REPO = re.compile(
     r"(?:请|帮我)?(?:把)?(?:学习|导入|分析|就选|我选|选择)?\s*(https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/?(?:\s*(?:入库|导入知识库|(?:就)?(?:这个|这个项目|这个仓库)(?:吧|好了)?))?",
     re.I,
@@ -168,10 +171,16 @@ def explicit_actions(message):
         r"(?:请)?继续(?:刚才|之前|原来|原先)(?:的)?.{0,18}|(?:请)?恢复(?:当前)?任务|/resume", phrase
     ):
         return [("resume_workflow", {})]
+    if phrase in {"切回上一次项目构建", "切回原项目构建"}:
+        return [("switch_focus", {"mode": "project_build"})]
     if re.fullmatch(r"(?:切换|先看).*(?:技术栈|项目|目标)", phrase):
         return [("switch_focus", {"mode": "new"})]
     if re.fullmatch(r"(?:我)?(?:需要|想|请)?(?:修改|调整)(?:一下)?", phrase):
         return [("ask_clarification", {"slot": "target_to_modify"})]
+    if _EVIDENCE_OR_TOPIC.fullmatch(phrase):
+        return [("ask_clarification", {"slot": "evidence_or_topic"})]
+    if phrase in {"确认", "我确认"}:
+        return [("ask_clarification", {"slot": "scope_or_confirmation"})]
     topic = _ADD.fullmatch(phrase)
     if topic:
         return [("add_learning_topic", {"target": topic.group(1).strip()})]

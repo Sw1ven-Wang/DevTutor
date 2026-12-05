@@ -1,7 +1,8 @@
 [CmdletBinding()]
 param(
     [ValidateSet('Start', 'Stop', 'Status')][string]$Action = 'Start',
-    [string]$Model = 'gpt-6.1-terra'
+    [string]$Model = 'gpt-6.1-terra',
+    [switch]$OpenAITest
 )
 $ErrorActionPreference = 'Stop'
 $sourceDir = $PSScriptRoot
@@ -25,7 +26,7 @@ $deskUrl = 'http://127.0.0.1:8001'
 if ($Action -eq 'Stop') {
     $journalPath = Join-Path $runtimeDir 'web-jobs.json'
     if (Test-Path -LiteralPath $journalPath) {
-        $jobs = Get-Content -LiteralPath $journalPath -Raw | ConvertFrom-Json
+        $jobs = Get-Content -LiteralPath $journalPath -Raw -Encoding UTF8 | ConvertFrom-Json
         $runningJobs = @($jobs.PSObject.Properties.Value | Where-Object { $_.status -eq 'running' })
         if ($runningJobs.Count -gt 0) { throw 'A learning task is still running. Wait for it to finish before stopping the desk.' }
     }
@@ -60,11 +61,25 @@ if (Get-NetTCPConnection -State Listen -LocalPort 8001 -ErrorAction SilentlyCont
     }
     throw 'Port 8001 is occupied by another process.'
 }
+if ($OpenAITest) {
+    $testKey = [Environment]::GetEnvironmentVariable('OPENAI_TEST-API', 'User')
+    if ([string]::IsNullOrWhiteSpace($testKey)) {
+        throw 'Set OPENAI_TEST-API in your Windows user environment before starting DevTutor.'
+    }
+    $openaiUri = [uri]'https://api.openai.com/v1'
+    $proxyUri = [System.Net.WebRequest]::GetSystemWebProxy().GetProxy($openaiUri)
+    $env:OPENAI_API_KEY = $testKey.Trim()
+    $env:OPENAI_BASE_URL = $openaiUri.AbsoluteUri
+    $env:CAREERFORGE_MODEL_PROXY = if ($proxyUri -ne $openaiUri) { $proxyUri.AbsoluteUri } else { '' }
+    if ($Model -eq 'gpt-6.1-terra' -and !$env:CAREERFORGE_MODEL_REASONING_EFFORT) {
+        $env:CAREERFORGE_MODEL_REASONING_EFFORT = 'none'
+    }
+}
 $process = Start-Process -FilePath $pythonExe -ArgumentList @('-m', 'uvicorn', 'careerforge.local_web:create_local_web', '--factory', '--host', '127.0.0.1', '--port', '8001', '--timeout-graceful-shutdown', '330') -WorkingDirectory $sourceDir -WindowStyle Hidden -RedirectStandardOutput (Join-Path $runtimeDir 'web.stdout.log') -RedirectStandardError (Join-Path $runtimeDir 'web.stderr.log') -PassThru
 for ($attempt = 0; $attempt -lt 30; $attempt++) {
     Start-Sleep -Seconds 1
     try {
-        $response = Invoke-WebRequest $deskUrl -TimeoutSec 2
+        $response = Invoke-WebRequest $deskUrl -UseBasicParsing -TimeoutSec 2
         if ($response.StatusCode -eq 200) {
             $listener = Get-NetTCPConnection -State Listen -LocalPort 8001 | Select-Object -First 1
             $serverProcess = Get-Process -Id $listener.OwningProcess

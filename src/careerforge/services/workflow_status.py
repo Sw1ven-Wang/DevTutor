@@ -80,6 +80,81 @@ class StatusProjector:
     def __init__(self, app):
         self.app = app
 
+    def project_context(self, db, actor, conversation, workflow, source_ids, builds):
+        target = workflow.target.get("target") or ""
+        url = target if target.startswith("https://github.com/") else None
+        source = None
+        if len(source_ids) == 1:
+            try:
+                candidate = self.app.sources.get(db, actor, source_ids[0])
+            except DomainError:
+                pass
+            else:
+                if candidate.origin_kind == "repository" and candidate.repository_key:
+                    candidate_url = "https://github.com/" + candidate.repository_key
+                    if url is None or url == candidate_url:
+                        source, url = candidate, candidate_url
+        if url is None:
+            return None
+
+        # A scope revision may inherit this snapshot without having started its own build.
+        ancestor = workflow
+        while not builds and ancestor.parent_workflow_id:
+            ancestor = self.app.workflows.owned_in(db, conversation, ancestor.parent_workflow_id)
+            inherited = source is not None and source.id in (
+                ancestor.target.get("source_ids") or [ancestor.target.get("source_id")]
+            )
+            if not inherited and ancestor.target.get("target") != url:
+                break
+            builds = [
+                root for link, root in workflow_runs(db, ancestor.id) if link.milestone == "build"
+            ]
+
+        last_build = None
+        if builds:
+            latest = builds[-1]
+            if latest.principal_id != actor or latest.namespace_id != conversation.namespace_id:
+                raise DomainError("WORKFLOW_RUN_SCOPE", "任务不属于当前工作流。", 409)
+            if source is None:
+                saved = self.app.runtime.stage(latest.id, "sources") or {}
+                pinned = saved.get("source_ids", [])
+                if len(pinned) == 1:
+                    try:
+                        candidate = self.app.sources.get(db, actor, pinned[0])
+                    except DomainError:
+                        pass
+                    else:
+                        if (
+                            candidate.origin_kind == "repository"
+                            and url == f"https://github.com/{candidate.repository_key}"
+                        ):
+                            source = candidate
+            family = run_family(db, latest)
+            terminal_events = db.scalars(
+                select(RunEvent)
+                .where(
+                    RunEvent.run_id.in_([run.id for run in family]),
+                    RunEvent.event_type == "run.finished",
+                )
+                .order_by(RunEvent.created_at.desc(), RunEvent.run_id.desc(), RunEvent.seq.desc())
+            )
+            error = next(
+                (event.payload["code"] for event in terminal_events if event.payload.get("code")),
+                None,
+            )
+            last_build = {
+                "workflow_id": ancestor.id,
+                "status": latest.status,
+                "last_error_code": error,
+                "source_fixed": source is not None,
+            }
+        return {
+            "repository_url": url,
+            "source_id": source.id if source else None,
+            "commit": source.commit_sha if source else None,
+            "last_build": last_build,
+        }
+
     def current(self, db, actor, conversation, workflow):
         if workflow is None:
             return {
@@ -341,6 +416,35 @@ class StatusProjector:
                 if language_profile["status"] == "awaiting_user_choice"
                 else None,
             }
+        milestone = workflow.milestone
+        source_ids = workflow.target.get("source_ids") or (
+            [workflow.target["source_id"]] if workflow.target.get("source_id") else []
+        )
+        build_repository = None
+        builds = [root for link, root in roots if link.milestone == "build"]
+        if builds and not source_ids:
+            latest = builds[-1]
+            saved = self.app.runtime.stage(latest.id, "sources") or {}
+            source_ids = saved.get("source_ids") or (
+                [latest.input_manifest["source_id"]]
+                if latest.input_manifest.get("source_id")
+                else []
+            )
+        if (
+            milestone == "building"
+            and control == "active"
+            and execution in TERMINAL
+            and waiting == "reviewed_evidence_required"
+            and not publication_ids
+            and builds
+            and source_ids
+        ):
+            milestone = "build_incomplete"
+        project_context = self.project_context(
+            db, actor, conversation, workflow, source_ids, builds
+        )
+        if milestone == "build_incomplete" and project_context and project_context["source_id"]:
+            build_repository = project_context["repository_url"].removeprefix("https://github.com/")
         return {
             **language_fields,
             **(
@@ -392,7 +496,7 @@ class StatusProjector:
             "source_jd_revision_id": workflow.source_jd_revision_id,
             "control_state": control,
             "execution_state": execution,
-            "milestone": workflow.milestone,
+            "milestone": milestone,
             "active_stages": stages,
             "completed_stages": list(dict.fromkeys(completed)),
             "publication_count": len(publication_ids),
@@ -412,10 +516,10 @@ class StatusProjector:
             ),
             "coverage_gaps": workflow.target.get("coverage_gaps", []),
             "target": workflow.target.get("target"),
-            "source_ids": workflow.target.get("source_ids", []),
-            "retry_repository": retry_repository(
-                db, workflow, [r for link, r in roots if link.milestone == "build"]
-            ),
+            "source_ids": source_ids,
+            "build_repository": build_repository,
+            "project_context": project_context,
+            "retry_repository": retry_repository(db, workflow, builds),
             **(
                 {
                     "project_pool": {

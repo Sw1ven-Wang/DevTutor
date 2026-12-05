@@ -12,7 +12,7 @@ from test_model_assessment_v166 import setup_model
 from test_session_plans_v166 import planner
 
 
-async def send(client, question, cid=None, **extra):
+async def send(client, question, cid=None, *, expected_status="completed", **extra):
     response = await client.post(
         "/desk/messages?include_flow=true",
         json={
@@ -41,7 +41,7 @@ async def send(client, question, cid=None, **extra):
             f"run={current.get('run_id')}, status={current['status']}, "
             f"actions={current.get('action_receipts', [])}"
         )
-    assert current["status"] == "completed", current
+    assert current["status"] == expected_status, current
     response = await client.get("/desk/conversations/" + job["conversation_id"])
     assert response.status_code == 200, response.text
     return job, response.json()

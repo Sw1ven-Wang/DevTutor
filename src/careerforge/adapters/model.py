@@ -246,7 +246,7 @@ class OpenAICompatibleProvider:
             return await send(self.client)
         # HTTPX retries only connection establishment (ConnectError/ConnectTimeout),
         # never a written request, HTTP response error or interrupted response stream.
-        transport = httpx.AsyncHTTPTransport(retries=2)
+        transport = httpx.AsyncHTTPTransport(retries=2, proxy=s.model_proxy or None)
         async with httpx.AsyncClient(
             transport=transport, trust_env=False, follow_redirects=False
         ) as client:

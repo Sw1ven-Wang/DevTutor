@@ -26,6 +26,7 @@ from .build_execution import (
     UNLIMITED_BUILD_WALL_TIME,
 )
 from .dependencies import assert_source_scope, check_closure
+from .investigation_context import bounded_evidence_context
 from .runtime import active_funding, leased
 from .sources import QUOTE_LINE_CONTRACT, QUOTE_MAX_CANDIDATES, QUOTE_MAX_FEEDBACK_BYTES
 
@@ -479,6 +480,17 @@ async def final_with_quote_correction(
     }
     if output_schema is not None:
         kwargs["output_schema"] = output_schema
+    bundle_key = "reading" if role == "analysis" else "independent_bundle"
+    if bundle_key in active_context:
+        active_context = bounded_evidence_context(
+            build.gateway,
+            role,
+            active_system,
+            active_context,
+            output_type,
+            bundle_key=bundle_key,
+            **kwargs,
+        )
     result = await call_with_anchor_correction(
         build, run, epoch, worker, key, role, active_system, active_context, output_type, **kwargs
     )

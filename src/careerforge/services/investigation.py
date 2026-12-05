@@ -17,6 +17,7 @@ from ..services.runtime import Runtime
 from ..util import fingerprint
 from . import call_input_navigation, claim_navigation
 from .dependencies import check_closure
+from .investigation_context import investigate_with_budget
 from .runtime import leased
 from .sources import READ_MAX_CHARACTERS, READ_MAX_LINES, SOURCE_READ_CONTRACT, SourceService
 
@@ -1043,7 +1044,8 @@ class Investigation:
 
             if self.count >= self.contract["max_tools"] or self.stop_reason:
                 break
-            result = await self.gateway.call(
+            result = await investigate_with_budget(
+                self.gateway,
                 self.run_id,
                 self.epoch,
                 self.worker,
@@ -1233,7 +1235,8 @@ class Investigation:
         for index in range(decisions):
             if self.count >= 12 or self.stop_reason:
                 break
-            result = await self.gateway.call(
+            result = await investigate_with_budget(
+                self.gateway,
                 self.run_id,
                 self.epoch,
                 self.worker,

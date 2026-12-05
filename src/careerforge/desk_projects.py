@@ -7,7 +7,7 @@ from .errors import DomainError
 from .models import AgentRun, RunEvent
 
 REPOSITORY = re.compile(r"https://github\.com/([\w.-]+/[\w.-]+)(?![\w/-])", re.I)
-LEARN = re.compile(r"学|讲解|解释|分析|架构|源码|实现|architecture", re.I)
+LEARN = re.compile(r"学|讲解|讲这个|讲该项目|解释|分析|架构|源码|实现|architecture", re.I)
 
 
 def repository_question(text, context):
@@ -21,7 +21,10 @@ def repository_question(text, context):
         return "https://github.com/" + urls[0].removesuffix(".git")
     if not LEARN.search(text):
         return None
-    target = context.get("status_snapshot", {}).get("target") or ""
+    status = context.get("status_snapshot", {})
+    target = (
+        (status.get("project_context") or {}).get("repository_url") or status.get("target") or ""
+    )
     candidates = [target] if REPOSITORY.fullmatch(target) else []
     if not candidates:
         # Recover previously unbound URLs only from caller messages, never agent replies.

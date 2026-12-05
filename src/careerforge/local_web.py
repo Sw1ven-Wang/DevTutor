@@ -322,6 +322,17 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         repository = repository_question(job["question"], context)
         view = context["status_snapshot"]
         if (
+            intents == ["start"]
+            and repository == (view.get("project_context") or {}).get("repository_url")
+            and repository
+        ):
+            from .desk_dialogue import start_reply
+
+            guidance = start_reply(flow_detail(user, cid), False)
+            if guidance and (view.get("project_context") or {}).get("last_build"):
+                job["reply"] = guidance
+                return
+        if (
             repository
             and repository in job["question"]
             and intents in (["explain"], ["discover"], ["start"], ["plan"])

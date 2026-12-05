@@ -43,6 +43,7 @@ class Settings:
     learning_graph_version: str | None = None
     graph_checkpoint_url: str = ""
     evolution_graph_enabled: bool = False
+    model_proxy: str = ""
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -62,6 +63,7 @@ class Settings:
             model_base_url=os.getenv("OPENAI_BASE_URL", ""),
             model_api_key=os.getenv("OPENAI_API_KEY", ""),
             model_name=os.getenv("MODEL_NAME", ""),
+            model_proxy=os.getenv("CAREERFORGE_MODEL_PROXY", ""),
             role_models=json.loads(os.getenv("CAREERFORGE_ROLE_MODELS", "{}")),
             structured_output=os.getenv("CAREERFORGE_STRUCTURED_OUTPUT", "auto"),
             embedding_base_url=os.getenv("EMBEDDING_BASE_URL", ""),

@@ -32,6 +32,7 @@ STAGES = {
     "awaiting_goal_confirmation": "等待确认目标和材料",
     "awaiting_project_selection": "等待选择项目",
     "building": "构建并审核知识",
+    "build_incomplete": "源码已固定，分析或审核未完成",
     "planning": "生成学习计划",
     "awaiting_plan_acceptance": "等待确认学习计划",
     "tutoring": "模块讲解",
@@ -48,6 +49,8 @@ def progress_reply(view, running):
     lines = [f"当前阶段：{stage}。"]
     if view.get("milestone") == "awaiting_repository":
         lines.append("已记录项目学习意图。请发送要学习的 GitHub 仓库地址。")
+    elif view.get("build_repository"):
+        lines.append(f"当前学习仓库：{view['build_repository']}。")
     elif str(view.get("target") or "").startswith("https://github.com/"):
         lines.append(f"当前学习仓库：{view['target']}。")
         if view.get("milestone") == "awaiting_goal_confirmation":
@@ -66,7 +69,16 @@ def progress_reply(view, running):
         lines.append("后台任务仍在运行，页面会自动刷新状态。你可以继续与我交谈。")
     else:
         lines.append("当前会话没有正在执行的任务。")
-    if view.get("last_error_code"):
+    if view.get("milestone") == "build_incomplete":
+        if view.get("last_error_code") == "MODEL_CONTEXT_LIMIT":
+            lines.append("必要的源码证据超出单次模型请求预算，未能完成分析或审核。")
+        elif view.get("last_error_code") == "MODEL_RESULT_UNCERTAIN":
+            lines.append("未收到可确认完整的模型结果，本轮已停止。")
+        elif view.get("last_error_code"):
+            lines.append(f"本轮结束原因：{view['last_error_code']}。")
+        if len(view.get("source_ids", [])) == 1:
+            lines.append("发送「补证重试」可复用已固定的源码。")
+    elif view.get("last_error_code"):
         lines.append(
             f"记录中的最近错误：{view['last_error_code']}；历史错误不代表当前任务仍在失败。"
         )
@@ -144,6 +156,10 @@ def workflow_result_reply(actions, flow):
                     "原请求可能已计费；系统已停止自动重发。" + retry + "新任务会使用模型调用额度。"
                 )
             if "analysis_failed" in view.get("coverage_gaps", []):
+                if view.get("last_error_code") == "MODEL_CONTEXT_LIMIT":
+                    return "源码已固定。必要证据超出单次模型请求预算，本轮分析未完成。"
+                if view.get("last_error_code") == "MODEL_RESULT_UNCERTAIN":
+                    return "源码已固定。本轮分析未收到可确认完整的模型结果，尚未生成可送审的候选。原请求可能已计费，系统已停止自动重发。"
                 return "本轮源码分析未生成可送审的候选，尚无材料可用于计划。请查看运行记录，确认后发送「补证重试」复用已固定的来源。"
             gaps = "、".join(str(g) for g in view.get("coverage_gaps", [])[:5])
             return (
@@ -167,6 +183,23 @@ def start_reply(flow, running):
     plan = flow.get("plan")
     if not plan:
         view = flow.get("status", {})
+        project = view.get("project_context") or {}
+        build = project.get("last_build") or {}
+        if (
+            build.get("source_fixed")
+            and build.get("status") in {"failed", "budget_stopped", "partially_succeeded"}
+            and not view.get("publication_count")
+        ):
+            repository = project["repository_url"].removeprefix("https://github.com/")
+            if build.get("workflow_id") == view.get("workflow_id"):
+                return (
+                    f"你要继续学习的是 {repository}。源码已固定，上次分析还没有生成已审核材料。"
+                    "发送「补证重试」可以继续用这份源码，完成审核后我再按架构和核心流程给你讲。"
+                )
+            return (
+                f"你要学习的是 {repository}。上一次构建还没有生成已审核材料，"
+                "当前焦点是一个待确认的范围修改。要继续原任务，请发送「切回上一次项目构建」。"
+            )
         if view.get("language_question"):
             return view["language_question"]
         if view.get("goal_version_id") or view.get("target"):
@@ -236,6 +269,7 @@ async def execute(app, run, epoch, worker):
         if run.input_manifest.get("application_guidance")
         else "你是 CareerForge 的对话协调 agent，不是源码教学 agent。用中文自然回应用户，解释学习步骤、使用问题、学习安排和一般问题。"
         "运行状态只能引用提供的后台快照，说明它是请求时的状态；active_stages 是正在运行的任务，即使 milestone 仍在等待目标，也不能说后台没有任务。不得编造任务完成、百分比或预计耗时。"
+        "project_context 记录当前绑定仓库、固定提交和最近一次相关构建。即使聊天历史里没有链接，也用该仓库解析「这个项目」；last_build 可能来自上一版目标，须与当前状态区分。"
         "你只有读取权限，没有执行任何学习动作；不能宣称已创建、确认、修改、提交或暂停任务。"
         "用户需要这些操作时指引使用明确指令或页面按钮。具体项目源码的结论交给教学 agent，提示以「请讲解」提问；"
         "一般交流不需要已审核知识，不要用‘已审核知识不足以支持整个结论’拒绝寒暄或流程问题。"

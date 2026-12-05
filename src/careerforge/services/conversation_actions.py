@@ -18,6 +18,7 @@ _CLARIFICATION = {
     "target_to_modify": "你想修改原 JD、学习目标，还是学习计划？",
     "new_jd_or_topic": ONBOARDING,
     "scope_or_confirmation": "请明确你要处理的任务及授权范围。",
+    "evidence_or_topic": "你是想补充当前项目的证据，还是想新增一个学习主题？",
 }
 
 
@@ -497,9 +498,34 @@ class ActionExecutor:
             )
             return workflow, {"reply": reply, "view": view, "run_refs": view["run_refs"]}
         if name == "ask_clarification":
+            if action.slot == "evidence_or_topic" and workflow:
+                view = self.workflows.projector.current(db, actor, conv, workflow)
+                project = view.get("project_context")
+                if project:
+                    repository = project["repository_url"].removeprefix("https://github.com/")
+                    return workflow, {
+                        "reply": f"你是想给 {repository} 的分析补充源码证据，还是想新增一个学习主题？"
+                    }
             return workflow, {"reply": _CLARIFICATION[action.slot]}
         if name == "switch_focus":
-            if action.mode == "selected":
+            reply = "已切换会话焦点。"
+            if action.mode == "project_build" and workflow is not None:
+                view = self.workflows.projector.current(db, actor, conv, workflow)
+                project = view.get("project_context") or {}
+                last_build = project.get("last_build") or {}
+                if not last_build.get("source_fixed"):
+                    raise DomainError("NOT_FOUND", "当前会话没有可切回的固定源码构建。", 404)
+                prior = self.workflows.owned_in(db, conv, last_build["workflow_id"])
+                if prior.id != workflow.id:
+                    self.workflows.focus_in(db, conv, prior)
+                    workflow = prior
+                else:
+                    return workflow, {"reply": "当前焦点已经是上一次项目构建。"}
+                repository = project["repository_url"].removeprefix("https://github.com/")
+                reply = f"已切回 {repository} 上一次的项目构建。"
+            elif action.mode == "project_build":
+                raise DomainError("NOT_FOUND", "当前会话没有可切回的固定源码构建。", 404)
+            elif action.mode == "selected":
                 if workflow is None:
                     raise DomainError(
                         "NOT_FOUND", "找不到可操作的工作流。你只能控制自己会话中的任务。", 404
@@ -510,7 +536,7 @@ class ActionExecutor:
             self.workflows.emit_in(
                 db, conv, "workflow.focus_changed", f"focus:{conv.revision}", workflow
             )
-            return workflow, {"reply": "已切换会话焦点。"}
+            return workflow, {"reply": reply}
         if name == "import_jd":
             if (
                 workflow is None
