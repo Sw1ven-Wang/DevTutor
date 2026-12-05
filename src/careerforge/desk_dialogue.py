@@ -182,7 +182,7 @@ def workflow_result_reply(actions, flow, *, failed_workflows=()):
                     else "如需重新独立审核，请选择原构建的固定源码后发送「补证重试」。"
                 )
                 return (
-                    f"这次讲解材料还没准备好，本轮已发布 {published} 份材料。"
+                    f"这次独立审核未能确认完成，已停止自动重发。本轮已发布 {published} 份材料。"
                     + retry
                     + "新任务会使用模型调用额度。"
                 )
