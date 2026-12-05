@@ -498,7 +498,9 @@ def validate_session_tutor_in(
         raise DomainError("SESSION_TUTOR_BINDING", "固定导师请求的身份或内容已改变。", 409)
     request = SessionTutorTurnInput.model_validate(snapshot["request"])
     _validate_funding_identity_in(db, actor, conv, turn, snapshot, token, request, run, history)
-    validate_checker_identity(token, snapshot)
+    validate_checker_identity(
+        token, snapshot, completed_history=history and turn.status == "completed"
+    )
     if run and run.call_cap != request.model_call_cap:
         raise DomainError("SESSION_TUTOR_BINDING", "导师调用额度与显式请求不一致。", 409)
     if turn.question != request.question or turn.focus_revision != request.expected_revision:

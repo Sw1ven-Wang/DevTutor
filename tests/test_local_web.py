@@ -409,3 +409,71 @@ async def test_history_keeps_old_lessons_when_newer_conversations_are_empty(env)
     async with desk(env) as client:
         history = (await client.get("/desk/overview?compact=true")).json()["conversations"]
         assert [(c["id"], c["title"]) for c in history] == [(oldest, "第一堂课的源码入口")]
+
+
+@pytest.mark.asyncio
+async def test_material_question_creates_separate_pinned_desk_turn(env, monkeypatch):
+    app, actor = env["app"], env["actor"]
+    source, material, _ = await publish_fixture(env)
+    prior = app.conversations.create(actor)
+    current = app.conversations.detail(actor, prior)
+    retrieved = []
+    retrieve = app.retrieval.retrieve
+
+    async def record(actor, spec, *args, **kwargs):
+        retrieved.append((spec.project_source_ids, spec.pinned_publication_ids))
+        return await retrieve(actor, spec, *args, **kwargs)
+
+    monkeypatch.setattr(app.retrieval, "retrieve", record)
+    async with desk(env) as client:
+        body = {
+            "question": "解释所选材料",
+            "request_id": "read-selection",
+            "study_publication_id": material,
+        }
+        result = await client.post("/desk/messages", json=body)
+        assert result.status_code == 202, result.text
+        receipt = result.json()
+        assert receipt["conversation_id"] != prior
+        assert (await client.post("/desk/messages", json=body)).json()["turn_id"] == receipt[
+            "turn_id"
+        ]
+        opened = (await client.get("/desk/conversations/" + receipt["conversation_id"])).json()
+        assert opened["turns"][0]["status"] == "completed"
+        assert opened["flow"]["status"]["project_context"]["source_id"] == source
+        assert retrieved == [([source], [material])]
+        mixed = await client.post(
+            "/desk/messages", json={**body, "request_id": "mix", "conversation_id": prior}
+        )
+        assert mixed.status_code == 422
+        assert app.conversations.detail(actor, prior) == current
+
+
+@pytest.mark.asyncio
+async def test_completed_course_question_can_reuse_original_turn_without_model(env, monkeypatch):
+    from test_session_tutor_binding_v166 import accepted
+
+    app, actor = env["app"], env["actor"]
+    cid, value, _ = await accepted(env)
+    original = app.conversations.submit_session(actor, cid, value)
+    await app.execute(original["run_id"])
+    monkeypatch.setattr(
+        "careerforge.services.checker_evidence.checker_evidence_identity",
+        lambda: {"implementation_hash": "changed"},
+    )
+    calls = len(env["model"].calls)
+    async with desk(env) as client:
+        result = await client.post(
+            "/desk/messages",
+            json={
+                "question": value.question,
+                "conversation_id": cid,
+                "request_id": "course-repeat",
+                "use_model": False,
+            },
+        )
+        assert result.status_code == 202, result.text
+        assert result.json()["reused_turn_id"] == original["turn_id"]
+        assert result.json()["status"] == "completed"
+        assert not result.json().get("run_id")
+        assert len(env["model"].calls) == calls

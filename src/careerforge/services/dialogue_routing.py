@@ -124,6 +124,13 @@ def explicit_actions(message):
         or phrase.startswith("切换模块")
     ):
         return [("ask_clarification", {"slot": "scope_or_confirmation"})]
+    if re.fullmatch(
+        r"(?:请)?(?:帮我)?(?:回顾|查看|总结)(?:一下)?(?:我的|我)?(?:历史|之前的|上次的)?"
+        r"(?:学习记录|练习记录|评估反馈)(?:[：:，,].+)?",
+        phrase,
+        re.S,
+    ):
+        return [("query_progress", {})]
     if _PROGRESS.fullmatch(phrase) or re.fullmatch(
         r"(?:我|我们)?(?:之前|上次|刚才|已经|目前|这次|今天)?(?:都)?(?:学(?:习)?(?:过|了|到)(?:了)?(?:什么|哪些(?:内容)?|哪(?:里|儿|一步))|讲(?:过|了)(?:什么|哪些内容))(?:了|吗)?",
         phrase,

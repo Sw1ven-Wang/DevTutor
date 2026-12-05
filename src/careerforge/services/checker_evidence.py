@@ -62,11 +62,19 @@ def checker_evidence_identity() -> dict:
     }
 
 
-def validate_checker_identity(token: dict, snapshot: dict) -> dict | None:
+def validate_checker_identity(
+    token: dict, snapshot: dict, *, completed_history: bool = False
+) -> dict | None:
     marker = snapshot.get(CHECKER_EVIDENCE_KEY)
     if (CHECKER_EVIDENCE_KEY in snapshot) != (CHECKER_EVIDENCE_KEY in token) or (
         CHECKER_EVIDENCE_KEY in snapshot
-        and (marker != token.get(CHECKER_EVIDENCE_KEY) or marker != checker_evidence_identity())
+        and (
+            not isinstance(marker, dict)
+            or marker != token.get(CHECKER_EVIDENCE_KEY)
+            or marker.get("contract") != CHECKER_EVIDENCE_CONTRACT
+            or not re.fullmatch(r"[0-9a-f]{64}", str(marker.get("implementation_hash", "")))
+            or (not completed_history and marker != checker_evidence_identity())
+        )
     ):
         raise DomainError("CHECKER_EVIDENCE_CONTRACT", "独立审核的固定证据合同已改变。", 409)
     return marker

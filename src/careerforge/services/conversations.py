@@ -132,10 +132,11 @@ class ConversationService:
         build_call_cap: int = 24,
         *,
         feedback_choice: AnswerFeedbackConversationInput | None = None,
+        db=None,
     ) -> str:
         if not 8 <= build_call_cap <= 100:
             raise DomainError("BUDGET", "知识构建额度必须在8–100之间。", 422)
-        with self.db.transaction() as db:
+        with self.db.transaction() if db is None else nullcontext(db) as db:
             ns = private_namespace(db, actor)
             ensure_policies(db, actor, ns.id)
             row = Conversation(
@@ -404,6 +405,16 @@ class ConversationService:
             if guided:
                 session_value = value = self._active_session_request(db, actor, conv, value)
             focus = conv.focus
+            if not session_value and not gap_reanswer and focus.get("active_workflow_id"):
+                workflow = self.app.workflows.owned_in(db, conv)
+                material = workflow.target.get("catalog_publication_id") if workflow else None
+                if material:
+                    pack = self.app.knowledge.publication_pack(db, actor, material)
+                    focus = {
+                        **focus,
+                        "catalog_publication_id": material,
+                        "project_source_ids": [pack["source_id"]],
+                    }
             if (
                 not session_value
                 and not gap_reanswer
@@ -735,20 +746,25 @@ class ConversationService:
             return
         old = self.app.runtime.stage(run[0], "orchestration") if run else None
         gap_reanswer = focus.get("gap_reanswer")
-        if gap_reanswer:
+        if gap_reanswer or focus.get("catalog_publication_id") and not session_snapshot:
+            source_refs = (
+                [gap_reanswer["source_id"]] if gap_reanswer else focus["project_source_ids"]
+            )
+            topics = gap_reanswer["topic_keys"] if gap_reanswer else []
+            reason = "exact_gap_reanswer" if gap_reanswer else "selected_publication"
             intent = IntentDecision(
                 interpreted_intent=TaskType.IMPLEMENTATION,
                 proposed_next_action="retrieve_and_tutor",
                 confidence=1.0,
-                project_source_ids=[gap_reanswer["source_id"]],
-                topic_keys=gap_reanswer["topic_keys"],
+                project_source_ids=source_refs,
+                topic_keys=topics,
                 retrieval_topic_keys=[],
-                topic_hints=gap_reanswer["topic_keys"],
-                rationale_codes=["exact_gap_reanswer"],
+                topic_hints=topics,
+                rationale_codes=[reason],
             )
             decision = OrchestrationDecision(
                 action="invoke_tutor",
-                trigger_code="exact_gap_reanswer",
+                trigger_code=reason,
                 principal_id=actor,
                 authorized_namespace_refs=[namespace],
                 focus_revision=revision,
@@ -1077,6 +1093,11 @@ class ConversationService:
                             "freshness_policy": "explicit_pinned",
                         }
                         if gap_reanswer
+                        else {
+                            "pinned_publication_ids": [focus["catalog_publication_id"]],
+                            "freshness_policy": "explicit_pinned",
+                        }
+                        if focus.get("catalog_publication_id") and not session_snapshot
                         else {}
                     ),
                 )

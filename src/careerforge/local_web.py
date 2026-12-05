@@ -61,6 +61,7 @@ class Message(BaseModel):
     use_model: bool = False
     agent: Literal["auto", "dialogue", "tutor"] = "auto"
     publication_ids: list[str] = Field(default_factory=list, max_length=20)
+    study_publication_id: str | None = Field(default=None, min_length=1, max_length=100)
     confirm_version: str | None = None
     source_ids: list[str] = Field(default_factory=list, max_length=2)
 
@@ -329,10 +330,56 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     turns.append({"status": "blocked", "events": []})
         return {"flow": {"status": view}, "actions": history, "turns": turns}
 
-    def supplemented_lesson(user, cid, text):
-        from .services.gap_scheduling import question_key
+    def repeated_course_lesson(user, cid, text):
+        from .desk_dialogue import recent_lessons
+        from .models_learning_ext import LearningProfile
 
-        key = question_key(text)
+        actor = user["id"]
+        with service.db.read() as db:
+            conv = service.conversations._owned(db, actor, cid)
+            turn = db.scalar(
+                select(Turn)
+                .where(
+                    Turn.conversation_id == cid, Turn.question == text, Turn.status == "completed"
+                )
+                .order_by(Turn.created_at.desc(), Turn.id.desc())
+                .limit(1)
+            )
+            if (
+                not turn
+                or turn.status != "completed"
+                or turn.question.strip() != text
+                or not turn.focus.get("session_tutor_binding")
+                or turn.focus.get("active_workflow_id") != conv.focus.get("active_workflow_id")
+            ):
+                return None
+            tid = turn.id
+        try:
+            module = service.conversations.session_binding(actor, tid)["module"]
+            with service.db.read() as db:
+                profile = db.scalar(
+                    select(LearningProfile).where(LearningProfile.principal_id == actor)
+                )
+                plan = db.get(LearningPlan, module["plan_id"])
+                if (
+                    not profile
+                    or profile.active_plan_id != module["plan_id"]
+                    or profile.active_module_id != module["module_id"]
+                    or not plan
+                    or plan.principal_id != actor
+                    or plan.active_version_id != module["version_id"]
+                    or plan.revision != module["plan_revision"]
+                ):
+                    return None
+            events = service.answers.events(actor, tid)
+        except DomainError:
+            return None
+        lessons = recent_lessons(
+            [{"id": tid, "question": text, **events}], {"source_ids": [module["source_id"]]}
+        )
+        return lessons[0] if lessons else None
+
+    def supplemented_lesson(user, cid, text):
         prior = next(
             (
                 j
@@ -341,7 +388,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 and j.get("conversation_id") == cid
                 and j.get("status") in {"completed", "partially_succeeded"}
                 and (j.get("gap_supplement") or {}).get("status") in {"resolved", "unresolved"}
-                and question_key(j["question"]) == key
+                and j["question"].strip() == text
             ),
             None,
         )
@@ -352,9 +399,11 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         source = (flow.get("status", {}).get("project_context") or {}).get("source_id")
         if flow.get("plan") or not source or prior["gap_supplement"].get("source_id") != source:
             return None
-        return next(
-            (s for s in detail["recent_lessons"] if question_key(s["question"]) == key), None
-        )
+        from .desk_dialogue import recent_lessons
+
+        matches = [turn for turn in detail["turns"] if turn["question"].strip() == text]
+        lessons = recent_lessons(matches, flow["status"])
+        return lessons[0] if lessons else None
 
     def intent_context(user, cid, text):
         detail = conversation(cid, user)
@@ -479,7 +528,9 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 job.update(status="completed", reply=exc.message, error=exc.code)
                 return
         if intents == ["progress"]:
-            job["reply"], job["lesson_ids"] = learning_progress(user, cid, False)
+            job["reply"], job["lesson_ids"], job["assessment_ref"] = learning_progress(
+                user, cid, False
+            )
             return
         advisory = (
             intents == ["change_goal"]
@@ -791,6 +842,8 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 "run_id",
                 "renewal_notice",
                 "lesson_ids",
+                "reused_turn_id",
+                "assessment_ref",
             }
             view = {k: v for k, v in job.items() if k in fields}
             if project.get("status") == "needs_evidence":
@@ -833,7 +886,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             )
             from .models_dialogue import WorkflowSession
 
-            titles = {}
+            titles: dict[str, str] = {}
             for job in jobs.values():
                 if job["actor"] == user["id"] and job.get("conversation_id"):
                     titles.setdefault(job["conversation_id"], job.get("question") or "学习流程")
@@ -866,7 +919,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             )
             conversations = [
                 {"id": identifier, "title": title[:70], "created_at": created.isoformat()}
-                for identifier, created, question, goal in history
+                for identifier, created, question, goal in history.tuples()
                 if (title := titles.get(identifier) or question or goal)
             ]
             observations = db.scalars(
@@ -996,7 +1049,11 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             reply += (
                 "\n当前模块尚无可确认的教学交付。请点击「开始当前模块讲解」，完成后再确认阅读。"
             )
-        return reply, [lesson["turn_id"] for lesson in detail["recent_lessons"]]
+        return (
+            reply,
+            [lesson["turn_id"] for lesson in detail["recent_lessons"]],
+            (flow["assessment"]["run_id"] if result else None),
+        )
 
     def flow_detail(user, cid):
         from .models_dialogue import WorkflowRunLink, WorkflowSession
@@ -1079,6 +1136,9 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     data["assessment"]["result"] = service.assessments.validate_result(
                         db, user["id"], run, result
                     )
+            if reviewed := data["assessment"].get("result"):
+                assessed = service.learning.activity_detail(user["id"], reviewed["activity_id"])
+                data["assessment"]["prompt"] = assessed["specification"].get("prompt", "")
         if target.get("last_module_ack"):
             data["module_ack"] = target["last_module_ack"]
         return data
@@ -1336,7 +1396,11 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             from .services.dialogue_routing import explicit_actions
 
             key = "message:" + body.request_id
-            request_hash = fingerprint(body.model_dump())
+            request_hash = fingerprint(
+                body.model_dump(
+                    exclude=set() if body.study_publication_id else {"study_publication_id"}
+                )
+            )
             if key in jobs:
                 if (
                     jobs[key]["actor"] != user["id"]
@@ -1351,6 +1415,66 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 raise HTTPException(409, "此前请求已进入处理，请先核对会话记录。")
             unacknowledged.add((user["id"], key))
             cid = body.conversation_id
+            if body.study_publication_id:
+                if cid or body.source_ids or body.publication_ids or body.confirm_version:
+                    raise HTTPException(422, "请在新的材料会话中提问。")
+
+                def study(funding_id):
+                    from .contracts import TurnInput
+                    from .db import locked
+                    from .models import Principal
+
+                    actor = user["id"]
+                    with service.db.transaction() as db:
+                        locked(db, Principal, actor)
+                        pack = service.knowledge.publication_pack(
+                            db, actor, body.study_publication_id
+                        )
+                        new_id = service.conversations.create(actor, db=db)
+                        new = service.conversations._owned(db, actor, new_id)
+                        scope = service.workflows.create_in(
+                            db,
+                            new,
+                            target={
+                                "target": "https://github.com/" + pack["repository"],
+                                "source_ids": [pack["source_id"]],
+                                "publication_ids": [pack["publication_id"]],
+                                "catalog_publication_id": pack["publication_id"],
+                            },
+                        )
+                        scope.milestone = "project_material_ready"
+                        result = service.conversations._submit(
+                            actor,
+                            new_id,
+                            TurnInput(
+                                question=body.question.strip(),
+                                expected_revision=new.revision,
+                                funding_id=funding_id,
+                                idempotency_key="web:" + body.request_id,
+                            ),
+                            db=db,
+                        )
+                        return {
+                            **result,
+                            "conversation_id": new_id,
+                            "question": body.question,
+                            "agent": "tutor",
+                            "reviewed_only": True,
+                        }
+
+                async def start_material(funding_id):
+                    result = await asyncio.to_thread(study, funding_id)
+                    if result["run_id"] is None:
+                        try:
+                            await service.conversations.process(result["turn_id"])
+                        except DomainError as exc:
+                            service.conversations.mark_failed(result["turn_id"], exc.code)
+                            raise
+                    return result
+
+                return await start_job(
+                    user, key, start_material, body.use_model, request_hash, call_cap=24
+                )
             if cid is None:
                 cid = (await call(user, "POST", "/api/v1/conversations", {"auto_build": False}))[
                     "conversation_id"
@@ -1373,21 +1497,28 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     text=text, expected_focus_revision=conv["revision"], idempotency_key="route"
                 )
             )
+            running = any(
+                j["actor"] == user["id"]
+                and j.get("conversation_id") == cid
+                and j["status"] == "running"
+                for j in jobs.values()
+            )
+            reference = desk_dialogue.reference_kind(text) if not typed and not known else None
+            previous_lesson = (
+                (repeated_course_lesson(user, cid, text) or supplemented_lesson(user, cid, text))
+                if not typed and not known and not reference and not running
+                else None
+            )
             read_only_history = not typed and (
                 desk_dialogue.reference_kind(text) == "recall"
                 or (body.agent != "tutor" and known == [("query_progress", {})])
             )
-            if not read_only_history:
+            if not read_only_history and previous_lesson is None:
                 cid = renew_if_stale(
                     service,
                     user["id"],
                     cid,
-                    busy=any(
-                        j["actor"] == user["id"]
-                        and j.get("conversation_id") == cid
-                        and j["status"] == "running"
-                        for j in jobs.values()
-                    ),
+                    busy=running,
                 )
             if not known and not typed:
                 from .services.learning_language import bare_language_choice
@@ -1404,27 +1535,16 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 and re.search(r"不要|不想|别给|然后|并且|同时", text)
             ):
                 known = None
-            running = any(
-                j["actor"] == user["id"]
-                and j.get("conversation_id") == cid
-                and j["status"] == "running"
-                for j in jobs.values()
-            )
             reply = None
             override = None
             coordinator = False
             lesson_ids = []
+            assessment_ref = None
             from .desk_capabilities import HELP_REPLY, intake_reply
 
-            reference = desk_dialogue.reference_kind(text) if not typed and not known else None
             guidance = (
                 intake_reply(text, dialogue_status(user, cid))
                 if not typed and not known and not reference
-                else None
-            )
-            previous_lesson = (
-                supplemented_lesson(user, cid, text)
-                if not typed and not known and not reference and not running
                 else None
             )
             if previous_lesson:
@@ -1433,7 +1553,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 with service.db.read() as db:
                     _no_independent_assistance(db, user["id"])
                 lesson_ids = [previous_lesson["turn_id"]]
-                reply = "这个问题已用当前版本的源码补读过一次。下面是已讲过的内容，可以从其中一个函数继续学习。"
+                reply = "已找到这个问题的已审核讲解。已沿用原答案和源码引用，本次没有使用模型额度。"
                 if previous_lesson["partial"]:
                     reply += " 尚未核实的部分继续保留为缺口。"
             elif reference:
@@ -1483,7 +1603,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 elif (known == [("query_progress", {})]) or re.fullmatch(
                     r"(?:现在|当前)?(?:在做什么|还在运行吗|还需要多久)[？?]?", text
                 ):
-                    reply, lesson_ids = learning_progress(user, cid, running)
+                    reply, lesson_ids, assessment_ref = learning_progress(user, cid, running)
                 elif desk_dialogue.HELP.fullmatch(text):
                     reply = HELP_REPLY
                 elif not known and body.agent == "dialogue":
@@ -1533,6 +1653,12 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                         "question": body.question,
                         "agent": "dialogue",
                         **({"lesson_ids": lesson_ids} if lesson_ids else {}),
+                        **({"assessment_ref": assessment_ref} if assessment_ref else {}),
+                        **(
+                            {"reused_turn_id": previous_lesson["turn_id"]}
+                            if previous_lesson
+                            else {}
+                        ),
                         "reply": reply or "对话协调 agent 正在回复；后台教学任务独立执行。",
                     }
                     if coordinator and funding_id:
@@ -1692,7 +1818,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                 operation,
                 body.use_model
                 and not (known and known[0][0] in {"set_learning_topic", "set_repository"}),
-                fingerprint(body.model_dump()),
+                request_hash,
                 call_cap=32
                 if re.fullmatch(
                     r"确认目标|确认岗位要求|开始研究这份岗位要求|/build|搜项目并入库|搜索项目并入库|/projects|补证重试",

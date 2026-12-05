@@ -30,12 +30,17 @@ def learning_history_ids(db, actor, conversation):
         if parent_id in ids:
             break
         parent = db.get(Conversation, parent_id)
+        contract = conversation_contract_in(db, actor, current)
+        if not contract or contract.get("request") != {"predecessor_conversation_id": parent_id}:
+            break
+        key = fingerprint({"conversation": parent_id, "identity": contract["identity"]})
         receipt = db.scalar(
             select(Idempotency.id).where(
                 Idempotency.principal_id == actor,
                 Idempotency.operation == "desk.checker_successor.v1",
                 Idempotency.result["conversation_id"].as_string() == current.id,
-                Idempotency.request_hash == fingerprint({"predecessor_conversation_id": parent_id}),
+                Idempotency.key == key,
+                Idempotency.request_hash == key,
             )
         )
         if (
@@ -58,6 +63,11 @@ def renew_if_stale(app, actor, identifier, *, busy=False):
         identity = ordinary_checker_identity()
         if snapshot is None or snapshot["identity"] == identity:
             return identifier
+        workflow = app.workflows.owned_in(db, old)
+        # Accepted courses use their own frozen session-tutor contract. Keeping the
+        # course here preserves its learning and assessment records across upgrades.
+        if workflow and workflow.target.get("accepted_plan"):
+            return identifier
         if busy or db.scalar(
             select(Turn.id).where(
                 Turn.conversation_id == identifier, Turn.status.in_(["queued", "running"])
@@ -66,7 +76,6 @@ def renew_if_stale(app, actor, identifier, *, busy=False):
             raise DomainError(
                 "CONVERSATION_BUSY", "当前任务尚未结束，请结束后续接新版审核会话。", 409
             )
-        workflow = app.workflows.owned_in(db, old)
         if workflow and any(
             run.status not in TERMINAL
             for _, root in workflow_runs(db, workflow.id)

@@ -35,6 +35,10 @@ def test_successor_preserves_old_receipts_and_is_idempotent(env, monkeypatch):
     assert app.conversations.detail(actor, cid) == before
     detail = app.conversations.detail(actor, successor)
     assert detail["preferences"]["predecessor_conversation_id"] == cid
+    from careerforge.desk_continuation import learning_history_ids
+
+    with app.db.read() as db:
+        assert learning_history_ids(db, actor, db.get(Conversation, successor)) == [successor, cid]
     assert detail["preferences"]["renewal_notice"]
     assert not detail["focus"].get("active_plan_id")
 
@@ -88,7 +92,11 @@ async def test_progress_and_recall_stay_in_original_conversation_after_upgrade(e
             "careerforge.desk_continuation.ordinary_checker_identity",
             lambda: {**original, "implementation_hash": "upgraded"},
         )
-        for key, question in [("history", "我刚才问的是什么问题？"), ("status", "查询学习进度")]:
+        for key, question in [
+            ("history", "我刚才问的是什么问题？"),
+            ("status", "查询学习进度"),
+            ("exercise-recap", "请总结我的练习记录：哪些边界已经说明"),
+        ]:
             response = await client.post(
                 "/desk/messages",
                 json={"conversation_id": cid, "question": question, "request_id": key},

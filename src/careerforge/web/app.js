@@ -133,6 +133,7 @@ const state = {
   filter: "all",
   search: "",
   draft: "",
+  studyPublication: null,
   useModel: true,
   agent: "auto",
   sending: false,
@@ -294,6 +295,7 @@ function planById(id) {
 }
 
 function selectConversation(id) {
+  state.studyPublication = null;
   state.cid = id;
   try {
     if (id) sessionStorage.setItem("devtutor.activeConversation", id);
@@ -500,10 +502,12 @@ function render() {
    Chat View & Synchronized Source Folio Split-Pane
    ========================================================================== */
 function composerHTML() {
+  const material = state.studyPublication && pubById(state.studyPublication);
   const busy = state.sending;
   return `
     <div class="composer-dock">
       <div class="composer-wrap">
+        ${material ? `<p class="form-help">当前提问材料：${esc(material.repository)} · <code>${esc(material.commit.slice(0, 12))}</code> · ${esc(material.title)}</p>` : ""}
         <form id="chat-form" class="composer">
           <label for="question" class="sr-only">学习问题或仓库地址</label>
           <textarea id="question" maxlength="10000" rows="2" aria-label="输入学习问题或 GitHub 仓库地址" placeholder="粘贴 GitHub 仓库地址，或写下你的学习问题…">${esc(state.draft)}</textarea>
@@ -644,7 +648,7 @@ function turnsHTML() {
 
     return {
       time: turn.events?.[0]?.occurred_at || "",
-      html: `<article class="turn"${receipt ? ` data-request-id="${esc(receipt.request_id)}" data-status="${esc(receipt.status)}"` : ""}>
+      html: `<article class="turn" id="lesson-${esc(turn.id)}" tabindex="-1"${receipt ? ` data-request-id="${esc(receipt.request_id)}" data-status="${esc(receipt.status)}"` : ""}>
         <div class="user-bubble-row"><div class="user-bubble">${esc(turn.status !== "blocked" && receipt ? receipt.question : turn.question)}</div></div>
         <div class="assistant-head"><img src="/assets/mark.svg" alt=""><span class="assistant-role">教学 Agent</span>${receipt && ["partially_succeeded", "cancelled"].includes(receipt.status) ? badge(receipt.status) : ""}</div>
         ${blockHTML}${pendingHTML}${errHTML}${emptyReply}
@@ -663,6 +667,11 @@ function turnsHTML() {
     const recap = (state.conversation?.recent_lessons || [])
       .filter(lesson => action.lesson_ids?.includes(lesson.turn_id))
       .map(lesson => `<p>${esc(lesson.summary)} ${esc(lesson.location || "")}</p>`).join("");
+    const assessment = state.conversation?.flow?.assessment;
+    const assessmentRecap = action.assessment_ref && assessment?.run_id === action.assessment_ref && assessment.result
+      ? `<p>已提交的练习：${esc(assessment.prompt || "本模块理解练习")}</p><ul>${assessment.result.rubric_item_decisions.map(item =>
+        `<li>${item.outcome === "demonstrated" ? "已体现" : "仍需复习"}：${esc(item.explanation)}</li>`
+      ).join("")}</ul><p>这次评估仅依据这份作答，独立完成新任务的能力仍待验证。</p>` : "";
     const renewalHTML = action.renewal_notice
       ? `<div class="receipt-meta">${esc(action.renewal_notice)}</div>`
       : "";
@@ -671,7 +680,7 @@ function turnsHTML() {
       html: `<article class="turn" data-request-id="${esc(action.request_id || "")}" data-status="${esc(action.status)}">
         <div class="user-bubble-row"><div class="user-bubble">${esc(action.question)}</div></div>
         <div class="assistant-head"><img src="/assets/mark.svg" alt=""><span class="assistant-role">${roleLabel}</span>${action.status === "running" ? '<span class="tag verified">运行中</span>' : ["partially_succeeded", "cancelled"].includes(action.status) ? badge(action.status) : ""}</div>
-        ${reviewedSupplementHTML(action)}<div class="receipt-body"><div class="receipt-text">${esc(action.reply)}</div>${recap}${renewalHTML}${intentsHTML ? `<details class="receipt-details" data-disclosure="route-${esc(action.request_id)}"><summary>路由详情</summary>${intentsHTML}</details>` : ""}</div>
+        ${reviewedSupplementHTML(action)}<div class="receipt-body"><div class="receipt-text">${esc(action.reply)}</div>${recap}${assessmentRecap}${action.reused_turn_id && turns.some(t => t.id === action.reused_turn_id && t.status === "completed") ? `<button class="btn-ghost btn-sm" data-action="prior-lesson" data-id="${esc(action.reused_turn_id)}">查看原讲解和引用</button>` : ""}${renewalHTML}${intentsHTML ? `<details class="receipt-details" data-disclosure="route-${esc(action.request_id)}"><summary>路由详情</summary>${intentsHTML}</details>` : ""}</div>
       </article>`,
     });
   }
@@ -1573,6 +1582,17 @@ async function suggest(question) {
   $("#question")?.focus();
 }
 
+async function askAboutPublication(id) {
+  const p = pubById(id);
+  if (!p) return toast("这份材料当前不可用，请刷新知识库。");
+  if (state.draft.trim()) return toast("请先发送或清空学习对话中的草稿，再打开材料提问。");
+  $("#detail-dialog").close();
+  await newChat();
+  state.studyPublication = id;
+  const path = p.citations?.[0]?.path;
+  await suggest(`请根据 ${p.repository}@${p.commit.slice(0, 12)} 的已审核材料「${p.title}」讲解${path ? " " + path + " 的" : ""}实现条件与边界。`);
+}
+
 async function newChat() {
   conversationRevision++;
   detailRevision++;
@@ -1628,6 +1648,7 @@ async function sendQuestion(event, extra = {}) {
   const pending = $(".submit-status");
   if (pending) pending.hidden = false;
 
+  if (state.studyPublication && !state.cid) extra = {...extra, study_publication_id: state.studyPublication};
   const revision = conversationRevision;
   const signature = JSON.stringify([state.cid ?? revision, text, state.useModel, state.agent, extra]);
   if (!requests.has(signature)) requests.set(signature, crypto.randomUUID());
@@ -1774,6 +1795,12 @@ async function handleAction(button) {
   const id = button.dataset.id;
 
   if (a === "close-dialog") return $("#detail-dialog").close();
+  if (a === "prior-lesson") {
+    const lesson = document.getElementById("lesson-" + id);
+    lesson?.focus({preventScroll: true});
+    lesson?.scrollIntoView({block: "start"});
+    return;
+  }
   if (a === "more-history") {
     state.historyLimit += 18;
     renderHistory();
@@ -1797,12 +1824,12 @@ async function handleAction(button) {
   if (a === "ask-publication") {
     const p = pubById(id);
     if (!p) return;
-    return suggest(`请根据已发布知识讲解「${p.title}」的关键条件和实现边界。`);
+    return askAboutPublication(p.publication_id);
   }
   if (a === "ask-module") {
     const m = moduleFor(button.dataset.plan, id);
     if (!m) return;
-    return suggest(`请根据已发布知识讲解「${m.content.title}」，帮助我理解实现条件与错误边界。`);
+    return askAboutPublication(m.content.publication_id);
   }
   if (a === "select-dialog") {
     state.selected.add(id);

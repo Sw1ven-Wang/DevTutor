@@ -57,7 +57,7 @@ def configured(env):
 
 
 @pytest.mark.asyncio
-async def test_conversation_learning_plan_practice_feedback_and_advance(env):
+async def test_conversation_learning_plan_practice_feedback_and_advance(env, monkeypatch):
     _, pid, _ = await publish_fixture(env)
     planner(env)
     setup_model(env)
@@ -98,6 +98,11 @@ async def test_conversation_learning_plan_practice_feedback_and_advance(env):
         assert any("上一次 JSON" in r["messages"][0]["content"] for r in env["model"].calls)
         assert detail["flow"]["plan"]["active_version_id"] == version
         assert detail["flow"]["teaching"]["delivery_status"] == "completed"
+        # An ordinary checker upgrade must not redirect an accepted course.
+        monkeypatch.setattr(
+            "careerforge.desk_continuation.ordinary_checker_identity",
+            lambda: {"implementation_hash": "new-ordinary-checker"},
+        )
         prior_turn = detail["flow"]["teaching"]["turn_id"]
         followup = "请用一个具体例子换个方式讲解当前模块"
         _, detail = await send(client, "开始讲解，" + followup, cid)

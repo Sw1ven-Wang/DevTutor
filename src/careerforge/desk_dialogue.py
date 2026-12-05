@@ -390,7 +390,10 @@ def recent_lessons(turns, view):
         excerpts = []
         locations = []
         for block in blocks:
-            prose = re.split(r"```|(?:^|\s)来源[：:]", block.get("text", ""), maxsplit=1)[0].strip()
+            body = re.sub(r"```[^\n]*\n[\s\S]*?(?:```|$)", "", block.get("text", ""))
+            prose = re.split(r"(?:^|\s)来源[：:]", body, maxsplit=1)[0].strip()
+            if not prose and (location := code_location([block])):
+                prose = f"已讲解 {location} 的固定源码。"
             if not prose:
                 continue
             excerpt = prose if len(prose) <= 200 else prose[:199].rstrip() + "…"

@@ -69,6 +69,7 @@ class WorkflowController:
                 for key, value in focus.items()
                 if key
                 not in {
+                    "catalog_publication_id",
                     "project_source_ids",
                     "topic_keys",
                     "last_retrieval_manifest_id",

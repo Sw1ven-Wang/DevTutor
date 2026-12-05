@@ -135,7 +135,9 @@ def test_lesson_memory_only_counts_visible_reviewed_deliveries():
     def event(kind, identifier, **content):
         return {"type": kind, "payload": {"block_id": identifier, "content": content}}
 
-    fact = event("answer.block.validated", "fact", text="队列按批次读取。")
+    fact = event(
+        "answer.block.validated", "fact", text="```python\nread_batch()\n```\n队列按批次读取。"
+    )
     fact["payload"]["content"]["kind"] = "concept_fact"
     gap = event("answer.block.validated", "gap", text="缺证")
     gap["payload"]["content"]["kind"] = "evidence_gap"
