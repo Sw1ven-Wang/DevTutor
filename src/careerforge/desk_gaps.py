@@ -16,6 +16,10 @@ def gap_recovery_reply(supplement):
 async def supplement_desk_question(service, job, persist=lambda: None):
     if not job.get("funding_id") or not job.get("conversation_id"):
         return
+    project = job.get("project_question") or {}
+    if project.get("starter_lesson") and project.get("publication_ids"):
+        # A reviewed first lesson satisfies acquisition. Further research needs a learner question.
+        return
     # Confirming a curriculum starts a lesson from its reviewed material. Once
     # delivered, leave the remaining gap visible for a learner-directed follow-up.
     if any(

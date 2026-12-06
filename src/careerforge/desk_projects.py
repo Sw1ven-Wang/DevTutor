@@ -5,6 +5,7 @@ import re
 from .contracts import KnowledgeBuildInput, TurnInput
 from .errors import DomainError
 from .models import AgentRun, RunEvent
+from .services.dialogue_routing import project_learning_request
 
 REPOSITORY = re.compile(r"https://github\.com/([\w.-]+/[\w.-]+)(?![\w/-])", re.I)
 LEARN = re.compile(
@@ -20,6 +21,18 @@ _PROJECT_OVERVIEW = re.compile(
     rf"{_EXPLAIN}(?:其|它的|项目的)?{_PROJECT_ASPECT}|{_PROJECT_ASPECT}(?:是怎样的|是什么|怎么设计的))"
     r"(?:吧|呢)?[。？?！!]*"
 )
+
+
+def project_research_scope(question):
+    request = REPOSITORY.sub("", question).strip(" /，,。:：；;\t\n")
+    if project_learning_request(request):
+        return (
+            "为初学者选择固定源码中的一个入门例子。指出应先打开的文件，"
+            "用具体行号说明其中一处可以观察到的行为，作为第一课。"
+            "本次只需核验这一个例子。",
+            [],
+        )
+    return question, ["project_structure", "module_responsibilities", "call_flow"]
 
 
 def repository_question(text, context):
@@ -173,6 +186,7 @@ def prepare_project_question(app, job, context, repository):
         else:
             workflow = app.workflows.create_in(db, conv, parent=previous, target=target)
         # This question requests explanation, not a new plan or external project search.
+        research_question, dimensions = project_research_scope(job["question"])
         run_id = app.build.start(
             actor,
             KnowledgeBuildInput(
@@ -180,13 +194,14 @@ def prepare_project_question(app, job, context, repository):
                 funding_id=job["funding_id"],
                 repository_url=None if fixed_source else repository,
                 source_id=fixed_source,
-                question=job["question"],
+                question=research_question,
                 research_scope="focused",
                 call_cap=34,
-                auto_evidence_retry=True,
+                # The starter can publish its first approved example without a second build.
+                auto_evidence_retry=bool(dimensions),
                 max_projects=1,
                 max_units_per_project=1,
-                required_dimensions=["project_structure", "module_responsibilities", "call_flow"],
+                required_dimensions=dimensions,
                 duration_minutes=90,
                 planning_call_seconds=120,
                 idempotency_key="desk-project:" + job["run_id"],
@@ -204,6 +219,7 @@ def prepare_project_question(app, job, context, repository):
                 "question": job["question"],
                 "build_run_id": run_id,
                 "status": "building",
+                "starter_lesson": not dimensions,
                 "repeated_question": repeated_question,
             },
             reply="已绑定指定项目，正在固定源码版本、提取并独立审核；完成后回答你的原问题。",
@@ -309,3 +325,8 @@ async def complete_project_question(app, job, persist):
         if answered
         else "项目已有审核材料，但本次回答尚未完整覆盖原问题，尚不能视为讲解完成；无需重复提供项目地址。"
     )
+    if info.get("starter_lesson") and not answered:
+        job["reply"] = (
+            "第一课的源码材料已审核入库。打开「项目知识库」即可查看固定版本与行号，"
+            "也可以勾选这份材料生成学习计划。本轮讲解仍有未覆盖的内容。"
+        )

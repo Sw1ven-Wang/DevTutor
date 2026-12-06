@@ -433,3 +433,40 @@ def test_same_project_question_cannot_start_fourth_build(env):
             assert prepare_project_question(app, job, context, URL)
             with app.db.transaction() as db:
                 db.get(AgentRun, job["project_question"]["build_run_id"]).status = "failed"
+
+
+@pytest.mark.parametrize("request_text", ["我要学习这个项目", "帮我学一下这个仓库"])
+def test_starter_scopes_one_example_and_preserves_specific_questions(request_text):
+    from careerforge.desk_projects import project_research_scope
+
+    starter, dimensions = project_research_scope(URL + "，" + request_text)
+    assert dimensions == []
+    assert "具体行号" in starter
+    specific = URL + "，" + request_text + "，请说明请求如何重试"
+    question, dimensions = project_research_scope(specific)
+    assert question == specific
+    assert "call_flow" in dimensions
+
+
+def test_starter_admits_bounded_build_and_keeps_original_question(env):
+    from careerforge.desk_projects import prepare_project_question
+    from careerforge.models import AgentRun
+
+    app, actor = env["app"], env["actor"]
+    cid = app.conversations.create(actor)
+    question = URL + "，我要学习这个项目"
+    job = {
+        "actor": actor,
+        "conversation_id": cid,
+        "funding_id": env["funding"],
+        "run_id": "starter",
+        "question": question,
+    }
+    assert prepare_project_question(app, job, {"status_snapshot": {"focus_revision": 1}}, URL)
+    project = job["project_question"]
+    assert project["starter_lesson"] and project["question"] == question
+    with app.db.read() as db:
+        manifest = db.get(AgentRun, project["build_run_id"]).input_manifest
+        assert not manifest.get("auto_evidence_retry")
+        assert not manifest["required_dimensions"]
+        assert manifest["research_scope"] == "focused"

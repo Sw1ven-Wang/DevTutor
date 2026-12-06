@@ -1066,7 +1066,7 @@ function renderChat() {
             <div id="turns">${state.conversation ? turnsHTML() : '<div class="loading-page"><span class="spinner"></span>正在读取会话记录…</div>'}</div>
           </div>
         </div>
-        ${state.conversation && !state.conversation.flowPending ? `<div class="flow-jump"><button class="btn-ghost btn-sm" data-action="show-flow">${icon("route")} 学习流程 · ${esc(learningStageLabel(state.conversation))}</button></div>` : ""}
+        ${state.conversation && !state.conversation.flowPending ? `<div class="flow-jump"><button class="btn-ghost btn-sm" data-action="show-flow">${icon("route")} 查看当前学习流程</button></div>` : ""}
         ${composerHTML()}
       </section>
       ${state.source ? sourceFolioHTML() : ""}
