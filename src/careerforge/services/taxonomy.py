@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from ..db import Database
 from ..errors import DomainError
 from ..models import Namespace, ObjectRow, Topic
-from ..models_governance import TopicGovernance
+from ..models.governance import TopicGovernance
 from ..util import digest, fingerprint
 from .dependencies import check_closure, register, require_object
 from .security import accessible_namespaces, authorization_revision, namespace_admin

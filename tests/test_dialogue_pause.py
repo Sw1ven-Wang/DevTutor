@@ -14,7 +14,7 @@ from careerforge.contracts import ModelOutput
 from careerforge.db import clock, schema_is_current
 from careerforge.errors import DomainError, PauseBoundary
 from careerforge.models import AgentRun, Conversation, ModelReceipt, Turn
-from careerforge.models_dialogue import GoalAddendum, WorkflowSession
+from careerforge.models.dialogue import GoalAddendum, WorkflowSession
 from careerforge.services.runtime import leased
 from careerforge.services.security import create_principal
 

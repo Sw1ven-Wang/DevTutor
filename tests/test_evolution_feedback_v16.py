@@ -8,7 +8,7 @@ from sqlalchemy import select
 
 from careerforge.api import create_app
 from careerforge.contracts import FeedbackInput, ModelOutput, PolicyPatch, TurnInput
-from careerforge.contracts_learning_ext import TraceCaptureInput
+from careerforge.contracts.learning import TraceCaptureInput
 from careerforge.errors import DomainError
 from careerforge.models import Experience, Feedback, Turn
 from careerforge.services.policies import ensure_policies

@@ -17,10 +17,10 @@ from typer.testing import CliRunner
 from careerforge.api import create_app
 from careerforge.cli.main import app as cli
 from careerforge.compat_export import export_legacy, write_export
-from careerforge.contracts_compat import LegacyBundle, LegacyImportInput, LegacySourceInput
+from careerforge.contracts.compatibility import LegacyBundle, LegacyImportInput, LegacySourceInput
 from careerforge.errors import DomainError
 from careerforge.models import FundingAgreement, ModelReceipt, Publication
-from careerforge.models_compat import LegacyImportRecord
+from careerforge.models.compatibility import LegacyImportRecord
 from careerforge.services.security import create_principal
 from careerforge.util import digest, fingerprint
 

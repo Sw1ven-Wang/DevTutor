@@ -1,7 +1,7 @@
 """Analyze pinned selected sources into native draft units, without review/publication/planning."""
 
 from ..contracts import AnalysisOutput
-from ..contracts_linked_analysis import FullyPairedAnalysisOutput, LinkedAnalysisOutput
+from ..contracts.linked_analysis import FullyPairedAnalysisOutput, LinkedAnalysisOutput
 from ..errors import DomainError
 from ..util import fingerprint
 from .dependencies import check_closure, depend, register, require_object

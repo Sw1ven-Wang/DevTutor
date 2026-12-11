@@ -17,7 +17,7 @@ from careerforge.models import (
     StageArtifact,
     Turn,
 )
-from careerforge.models_privacy_ext import PrivacyState
+from careerforge.models.privacy import PrivacyState
 from careerforge.services.gap_scheduling import GAP_RECONCILIATION_CONTRACT
 from careerforge.services.security import create_principal
 from careerforge.util import fingerprint

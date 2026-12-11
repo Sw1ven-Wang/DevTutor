@@ -16,7 +16,7 @@ from careerforge.application import Application
 from careerforge.config import Settings
 from careerforge.db import SCHEMA_REVISION, schema_is_current
 from careerforge.models import GoalVersion
-from careerforge.models_dialogue import ConversationActionReceipt, GoalAddendum, WorkflowSession
+from careerforge.models.dialogue import ConversationActionReceipt, GoalAddendum, WorkflowSession
 from careerforge.services.research_coverage import read_goal_version
 
 

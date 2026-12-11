@@ -10,7 +10,7 @@ from test_runtime_postgresql import pg_runtime as pg_runtime
 
 from careerforge.errors import DomainError
 from careerforge.models import FundingAgreement
-from careerforge.models_privacy_ext import PrivacyState
+from careerforge.models.privacy import PrivacyState
 from careerforge.services.privacy import assert_personal_access
 from careerforge.services.security import create_principal
 

@@ -6,7 +6,7 @@ from pydantic import Field, ValidationError
 from sqlalchemy import select
 
 from ..contracts import Contract
-from ..contracts_research_v163 import ResearchClaimAnchor
+from ..contracts.research import ResearchClaimAnchor
 from ..errors import DomainError
 from ..models import ModelReceipt
 from ..util import fingerprint

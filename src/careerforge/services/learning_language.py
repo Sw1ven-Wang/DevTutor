@@ -2,7 +2,7 @@
 
 import re
 
-from ..contracts_learning_language import normalize_language
+from ..contracts.learning_language import normalize_language
 from ..errors import DomainError
 from ..models import GoalVersion
 from ..util import fingerprint
@@ -256,7 +256,7 @@ def outline_in(db, actor, workflow):
 
 def inherit_language_in(db, actor, workflow):
     """Run only after the new goal's exact successful command receipt is flushed."""
-    from ..models_dialogue import WorkflowSession
+    from ..models.dialogue import WorkflowSession
 
     parent = (
         db.get(WorkflowSession, workflow.parent_workflow_id)

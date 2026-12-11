@@ -7,7 +7,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..contracts_learning_ext import TraceCaptureInput
+from ..contracts.learning import TraceCaptureInput
 from ..db import locked
 from ..errors import DomainError
 from ..models import (

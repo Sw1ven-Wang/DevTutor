@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..contracts import KnowledgeBuildInput
-from ..contracts_runtime_ext import SharedBuildInput, SubscribeInput, UnsubscribeInput
+from ..contracts.workflow_runtime import SharedBuildInput, SubscribeInput, UnsubscribeInput
 from ..db import aware, clock
 from ..errors import DomainError
 from ..models import (
@@ -21,7 +21,7 @@ from ..models import (
     ReviewDecision,
     UnitVersion,
 )
-from ..models_runtime_ext import SharedBuild, SharedBuildSlot, TaskSubscription
+from ..models.workflow_runtime import SharedBuild, SharedBuildSlot, TaskSubscription
 from ..util import fingerprint
 from .dependencies import assert_source_scope, check_closure
 from .privacy import assert_personal_access

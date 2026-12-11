@@ -7,13 +7,13 @@ Unmarked historical runs keep their original schemas, prompts and receipt hashes
 from copy import deepcopy
 from typing import Any
 
-from ..contracts_scope_binding_v166 import (
+from ..contracts.scope_binding import (
     REVIEW_SCOPE_BINDING_CONTRACT,
     REVIEW_SCOPE_BINDING_FIELD,
     BoundScopedResearchReviewOutput,
     BoundScopedReviewOutput,
 )
-from ..contracts_scoped_review_v166 import ScopedReviewOutput
+from ..contracts.scoped_review import ScopedReviewOutput
 from ..errors import DomainError
 from .scoped_review import scoped_review_enabled
 

@@ -22,7 +22,7 @@ from conftest import publish_fixture  # noqa: E402
 from sqlalchemy import select  # noqa: E402
 from test_session_plans_v166 import planner  # noqa: E402
 
-from careerforge.contracts_session_plan_v166 import SessionPlanInput, SessionPreferences  # noqa: E402
+from careerforge.contracts.session_planning import SessionPlanInput, SessionPreferences  # noqa: E402
 from careerforge.models import ModelReceipt  # noqa: E402
 from careerforge.services.learning_intent import learning_intent  # noqa: E402
 from careerforge.util import fingerprint  # noqa: E402

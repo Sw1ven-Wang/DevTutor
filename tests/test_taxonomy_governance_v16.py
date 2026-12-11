@@ -7,7 +7,7 @@ from conftest import publish_fixture
 from sqlalchemy import select
 
 from careerforge.contracts import KnowledgeBuildInput
-from careerforge.contracts_governance import (
+from careerforge.contracts.governance import (
     GovernedFacet,
     GovernedTopic,
     TaxonomyDecisionInput,

@@ -7,7 +7,7 @@ from test_model_assessment_v166 import setup_model, start, submitted
 
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, ModelReceipt
-from careerforge.models_learning_ext import LearningObservationRecord
+from careerforge.models.learning import LearningObservationRecord
 from careerforge.services.assessment import ASSESSMENT_STAGE
 from careerforge.workflows.learning_assessment import STAGES, LearningAssessmentGraph
 
@@ -97,7 +97,7 @@ async def test_graph_has_actual_separate_stages_and_rejects_legacy_binding(env):
 
 
 async def test_start_in_rollback_keeps_run_and_funding_atomic(env):
-    from careerforge.contracts_assessment_v166 import AssessmentInput
+    from careerforge.contracts.assessment import AssessmentInput
     from careerforge.models import FundingAgreement
 
     app = env["app"]

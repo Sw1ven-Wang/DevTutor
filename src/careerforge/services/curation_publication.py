@@ -9,8 +9,8 @@ from typing import Literal
 from pydantic import Field, create_model
 
 from ..contracts import AnalysisOutput, Contract, ReadReference, UnitDraft
-from ..contracts_learning_language import KnowledgeImplementationLinkInput
-from ..contracts_scoped_review_v166 import (
+from ..contracts.learning_language import KnowledgeImplementationLinkInput
+from ..contracts.scoped_review import (
     ScopedCoverageOutput,
     ScopedReviewOutput,
 )

@@ -7,7 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 from careerforge.contracts import ModelOutput
-from careerforge.contracts_jd_v166 import (
+from careerforge.contracts.job_description import (
     JDExtractionInput,
     JDImportInput,
     RequirementExtractionOutput,
@@ -341,7 +341,7 @@ def test_not_required_stays_visible_without_a_false_positive_achievement():
 
 
 def test_learning_text_references_keep_requirement_logic_and_source_lineage():
-    from careerforge.contracts_learning_ext import PlanTextReference
+    from careerforge.contracts.learning import PlanTextReference
     from careerforge.services.learning_projection import (
         TEXT_CATALOG_VERSION,
         resolve_reference,

@@ -2,7 +2,7 @@
 
 from fastapi import Depends, Query
 
-from ..contracts_compat import LegacyImportInput, LegacySourceInput
+from ..contracts.compatibility import LegacyImportInput, LegacySourceInput
 
 
 def register_routes(app, service, actor_dependency):

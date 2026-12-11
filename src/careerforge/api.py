@@ -23,14 +23,14 @@ from .contracts import (
     RetrievalTaskSpec,
     TurnInput,
 )
-from .contracts_evolution_graph import EvolutionSessionInput
-from .contracts_feedback_target_v1 import (
+from .contracts.answer_feedback import (
     AnswerContinuationFeedbackInput,
     AnswerFeedbackConversationInput,
 )
-from .contracts_ordinary_checker_v166 import AdoptConversationCheckerInput
-from .contracts_session_progress_v166 import SessionModuleAckInput
-from .contracts_session_tutor_v166 import GuidedTutorTurnInput, SessionTutorTurnInput
+from .contracts.evolution_workflow import EvolutionSessionInput
+from .contracts.ordinary_checker import AdoptConversationCheckerInput
+from .contracts.session_progress import SessionModuleAckInput
+from .contracts.session_tutor import GuidedTutorTurnInput, SessionTutorTurnInput
 from .errors import DomainError
 from .models import (
     AgentRun,
@@ -410,7 +410,7 @@ def create_app(service: Application | None = None) -> FastAPI:
                     return JSONResponse(
                         status_code=503, content={"database": "unavailable_or_unmigrated"}
                     )
-                from .models_privacy_ext import PrivacyState
+                from .models.privacy import PrivacyState
 
                 if (
                     db.scalar(

@@ -5,7 +5,7 @@ from test_dialogue_workflow_e2e import fixed_source
 
 from careerforge.contracts import KnowledgeBuildInput
 from careerforge.models import AgentRun, Conversation
-from careerforge.models_dialogue import WorkflowSession
+from careerforge.models.dialogue import WorkflowSession
 
 
 async def prepared(env, api):
@@ -109,7 +109,7 @@ async def test_acquisition_retry_keeps_goal_and_repository_without_a_snapshot(en
     from test_learning_language import choose, imported
     from test_learning_loop_v16 import configure_planner
 
-    from careerforge.contracts_conversation_actions_v1 import DialogueMessage
+    from careerforge.contracts.conversation_actions import DialogueMessage
     from careerforge.errors import DomainError
 
     app, actor = env["app"], env["actor"]
@@ -160,7 +160,7 @@ async def test_acquisition_retry_keeps_goal_and_repository_without_a_snapshot(en
 async def test_uncertain_final_review_retains_snapshot_and_offers_explicit_retry(env):
     from test_learning_language import choose, imported
 
-    from careerforge.contracts_conversation_actions_v1 import DialogueMessage
+    from careerforge.contracts.conversation_actions import DialogueMessage
     from careerforge.desk_dialogue import workflow_result_reply
     from careerforge.errors import DomainError
 

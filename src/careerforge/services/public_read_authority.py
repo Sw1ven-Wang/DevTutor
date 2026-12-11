@@ -13,7 +13,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..contracts_scoped_review_v166 import SCOPED_REVIEW_VERSION
+from ..contracts.scoped_review import SCOPED_REVIEW_VERSION
 from ..errors import DomainError
 from ..models import (
     AgentRun,
@@ -24,7 +24,7 @@ from ..models import (
     StageArtifact,
     UnitVersion,
 )
-from ..models_privacy_ext import PrivacyDeletion, PrivacyState
+from ..models.privacy import PrivacyDeletion, PrivacyState
 from ..util import digest, fingerprint
 from .consumer_context import CONSUMER_CONTEXT_CONTRACT
 from .dependencies import check_closure, require_object

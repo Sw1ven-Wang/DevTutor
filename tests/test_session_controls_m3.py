@@ -11,7 +11,7 @@ from test_session_graph_m2 import prepare
 from careerforge.db import clock
 from careerforge.errors import GraphCheckpointUnavailable
 from careerforge.models import AgentRun, Conversation, ModelReceipt, Outbox
-from careerforge.models_dialogue import WorkflowExecution, WorkflowSession
+from careerforge.models.dialogue import WorkflowExecution, WorkflowSession
 from careerforge.services.runtime import TERMINAL
 
 
@@ -237,7 +237,7 @@ async def test_v1_active_child_resolves_target_before_control_handler(env, inten
 
 
 async def test_completion_pause_race_retains_verified_terminal_graph_and_control(env, monkeypatch):
-    from careerforge.contracts_conversation_actions_v1 import DialogueMessage
+    from careerforge.contracts.conversation_actions import DialogueMessage
 
     app = m3(env)
     async with api_client(env) as api:
@@ -321,7 +321,7 @@ async def test_historical_v1_pause_without_checkpoint_resumes_through_original_s
 async def test_completed_graph_controls_live_tutor_preserving_terminal_history(
     env, version, historical, monkeypatch
 ):
-    from careerforge.contracts_conversation_actions_v1 import DialogueMessage
+    from careerforge.contracts.conversation_actions import DialogueMessage
 
     app = env["app"]
     app.settings = replace(app.settings, session_graph_version=version)

@@ -14,8 +14,8 @@ from test_learning_tutor_graph_m4 import delivered_crash
 from test_runtime_postgresql import pg_runtime  # noqa: F401
 
 from careerforge.contracts import TurnInput
-from careerforge.contracts_answer_completion_v166 import ANSWER_COMPLETION_STAGE
-from careerforge.contracts_session_progress_v166 import SessionModuleAckInput
+from careerforge.contracts.answer_completion import ANSWER_COMPLETION_STAGE
+from careerforge.contracts.session_progress import SessionModuleAckInput
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, Conversation, FundingAgreement
 from careerforge.services import runtime, session_turn
@@ -183,7 +183,7 @@ async def test_pg_finalizer_locks_conversation_before_funding_against_real_admis
 
 
 def crossconversation_admission(env, started):
-    from careerforge.contracts_conversation_actions_v3 import (
+    from careerforge.contracts.conversation_actions import (
         LearningDialogueMessageV1,
         LearningSessionAdmissionV1,
         TutorRequestInputV1,
@@ -235,8 +235,8 @@ async def test_pg_live_paid_plan_locks_vs_real_same_grant_admission_or_control(
 ):
     from test_learning_tutor_graph_m4 import admitted
 
-    from careerforge.contracts_conversation_actions_v3 import LearningDialogueMessageV1
-    from careerforge.models_dialogue import WorkflowTutorRequest
+    from careerforge.contracts.conversation_actions import LearningDialogueMessageV1
+    from careerforge.models.dialogue import WorkflowTutorRequest
 
     env = domain_env(pg_runtime)
     app = env["app"]
@@ -327,7 +327,7 @@ async def test_pg_crossconversation_same_plan_grant_admission_vs_real_ack_reject
     from test_learning_tutor_graph_m4 import admitted
     from test_session_module_progress_v166 import ack_input
 
-    from careerforge.models_dialogue import WorkflowTutorRequest
+    from careerforge.models.dialogue import WorkflowTutorRequest
     from careerforge.services import learning_execution
 
     env = domain_env(pg_runtime)

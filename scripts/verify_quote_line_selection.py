@@ -7,7 +7,7 @@ from sqlalchemy import select
 
 from careerforge.application import Application
 from careerforge.config import Settings
-from careerforge.contracts_scope_binding_v166 import RangeRetryableScopedResearchReviewOutput
+from careerforge.contracts.scope_binding import RangeRetryableScopedResearchReviewOutput
 from careerforge.models import ModelReceipt
 from careerforge.services.quote_correction import (
     QuoteSpans,

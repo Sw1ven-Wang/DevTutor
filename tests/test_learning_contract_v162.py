@@ -16,15 +16,15 @@ from careerforge import __version__
 from careerforge.adapters.model import strict_schema
 from careerforge.api import create_app
 from careerforge.contracts import ModelOutput
-from careerforge.contracts_learning_ext import PersonalizedPlanDraft
-from careerforge.contracts_learning_plan_v162 import (
+from careerforge.contracts.learning import PersonalizedPlanDraft
+from careerforge.contracts.learning_planning import (
     PLAN_CONTRACT_VERSION,
     PLAN_DRAFT_VERSION,
     PersonalizedPlanDraftV162,
 )
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, FundingAgreement, LearningPlan, ModelReceipt
-from careerforge.models_learning_ext import PlanProposalManifest
+from careerforge.models.learning import PlanProposalManifest
 from careerforge.services import learning_ext
 from careerforge.services.learning_projection import OBSERVABLES, project_task
 from careerforge.services.orchestration import _intent_model_schema

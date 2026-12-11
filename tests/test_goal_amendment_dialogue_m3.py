@@ -10,8 +10,8 @@ from test_dialogue_workflow_e2e import fixed_source
 from test_goal_amendments_v1 import base_goal
 from test_learning_loop_v16 import configure_planner
 
-from careerforge.contracts_conversation_actions_v1 import DialogueMessage
-from careerforge.contracts_learning_ext import PlanTextReference
+from careerforge.contracts.conversation_actions import DialogueMessage
+from careerforge.contracts.learning import PlanTextReference
 from careerforge.errors import DomainError
 from careerforge.models import (
     AgentRun,
@@ -21,7 +21,7 @@ from careerforge.models import (
     ModelReceipt,
     Publication,
 )
-from careerforge.models_dialogue import (
+from careerforge.models.dialogue import (
     GoalAddendum,
     WorkflowExecution,
     WorkflowSession,

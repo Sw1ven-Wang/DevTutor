@@ -7,11 +7,11 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..contracts_governance import TaxonomyDecisionInput, TaxonomyProposalInput
+from ..contracts.governance import TaxonomyDecisionInput, TaxonomyProposalInput
 from ..db import locked
 from ..errors import DomainError
 from ..models import Namespace, ObjectRow, Outbox, Topic
-from ..models_governance import (
+from ..models.governance import (
     TaxonomyHead,
     TaxonomyProposal,
     TaxonomyRelease,

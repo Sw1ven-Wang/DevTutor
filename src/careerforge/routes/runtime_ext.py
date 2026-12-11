@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Callable
 
 from fastapi import Depends, FastAPI
 
-from ..contracts_runtime_ext import SharedBuildInput, SubscribeInput, UnsubscribeInput
+from ..contracts.workflow_runtime import SharedBuildInput, SubscribeInput, UnsubscribeInput
 
 if TYPE_CHECKING:
     from ..application import Application

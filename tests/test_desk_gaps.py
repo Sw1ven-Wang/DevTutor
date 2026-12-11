@@ -55,7 +55,7 @@ async def test_gap_reanswer_retrieves_new_topic_despite_old_module_tags(env, mon
 
 
 def test_analysis_wire_schema_enforces_frozen_unit_budget():
-    from careerforge.contracts_research_v163 import ResearchAnalysisOutput
+    from careerforge.contracts.research import ResearchAnalysisOutput
     from careerforge.services.build import BuildService
 
     schema = BuildService._analysis_schema(
@@ -73,7 +73,7 @@ def test_analysis_wire_schema_enforces_frozen_unit_budget():
     ],
 )
 def test_implementation_question_is_not_a_goal_command(text):
-    from careerforge.contracts_conversation_actions_v1 import DialogueMessage
+    from careerforge.contracts.conversation_actions import DialogueMessage
     from careerforge.services.dialogue_routing import explicit_actions
 
     assert (

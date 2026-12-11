@@ -11,8 +11,8 @@ from copy import deepcopy
 
 from sqlalchemy import select
 
-from ..contracts_answer_completion_v166 import ANSWER_COMPLETION_STAGE, EVIDENCE_ANSWER_STATE
-from ..contracts_session_progress_v166 import SessionModuleAckInput
+from ..contracts.answer_completion import ANSWER_COMPLETION_STAGE, EVIDENCE_ANSWER_STATE
+from ..contracts.session_progress import SessionModuleAckInput
 from ..db import locked
 from ..errors import DomainError
 from ..models import (
@@ -26,7 +26,7 @@ from ..models import (
     Turn,
     Workspace,
 )
-from ..models_learning_ext import LearningAttempt, LearningProfile
+from ..models.learning import LearningAttempt, LearningProfile
 from ..util import fingerprint
 from .bounded_evidence import refresh_context_pack
 from .dependencies import check_closure, depend, register, require_object

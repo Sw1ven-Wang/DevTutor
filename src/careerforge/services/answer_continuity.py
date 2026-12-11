@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from ..contracts_answer_completion_v166 import EVIDENCE_CONTINUITY_CONTRACT
+from ..contracts.answer_completion import EVIDENCE_CONTINUITY_CONTRACT
 from ..db import locked
 from ..errors import DomainError
 from ..models import Conversation

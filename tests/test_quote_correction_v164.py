@@ -887,7 +887,7 @@ async def test_funding_scope_or_privacy_change_during_correction_never_reenters_
     env, boundary
 ):
     from careerforge.models import FundingAgreement
-    from careerforge.models_privacy_ext import PrivacyState
+    from careerforge.models.privacy import PrivacyState
 
     f = setup_analysis(env)
 

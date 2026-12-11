@@ -6,7 +6,7 @@ from test_learning_loop_v16 import configure_planner, observation_for
 
 from careerforge.contracts import ImportSourceInput, ModelOutput
 from careerforge.models import AgentRun, LearningPlan, ModelReceipt, Outbox
-from careerforge.models_dialogue import WorkflowRunLink
+from careerforge.models.dialogue import WorkflowRunLink
 
 
 def configure_grouped_extraction(env):

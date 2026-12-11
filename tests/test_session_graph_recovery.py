@@ -10,7 +10,7 @@ from test_session_graph_m2 import prepare
 from careerforge.db import clock
 from careerforge.errors import DomainError, GraphCheckpointUnavailable, LeaseLost
 from careerforge.models import AgentRun, LearningPlan, ModelReceipt
-from careerforge.models_dialogue import WorkflowExecution, WorkflowRunLink, WorkflowSession
+from careerforge.models.dialogue import WorkflowExecution, WorkflowRunLink, WorkflowSession
 from careerforge.workflows.session_graph import SessionGraphAdapter
 
 

@@ -17,13 +17,13 @@ from test_learning_loop_v16 import configure_planner, plan_input
 from test_learning_projection_repair import context, reference, structured_draft
 
 from careerforge.contracts import ImportSourceInput, KnowledgeBuildInput, ModelOutput
-from careerforge.contracts_learning_ext import (
+from careerforge.contracts.learning import (
     ActivityInput,
     PersonalizedPlanDraft,
     PersonalizedPlanInput,
     PlanTextReference,
 )
-from careerforge.contracts_learning_plan_v162 import PersonalizedPlanDraftV162
+from careerforge.contracts.learning_planning import PersonalizedPlanDraftV162
 from careerforge.errors import DomainError
 from careerforge.models import (
     AgentRun,
@@ -33,7 +33,7 @@ from careerforge.models import (
     ObjectRow,
     PlanVersion,
 )
-from careerforge.models_learning_ext import PlanProposalManifest
+from careerforge.models.learning import PlanProposalManifest
 from careerforge.services import learning_ext
 from careerforge.services.consumer_context import CONSUMER_CONTEXT_CONTRACT
 from careerforge.services.dependencies import invalidate

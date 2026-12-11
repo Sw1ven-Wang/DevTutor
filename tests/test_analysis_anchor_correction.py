@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 import pytest
 from pydantic import ValidationError
 
-from careerforge.contracts_research_v163 import ResearchAnalysisOutput
+from careerforge.contracts.research import ResearchAnalysisOutput
 from careerforge.errors import DomainError
 from careerforge.services.analysis_anchor_correction import (
     ANCHOR_CORRECTION,

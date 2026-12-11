@@ -2,7 +2,7 @@
 
 from fastapi import Depends
 
-from ..contracts_jd_v166 import JDExtractionInput, JDImportInput
+from ..contracts.job_description import JDExtractionInput, JDImportInput
 
 
 def register_routes(app, service, actor_dependency):

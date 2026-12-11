@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from careerforge.contracts_answer_completion_v166 import ANSWER_COMPLETION_STAGE
+from careerforge.contracts.answer_completion import ANSWER_COMPLETION_STAGE
 from careerforge.errors import DomainError
 from careerforge.models import Turn
 from careerforge.services import gap_research_context as context

@@ -7,7 +7,7 @@ from test_cache_resilience import RaceRedis
 
 from careerforge.adapters.cache import MemoryCache, RedisCache
 from careerforge.errors import DomainError
-from careerforge.models_privacy_ext import PrivacyState
+from careerforge.models.privacy import PrivacyState
 from careerforge.services.privacy import assert_personal_access
 
 

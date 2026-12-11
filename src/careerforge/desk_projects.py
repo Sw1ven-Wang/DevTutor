@@ -102,7 +102,7 @@ def prepare_project_question(app, job, context, repository):
         from sqlalchemy import select
 
         from .desk_continuation import learning_history_ids
-        from .models_dialogue import WorkflowRunLink, WorkflowSession
+        from .models.dialogue import WorkflowRunLink, WorkflowSession
         from .services.gap_scheduling import question_key
 
         attempts = db.execute(

@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from careerforge.contracts_jd_v166 import JDImportInput, RequirementExtractionOutput
+from careerforge.contracts.job_description import JDImportInput, RequirementExtractionOutput
 from careerforge.errors import DomainError
 from careerforge.services.jd import import_document
 from careerforge.services.jd_atomic import (

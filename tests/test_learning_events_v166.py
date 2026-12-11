@@ -21,16 +21,16 @@ from test_source_navigation_v163 import import_navigation_source, submit_navigat
 
 from careerforge.api import create_app
 from careerforge.contracts import TaskType, TurnInput
-from careerforge.contracts_learning_events_v166 import (
-    NavigationAckInput,
-    PreferenceEventInput,
-    PreferenceScope,
-)
-from careerforge.contracts_learning_ext import (
+from careerforge.contracts.learning import (
     AttemptInput,
     AttemptSubmission,
     LearningPreferences,
     ProfileUpdate,
+)
+from careerforge.contracts.learning_events import (
+    NavigationAckInput,
+    PreferenceEventInput,
+    PreferenceScope,
 )
 from careerforge.errors import DomainError
 from careerforge.models import AnswerBlock, Conversation, Experience, Feedback, ObjectRow, Turn

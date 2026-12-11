@@ -8,10 +8,10 @@ from test_dialogue_actions import api_client
 from test_evolution_graph_m6 import candidate_session
 
 from careerforge.config import Settings
-from careerforge.contracts_evolution_graph import EvolutionSessionInput
+from careerforge.contracts.evolution_workflow import EvolutionSessionInput
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, Conversation, ModelReceipt, Outbox
-from careerforge.models_dialogue import WorkflowEvolutionRequest, WorkflowExecution, WorkflowSession
+from careerforge.models.dialogue import WorkflowEvolutionRequest, WorkflowExecution, WorkflowSession
 
 
 async def control(env, wid, kind, key):

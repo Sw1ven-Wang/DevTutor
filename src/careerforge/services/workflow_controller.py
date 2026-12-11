@@ -5,7 +5,7 @@ from sqlalchemy import func, select
 from ..db import locked
 from ..errors import DomainError
 from ..models import Outbox, Principal, RunEvent, SourceSet, StreamEvent, Turn
-from ..models_dialogue import ConversationActivityEvent, WorkflowRunLink, WorkflowSession
+from ..models.dialogue import ConversationActivityEvent, WorkflowRunLink, WorkflowSession
 from .runtime import TERMINAL
 from .workflow_status import StatusProjector, run_family, workflow_runs
 

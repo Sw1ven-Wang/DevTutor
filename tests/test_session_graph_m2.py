@@ -9,7 +9,7 @@ from test_dialogue_workflow_e2e import fixed_source
 from test_learning_loop_v16 import configure_planner
 
 from careerforge.models import AgentRun, LearningPlan, Outbox
-from careerforge.models_dialogue import WorkflowExecution, WorkflowRunLink, WorkflowSession
+from careerforge.models.dialogue import WorkflowExecution, WorkflowRunLink, WorkflowSession
 
 
 def enable(env):
@@ -139,7 +139,7 @@ async def test_exhausted_auto_plan_authorization_recovers_from_durable_explicit_
     env, monkeypatch
 ):
     from careerforge.errors import DomainError
-    from careerforge.models_dialogue import WorkflowPlanRequest
+    from careerforge.models.dialogue import WorkflowPlanRequest
 
     app = env["app"]
     original = app.continuation.propose_plan
@@ -186,7 +186,7 @@ async def test_exhausted_auto_plan_authorization_recovers_from_durable_explicit_
 async def test_revoked_pending_plan_request_cannot_spend_then_new_request_can_recover(
     env, monkeypatch
 ):
-    from careerforge.models_dialogue import WorkflowPlanRequest
+    from careerforge.models.dialogue import WorkflowPlanRequest
     from careerforge.services.workflow_continuation import _wait
 
     app = env["app"]

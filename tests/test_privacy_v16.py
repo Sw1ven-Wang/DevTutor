@@ -8,7 +8,7 @@ from conftest import publish_fixture
 from sqlalchemy import select
 
 from careerforge.contracts import ModelOutput
-from careerforge.contracts_privacy_ext import RetentionHoldInput
+from careerforge.contracts.privacy import RetentionHoldInput
 from careerforge.db import clock
 from careerforge.errors import DomainError
 from careerforge.models import (
@@ -19,7 +19,7 @@ from careerforge.models import (
     SourceSet,
     Workspace,
 )
-from careerforge.models_privacy_ext import PrivacyDeletion, PrivacyState
+from careerforge.models.privacy import PrivacyDeletion, PrivacyState
 from careerforge.services.privacy import PrivacyService, assert_personal_access
 from careerforge.services.security import create_principal, private_namespace
 
@@ -183,7 +183,7 @@ async def test_cache_failure_keeps_fence_and_retry_does_not_duplicate_namespace(
 
 @pytest.mark.asyncio
 async def test_legacy_body_multiple_rows_erased_without_losing_hash_audit(env):
-    from careerforge.models_compat import LegacyImportBatch, LegacyImportRecord
+    from careerforge.models.compatibility import LegacyImportBatch, LegacyImportRecord
     from careerforge.util import fingerprint
 
     app, actor, svc = env["app"], env["actor"], service(env)
@@ -297,7 +297,7 @@ def test_export_never_bypasses_other_private_dependency_or_exposes_raw_provider_
 @pytest.mark.asyncio
 async def test_cross_owner_generated_copies_are_redacted_but_other_work_survives(env):
     from careerforge.contracts import IntentDecision, TurnInput
-    from careerforge.contracts_answer_completion_v166 import EVIDENCE_ANSWER_STATE
+    from careerforge.contracts.answer_completion import EVIDENCE_ANSWER_STATE
     from careerforge.models import AccessGrant, AnswerBlock, StageArtifact, StreamEvent, Turn
 
     app, actor, svc = env["app"], env["actor"], service(env)
@@ -492,7 +492,7 @@ async def test_private_taxonomy_projection_and_maintenance_are_erased(env):
     from test_taxonomy_governance_v16 import approve, definition, evidence_fixture, propose
 
     from careerforge.models import Topic
-    from careerforge.models_governance import (
+    from careerforge.models.governance import (
         MaintenanceOccurrence,
         MaintenanceSchedule,
         TaxonomyProposal,

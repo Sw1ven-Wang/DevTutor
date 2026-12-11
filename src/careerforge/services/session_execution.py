@@ -9,7 +9,7 @@ from ..db import aware, clock, locked
 from ..errors import DomainError, LeaseLost, PauseBoundary
 from ..lease_heartbeat import LeaseHeartbeats
 from ..models import LearningPlan, ObjectRow, Outbox, Principal
-from ..models_dialogue import (
+from ..models.dialogue import (
     ConversationActionReceipt,
     GoalAddendum,
     WorkflowExecution,
@@ -436,7 +436,7 @@ class SessionExecutions:
                                 payload={"kind": "learning_handoff_recovery"},
                             )
                         )
-            from ..models_dialogue import WorkflowControlCommand
+            from ..models.dialogue import WorkflowControlCommand
 
             completed_controls = db.scalars(
                 select(WorkflowExecution.id)

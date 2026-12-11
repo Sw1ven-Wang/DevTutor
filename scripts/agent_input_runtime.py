@@ -81,7 +81,7 @@ class InputFlow:
         if any(set(row["parents"]) - selected for row in self.rows.values()):
             raise ValueError("Parent is outside the selected development flow")
         self.flow_id, self.fingerprint = flow_id, digest(sorted(frozen, key=lambda r: r["case_id"]))
-        from careerforge.contracts_jd_v166 import JDImportInput
+        from careerforge.contracts.job_description import JDImportInput
         from careerforge.services.jd import import_document
 
         import_document(JDImportInput.model_validate(self.payload("S01")))

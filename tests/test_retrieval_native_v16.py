@@ -22,10 +22,10 @@ from careerforge.adapters.cache import RedisCache
 from careerforge.adapters.github import GitHubProvider
 from careerforge.application import Application
 from careerforge.config import Settings
-from careerforge.contracts_retrieval_ext import IndexJobInput
+from careerforge.contracts.retrieval import IndexJobInput
 from careerforge.errors import DomainError
 from careerforge.models import KnowledgeEmbedding, Namespace
-from careerforge.models_privacy_ext import PrivacyState
+from careerforge.models.privacy import PrivacyState
 from careerforge.services.privacy import assert_personal_access
 
 pytestmark = [

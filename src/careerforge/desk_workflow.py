@@ -3,7 +3,7 @@
 from sqlalchemy import select
 
 from .models import AgentRun, Outbox, Turn
-from .models_dialogue import WorkflowRunLink
+from .models.dialogue import WorkflowRunLink
 from .services.runtime import TERMINAL
 
 

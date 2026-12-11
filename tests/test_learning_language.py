@@ -6,11 +6,11 @@ from sqlalchemy import select
 
 from careerforge.api import create_app
 from careerforge.contracts import ImportSourceInput, KnowledgeBuildInput, ModelOutput
-from careerforge.contracts_conversation_actions_v1 import DialogueMessage
-from careerforge.contracts_learning_language import KnowledgeImplementationLinkInput
+from careerforge.contracts.conversation_actions import DialogueMessage
+from careerforge.contracts.learning_language import KnowledgeImplementationLinkInput
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, ExternalRequest, ObjectRow
-from careerforge.models_dialogue import WorkflowSession
+from careerforge.models.dialogue import WorkflowSession
 from careerforge.services.knowledge_implementations import (
     create_link_in,
     linked_materials_in,

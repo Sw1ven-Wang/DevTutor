@@ -13,7 +13,7 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..contracts_research_v163 import RESEARCH_CONTRACT_VERSION, ResearchTaskContract
+from ..contracts.research import RESEARCH_CONTRACT_VERSION, ResearchTaskContract
 from ..errors import DomainError
 from ..models import AgentRun, StageArtifact
 from ..util import canonical, fingerprint

@@ -9,9 +9,9 @@ from sqlalchemy import select
 from test_dialogue_actions import api_client, open_dialogue, send
 from test_dialogue_workflow_e2e import fixed_source
 
-from careerforge.contracts_conversation_actions_v1 import ConversationActionPlan, DialogueMessage
+from careerforge.contracts.conversation_actions import ConversationActionPlan, DialogueMessage
 from careerforge.models import AgentRun
-from careerforge.models_dialogue import ConversationActionReceipt
+from careerforge.models.dialogue import ConversationActionReceipt
 from careerforge.util import fingerprint
 
 

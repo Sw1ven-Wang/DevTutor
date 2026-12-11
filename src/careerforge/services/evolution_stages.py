@@ -9,6 +9,7 @@ from sqlalchemy import select
 
 from ..contracts import ModelOutput
 from ..errors import DomainError
+from ..implementation_identity import carried_digest
 from ..models import (
     AgentRun,
     EvolutionCandidate,
@@ -19,7 +20,7 @@ from ..models import (
     ObjectRow,
     StageArtifact,
 )
-from ..models_learning_ext import PolicyReplayManifest
+from ..models.learning import PolicyReplayManifest
 from ..util import fingerprint
 from .dependencies import check_closure
 from .evolution_feedback import model_feedback_witnesses
@@ -56,7 +57,7 @@ def graph_identity():
         "services.knowledge",
         "services.taxonomy",
         "services.evolution_workflow",
-        "contracts_evolution_graph",
+        "contracts.evolution_workflow",
         "workflows.evolution_paid",
         "workflows.evolution_session",
         "services.evolution_commands",
@@ -72,18 +73,20 @@ def graph_identity():
         "services.evolution",
         "services.evolution_replay",
         "services.runtime",
-        "models_dialogue",
+        "models.dialogue",
         "adapters.model",
         "services.evolution_feedback",
         "services.policy_inputs",
     )
-    return {
+    identity = {
         "contract": CONTRACT,
         "topology": fingerprint(TOPOLOGY),
         "implementation": fingerprint(
             {name: inspect.getsource(import_module("careerforge." + name)) for name in modules}
         ),
     }
+    identity["implementation"] = carried_digest("evolution_graph", identity["implementation"])
+    return identity
 
 
 def fail(message="演化阶段绑定缺失、被擦除或不一致。"):
@@ -530,7 +533,7 @@ def save_effect_in(db, run, result):
 def historical_summary(app, actor, run_id):
     """History is not current authority. Never exposes redacted input/output bodies."""
     from ..models import Idempotency
-    from ..models_dialogue import WorkflowEvolutionRequest, WorkflowRunLink
+    from ..models.dialogue import WorkflowEvolutionRequest, WorkflowRunLink
     from .privacy import assert_personal_access
 
     with app.db.read() as db:

@@ -17,7 +17,7 @@ from ..models import (
     SourceSet,
     Turn,
 )
-from ..models_governance import SourceUpdatePlan
+from ..models.governance import SourceUpdatePlan
 from ..util import digest, fingerprint
 from .checker_evidence import check_context_budget
 from .citation_claim_review import CITATION_BATCH_RULES, CitationVerdictBatch

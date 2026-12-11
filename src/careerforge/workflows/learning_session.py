@@ -160,7 +160,7 @@ class LearningSessionGraphAdapter(ControlSessionGraphAdapter):
             ):
                 last = self.app.learning_requests.last_in(db, workflow)
                 if paused and paused[0].value.get("request_id"):
-                    from ..models_dialogue import WorkflowTutorRequest
+                    from ..models.dialogue import WorkflowTutorRequest
 
                     referenced = db.get(WorkflowTutorRequest, paused[0].value["request_id"])
                     if (

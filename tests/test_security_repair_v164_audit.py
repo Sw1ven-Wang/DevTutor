@@ -22,7 +22,7 @@ from careerforge.contracts import (
     ModelOutput,
     QueryPlan,
 )
-from careerforge.contracts_runtime_ext import SharedBuildInput
+from careerforge.contracts.workflow_runtime import SharedBuildInput
 from careerforge.db import aware, clock
 from careerforge.errors import DomainError
 from careerforge.models import (
@@ -38,7 +38,7 @@ from careerforge.models import (
     SourceSet,
     StageArtifact,
 )
-from careerforge.models_runtime_ext import SharedBuild, SharedBuildSlot
+from careerforge.models.workflow_runtime import SharedBuild, SharedBuildSlot
 from careerforge.services.build_execution import (
     QUOTE_CORRECTION_CONTRACT,
     plan_execution,

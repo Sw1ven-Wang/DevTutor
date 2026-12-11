@@ -12,7 +12,7 @@ from careerforge.contracts import (
     RetrievalTaskSpec,
     TaskType,
 )
-from careerforge.contracts_jd_v166 import RequirementDraft
+from careerforge.contracts.job_description import RequirementDraft
 from careerforge.models import Publication, ReviewDecision
 from careerforge.services.dependencies import invalidate
 from careerforge.services.jd import _primary_topic

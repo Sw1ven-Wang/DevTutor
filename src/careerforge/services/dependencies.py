@@ -15,7 +15,7 @@ from sqlalchemy.sql.selectable import CTE
 from ..db import clock
 from ..errors import DomainError
 from ..models import AccessGrant, ArtifactDependency, Impact, Namespace, ObjectRow, Outbox
-from ..models_runtime_ext import DependencyFrontier, DependencyInvalidationJob
+from ..models.workflow_runtime import DependencyFrontier, DependencyInvalidationJob
 from ..util import canonical, fingerprint, uid
 from .security import namespace_access, namespace_admin, principal
 

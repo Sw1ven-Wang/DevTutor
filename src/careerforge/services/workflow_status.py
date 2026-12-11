@@ -4,7 +4,7 @@ from sqlalchemy import select
 
 from ..errors import DomainError
 from ..models import AgentRun, RunEvent, StageArtifact
-from ..models_dialogue import WorkflowRunLink
+from ..models.dialogue import WorkflowRunLink
 from .runtime import TERMINAL
 
 ONBOARDING = "请粘贴 JD、提供 GitHub 项目，或告诉我想学习的技术。后台运行时可随时问进度。"

@@ -15,7 +15,7 @@ from sqlalchemy import select
 
 from careerforge.application import Application
 from careerforge.config import Settings
-from careerforge.contracts_jd_v166 import JDExtractionInput, JDImportInput
+from careerforge.contracts.job_description import JDExtractionInput, JDImportInput
 from careerforge.models import AgentRun, ModelReceipt
 from careerforge.workflows.runtime_adapter import GraphRuntimeAdapter
 

@@ -19,7 +19,7 @@ from ..models import (
     TopicLink,
     UnitVersion,
 )
-from ..models_learning_ext import (
+from ..models.learning import (
     LearningAdjustment,
     LearningObservationRecord,
     LearningProfile,

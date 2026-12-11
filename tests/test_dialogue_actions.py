@@ -9,9 +9,9 @@ from pydantic import ValidationError
 from sqlalchemy import func, select
 
 from careerforge.api import create_app
-from careerforge.contracts_conversation_actions_v1 import ConversationActionPlan
+from careerforge.contracts.conversation_actions import ConversationActionPlan
 from careerforge.models import AgentRun, ModelReceipt
-from careerforge.models_dialogue import GoalAddendum
+from careerforge.models.dialogue import GoalAddendum
 from careerforge.services.security import create_principal
 
 CASES = {

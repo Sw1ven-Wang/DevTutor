@@ -8,7 +8,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from ..contracts import AnalysisOutput, ClaimReview, CoverageOutput, ReviewOutput, UnitDraft
-from ..contracts_scoped_review_v166 import (
+from ..contracts.scoped_review import (
     MECHANISM_PUBLICATION_CONTRACT,
     PARTIAL_LIMITATIONS,
     PARTIAL_TITLE,
@@ -752,7 +752,7 @@ class KnowledgeService:
     ) -> dict[str, Any] | None:
         if scope is None:
             return None
-        from ..models_governance import SourceUpdatePlan
+        from ..models.governance import SourceUpdatePlan
 
         plan = db.get(SourceUpdatePlan, scope.get("plan_id"))
         if plan is None:

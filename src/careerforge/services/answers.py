@@ -9,9 +9,9 @@ from typing import Any
 from sqlalchemy import func, select
 
 from ..contracts import AnswerPart, SemanticCheck
-from ..contracts_answer_completion_v166 import ANSWER_COMPLETION_CONTRACT, EVIDENCE_ANSWER_STATE
-from ..contracts_ordinary_checker_v166 import ORDINARY_CHECKER_KEY
-from ..contracts_streaming_ext import SingleAnswerOutput
+from ..contracts.answer_completion import ANSWER_COMPLETION_CONTRACT, EVIDENCE_ANSWER_STATE
+from ..contracts.ordinary_checker import ORDINARY_CHECKER_KEY
+from ..contracts.streaming import SingleAnswerOutput
 from ..db import aware
 from ..errors import DomainError
 from ..models import AgentRun, AnswerBlock, Conversation, StreamEvent, Turn

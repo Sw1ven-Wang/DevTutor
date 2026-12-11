@@ -15,7 +15,7 @@ from careerforge.contracts import (
     TaskType,
     ToolCall,
 )
-from careerforge.contracts_learning_ext import ActivityInput
+from careerforge.contracts.learning import ActivityInput
 from careerforge.errors import DomainError
 from careerforge.models import (
     AgentRun,
@@ -30,7 +30,7 @@ from careerforge.models import (
     StageArtifact,
     UnitVersion,
 )
-from careerforge.models_privacy_ext import PrivacyDeletion, PrivacyState
+from careerforge.models.privacy import PrivacyDeletion, PrivacyState
 from careerforge.services.consumer_context import CONSUMER_CONTEXT_CONTRACT
 from careerforge.services.public_read_authority import (
     PUBLIC_READ_ERASURE_CONTRACT,

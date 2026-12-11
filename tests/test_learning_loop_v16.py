@@ -9,7 +9,7 @@ from sqlalchemy import select
 
 from careerforge.api import create_app
 from careerforge.contracts import ModelOutput, TurnInput
-from careerforge.contracts_learning_ext import (
+from careerforge.contracts.learning import (
     ActivityInput,
     AdjustmentInput,
     AttemptInput,
@@ -22,7 +22,7 @@ from careerforge.contracts_learning_ext import (
 )
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, LearningPlan, ModelReceipt, ObjectRow
-from careerforge.models_learning_ext import LearningActivity, PlanProposalManifest
+from careerforge.models.learning import LearningActivity, PlanProposalManifest
 from careerforge.services.dependencies import invalidate
 from careerforge.services.security import create_principal, set_grant
 

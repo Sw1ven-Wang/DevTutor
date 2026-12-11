@@ -3,7 +3,7 @@ from copy import deepcopy
 import pytest
 from pydantic import ValidationError
 
-from careerforge.contracts_linked_analysis import LinkedAnalysisOutput
+from careerforge.contracts.linked_analysis import LinkedAnalysisOutput
 
 
 def payload():
@@ -105,7 +105,7 @@ def test_preview_quote_correction_has_its_own_bounded_contract():
 
 
 def test_explicit_python_pair_schema_cannot_return_architecture_only():
-    from careerforge.contracts_linked_analysis import FullyPairedAnalysisOutput
+    from careerforge.contracts.linked_analysis import FullyPairedAnalysisOutput
 
     assert (
         FullyPairedAnalysisOutput.model_validate(payload()).pairs[0].implementation_language
@@ -121,7 +121,7 @@ def test_explicit_python_pair_schema_cannot_return_architecture_only():
 
 
 def test_explicit_python_schema_has_no_nullable_implementation_escape():
-    from careerforge.contracts_linked_analysis import FullyPairedAnalysisOutput
+    from careerforge.contracts.linked_analysis import FullyPairedAnalysisOutput
 
     pair = FullyPairedAnalysisOutput.model_json_schema()["$defs"]["PythonKnowledgePair"]
     assert pair["properties"]["implementation_subject_key"]["type"] == "string"

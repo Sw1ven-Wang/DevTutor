@@ -12,9 +12,9 @@ import re
 from pydantic import ValidationError
 
 from ..contracts import AnswerPart
-from ..contracts_answer_completion_v166 import ANSWER_COMPLETION_CONTRACT
-from ..contracts_ordinary_checker_v166 import ORDINARY_CHECKER_KEY
-from ..contracts_streaming_ext import (
+from ..contracts.answer_completion import ANSWER_COMPLETION_CONTRACT
+from ..contracts.ordinary_checker import ORDINARY_CHECKER_KEY
+from ..contracts.streaming import (
     RelevantAnswerOutput,
     RelevantSemanticCheck,
     ReviewedStepOutput,

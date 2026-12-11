@@ -7,10 +7,10 @@ from sqlalchemy import select
 from test_learning_loop_v16 import accepted_plan, create_check, observation_for
 from test_model_assessment_v166 import submitted, submitted_with_fixture_receipt
 
-from careerforge.contracts_learning_ext import AttemptInput, AttemptSubmission
+from careerforge.contracts.learning import AttemptInput, AttemptSubmission
 from careerforge.errors import DomainError
 from careerforge.models import CommandAuthorization, ExecutionSnapshot, Submission, Workspace
-from careerforge.models_learning_ext import LearningAttempt, LearningObservationRecord
+from careerforge.models.learning import LearningAttempt, LearningObservationRecord
 from careerforge.services.runtime_evidence import runtime_evidence_in
 
 
@@ -154,8 +154,8 @@ async def test_fixture_runtime_is_not_demonstrated(env):
 async def test_unpaid_pending_tutor_blocks_independent_attempt_account_wide(env):
     from test_learning_graph_admission_m4 import direct
 
-    from careerforge.contracts_learning_ext import ActivityInput
-    from careerforge.models_dialogue import WorkflowTutorRequest
+    from careerforge.contracts.learning import ActivityInput
+    from careerforge.models.dialogue import WorkflowTutorRequest
 
     app, actor = env["app"], env["actor"]
     _, admitted, _, result = await direct(env, funding=False)

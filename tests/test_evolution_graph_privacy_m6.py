@@ -8,7 +8,7 @@ from test_evolution_graph_m6 import candidate_session, replay_session
 
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, Idempotency
-from careerforge.models_privacy_ext import PrivacyState
+from careerforge.models.privacy import PrivacyState
 from careerforge.services.evolution_privacy import validate_run_generations_in
 from careerforge.util import fingerprint
 

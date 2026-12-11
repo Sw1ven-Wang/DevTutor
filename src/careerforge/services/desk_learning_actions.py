@@ -5,10 +5,10 @@ silently submitted as an exercise; submission and module acknowledgment require
 explicit caller contracts. Existing graph workflows retain their own contracts.
 """
 
-from ..contracts_assessment_v166 import AssessmentInput
+from ..contracts.assessment import AssessmentInput
 from ..errors import DomainError
 from ..models import AgentRun
-from ..models_learning_ext import LearningAttempt
+from ..models.learning import LearningAttempt
 from .learning_ext import _profile
 from .session_progress import acknowledge_module_in
 from .workflow_continuation import _wait

@@ -28,7 +28,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.engine import make_url
 
-from .contracts_compat import LEGACY_BASELINE, LEGACY_TABLES, LegacyBundle
+from .contracts.compatibility import LEGACY_BASELINE, LEGACY_TABLES, LegacyBundle
 from .errors import DomainError
 from .util import canonical, fingerprint
 

@@ -14,7 +14,7 @@ from ..models import (
     Principal,
     Turn,
 )
-from ..models_dialogue import (
+from ..models.dialogue import (
     ConversationActionReceipt,
     WorkflowAssessmentRequest,
     WorkflowExecution,
@@ -22,7 +22,7 @@ from ..models_dialogue import (
     WorkflowRunLink,
     WorkflowSession,
 )
-from ..models_learning_ext import LearningAttempt
+from ..models.learning import LearningAttempt
 from ..util import fingerprint
 from .dependencies import assert_source_scope, check_closure
 from .learning_binding import accepted_binding_in, profile_in, validate_persisted_owner_in
@@ -381,7 +381,7 @@ class WorkflowPractice:
         )
 
     def command_in(self, db, actor, conv, workflow, message, receipt, index):
-        from ..contracts_practice_dialogue_v1 import PracticeDialogueMessageV1
+        from ..contracts.practice_dialogue import PracticeDialogueMessageV1
 
         if not isinstance(message, PracticeDialogueMessageV1):
             raise DomainError("PRACTICE_CALLER_CONTRACT", "需要明确的本人练习输入。", 422)
@@ -711,7 +711,7 @@ class WorkflowPractice:
         practice = self.active_in(db, conv.id)
         validate_practice_in(db, practice)
         if stage == "create_practice":
-            from ..contracts_learning_ext import ActivityInput, AttemptInput
+            from ..contracts.learning import ActivityInput, AttemptInput
 
             effect = db.scalar(
                 select(Idempotency).where(
@@ -784,7 +784,7 @@ class WorkflowPractice:
         if stage == "expire_assessment":
             request.status, request.active_practice_id = "expired", None
         elif stage == "dispatch_assessment":
-            from ..contracts_assessment_v166 import AssessmentInput
+            from ..contracts.assessment import AssessmentInput
 
             try:
                 with db.begin_nested():

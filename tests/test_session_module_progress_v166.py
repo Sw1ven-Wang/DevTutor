@@ -12,11 +12,11 @@ from test_session_tutor_binding_v166 import accepted
 
 from careerforge.api import create_app
 from careerforge.contracts import ModelOutput
-from careerforge.contracts_session_progress_v166 import SessionModuleAckInput
-from careerforge.contracts_session_tutor_v166 import SessionTutorTurnInput
+from careerforge.contracts.session_progress import SessionModuleAckInput
+from careerforge.contracts.session_tutor import SessionTutorTurnInput
 from careerforge.errors import DomainError
 from careerforge.models import AnswerBlock, ObjectRow
-from careerforge.models_learning_ext import LearningActivity
+from careerforge.models.learning import LearningActivity
 from careerforge.services.dependencies import invalidate
 from careerforge.services.security import create_principal
 from careerforge.services.session_progress import MODULE_ACK_CONTRACT
@@ -30,7 +30,7 @@ async def delivered(env, *, paid=True, modules=1):
         _, first, _ = await publish_fixture(env, "first")
         _, second, _ = await publish_fixture(env, "second", "fixtures/second", "b" * 40)
         planner(env, [5, 5])
-        from careerforge.contracts_session_plan_v166 import SessionPreferences
+        from careerforge.contracts.session_planning import SessionPreferences
 
         proposed = app.learning.start_session_plan(
             actor,
@@ -390,8 +390,8 @@ async def test_ack_api_rejects_client_identity_forgery(env):
 
 @pytest.mark.asyncio
 async def test_planned_check_needs_real_same_module_submission_not_tutor_complete(env):
-    from careerforge.contracts_learning_ext import ActivityInput, AttemptInput, AttemptSubmission
-    from careerforge.contracts_session_plan_v166 import SessionPreferences
+    from careerforge.contracts.learning import ActivityInput, AttemptInput, AttemptSubmission
+    from careerforge.contracts.session_planning import SessionPreferences
 
     app, actor = env["app"], env["actor"]
     conv, value, _ = await accepted(
@@ -477,8 +477,8 @@ async def test_completed_ack_replay_survives_new_plan_version_without_advancing_
 
 @pytest.mark.asyncio
 async def test_persistent_preference_source_is_exact_and_revocation_applies_to_next_binding(env):
-    from careerforge.contracts_learning_events_v166 import PreferenceEventInput
-    from careerforge.contracts_session_plan_v166 import SessionPreferences
+    from careerforge.contracts.learning_events import PreferenceEventInput
+    from careerforge.contracts.session_planning import SessionPreferences
 
     app, actor = env["app"], env["actor"]
     event = app.learning.preference_event(
@@ -534,8 +534,8 @@ async def test_persistent_preference_source_is_exact_and_revocation_applies_to_n
         "learning",
         "learning_ext",
         "session_tutor",
-        "contracts_session_plan_v166",
-        "contracts_session_progress_v166",
+        "session_planning",
+        "session_progress",
     ],
 )
 def test_each_new_semantic_module_changes_replay_identity(monkeypatch, module_name):
@@ -563,7 +563,7 @@ def test_each_new_semantic_module_changes_replay_identity(monkeypatch, module_na
 async def test_foreign_source_owner_erasure_scrubs_derived_session_and_ack_storage(env):
     from test_privacy_v16 import confirm, service
 
-    from careerforge.contracts_session_plan_v166 import SessionPreferences
+    from careerforge.contracts.session_planning import SessionPreferences
     from careerforge.services.security import set_grant
 
     app, learner = env["app"], env["actor"]
@@ -709,7 +709,7 @@ async def test_plan_replacement_and_module_ack_serialize_profile_revision(env):
     from sqlalchemy.orm import Session
 
     from careerforge.models import LearningPlan
-    from careerforge.models_learning_ext import LearningProfile
+    from careerforge.models.learning import LearningProfile
 
     app, actor = env["app"], env["actor"]
     _, _, _, _, detail = await delivered(env)
@@ -780,9 +780,9 @@ async def test_all_profile_writers_lock_refresh_and_cannot_overwrite_ack_revisio
     from sqlalchemy.dialects import postgresql
     from sqlalchemy.orm import Session
 
-    from careerforge.contracts_learning_events_v166 import PreferenceEventInput
-    from careerforge.contracts_learning_ext import LearningPreferences, ProfileUpdate
-    from careerforge.models_learning_ext import LearningProfile
+    from careerforge.contracts.learning import LearningPreferences, ProfileUpdate
+    from careerforge.contracts.learning_events import PreferenceEventInput
+    from careerforge.models.learning import LearningProfile
 
     app, actor = env["app"], env["actor"]
     _, _, _, _, detail = await delivered(env, paid=False)
@@ -855,7 +855,7 @@ async def test_wrong_but_owned_plan_rejected_before_acquiring_any_authority_lock
     from sqlalchemy.orm import Session
 
     from careerforge.models import LearningPlan
-    from careerforge.models_learning_ext import LearningProfile
+    from careerforge.models.learning import LearningProfile
 
     app, actor = env["app"], env["actor"]
     _, _, _, _, detail = await delivered(env, paid=False)
@@ -892,7 +892,7 @@ async def test_private_namespace_reinitialization_locks_and_increments_only_once
     from sqlalchemy.orm import Session
     from test_privacy_v16 import confirm, service
 
-    from careerforge.models_learning_ext import LearningProfile
+    from careerforge.models.learning import LearningProfile
 
     app, actor = env["app"], env["actor"]
     await delivered(env, paid=False)

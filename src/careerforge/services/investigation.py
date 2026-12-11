@@ -6,7 +6,7 @@ from typing import Any
 from sqlalchemy import select
 
 from ..adapters.model import ModelGateway
-from ..contracts_scoped_review_v166 import (
+from ..contracts.scoped_review import (
     REVIEW_READ_COMPLETION,
     REVIEW_READ_COMPLETION_V2,
     SCOPED_REVIEW_VERSION,

@@ -6,12 +6,12 @@ import pytest
 from test_learning_projection_repair import context, reference, structured_draft
 from test_planner_context_v166 import request, snapshot
 
-from careerforge.contracts_learning_ext import PersonalizedPlanDraft
-from careerforge.contracts_learning_plan_v162 import (
+from careerforge.contracts.learning import PersonalizedPlanDraft
+from careerforge.contracts.learning_planning import (
     PLAN_CONTRACT_VERSION,
     PersonalizedPlanDraftV162,
 )
-from careerforge.contracts_learning_scope_v166 import (
+from careerforge.contracts.learning_scope import (
     QUESTION_PLAN_CONTRACT,
     QUESTION_SCOPE,
     QuestionPlanDraft,

@@ -15,7 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..contracts import RetrievalTaskSpec, TaskType
-from ..contracts_retrieval_replay import RetrievalR3ReplayCase, RetrievalR3ReplayDatasetInput
+from ..contracts.retrieval_replay import RetrievalR3ReplayCase, RetrievalR3ReplayDatasetInput
 from ..errors import DomainError
 from ..models import (
     AgentRun,
@@ -28,7 +28,7 @@ from ..models import (
     ModelReceipt,
     StageArtifact,
 )
-from ..models_learning_ext import PolicyReplayManifest
+from ..models.learning import PolicyReplayManifest
 from ..util import fingerprint
 from .bounded_evidence import (
     EVIDENCE_PROJECTION_CONTRACT,

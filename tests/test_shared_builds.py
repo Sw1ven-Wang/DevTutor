@@ -10,11 +10,15 @@ from support import FILES
 
 from careerforge.api import create_app
 from careerforge.contracts import ImportSourceInput
-from careerforge.contracts_runtime_ext import SharedBuildInput, SubscribeInput, UnsubscribeInput
+from careerforge.contracts.workflow_runtime import (
+    SharedBuildInput,
+    SubscribeInput,
+    UnsubscribeInput,
+)
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, FundingAgreement, ModelReceipt, StageArtifact
-from careerforge.models_privacy_ext import PrivacyState
-from careerforge.models_runtime_ext import SharedBuild, SharedBuildSlot, TaskSubscription
+from careerforge.models.privacy import PrivacyState
+from careerforge.models.workflow_runtime import SharedBuild, SharedBuildSlot, TaskSubscription
 from careerforge.services.security import create_principal, set_grant
 
 

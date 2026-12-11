@@ -16,7 +16,7 @@ from typing import Any
 from sqlalchemy import select
 
 from ..contracts import FeedbackInput, PolicyPatch, RetrievalTaskSpec, TaskType
-from ..contracts_learning_ext import TraceCaptureInput
+from ..contracts.learning import TraceCaptureInput
 from ..db import locked
 from ..errors import DomainError
 from ..models import (
@@ -658,7 +658,7 @@ class EvolutionService(EvolutionReplay):
                     self.app, db, actor, namespace_id, manifest
                 ),
             }
-            from ..models_dialogue import WorkflowEvolutionRequest
+            from ..models.dialogue import WorkflowEvolutionRequest
 
             request = db.get(WorkflowEvolutionRequest, graph_binding["request_id"])
             if request is None or request.admission_manifest_hash is not None:

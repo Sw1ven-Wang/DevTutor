@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 
-from ..contracts_learning_events_v166 import PreferenceScope
+from ..contracts.learning_events import PreferenceScope
 from .taxonomy import visible_topics
 
 _SCOPE_ERROR = "请明确这项偏好适用于哪个已授权主题或来源；当前设置未改变，也不会用当前焦点替代你指定或排除的范围。"

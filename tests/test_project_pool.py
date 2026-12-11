@@ -9,7 +9,7 @@ from test_learning_language import choose, imported
 
 from careerforge.adapters.github import GitHubProvider
 from careerforge.api import create_app
-from careerforge.contracts_conversation_actions_v1 import DialogueMessage
+from careerforge.contracts.conversation_actions import DialogueMessage
 from careerforge.models import AgentRun, ObjectRow, Publication
 from careerforge.services.project_quality import static_quality
 
@@ -407,7 +407,7 @@ async def test_project_search_checks_private_goal_egress_before_admission(env):
 
 @pytest.mark.asyncio
 async def test_user_named_projects_bypass_generic_search_but_keep_quality_gate(env):
-    from careerforge.models_dialogue import WorkflowSession
+    from careerforge.models.dialogue import WorkflowSession
     from careerforge.services.project_pool import ProjectPoolService
 
     app, actor = env["app"], env["actor"]
@@ -478,7 +478,7 @@ async def test_user_named_projects_bypass_generic_search_but_keep_quality_gate(e
 )
 async def test_project_nomination_rejects_foreign_hosts_and_duplicate_aliases(env, urls):
     from careerforge.errors import DomainError
-    from careerforge.models_dialogue import WorkflowSession
+    from careerforge.models.dialogue import WorkflowSession
     from careerforge.services.project_pool import ProjectPoolService
 
     cid, wid = await imported(env)

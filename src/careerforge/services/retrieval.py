@@ -21,7 +21,7 @@ from sqlalchemy.pool import StaticPool
 from ..adapters.cache import Cache
 from ..adapters.model import ModelGateway
 from ..contracts import Contract, RetrievalChannel, RetrievalPlan, RetrievalTaskSpec, TaskType
-from ..contracts_retrieval_ext import IndexJobInput, QueryRewriteOutput
+from ..contracts.retrieval import IndexJobInput, QueryRewriteOutput
 from ..db import Database
 from ..errors import DomainError
 from ..models import (

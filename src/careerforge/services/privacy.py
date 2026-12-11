@@ -8,7 +8,7 @@ from sqlalchemy.sql.elements import ColumnElement
 
 from ..db import aware
 from ..errors import DomainError
-from ..models_privacy_ext import PrivacyState
+from ..models.privacy import PrivacyState
 
 
 def assert_personal_access(
@@ -307,7 +307,7 @@ class PrivacyService:
 
     @staticmethod
     def _owned(db, actor, identifier):
-        from ..models_privacy_ext import PrivacyDeletion
+        from ..models.privacy import PrivacyDeletion
         from .security import principal
 
         principal(db, actor)  # Control plane remains available during blocked erasure.
@@ -319,7 +319,7 @@ class PrivacyService:
     @staticmethod
     def _holds(db, actor):
         from ..db import clock
-        from ..models_privacy_ext import PrivacyRetentionHold
+        from ..models.privacy import PrivacyRetentionHold
 
         return db.scalars(
             select(PrivacyRetentionHold).where(
@@ -404,7 +404,7 @@ class PrivacyService:
         from datetime import timedelta
 
         from ..db import clock
-        from ..models_privacy_ext import PrivacyDeletion
+        from ..models.privacy import PrivacyDeletion
         from ..util import digest, fingerprint
         from .security import principal
 
@@ -457,7 +457,7 @@ class PrivacyService:
         import hmac
 
         from ..db import aware, clock
-        from ..models_privacy_ext import PrivacyDeletion
+        from ..models.privacy import PrivacyDeletion
         from ..util import digest
 
         # Use a worker thread for blocking SQL lock waits. A Redis cache publisher may
@@ -878,7 +878,7 @@ class PrivacyService:
         """
         import re
 
-        from ..contracts_answer_completion_v166 import EVIDENCE_ANSWER_STATE
+        from ..contracts.answer_completion import EVIDENCE_ANSWER_STATE
         from ..models import (
             AnswerBlock,
             ArtifactDependency,
@@ -1077,7 +1077,7 @@ class PrivacyService:
         from datetime import timedelta
 
         from ..db import aware, clock
-        from ..models_privacy_ext import PrivacyRetentionHold
+        from ..models.privacy import PrivacyRetentionHold
         from .security import principal
 
         with self.db.transaction() as db:
@@ -1099,7 +1099,7 @@ class PrivacyService:
             return {"hold_id": hold.id, "expires_at": aware(hold.expires_at).isoformat()}
 
     def release_hold(self, actor: str, identifier: str) -> dict:
-        from ..models_privacy_ext import PrivacyRetentionHold
+        from ..models.privacy import PrivacyRetentionHold
         from .security import principal
 
         with self.db.transaction() as db:
@@ -1115,7 +1115,7 @@ class PrivacyService:
         from sqlalchemy import delete
 
         from ..db import clock
-        from ..models_privacy_ext import PrivacyDeletion
+        from ..models.privacy import PrivacyDeletion
         from .security import principal
 
         with self.db.transaction() as db:

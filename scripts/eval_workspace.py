@@ -10,7 +10,7 @@ from unittest.mock import patch
 from careerforge.adapters.model import ModelGateway
 from careerforge.application import Application
 from careerforge.contracts import AnalysisOutput, ImportSourceInput, ModelOutput
-from careerforge.contracts_scoped_review_v166 import (
+from careerforge.contracts.scoped_review import (
     REVIEW_READ_COMPLETION,
     SCOPED_REVIEW_VERSION,
     ScopedCoverageOutput,

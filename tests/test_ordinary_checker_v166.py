@@ -11,7 +11,7 @@ from sqlalchemy import select
 
 from careerforge.api import ConversationBody, create_app
 from careerforge.contracts import AnswerPart, ModelOutput, RetrievalTaskSpec, TaskType, TurnInput
-from careerforge.contracts_ordinary_checker_v166 import (
+from careerforge.contracts.ordinary_checker import (
     ORDINARY_CHECKER_CONTRACT,
     ORDINARY_CHECKER_KEY,
     AdoptConversationCheckerInput,
@@ -25,7 +25,7 @@ from careerforge.models import (
     ModelReceipt,
     Turn,
 )
-from careerforge.models_privacy_ext import PrivacyState
+from careerforge.models.privacy import PrivacyState
 from careerforge.services.checker_evidence import CHECKER_CONTEXT_MAX_BYTES
 from careerforge.services.dependencies import invalidate
 from careerforge.services.evolution_replay import engine_versions

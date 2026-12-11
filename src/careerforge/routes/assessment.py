@@ -2,7 +2,7 @@
 
 from fastapi import Depends
 
-from ..contracts_assessment_v166 import AssessmentInput
+from ..contracts.assessment import AssessmentInput
 
 
 def register_routes(app, service, actor_dependency):

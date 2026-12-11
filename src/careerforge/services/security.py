@@ -19,7 +19,7 @@ def create_principal(
     principal = Principal(name=name, token_hash=digest(token), is_admin=admin)
     db.add(principal)
     db.flush()
-    from ..models_privacy_ext import PrivacyState
+    from ..models.privacy import PrivacyState
 
     db.add(PrivacyState(principal_id=principal.id, generation=0, blocked=False))
     db.flush()

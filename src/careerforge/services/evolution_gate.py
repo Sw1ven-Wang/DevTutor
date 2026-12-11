@@ -7,7 +7,7 @@ candidate. Only EvolutionService's server-generated replay can supply those.
 
 from typing import Any
 
-from ..contracts_evolution_v166 import GateSimulationInput
+from ..contracts.evolution import GateSimulationInput
 from ..util import fingerprint
 
 GATE_SIMULATION_VERSION = "promotion-gate-simulation-1.6.6"

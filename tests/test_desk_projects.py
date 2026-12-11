@@ -206,7 +206,7 @@ async def test_project_question_builds_reviews_and_answers_in_same_conversation(
     ],
 )
 def test_project_intake_requires_an_unambiguous_choice(text):
-    from careerforge.contracts_conversation_actions_v1 import DialogueMessage
+    from careerforge.contracts.conversation_actions import DialogueMessage
     from careerforge.services.dialogue_routing import explicit_actions
 
     message = DialogueMessage(text=text, expected_focus_revision=1, idempotency_key="selection")

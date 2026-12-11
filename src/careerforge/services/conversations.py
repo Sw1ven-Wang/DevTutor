@@ -15,7 +15,7 @@ from ..contracts import (
     TaskType,
     TurnInput,
 )
-from ..contracts_answer_completion_v166 import (
+from ..contracts.answer_completion import (
     ANSWER_ASPECT_CONTRACT,
     ANSWER_COMPLETION_CONTRACT,
     ANSWER_COMPLETION_STAGE,
@@ -23,13 +23,13 @@ from ..contracts_answer_completion_v166 import (
     EVIDENCE_CONTINUITY_CONTRACT,
     TUTOR_PROGRESS_CONTRACT,
 )
-from ..contracts_feedback_target_v1 import (
+from ..contracts.answer_feedback import (
     FEEDBACK_TARGET_CHOICE,
     FEEDBACK_TARGET_KEY,
     AnswerFeedbackConversationInput,
 )
-from ..contracts_ordinary_checker_v166 import ORDINARY_CHECKER_KEY
-from ..contracts_session_tutor_v166 import GuidedTutorTurnInput, SessionTutorTurnInput
+from ..contracts.ordinary_checker import ORDINARY_CHECKER_KEY
+from ..contracts.session_tutor import GuidedTutorTurnInput, SessionTutorTurnInput
 from ..db import locked
 from ..errors import DomainError
 from ..models import (
@@ -42,7 +42,7 @@ from ..models import (
     Turn,
     Workspace,
 )
-from ..models_learning_ext import LearningProfile
+from ..models.learning import LearningProfile
 from ..util import fingerprint
 from .answer_continuity import continuation_projection, continued_focus
 from .answer_relevance import CITATION_REVIEW_KEY

@@ -314,7 +314,7 @@ class Application:
         if await self.workflow_controls.execute_terminal(execution_id):
             return
         worker = worker or "session-" + str(uuid4())
-        from .models_dialogue import WorkflowExecution
+        from .models.dialogue import WorkflowExecution
 
         with self.db.read() as db:
             identity = db.get(WorkflowExecution, execution_id)
@@ -339,14 +339,14 @@ class Application:
             self.runtime.heartbeat_interval,
         ) as heartbeat:
             try:
-                from .models_dialogue import WorkflowExecution
+                from .models.dialogue import WorkflowExecution
                 from .workflows.session_control_compat import LegacySessionControlAdapter
                 from .workflows.session_control_graph import ControlSessionGraphAdapter
 
                 with self.db.read() as db:
                     execution = db.get(WorkflowExecution, execution_id)
                     version = execution.graph_version
-                    from .models_dialogue import WorkflowSession
+                    from .models.dialogue import WorkflowSession
 
                     controlled = (
                         db.get(WorkflowSession, execution.workflow_id).control_generation > 0
@@ -424,7 +424,7 @@ class Application:
                     .where(AgentRun.status == "queued")
                     .order_by(AgentRun.created_at, AgentRun.id)
                 )
-                from .models_dialogue import (
+                from .models.dialogue import (
                     WorkflowControlCommand,
                     WorkflowExecution,
                     WorkflowSession,
@@ -454,7 +454,7 @@ class Application:
                         .order_by(WorkflowExecution.created_at, WorkflowExecution.id)
                     )
                 if execution is None:
-                    from .models_dialogue import WorkflowTutorRequest
+                    from .models.dialogue import WorkflowTutorRequest
 
                     execution = db.scalar(
                         select(WorkflowExecution)

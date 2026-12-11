@@ -3,7 +3,7 @@
 from sqlalchemy import select
 
 from ..contracts import MechanismReadTarget
-from ..contracts_answer_completion_v166 import ANSWER_COMPLETION_STAGE, EVIDENCE_ANSWER_STATE
+from ..contracts.answer_completion import ANSWER_COMPLETION_STAGE, EVIDENCE_ANSWER_STATE
 from ..errors import DomainError
 from ..models import (
     AgentRun,

@@ -26,7 +26,7 @@ from careerforge.api import create_app
 from careerforge.application import Application
 from careerforge.config import Settings
 from careerforge.models import AgentRun, ModelReceipt, SourceRead, StageArtifact
-from careerforge.models_dialogue import WorkflowSession
+from careerforge.models.dialogue import WorkflowSession
 from careerforge.workflows.runtime_adapter import GraphRuntimeAdapter
 
 

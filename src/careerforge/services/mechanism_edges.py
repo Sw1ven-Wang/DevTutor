@@ -7,8 +7,8 @@ from typing import Any
 
 from sqlalchemy import select
 
-from ..contracts_project_analysis_v166 import MechanismAnalysisOutput
-from ..contracts_scoped_review_v166 import MECHANISM_PUBLICATION_CONTRACT
+from ..contracts.project_analysis import MechanismAnalysisOutput
+from ..contracts.scoped_review import MECHANISM_PUBLICATION_CONTRACT
 from ..errors import DomainError
 from ..models import AgentRun, ModelReceipt, StageArtifact
 from ..util import fingerprint

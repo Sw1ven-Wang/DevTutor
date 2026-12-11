@@ -263,7 +263,7 @@ class LifecycleService:
 
     def create_update_plan(self, actor, body):
         """Freeze an exact-source diff and conservative per-unit maintenance routes."""
-        from ..models_governance import SourceUpdatePlan
+        from ..models.governance import SourceUpdatePlan
         from ..util import fingerprint
         from .security import namespace_access
 
@@ -540,7 +540,7 @@ class LifecycleService:
         }
 
     def update_plan(self, actor, plan_id):
-        from ..models_governance import SourceUpdatePlan
+        from ..models.governance import SourceUpdatePlan
         from ..util import fingerprint
         from .security import namespace_access
 
@@ -672,7 +672,7 @@ class LifecycleService:
         }
 
     def execute_update(self, actor, plan_id, body):
-        from ..models_governance import SourceUpdatePlan
+        from ..models.governance import SourceUpdatePlan
         from .security import namespace_access
 
         with self.db.transaction() as db:
@@ -688,7 +688,7 @@ class LifecycleService:
         from datetime import timedelta
 
         from ..db import clock
-        from ..models_governance import MaintenanceSchedule
+        from ..models.governance import MaintenanceSchedule
 
         with self.db.transaction() as db:
             namespace_admin(db, actor, body.namespace_id)
@@ -721,7 +721,7 @@ class LifecycleService:
     def set_maintenance(self, actor, schedule_id, body):
         from ..db import clock
         from ..models import FundingAgreement
-        from ..models_governance import MaintenanceSchedule
+        from ..models.governance import MaintenanceSchedule
 
         with self.db.transaction() as db:
             row = locked(db, MaintenanceSchedule, schedule_id)
@@ -759,7 +759,7 @@ class LifecycleService:
 
         from ..db import clock
         from ..models import SourceSet
-        from ..models_governance import MaintenanceOccurrence, MaintenanceSchedule, SourceUpdatePlan
+        from ..models.governance import MaintenanceOccurrence, MaintenanceSchedule, SourceUpdatePlan
         from ..util import fingerprint
 
         with self.db.transaction() as db:
@@ -839,7 +839,7 @@ class LifecycleService:
         occurrence rather than retrying or silently switching to a service account.
         """
         from ..db import clock
-        from ..models_governance import MaintenanceOccurrence, MaintenanceSchedule
+        from ..models.governance import MaintenanceOccurrence, MaintenanceSchedule
 
         if not 1 <= limit <= 100:
             raise ValueError("maintenance batch must be between 1 and 100")

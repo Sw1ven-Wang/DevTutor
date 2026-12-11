@@ -8,7 +8,7 @@ from test_privacy_v16 import confirm
 
 from careerforge.errors import DomainError
 from careerforge.models import GoalVersion, ObjectRow
-from careerforge.models_dialogue import GoalAddendum
+from careerforge.models.dialogue import GoalAddendum
 from careerforge.services.research_coverage import read_goal_version
 from careerforge.services.security import create_principal
 

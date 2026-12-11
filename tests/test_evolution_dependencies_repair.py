@@ -538,7 +538,7 @@ async def test_changed_data_class_grant_cannot_dispatch_or_keep_late_body(env, m
 
 @pytest.mark.parametrize("category", ["budget", "authorization"])
 def test_operational_stops_do_not_become_false_retrieval_feedback(env, category):
-    from careerforge.contracts_learning_ext import TraceCaptureInput
+    from careerforge.contracts.learning import TraceCaptureInput
 
     app, actor = env["app"], env["actor"]
     feedback, _ = episode(env)

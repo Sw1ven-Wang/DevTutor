@@ -9,11 +9,11 @@ from sqlalchemy import select
 
 from careerforge.api import create_app
 from careerforge.contracts import ModelOutput
-from careerforge.contracts_learning_ext import ActivityInput, PersonalizedPlanInput
-from careerforge.contracts_session_plan_v166 import SessionPlanInput, SessionPreferences
+from careerforge.contracts.learning import ActivityInput, PersonalizedPlanInput
+from careerforge.contracts.session_planning import SessionPlanInput, SessionPreferences
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, LearningPlan, RunEvent
-from careerforge.models_learning_ext import PlanProposalManifest
+from careerforge.models.learning import PlanProposalManifest
 from careerforge.services.dependencies import invalidate
 from careerforge.services.security import create_principal
 from careerforge.services.session_plans import SESSION_PLAN_CONTRACT

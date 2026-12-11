@@ -17,7 +17,7 @@ from test_bounded_fact_evidence_v166 import pack as synthetic_pack
 from test_learning_loop_v16 import configure_planner, plan_input
 
 from careerforge.contracts import RetrievalTaskSpec, TaskType
-from careerforge.contracts_learning_ext import ActivityInput
+from careerforge.contracts.learning import ActivityInput
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, ObjectRow, Publication, ReviewDecision
 from careerforge.services.bounded_evidence import (

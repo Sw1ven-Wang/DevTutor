@@ -19,10 +19,10 @@ from careerforge.adapters.request_contract import (
     validate_request,
 )
 from careerforge.application import Application
-from careerforge.contracts_conversation_actions_v1 import DialogueMessage
+from careerforge.contracts.conversation_actions import DialogueMessage
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, Conversation, FundingAgreement, GoalVersion, ModelReceipt
-from careerforge.models_dialogue import WorkflowExecution, WorkflowSession
+from careerforge.models.dialogue import WorkflowExecution, WorkflowSession
 from careerforge.services.dependencies import invalidate
 from careerforge.services.research_coverage import read_goal_version
 from careerforge.util import fingerprint

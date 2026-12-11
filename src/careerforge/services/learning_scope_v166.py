@@ -7,7 +7,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from ..contracts_learning_scope_v166 import (
+from ..contracts.learning_scope import (
     QUESTION_PLAN_CONTRACT,
     QUESTION_SCOPE,
     QUESTION_TASK_SCHEMA,

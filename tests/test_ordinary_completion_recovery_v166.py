@@ -16,11 +16,11 @@ from test_answer_completion_v166 import completion_model
 from careerforge.api import create_app
 from careerforge.cli.stream import parse_events
 from careerforge.contracts import RetrievalTaskSpec, TaskType
-from careerforge.contracts_answer_completion_v166 import (
+from careerforge.contracts.answer_completion import (
     ANSWER_COMPLETION_STAGE,
     EVIDENCE_ANSWER_STATE,
 )
-from careerforge.contracts_ordinary_checker_v166 import ORDINARY_CHECKER_KEY
+from careerforge.contracts.ordinary_checker import ORDINARY_CHECKER_KEY
 from careerforge.errors import DomainError
 from careerforge.models import (
     AnswerBlock,
@@ -31,7 +31,7 @@ from careerforge.models import (
     StreamEvent,
     Turn,
 )
-from careerforge.models_privacy_ext import PrivacyState
+from careerforge.models.privacy import PrivacyState
 from careerforge.services import ordinary_checker
 from careerforge.services.policies import ensure_policies
 from careerforge.services.security import create_principal

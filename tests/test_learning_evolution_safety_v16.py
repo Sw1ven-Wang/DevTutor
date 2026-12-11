@@ -8,7 +8,7 @@ from test_learning_loop_v16 import accepted_plan, create_check
 from test_privacy_v16 import confirm, service
 
 from careerforge.contracts import FeedbackInput, ModelOutput, TurnInput
-from careerforge.contracts_learning_ext import AttemptInput, AttemptSubmission, ReplayInput
+from careerforge.contracts.learning import AttemptInput, AttemptSubmission, ReplayInput
 from careerforge.errors import DomainError
 from careerforge.models import (
     AgentRun,
@@ -19,7 +19,7 @@ from careerforge.models import (
     Turn,
     Workspace,
 )
-from careerforge.models_privacy_ext import PrivacyState
+from careerforge.models.privacy import PrivacyState
 from careerforge.services.security import private_namespace
 from careerforge.util import fingerprint, manifest
 

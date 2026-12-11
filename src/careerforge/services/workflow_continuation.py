@@ -5,9 +5,9 @@ import re
 from sqlalchemy import select
 
 from ..contracts import FeedbackInput, KnowledgeBuildInput
-from ..contracts_learning_ext import ActivityInput, AttemptInput
-from ..contracts_session_plan_v166 import SessionPlanInput, SessionPreferences
-from ..contracts_session_tutor_v166 import SessionTutorTurnInput
+from ..contracts.learning import ActivityInput, AttemptInput
+from ..contracts.session_planning import SessionPlanInput, SessionPreferences
+from ..contracts.session_tutor import SessionTutorTurnInput
 from ..db import aware, clock, locked
 from ..errors import DomainError
 from ..models import (
@@ -25,7 +25,7 @@ from ..models import (
     Turn,
     UnitVersion,
 )
-from ..models_dialogue import (
+from ..models.dialogue import (
     ConversationActivityEvent,
     GoalAddendum,
     WorkflowRunLink,
@@ -201,7 +201,7 @@ class WorkflowContinuation:
             try:
                 with db.begin_nested():
                     if link.milestone in {"evolution_candidate", "evolution_replay"}:
-                        from ..models_dialogue import WorkflowEvolutionRequest
+                        from ..models.dialogue import WorkflowEvolutionRequest
 
                         request = db.scalar(
                             select(WorkflowEvolutionRequest).where(
@@ -223,7 +223,7 @@ class WorkflowContinuation:
                         link.milestone == "assessment"
                         and run.graph_version == "learning-assessment-v1"
                     ):
-                        from ..models_dialogue import (
+                        from ..models.dialogue import (
                             WorkflowAssessmentRequest,
                             WorkflowPracticeRequest,
                         )
@@ -246,7 +246,7 @@ class WorkflowContinuation:
                                 db, workflow, current, "assessment_terminal"
                             )
                     elif link.milestone == "tutor" and run.graph_version == "learning-tutor-v1":
-                        from ..models_dialogue import WorkflowTutorRequest
+                        from ..models.dialogue import WorkflowTutorRequest
 
                         request = db.scalar(
                             select(WorkflowTutorRequest).where(
@@ -324,7 +324,7 @@ class WorkflowContinuation:
                 and workflow.control_state == "active"
                 and conv.focus.get("active_workflow_id") == workflow.id
             ):
-                from ..contracts_conversation_actions_v1 import DialogueMessage
+                from ..contracts.conversation_actions import DialogueMessage
 
                 primary = set(result.get("primary_entry_ids", []))
                 chosen = [
@@ -1157,7 +1157,7 @@ class WorkflowContinuation:
         }
 
     def practice(self, db, actor, workflow, message):
-        from ..models_learning_ext import LearningAttempt
+        from ..models.learning import LearningAttempt
 
         old = (
             db.get(LearningAttempt, workflow.target.get("attempt_id"))

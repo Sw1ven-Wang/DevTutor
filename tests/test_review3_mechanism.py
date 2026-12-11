@@ -201,7 +201,7 @@ def test_fixed_scope_routes_descriptive_questions_without_permission_request():
 def test_discovery_without_selected_edges_uses_the_relation_audit_schema():
     from types import SimpleNamespace
 
-    from careerforge.contracts_scoped_review_v166 import (
+    from careerforge.contracts.scoped_review import (
         MECHANISM_PUBLICATION_CONTRACT,
         TARGETED_REVIEW_CONTRACT,
         MechanismCoverageOutput,

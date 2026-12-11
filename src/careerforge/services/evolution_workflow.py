@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from sqlalchemy import select
 
-from ..contracts_learning_ext import ReplayInput
+from ..contracts.learning import ReplayInput
 from ..db import aware, clock, locked
 from ..errors import DomainError
 from ..models import (
@@ -15,7 +15,7 @@ from ..models import (
     Idempotency,
     Principal,
 )
-from ..models_dialogue import (
+from ..models.dialogue import (
     WorkflowEvolutionRequest,
     WorkflowExecution,
     WorkflowRunLink,

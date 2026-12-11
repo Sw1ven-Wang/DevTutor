@@ -13,12 +13,7 @@ from typing import Any
 import typer
 from pydantic import BaseModel, ValidationError
 
-from ..contracts_learning_events_v166 import (
-    LearningIntentInput,
-    NavigationAckInput,
-    PreferenceEventInput,
-)
-from ..contracts_learning_ext import (
+from ..contracts.learning import (
     ActivityInput,
     AdjustmentInput,
     AttemptInput,
@@ -33,10 +28,15 @@ from ..contracts_learning_ext import (
     TraceCaptureInput,
     TypedReplayDatasetInput,
 )
-from ..contracts_retrieval_replay import RetrievalR3ReplayDatasetInput
-from ..contracts_session_plan_v166 import SessionPlanInput
-from ..contracts_session_progress_v166 import SessionModuleAckInput
-from ..contracts_session_tutor_v166 import SessionTutorTurnInput
+from ..contracts.learning_events import (
+    LearningIntentInput,
+    NavigationAckInput,
+    PreferenceEventInput,
+)
+from ..contracts.retrieval_replay import RetrievalR3ReplayDatasetInput
+from ..contracts.session_planning import SessionPlanInput
+from ..contracts.session_progress import SessionModuleAckInput
+from ..contracts.session_tutor import SessionTutorTurnInput
 
 
 def load_contract(path: Path, schema: type[BaseModel]) -> dict[str, Any]:

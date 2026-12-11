@@ -22,7 +22,7 @@ from careerforge.models import (
     Publication,
     SourceSet,
 )
-from careerforge.models_runtime_ext import SharedBuild, SharedBuildSlot
+from careerforge.models.workflow_runtime import SharedBuild, SharedBuildSlot
 from careerforge.services.build_execution import (
     BUILD_EXECUTION_CONTRACT,
     plan_execution,

@@ -6,20 +6,20 @@ import pytest
 from sqlalchemy import select
 from test_session_tutor_binding_v166 import accepted
 
-from careerforge.contracts_conversation_actions_v3 import (
+from careerforge.contracts.conversation_actions import (
     LearningDialogueMessageV1,
     LearningSessionAdmissionV1,
     TutorRequestInputV1,
 )
-from careerforge.contracts_practice_dialogue_v1 import PracticeDialogueMessageV1
+from careerforge.contracts.practice_dialogue import PracticeDialogueMessageV1
 from careerforge.models import AgentRun, Conversation, Idempotency
-from careerforge.models_dialogue import (
+from careerforge.models.dialogue import (
     WorkflowAssessmentRequest,
     WorkflowExecution,
     WorkflowPracticeRequest,
     WorkflowSession,
 )
-from careerforge.models_learning_ext import LearningAttempt
+from careerforge.models.learning import LearningAttempt
 from careerforge.util import fingerprint
 
 

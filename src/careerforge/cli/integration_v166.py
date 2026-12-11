@@ -18,9 +18,9 @@ from pydantic import ValidationError
 from rich.console import Console
 from rich.text import Text
 
-from ..contracts_assessment_v166 import AssessmentInput
-from ..contracts_jd_v166 import JDExtractionInput, JDImportInput, JDSource
-from ..contracts_learning_events_v166 import NavigationAckInput
+from ..contracts.assessment import AssessmentInput
+from ..contracts.job_description import JDExtractionInput, JDImportInput, JDSource
+from ..contracts.learning_events import NavigationAckInput
 from .learning_ext import load_contract
 
 _MAX_JD_BYTES = 200_000  # The contract permits at most 50,000 Unicode code points.

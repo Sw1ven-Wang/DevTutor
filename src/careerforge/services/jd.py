@@ -17,7 +17,7 @@ from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..contracts_jd_v166 import (
+from ..contracts.job_description import (
     JD_IMPORT_VERSION,
     REQUIREMENT_VERSION,
     JDExtractionInput,

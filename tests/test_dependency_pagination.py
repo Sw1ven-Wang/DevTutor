@@ -6,8 +6,8 @@ from sqlalchemy import func, insert, select
 from careerforge.application import Application
 from careerforge.errors import DomainError
 from careerforge.models import ArtifactDependency, Impact, ObjectRow, Outbox
-from careerforge.models_privacy_ext import PrivacyState
-from careerforge.models_runtime_ext import DependencyFrontier, DependencyInvalidationJob
+from careerforge.models.privacy import PrivacyState
+from careerforge.models.workflow_runtime import DependencyFrontier, DependencyInvalidationJob
 from careerforge.services.dependencies import (
     check_closure,
     depend,

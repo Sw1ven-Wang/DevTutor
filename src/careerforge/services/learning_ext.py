@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from ..adapters.model import MODEL_REQUEST_MAX_BYTES
 from ..adapters.request_contract import CONTEXT_ONCE_CONTRACT, check_bytes
-from ..contracts_learning_ext import (
+from ..contracts.learning import (
     ActivityInput,
     AdjustmentInput,
     AttemptInput,
@@ -26,13 +26,13 @@ from ..contracts_learning_ext import (
     PlanModuleDraft,
     ProfileUpdate,
 )
-from ..contracts_learning_plan_v162 import (
+from ..contracts.learning_planning import (
     PLAN_CONTRACT_VERSION,
     PLAN_DRAFT_VERSION,
     PersonalizedPlanDraftV162,
     PlanModuleDraftV162,
 )
-from ..contracts_learning_scope_v166 import (
+from ..contracts.learning_scope import (
     QUESTION_ACTIVITY_SCHEMA,
     QUESTION_DRAFT_VERSION,
     QUESTION_PLAN_CONTRACT,
@@ -41,7 +41,7 @@ from ..contracts_learning_scope_v166 import (
     QuestionModuleDraft,
     QuestionPlanDraft,
 )
-from ..contracts_session_plan_v166 import SessionPlanInput
+from ..contracts.session_planning import SessionPlanInput
 from ..db import aware, clock, locked
 from ..errors import DomainError
 from ..models import (
@@ -60,7 +60,7 @@ from ..models import (
     Turn,
     Workspace,
 )
-from ..models_learning_ext import (
+from ..models.learning import (
     LearningActivity,
     LearningAdjustment,
     LearningAttempt,
@@ -1430,7 +1430,7 @@ class LearningLoop(LearningEventsMixin, SessionPlanMixin):
             if value.assistance_mode == "independent":
                 # Unpaid requests have no Turn/Run yet, but already reserve assistance.
                 # Same Principal lock as admission closes the cross-conversation race.
-                from ..models_dialogue import WorkflowSession, WorkflowTutorRequest
+                from ..models.dialogue import WorkflowSession, WorkflowTutorRequest
                 from .learning_requests import PENDING
 
                 if db.scalar(

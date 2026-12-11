@@ -9,7 +9,7 @@ from test_learning_events_v166 import add_event, create_conversation
 
 from careerforge.api import create_app
 from careerforge.contracts import TurnInput
-from careerforge.contracts_learning_events_v166 import PreferenceScope
+from careerforge.contracts.learning_events import PreferenceScope
 from careerforge.models import AnswerBlock, Experience, Feedback, Turn
 
 

@@ -14,7 +14,7 @@ from test_dialogue_actions import api_client
 from careerforge.db import aware
 from careerforge.errors import LeaseLost
 from careerforge.models import AgentRun, FundingAgreement, ModelReceipt, Outbox
-from careerforge.models_dialogue import WorkflowExecution, WorkflowSession
+from careerforge.models.dialogue import WorkflowExecution, WorkflowSession
 from careerforge.services import session_execution as module
 from careerforge.services.session_execution import SessionExecutions
 

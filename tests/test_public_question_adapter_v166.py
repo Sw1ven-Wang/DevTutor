@@ -17,8 +17,8 @@ from public_exercise_support import (
 )
 from test_question_observables_v166 import scoped_snapshot
 
-from careerforge.contracts_learning_ext import LearningPreferences
-from careerforge.contracts_learning_scope_v166 import (
+from careerforge.contracts.learning import LearningPreferences
+from careerforge.contracts.learning_scope import (
     QUESTION_PLAN_CONTRACT,
     QUESTION_SCOPE,
     QuestionPlanDraft,

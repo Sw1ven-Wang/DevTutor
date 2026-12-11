@@ -18,8 +18,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..contracts import ExtractedRequirement
-from ..contracts_jd_v166 import REQUIREMENT_VERSION, ProvenanceRequirement
-from ..contracts_research_v163 import (
+from ..contracts.job_description import REQUIREMENT_VERSION, ProvenanceRequirement
+from ..contracts.research import (
     RESEARCH_CONTRACT_VERSION,
     RESEARCH_COVERAGE_VERSION,
     ProvenanceResearchRequirement,

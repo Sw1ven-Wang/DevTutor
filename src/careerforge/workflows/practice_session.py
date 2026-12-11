@@ -182,7 +182,7 @@ class PracticeSessionGraphAdapter(ControlSessionGraphAdapter):
             ):
                 last = self.app.learning_requests.last_in(db, workflow)
                 if paused and paused[0].value.get("request_id"):
-                    from ..models_dialogue import WorkflowPracticeRequest, WorkflowTutorRequest
+                    from ..models.dialogue import WorkflowPracticeRequest, WorkflowTutorRequest
 
                     kind = paused[0].value.get("request_kind")
                     if kind not in {"practice", "tutor"}:

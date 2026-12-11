@@ -159,7 +159,7 @@ class EvolutionSessionGraphAdapter(ControlSessionGraphAdapter):
             ):
                 last = self.service.last_in(db, workflow)
                 if paused and paused[0].value.get("request_id"):
-                    from ..models_dialogue import WorkflowEvolutionRequest
+                    from ..models.dialogue import WorkflowEvolutionRequest
 
                     referenced = db.get(WorkflowEvolutionRequest, paused[0].value["request_id"])
                     if (

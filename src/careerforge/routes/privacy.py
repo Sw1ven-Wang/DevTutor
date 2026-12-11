@@ -2,7 +2,7 @@
 
 from fastapi import Depends
 
-from ..contracts_privacy_ext import PrivacyConfirmInput, PrivacyProposalInput, RetentionHoldInput
+from ..contracts.privacy import PrivacyConfirmInput, PrivacyProposalInput, RetentionHoldInput
 from ..services.privacy import retention_policy
 
 

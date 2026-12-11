@@ -443,7 +443,7 @@ def test_observed_repository_identity_does_not_authorize_a_different_pinned_sour
 def test_new_jd_discovery_auto_enables_selection_but_direct_source_does_not(env):
     from test_ingestion_build_v163 import import_fixture_source
 
-    from careerforge.contracts_jd_v166 import JDImportInput
+    from careerforge.contracts.job_description import JDImportInput
 
     app = env["app"]
     document = app.jd.import_jd(

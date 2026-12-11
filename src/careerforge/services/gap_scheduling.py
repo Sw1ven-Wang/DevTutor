@@ -13,7 +13,7 @@ from typing import Any
 from sqlalchemy import select
 
 from ..contracts import KnowledgeBuildInput, TurnInput
-from ..contracts_answer_completion_v166 import ANSWER_COMPLETION_STAGE
+from ..contracts.answer_completion import ANSWER_COMPLETION_STAGE
 from ..db import locked
 from ..errors import DomainError
 from ..models import (
@@ -421,7 +421,7 @@ def _verified_question_complete(service, db, actor, run, result, publications):
     """Recompute sufficiency from the real committed coverage response and anchors."""
     from pydantic import ValidationError
 
-    from ..contracts_research_v163 import ResearchSufficiencyOutput
+    from ..contracts.research import ResearchSufficiencyOutput
     from .research_coverage import evaluate_task_coverage, validate_research_run
 
     validate_research_run(db, actor, run)

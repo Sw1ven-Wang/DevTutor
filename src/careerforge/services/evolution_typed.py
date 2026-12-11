@@ -8,8 +8,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..contracts import RetrievalTaskSpec, TaskType
-from ..contracts_learning_ext import TypedReplayDatasetInput
-from ..contracts_retrieval_replay import RetrievalR3ReplayDatasetInput
+from ..contracts.learning import TypedReplayDatasetInput
+from ..contracts.retrieval_replay import RetrievalR3ReplayDatasetInput
 from ..errors import DomainError
 from ..models import (
     EvalDataset,

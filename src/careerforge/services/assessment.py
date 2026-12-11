@@ -12,8 +12,8 @@ from typing import Any
 from sqlalchemy import select
 
 from ..contracts import ModelOutput
-from ..contracts_assessment_v166 import AssessmentDraft, AssessmentInput
-from ..contracts_learning_scope_v166 import (
+from ..contracts.assessment import AssessmentDraft, AssessmentInput
+from ..contracts.learning_scope import (
     QUESTION_ACTIVITY_SCHEMA,
     QUESTION_SCOPE,
     QUESTION_TASK_SCHEMA,
@@ -21,7 +21,7 @@ from ..contracts_learning_scope_v166 import (
 from ..db import locked
 from ..errors import DomainError
 from ..models import AgentRun, ModelReceipt, Principal
-from ..models_learning_ext import LearningAttempt
+from ..models.learning import LearningAttempt
 from ..util import fingerprint
 from .consumer_context import context_options, validate_context_contract
 from .dependencies import check_closure

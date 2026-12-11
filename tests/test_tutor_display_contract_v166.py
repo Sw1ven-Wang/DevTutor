@@ -8,8 +8,8 @@ from test_checker_evidence_v166 import native_first_block, native_projection, re
 from test_ordinary_checker_v166 import ready_ordinary
 
 from careerforge.contracts import AnswerPart
-from careerforge.contracts_ordinary_checker_v166 import ORDINARY_CHECKER_KEY
-from careerforge.contracts_streaming_ext import RelevantSemanticCheck, WorkedExampleOutput
+from careerforge.contracts.ordinary_checker import ORDINARY_CHECKER_KEY
+from careerforge.contracts.streaming import RelevantSemanticCheck, WorkedExampleOutput
 from careerforge.models import AgentRun, Turn
 from careerforge.services.answer_relevance import (
     CITATION_REVIEW_KEY,

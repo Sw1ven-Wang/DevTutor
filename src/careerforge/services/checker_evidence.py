@@ -12,6 +12,7 @@ import re
 from importlib import import_module
 
 from ..errors import DomainError
+from ..implementation_identity import carried_digest
 from ..models import AgentRun, Turn
 from ..util import digest, fingerprint
 from .bounded_evidence import byte_size, fact_support
@@ -51,7 +52,7 @@ CHECKER_EVIDENCE_RULES = (
 def checker_evidence_identity() -> dict:
     """Bind new receipts/evaluations to this implementation, not just its name."""
     modules = ("checker_evidence", "answer_relevance", "session_tutor", "conversations")
-    return {
+    identity = {
         "contract": CHECKER_EVIDENCE_CONTRACT,
         "implementation_hash": fingerprint(
             {
@@ -60,6 +61,10 @@ def checker_evidence_identity() -> dict:
             }
         ),
     }
+    identity["implementation_hash"] = carried_digest(
+        "checker_evidence", identity["implementation_hash"]
+    )
+    return identity
 
 
 def validate_checker_identity(

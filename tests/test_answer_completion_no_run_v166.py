@@ -9,7 +9,7 @@ from sqlalchemy import select
 
 from careerforge.api import create_app
 from careerforge.contracts import TurnInput
-from careerforge.contracts_answer_completion_v166 import EVIDENCE_ANSWER_STATE
+from careerforge.contracts.answer_completion import EVIDENCE_ANSWER_STATE
 from careerforge.errors import DomainError
 from careerforge.models import (
     AgentRun,
@@ -20,7 +20,7 @@ from careerforge.models import (
     StreamEvent,
     Turn,
 )
-from careerforge.models_privacy_ext import PrivacyState
+from careerforge.models.privacy import PrivacyState
 from careerforge.services.dependencies import invalidate
 
 

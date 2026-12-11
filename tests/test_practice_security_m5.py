@@ -7,20 +7,20 @@ from sqlalchemy import func, select
 from test_practice_graph_m5 import command, session, start, target
 
 from careerforge.contracts import TurnInput
-from careerforge.contracts_assessment_v166 import AssessmentInput
-from careerforge.contracts_conversation_actions_v1 import DialogueMessage
-from careerforge.contracts_learning_ext import AttemptSubmission
+from careerforge.contracts.assessment import AssessmentInput
+from careerforge.contracts.conversation_actions import DialogueMessage
+from careerforge.contracts.learning import AttemptSubmission
 from careerforge.db import clock
 from careerforge.errors import DomainError
 from careerforge.models import Conversation, Experience, Feedback, Workspace
-from careerforge.models_dialogue import (
+from careerforge.models.dialogue import (
     ConversationActionReceipt,
     WorkflowAssessmentRequest,
     WorkflowExecution,
     WorkflowPracticeRequest,
     WorkflowSession,
 )
-from careerforge.models_learning_ext import LearningAttempt
+from careerforge.models.learning import LearningAttempt
 
 
 async def submitted(env):

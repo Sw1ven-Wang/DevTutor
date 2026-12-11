@@ -5,7 +5,7 @@ from sqlalchemy import select
 from ..db import locked
 from ..errors import DomainError
 from ..models import Outbox, Principal
-from ..models_dialogue import (
+from ..models.dialogue import (
     ConversationActionReceipt,
     WorkflowControlCommand,
     WorkflowExecution,

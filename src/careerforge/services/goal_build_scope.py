@@ -6,10 +6,10 @@ from typing import Literal
 from pydantic import Field, ValidationError, model_validator
 
 from ..contracts import Contract
-from ..contracts_goal_amendment_v1 import Hash, Identifier, ObjectiveMapping
-from ..contracts_research_v163 import ResearchDimension, ResearchTaskContract
+from ..contracts.goal_amendment import Hash, Identifier, ObjectiveMapping
+from ..contracts.research import ResearchDimension, ResearchTaskContract
 from ..errors import DomainError
-from ..models_dialogue import WorkflowExecution, WorkflowSession
+from ..models.dialogue import WorkflowExecution, WorkflowSession
 from ..util import fingerprint
 from .sources import SourceService
 

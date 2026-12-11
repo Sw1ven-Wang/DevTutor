@@ -4,13 +4,13 @@ import pytest
 from sqlalchemy import select
 from test_learning_graph_admission_m4 import direct
 
-from careerforge.contracts_conversation_actions_v3 import (
+from careerforge.contracts.conversation_actions import (
     LearningDialogueMessageV1,
     TutorRequestInputV1,
 )
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, Conversation, ModelReceipt
-from careerforge.models_dialogue import (
+from careerforge.models.dialogue import (
     ConversationActionReceipt,
     WorkflowExecution,
     WorkflowSession,
@@ -223,7 +223,7 @@ async def test_authorization_outcome_rejects_owned_grant_reseal(env):
 
 @pytest.mark.asyncio
 async def test_same_chat_module_selection_focus_fence_and_direct_busy(env):
-    from careerforge.contracts_session_tutor_v166 import SessionTutorTurnInput
+    from careerforge.contracts.session_tutor import SessionTutorTurnInput
 
     app, actor = env["app"], env["actor"]
     conv, value, _, response = await direct(env)
@@ -365,7 +365,7 @@ async def test_module_selection_checks_actual_locked_plan_not_only_old_learning_
 ):
     from test_dialogue_actions import api_client
 
-    from careerforge.contracts_conversation_actions_v3 import ModuleSelectionV1
+    from careerforge.contracts.conversation_actions import ModuleSelectionV1
     from careerforge.models import PlanVersion
 
     app, actor = env["app"], env["actor"]

@@ -9,7 +9,7 @@ from sqlalchemy import select
 from test_bounded_fact_evidence_v166 import multi_fixture, spec
 from test_typed_execution_replay_v16 import execute, retrieval_setup, routing_setup
 
-from careerforge.contracts_learning_ext import ReplayInput
+from careerforge.contracts.learning import ReplayInput
 from careerforge.errors import DomainError, LeaseLost
 from careerforge.models import (
     AgentRun,
@@ -19,7 +19,7 @@ from careerforge.models import (
     ModelReceipt,
     ObjectRow,
 )
-from careerforge.models_learning_ext import PolicyReplayManifest
+from careerforge.models.learning import PolicyReplayManifest
 from careerforge.services.bounded_evidence import byte_size
 from careerforge.services.evolution_replay import engine_versions
 from careerforge.services.evolution_typed import (

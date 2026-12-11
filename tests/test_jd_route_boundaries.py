@@ -4,7 +4,7 @@ import pytest
 from test_local_web import desk
 
 from careerforge.contracts import ModelOutput
-from careerforge.contracts_conversation_actions_v1 import DialogueMessage
+from careerforge.contracts.conversation_actions import DialogueMessage
 from careerforge.services.dialogue_routing import explicit_actions
 
 QUESTIONS = [

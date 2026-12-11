@@ -16,7 +16,7 @@ from pydantic import Field, model_validator
 from sqlalchemy import select
 
 from ..contracts import Contract, MechanismReadTarget
-from ..contracts_research_v163 import ResearchTaskContract
+from ..contracts.research import ResearchTaskContract
 from ..errors import DomainError
 from ..models import AgentRun, StageArtifact
 from ..util import fingerprint

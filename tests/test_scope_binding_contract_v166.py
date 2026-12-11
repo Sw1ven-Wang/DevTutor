@@ -18,7 +18,7 @@ from test_scoped_knowledge_review_v166 import synthetic_inputs
 
 from careerforge.adapters.model import strict_schema
 from careerforge.contracts import ImportSourceInput, KnowledgeBuildInput, ModelOutput
-from careerforge.contracts_scope_binding_v166 import (
+from careerforge.contracts.scope_binding import (
     REVIEW_SCOPE_BINDING_CONTRACT,
     REVIEW_SCOPE_BINDING_FIELD,
     BoundScopedResearchReviewOutput,
@@ -26,7 +26,7 @@ from careerforge.contracts_scope_binding_v166 import (
     GlobalReviewIssueScope,
     LocalReviewIssueScope,
 )
-from careerforge.contracts_scoped_review_v166 import (
+from careerforge.contracts.scoped_review import (
     REVIEW_READ_COMPLETION,
     SCOPED_REVIEW_VERSION,
     ScopedCoverageOutput,

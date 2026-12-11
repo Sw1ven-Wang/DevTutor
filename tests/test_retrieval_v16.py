@@ -10,7 +10,7 @@ from conftest import publish_fixture
 from sqlalchemy import select
 
 from careerforge.contracts import ImportSourceInput, ModelOutput, RetrievalTaskSpec, TaskType
-from careerforge.contracts_retrieval_ext import IndexJobInput
+from careerforge.contracts.retrieval import IndexJobInput
 from careerforge.models import KnowledgeEmbedding, Namespace, SourceSet
 
 
@@ -268,7 +268,7 @@ async def test_research_local_observation_counts_zero_actual_http_requests(env):
 
 @pytest.mark.asyncio
 async def test_public_system_index_has_no_dependency_on_admin_personal_data(env):
-    from careerforge.models_privacy_ext import PrivacyState
+    from careerforge.models.privacy import PrivacyState
 
     app, actor = env["app"], env["actor"]
     public_ns = env["owner"]["public_namespace_id"]

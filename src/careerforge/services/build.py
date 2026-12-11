@@ -23,15 +23,15 @@ from ..contracts import (
     MechanismReadTarget,
     ReviewOutput,
 )
-from ..contracts_jd_v166 import REQUIREMENT_VERSION
-from ..contracts_project_analysis_v166 import PROJECT_ANALYSIS_VERSION, MechanismAnalysisOutput
-from ..contracts_research_v163 import (
+from ..contracts.job_description import REQUIREMENT_VERSION
+from ..contracts.project_analysis import PROJECT_ANALYSIS_VERSION, MechanismAnalysisOutput
+from ..contracts.research import (
     ResearchAnalysisOutput,
     ResearchReviewOutput,
     ResearchSufficiencyOutput,
     ResearchTaskContract,
 )
-from ..contracts_scope_binding_v166 import (
+from ..contracts.scope_binding import (
     REVIEW_SCOPE_BINDING_CONTRACT,
     REVIEW_SCOPE_BINDING_FIELD,
     BoundScopedResearchReviewOutput,
@@ -40,7 +40,7 @@ from ..contracts_scope_binding_v166 import (
     RetryableScopedResearchReviewOutput,
     evidence_request_windows,
 )
-from ..contracts_scoped_review_v166 import (
+from ..contracts.scoped_review import (
     MECHANISM_PUBLICATION_CONTRACT,
     REVIEW_READ_COMPLETION_V2,
     SCOPED_REVIEW_VERSION,

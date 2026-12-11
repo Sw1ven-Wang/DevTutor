@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pytest
 from pydantic import ValidationError
 
-from careerforge.contracts_curation_validation import CuratedReviewOutput, CuratedTutorOutput
+from careerforge.contracts.curation_validation import CuratedReviewOutput, CuratedTutorOutput
 from careerforge.errors import DomainError
 from careerforge.services import curation_validation as service
 from careerforge.util import fingerprint

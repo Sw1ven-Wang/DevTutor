@@ -2,11 +2,11 @@
 
 from sqlalchemy import select
 
-from ..contracts_session_tutor_v166 import SessionTutorTurnInput
+from ..contracts.session_tutor import SessionTutorTurnInput
 from ..db import locked
 from ..errors import DomainError
 from ..models import LearningPlan, ObjectRow, PlanVersion, Workspace
-from ..models_learning_ext import LearningProfile, PlanProposalManifest
+from ..models.learning import LearningProfile, PlanProposalManifest
 from ..util import fingerprint
 from .dependencies import check_closure
 from .privacy import assert_personal_access
@@ -112,7 +112,7 @@ def require_assistance_in(db, actor):
 def validate_persisted_owner_in(db, workflow, execution, *, access=True):
     """Selection-independent immutable authority for paid recovery; never new admission."""
     from ..models import GoalVersion
-    from ..models_dialogue import ConversationActionReceipt, WorkflowExecution
+    from ..models.dialogue import ConversationActionReceipt, WorkflowExecution
     from ..workflows.registry import validate_session_binding
 
     validate_session_binding(execution)
@@ -239,7 +239,7 @@ def validate_persisted_owner_in(db, workflow, execution, *, access=True):
     # A self-consistent L hash cannot invent a later acceptance revision. The
     # original initial request is independently anchored in its immutable action
     # outcome. Validate that exact chain for both honest admission origins.
-    from ..models_dialogue import WorkflowTutorRequest
+    from ..models.dialogue import WorkflowTutorRequest
     from .learning_requests import receipt_in
 
     initial = db.scalar(

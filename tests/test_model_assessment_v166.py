@@ -7,11 +7,11 @@ from sqlalchemy import select
 from test_learning_loop_v16 import accepted_plan, create_check
 
 from careerforge.contracts import ModelOutput
-from careerforge.contracts_assessment_v166 import AssessmentInput
-from careerforge.contracts_learning_ext import AttemptInput, AttemptSubmission
+from careerforge.contracts.assessment import AssessmentInput
+from careerforge.contracts.learning import AttemptInput, AttemptSubmission
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, ModelReceipt
-from careerforge.models_learning_ext import LearningAttempt, LearningObservationRecord
+from careerforge.models.learning import LearningAttempt, LearningObservationRecord
 from careerforge.services.dependencies import invalidate
 
 

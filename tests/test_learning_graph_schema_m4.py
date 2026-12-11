@@ -10,7 +10,7 @@ from test_session_graph_schema import session
 from test_v16_migrations import migrate
 
 from careerforge.db import SCHEMA_REVISION
-from careerforge.models_dialogue import WorkflowExecution, WorkflowTutorRequest
+from careerforge.models.dialogue import WorkflowExecution, WorkflowTutorRequest
 
 
 def test_learning_migration_empty_roundtrip_and_real_constraints(tmp_path):

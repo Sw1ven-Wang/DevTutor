@@ -25,7 +25,7 @@ from test_learning_events_v166 import ack_input, navigation_block  # noqa: E402
 from test_source_navigation_v163 import import_navigation_source  # noqa: E402
 
 from careerforge.contracts import ModelOutput, TurnInput  # noqa: E402
-from careerforge.contracts_learning_ext import LearningPreferences, ProfileUpdate  # noqa: E402
+from careerforge.contracts.learning import LearningPreferences, ProfileUpdate  # noqa: E402
 from careerforge.models import Conversation, ModelReceipt, Topic, Turn  # noqa: E402
 from careerforge.services.dependencies import register  # noqa: E402
 from careerforge.services.learning_intent import LEARNING_ROUTING_CONTRACT, learning_intent  # noqa: E402

@@ -10,7 +10,7 @@ from sqlalchemy import select
 
 from careerforge.api import create_app
 from careerforge.contracts import FeedbackInput, TurnInput
-from careerforge.contracts_feedback_target_v1 import (
+from careerforge.contracts.answer_feedback import (
     FEEDBACK_TARGET_CHOICE,
     FEEDBACK_TARGET_CONTRACT,
     FEEDBACK_TARGET_KEY,
@@ -449,7 +449,7 @@ async def test_feedback_idempotency_conflict_does_not_append_or_reinterpret(env)
     ],
 )
 async def test_pending_binding_integrity_privacy_and_revocation_reject_before_new_turn(env, damage):
-    from careerforge.models_privacy_ext import PrivacyState
+    from careerforge.models.privacy import PrivacyState
 
     app, actor = env["app"], env["actor"]
     source, conv, original = await ready(env)

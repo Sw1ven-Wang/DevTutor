@@ -6,7 +6,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
 from ..errors import DomainError
-from ..models_dialogue import WorkflowExecution
+from ..models.dialogue import WorkflowExecution
 from .checkpointer import Checkpointers
 
 

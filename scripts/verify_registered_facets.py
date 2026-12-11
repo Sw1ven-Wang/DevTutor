@@ -11,7 +11,7 @@ from sqlalchemy import select
 
 from careerforge.application import Application
 from careerforge.config import Settings
-from careerforge.contracts_project_analysis_v166 import MechanismAnalysisOutput
+from careerforge.contracts.project_analysis import MechanismAnalysisOutput
 from careerforge.models import AgentRun, ModelReceipt
 
 

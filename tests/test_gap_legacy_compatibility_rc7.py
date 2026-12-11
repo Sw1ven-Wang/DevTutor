@@ -13,7 +13,7 @@ from careerforge.api import create_app
 from careerforge.contracts import KnowledgeBuildInput
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, FundingAgreement, KnowledgeGap, ModelReceipt, Turn
-from careerforge.models_privacy_ext import PrivacyState
+from careerforge.models.privacy import PrivacyState
 from careerforge.services.gap_scheduling import GAP_SCHEDULE_CONTRACT
 from careerforge.util import fingerprint
 

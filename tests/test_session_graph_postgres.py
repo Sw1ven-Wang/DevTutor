@@ -5,7 +5,7 @@ from test_dialogue_actions import api_client, send
 from test_langgraph_postgres_m1 import checkpoint_postgres  # noqa: F401
 from test_session_graph_m2 import prepare
 
-from careerforge.models_dialogue import WorkflowExecution
+from careerforge.models.dialogue import WorkflowExecution
 from careerforge.workflows.checkpointer import Checkpointers
 from careerforge.workflows.session_graph import SessionGraphAdapter
 

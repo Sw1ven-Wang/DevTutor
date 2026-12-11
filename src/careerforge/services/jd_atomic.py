@@ -4,7 +4,11 @@ import re
 
 from pydantic import Field
 
-from ..contracts_jd_v166 import RequirementDraft, RequirementExtractionOutput, RequirementGroupDraft
+from ..contracts.job_description import (
+    RequirementDraft,
+    RequirementExtractionOutput,
+    RequirementGroupDraft,
+)
 from ..errors import DomainError
 from .jd_topics import topic_links
 from .taxonomy import term_matches

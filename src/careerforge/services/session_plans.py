@@ -6,8 +6,8 @@ from typing import Any
 
 from sqlalchemy import select
 
-from ..contracts_learning_ext import PersonalizedPlanInput
-from ..contracts_session_plan_v166 import SessionPlanInput
+from ..contracts.learning import PersonalizedPlanInput
+from ..contracts.session_planning import SessionPlanInput
 from ..db import locked
 from ..errors import DomainError
 from ..models import Idempotency, Principal

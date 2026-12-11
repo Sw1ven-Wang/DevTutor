@@ -12,7 +12,7 @@ from test_v16_migrations import migrate
 
 from careerforge.db import SCHEMA_REVISION, schema_is_current
 from careerforge.models import Conversation
-from careerforge.models_dialogue import WorkflowExecution, WorkflowPlanRequest, WorkflowSession
+from careerforge.models.dialogue import WorkflowExecution, WorkflowPlanRequest, WorkflowSession
 
 
 def session(env, engine="legacy"):

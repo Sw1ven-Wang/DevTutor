@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import select
 
 from careerforge.contracts import TurnInput
-from careerforge.contracts_ordinary_checker_v166 import ORDINARY_CHECKER_KEY
+from careerforge.contracts.ordinary_checker import ORDINARY_CHECKER_KEY
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, Idempotency, ModelReceipt, ObjectRow, Turn
 from careerforge.services.ordinary_checker import ORDINARY_RUN_CONTRACT

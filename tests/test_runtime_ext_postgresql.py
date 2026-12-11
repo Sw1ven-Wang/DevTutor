@@ -9,10 +9,14 @@ from test_dependency_pagination import fanout_graph
 from test_runtime_postgresql import pg_runtime as pg_runtime
 from test_shared_builds import public_contract, subscriber
 
-from careerforge.contracts_runtime_ext import SubscribeInput, UnsubscribeInput
+from careerforge.contracts.workflow_runtime import SubscribeInput, UnsubscribeInput
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, FundingAgreement, Impact, Namespace, Principal
-from careerforge.models_runtime_ext import DependencyInvalidationJob, SharedBuild, TaskSubscription
+from careerforge.models.workflow_runtime import (
+    DependencyInvalidationJob,
+    SharedBuild,
+    TaskSubscription,
+)
 from careerforge.services.dependencies import (
     check_closure,
     depend,
@@ -251,7 +255,7 @@ def test_pg_new_learning_run_does_not_hold_graph_lock_while_waiting_for_funding(
     from test_evolution_replay_v16 import replay_data, semantic_candidate
     from test_learning_loop_v16 import plan_input
 
-    from careerforge.contracts_learning_ext import ReplayInput
+    from careerforge.contracts.learning import ReplayInput
     from careerforge.services.runtime import leased
 
     app, actor = pg_shared["app"], pg_shared["actor"]
@@ -345,7 +349,7 @@ def test_pg_final_replay_waiter_rechecks_candidate_after_consent_state_commit(
     from test_evolution_replay_v16 import replay_data, semantic_candidate
 
     import careerforge.services.evolution_replay as replay_module
-    from careerforge.contracts_learning_ext import ReplayInput
+    from careerforge.contracts.learning import ReplayInput
     from careerforge.db import locked
     from careerforge.models import EvolutionCandidate, EvolutionEvaluation
 

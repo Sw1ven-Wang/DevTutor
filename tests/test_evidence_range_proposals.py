@@ -2,7 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from careerforge.contracts import MechanismReadTarget
-from careerforge.contracts_scope_binding_v166 import EvidenceRangeRequest, evidence_request_windows
+from careerforge.contracts.scope_binding import EvidenceRangeRequest, evidence_request_windows
 
 
 @pytest.mark.parametrize("start,end", [(111, 160), (196, 280), (245, 275), (1, 120), (10, 10)])

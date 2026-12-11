@@ -11,14 +11,14 @@ from test_session_plans_v166 import planner, request
 
 from careerforge.api import create_app
 from careerforge.contracts import TurnInput
-from careerforge.contracts_answer_completion_v166 import ANSWER_COMPLETION_STAGE
-from careerforge.contracts_learning_events_v166 import PreferenceEventInput
-from careerforge.contracts_session_plan_v166 import SessionPreferences
-from careerforge.contracts_session_tutor_v166 import SessionTutorTurnInput
+from careerforge.contracts.answer_completion import ANSWER_COMPLETION_STAGE
+from careerforge.contracts.learning_events import PreferenceEventInput
+from careerforge.contracts.session_planning import SessionPreferences
+from careerforge.contracts.session_tutor import SessionTutorTurnInput
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, AnswerBlock, Conversation, ModelReceipt, ObjectRow, Turn
-from careerforge.models_learning_ext import LearningActivity
-from careerforge.models_privacy_ext import PrivacyState
+from careerforge.models.learning import LearningActivity
+from careerforge.models.privacy import PrivacyState
 from careerforge.services.dependencies import invalidate
 from careerforge.services.evolution_replay import engine_versions
 from careerforge.services.security import create_principal
@@ -193,7 +193,7 @@ async def test_replaced_plan_privacy_or_revoked_evidence_fences_queued_dispatch_
         replacement = app.runtime.stage(replacement["run_id"], "result")
         app.learning.accept_plan(actor, replacement["plan_id"], replacement["version_id"], 1)
     elif change == "module":
-        from careerforge.models_learning_ext import LearningProfile
+        from careerforge.models.learning import LearningProfile
 
         with app.db.transaction() as db:
             profile = db.scalar(
@@ -583,7 +583,7 @@ async def test_no_run_binding_cannot_be_stripped_to_silently_downgrade(env):
 
 @pytest.mark.asyncio
 async def test_explicit_activity_after_tutor_joins_frozen_module_without_completing_it(env):
-    from careerforge.contracts_learning_ext import ActivityInput, AttemptInput, AttemptSubmission
+    from careerforge.contracts.learning import ActivityInput, AttemptInput, AttemptSubmission
 
     app, actor = env["app"], env["actor"]
     conv, value, _ = await accepted(env)

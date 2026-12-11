@@ -2,12 +2,7 @@
 
 from fastapi import Depends, Query
 
-from ..contracts_learning_events_v166 import (
-    LearningIntentInput,
-    NavigationAckInput,
-    PreferenceEventInput,
-)
-from ..contracts_learning_ext import (
+from ..contracts.learning import (
     ActivityInput,
     AdjustmentInput,
     AttemptInput,
@@ -23,8 +18,13 @@ from ..contracts_learning_ext import (
     TraceCaptureInput,
     TypedReplayDatasetInput,
 )
-from ..contracts_retrieval_replay import RetrievalR3ReplayDatasetInput
-from ..contracts_session_plan_v166 import SessionPlanInput
+from ..contracts.learning_events import (
+    LearningIntentInput,
+    NavigationAckInput,
+    PreferenceEventInput,
+)
+from ..contracts.retrieval_replay import RetrievalR3ReplayDatasetInput
+from ..contracts.session_planning import SessionPlanInput
 
 
 def register_routes(app, service, actor_dependency):

@@ -5,7 +5,7 @@ from sqlalchemy.dialects import postgresql, sqlite
 
 from careerforge.db import locked
 from careerforge.models import FundingAgreement, LearningPlan, Principal, Turn
-from careerforge.models_learning_ext import LearningProfile
+from careerforge.models.learning import LearningProfile
 
 
 class CaptureSession:

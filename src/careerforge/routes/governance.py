@@ -2,7 +2,7 @@
 
 from fastapi import Depends, FastAPI, Query
 
-from ..contracts_governance import (
+from ..contracts.governance import (
     MaintenanceInput,
     MaintenanceToggle,
     TaxonomyDecisionInput,

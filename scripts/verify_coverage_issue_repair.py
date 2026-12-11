@@ -10,7 +10,7 @@ from sqlalchemy import select
 
 from careerforge.application import Application
 from careerforge.config import Settings
-from careerforge.contracts_scoped_review_v166 import ScopedReviewOutput
+from careerforge.contracts.scoped_review import ScopedReviewOutput
 from careerforge.models import AgentRun, ModelReceipt, UnitVersion
 from careerforge.services.coverage_issues import (
     COVERAGE_ISSUES_INSTRUCTIONS,

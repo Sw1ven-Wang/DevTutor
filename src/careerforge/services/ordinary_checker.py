@@ -14,13 +14,14 @@ from uuid import NAMESPACE_URL, uuid5
 
 from sqlalchemy import select
 
-from ..contracts_ordinary_checker_v166 import (
+from ..contracts.ordinary_checker import (
     ORDINARY_CHECKER_CONTRACT,
     ORDINARY_CHECKER_KEY,
     AdoptConversationCheckerInput,
 )
 from ..db import aware, clock
 from ..errors import DomainError
+from ..implementation_identity import carried_digest
 from ..models import AgentRun, Conversation, FundingAgreement, Idempotency, ObjectRow, Turn
 from ..util import fingerprint
 from .bounded_evidence import fact_support
@@ -58,7 +59,7 @@ def ordinary_checker_identity() -> dict:
         "runtime",
         "dependencies",
     )
-    return {
+    identity = {
         "contract": ORDINARY_CHECKER_CONTRACT,
         "implementation_hash": fingerprint(
             {
@@ -69,12 +70,14 @@ def ordinary_checker_identity() -> dict:
                 },
                 "http_route": inspect.getsource(import_module("careerforge.api")),
                 "model_gateway": inspect.getsource(import_module("careerforge.adapters.model")),
-                "dto": inspect.getsource(
-                    import_module("careerforge.contracts_ordinary_checker_v166")
-                ),
+                "dto": inspect.getsource(import_module("careerforge.contracts.ordinary_checker")),
             }
         ),
     }
+    identity["implementation_hash"] = carried_digest(
+        "ordinary_checker", identity["implementation_hash"]
+    )
+    return identity
 
 
 def _object_id(kind, identifier):

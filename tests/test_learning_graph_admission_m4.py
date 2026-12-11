@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import select
 from test_session_tutor_binding_v166 import accepted
 
-from careerforge.contracts_conversation_actions_v3 import (
+from careerforge.contracts.conversation_actions import (
     LearningDialogueMessageV1,
     LearningSessionAdmissionV1,
     TutorRequestAuthorizationV1,
@@ -14,7 +14,7 @@ from careerforge.contracts_conversation_actions_v3 import (
 )
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, Conversation, FundingAgreement, RunEvent, Turn
-from careerforge.models_dialogue import (
+from careerforge.models.dialogue import (
     ConversationActionReceipt,
     WorkflowExecution,
     WorkflowSession,
@@ -135,7 +135,7 @@ async def test_unfunded_question_is_durable_no_turn_and_exact_authorization(env)
 @pytest.mark.asyncio
 async def test_pending_blocks_all_central_submit_entrypoints(env):
     from careerforge.contracts import TurnInput
-    from careerforge.contracts_session_tutor_v166 import GuidedTutorTurnInput
+    from careerforge.contracts.session_tutor import GuidedTutorTurnInput
 
     app, actor = env["app"], env["actor"]
     conv, value, _, _ = await direct(env, funding=False)
@@ -200,7 +200,7 @@ async def test_knowledge_terminal_handoff_single_initial_and_repeat_acceptance(e
 
 @pytest.mark.asyncio
 async def test_three_same_conversation_followups_and_module_selection(env):
-    from careerforge.contracts_conversation_actions_v3 import ModuleSelectionV1
+    from careerforge.contracts.conversation_actions import ModuleSelectionV1
 
     app, actor = env["app"], env["actor"]
     conv, admission, _, result = await direct(env)
@@ -434,7 +434,7 @@ async def test_accepted_request_selection_drift_before_real_knowledge_end_does_n
     from test_session_graph_m2 import prepare
 
     from careerforge.models import LearningPlan
-    from careerforge.models_learning_ext import LearningProfile
+    from careerforge.models.learning import LearningProfile
 
     app = env["app"]
     enable(app)

@@ -4,12 +4,12 @@ import re
 
 from sqlalchemy import select
 
-from ..contracts_conversation_actions_v3 import TutorRequestInputV1
-from ..contracts_session_tutor_v166 import SessionTutorTurnInput
+from ..contracts.conversation_actions import TutorRequestInputV1
+from ..contracts.session_tutor import SessionTutorTurnInput
 from ..db import aware, clock, locked
 from ..errors import DomainError
 from ..models import AgentRun, FundingAgreement, Turn
-from ..models_dialogue import (
+from ..models.dialogue import (
     ConversationActionReceipt,
     WorkflowExecution,
     WorkflowSession,

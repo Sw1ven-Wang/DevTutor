@@ -15,7 +15,7 @@ from test_feedback_target_v1 import (
     target_object,
 )
 
-from careerforge.contracts_feedback_target_v1 import (
+from careerforge.contracts.answer_feedback import (
     FEEDBACK_TARGET_CHOICE,
     FEEDBACK_TARGET_CONTRACT,
     AnswerFeedbackConversationInput,

@@ -11,7 +11,7 @@ from sqlalchemy import select
 from test_evolution import candidate
 
 from careerforge.contracts import ModelOutput, PolicyPatch
-from careerforge.contracts_learning_ext import (
+from careerforge.contracts.learning import (
     DatasetAttestationInput,
     ReplayInput,
     ReplayThresholds,

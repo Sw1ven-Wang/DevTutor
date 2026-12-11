@@ -14,7 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from test_goal_amendments_v1 import base_goal
 from test_runtime_postgresql import pg_runtime  # noqa: F401
 
-from careerforge.contracts_conversation_actions_v1 import DialogueMessage
+from careerforge.contracts.conversation_actions import DialogueMessage
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, Conversation, GoalVersion
 

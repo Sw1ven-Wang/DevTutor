@@ -3,11 +3,11 @@
 from sqlalchemy import select
 
 from ..contracts import TurnInput
-from ..contracts_jd_v166 import JDExtractionInput, JDImportInput
+from ..contracts.job_description import JDExtractionInput, JDImportInput
 from ..db import locked
 from ..errors import DomainError
 from ..models import AgentRun, FundingAgreement, Principal
-from ..models_dialogue import ConversationActionReceipt, GoalAddendum
+from ..models.dialogue import ConversationActionReceipt, GoalAddendum
 from ..util import fingerprint
 from .dialogue_routing import PROJECT_DISCOVERY_COMMANDS, bound_plan, project_learning_request
 from .run_pause import request_pause_in, resume_family, resume_precheck
@@ -41,7 +41,7 @@ class ActionExecutor:
         legacy_goal_revision=False,
         learning_input=None,
     ):
-        from ..contracts_practice_dialogue_v1 import PracticeDialogueMessageV1
+        from ..contracts.practice_dialogue import PracticeDialogueMessageV1
 
         if isinstance(message, PracticeDialogueMessageV1):
             expected = [(message.intent.type, {})]
@@ -377,7 +377,7 @@ class ActionExecutor:
         learning_input=None,
     ):
         name = action.type
-        from ..contracts_conversation_actions_v4 import PracticeAction
+        from ..contracts.conversation_actions import PracticeAction
 
         if isinstance(action, PracticeAction):
             if workflow is None:
@@ -403,7 +403,7 @@ class ActionExecutor:
                 409,
             )
         if name == "start_learning_session":
-            from ..contracts_conversation_actions_v3 import LearningSessionAdmissionV1
+            from ..contracts.conversation_actions import LearningSessionAdmissionV1
 
             if not isinstance(learning_input, LearningSessionAdmissionV1):
                 raise DomainError("LEARNING_CALLER_CONTRACT", "新学习准入需要明确版本化输入。", 422)
@@ -445,7 +445,7 @@ class ActionExecutor:
                 )
                 return workflow, {**result, **requests.response(request)}
             if name == "authorize_tutor_request":
-                from ..contracts_conversation_actions_v3 import TutorRequestAuthorizationV1
+                from ..contracts.conversation_actions import TutorRequestAuthorizationV1
 
                 if not isinstance(learning_input, TutorRequestAuthorizationV1):
                     raise DomainError("LEARNING_CALLER_CONTRACT", "请明确授权原请求。", 422)

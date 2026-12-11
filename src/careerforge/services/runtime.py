@@ -214,7 +214,7 @@ def leased(db: Session, run_id: str, epoch: int, worker: str, allow_pause=False)
 
     if has_delivery_in(db, run):
         raise DomainError("FINALIZATION_ONLY", "回答已交付，只允许无付费调用的结算路径。", 409)
-    from ..models_dialogue import WorkflowTutorRequest
+    from ..models.dialogue import WorkflowTutorRequest
 
     learning_request = db.scalar(
         select(WorkflowTutorRequest.id).where(WorkflowTutorRequest.run_id == run.id)
@@ -369,7 +369,7 @@ def finish(db: Session, run: AgentRun, status: str, code: str | None = None) -> 
             interrupt_turn(db, turn_id, code or "RUN_" + status.upper(), run.id)
     settle(db, run)
     if run.parent_id is None:
-        from ..models_dialogue import WorkflowRunLink
+        from ..models.dialogue import WorkflowRunLink
 
         linked = db.scalar(select(WorkflowRunLink.id).where(WorkflowRunLink.run_id == run.id))
         if linked:

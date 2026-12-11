@@ -14,7 +14,7 @@ from test_learning_loop_v16 import observation_for, plan_input
 
 from careerforge.api import create_app
 from careerforge.contracts import ModelOutput
-from careerforge.contracts_learning_ext import (
+from careerforge.contracts.learning import (
     ActivityInput,
     AdjustmentInput,
     AttemptInput,
@@ -25,7 +25,7 @@ from careerforge.contracts_learning_ext import (
 )
 from careerforge.errors import DomainError
 from careerforge.models import ObjectRow, StageArtifact
-from careerforge.models_learning_ext import PlanProposalManifest
+from careerforge.models.learning import PlanProposalManifest
 from careerforge.services.dependencies import invalidate
 from careerforge.services.learning_projection import project_gaps, project_task
 from careerforge.services.security import create_principal

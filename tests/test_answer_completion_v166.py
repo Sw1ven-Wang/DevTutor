@@ -10,7 +10,7 @@ from sqlalchemy import select
 
 from careerforge.api import create_app
 from careerforge.contracts import ModelOutput, TurnInput
-from careerforge.contracts_answer_completion_v166 import (
+from careerforge.contracts.answer_completion import (
     ANSWER_COMPLETION_CONTRACT,
     ANSWER_COMPLETION_STAGE,
     AnswerAspectCheck,
@@ -25,7 +25,7 @@ from careerforge.models import (
     StreamEvent,
     Turn,
 )
-from careerforge.models_privacy_ext import PrivacyState
+from careerforge.models.privacy import PrivacyState
 from careerforge.services.answer_completion import classify_answer_aspects
 from careerforge.services.dependencies import invalidate
 from careerforge.util import fingerprint
@@ -677,7 +677,7 @@ async def test_existing_reconciliation_gate_rejects_new_partial_and_operational_
     ],
 )
 def test_requested_connection_needs_delivered_evidence(status, quote, missing, satisfied):
-    from careerforge.contracts_answer_completion_v166 import ConnectionAspectCheck
+    from careerforge.contracts.answer_completion import ConnectionAspectCheck
 
     fact = {"fact_atom_id": "f", "text": "packets pass into storage"}
     aspect = {"requirement": "dispatch", "answer_quote": fact["text"], "fact_atom_id": "f"}
@@ -725,7 +725,7 @@ def test_supplement_shows_missing_connection_alongside_review_followup():
 def test_missing_transfer_survives_bounded_followup_list():
     from types import SimpleNamespace
 
-    from careerforge.contracts_answer_completion_v166 import ConnectionAspectCheck
+    from careerforge.contracts.answer_completion import ConnectionAspectCheck
     from careerforge.services.answer_completion import AnswerCompletionMixin
     from careerforge.services.question_coverage import QUESTION_COVERAGE_CONTRACT
 

@@ -16,7 +16,7 @@ from test_consumer_context_v166 import NATIVE_TARGET, native
 from test_session_tutor_binding_v166 import accepted
 
 from careerforge.contracts import AnswerPart, ModelOutput, TurnInput
-from careerforge.contracts_session_tutor_v166 import SessionTutorTurnInput
+from careerforge.contracts.session_tutor import SessionTutorTurnInput
 from careerforge.errors import DomainError
 from careerforge.models import (
     AgentRun,
@@ -28,7 +28,7 @@ from careerforge.models import (
     SourceSet,
     Turn,
 )
-from careerforge.models_privacy_ext import PrivacyState
+from careerforge.models.privacy import PrivacyState
 from careerforge.services import checker_evidence
 from careerforge.services.answer_relevance import CITATION_REVIEW_CONTRACT, CITATION_REVIEW_KEY
 from careerforge.services.bounded_evidence import byte_size
@@ -384,7 +384,7 @@ async def test_missing_or_changed_authority_is_rejected_before_egress(env, targe
                 999 if target == "start_line" else "tampered",
             )
         elif target == "module":
-            from careerforge.models_learning_ext import LearningProfile
+            from careerforge.models.learning import LearningProfile
 
             db.scalar(
                 select(LearningProfile).where(LearningProfile.principal_id == actor)
@@ -606,7 +606,7 @@ def test_exact_display_and_empty_lines_remain_byte_sensitive():
 def test_current_review_quarantines_counterevidence_instead_of_expanding_checker_scope(origin):
     from test_scoped_knowledge_review_v166 import synthetic_inputs
 
-    from careerforge.contracts_scoped_review_v166 import ScopedCoverageOutput, ScopedReviewOutput
+    from careerforge.contracts.scoped_review import ScopedCoverageOutput, ScopedReviewOutput
     from careerforge.services.scoped_review import derive_scope
 
     subject, raw_review, raw_coverage = synthetic_inputs()

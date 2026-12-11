@@ -2,7 +2,7 @@
 
 from sqlalchemy import select
 
-from ..contracts_conversation_actions_v3 import ModuleSelectionV1
+from ..contracts.conversation_actions import ModuleSelectionV1
 from ..db import locked
 from ..errors import DomainError
 from ..models import AgentRun, LearningPlan, ObjectRow, PlanVersion, Turn

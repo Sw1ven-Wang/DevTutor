@@ -14,7 +14,7 @@ import time
 
 from sqlalchemy import select
 
-from ..contracts_answer_completion_v166 import (
+from ..contracts.answer_completion import (
     ANSWER_ASPECT_CONTRACT,
     ANSWER_COMPLETION_CONTRACT,
     ANSWER_COMPLETION_STAGE,
@@ -147,7 +147,7 @@ def tutor_answer_progress(assessment, accepted):
 
 class AnswerCompletionMixin:
     def _evidence_plan_in(self, db, actor, turn):
-        from ..contracts_ordinary_checker_v166 import ORDINARY_CHECKER_KEY
+        from ..contracts.ordinary_checker import ORDINARY_CHECKER_KEY
 
         state = turn.focus.get(EVIDENCE_ANSWER_STATE)
         plan = state.get("plan") if isinstance(state, dict) else None
@@ -217,7 +217,7 @@ class AnswerCompletionMixin:
                 # Concurrent identical admissions reuse the first frozen plan,
                 # not a second retrieval manifest or a different block order.
                 return self._evidence_plan_in(db, actor, turn)
-            from ..contracts_ordinary_checker_v166 import ORDINARY_CHECKER_KEY
+            from ..contracts.ordinary_checker import ORDINARY_CHECKER_KEY
             from .ordinary_checker import bind_ordinary_selection_in
 
             if ORDINARY_CHECKER_KEY in turn.focus:

@@ -16,7 +16,7 @@ from test_preference_authorization_rc3 import baseline, new_events, submit
 
 from careerforge.api import create_app
 from careerforge.contracts import ImportSourceInput
-from careerforge.contracts_learning_events_v166 import PreferenceScope
+from careerforge.contracts.learning_events import PreferenceScope
 from careerforge.models import Conversation, Feedback, Turn
 
 TOPICS = ("agent.tool_calling", "code.python", "code.go")

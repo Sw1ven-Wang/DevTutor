@@ -16,14 +16,14 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..contracts_project_analysis_v166 import (
+from ..contracts.project_analysis import (
     PROJECT_ANALYSIS_VERSION,
     MechanismAnalysisOutput,
     ProjectAnalysisProjection,
     ReviewedStructureSection,
 )
-from ..contracts_research_v163 import ResearchSufficiencyOutput, ResearchTaskContract
-from ..contracts_scoped_review_v166 import MECHANISM_PUBLICATION_CONTRACT
+from ..contracts.research import ResearchSufficiencyOutput, ResearchTaskContract
+from ..contracts.scoped_review import MECHANISM_PUBLICATION_CONTRACT
 from ..errors import DomainError
 from ..models import AgentRun, Claim, ModelReceipt, Publication, ReviewDecision, StageArtifact
 from ..util import digest, fingerprint

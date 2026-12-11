@@ -17,8 +17,8 @@ from careerforge.models import (
     StreamEvent,
     Turn,
 )
-from careerforge.models_dialogue import WorkflowTutorRequest
-from careerforge.models_learning_ext import LearningProfile
+from careerforge.models.dialogue import WorkflowTutorRequest
+from careerforge.models.learning import LearningProfile
 from careerforge.services.session_turn import DELIVERY_STAGE, FINALIZED_STAGE, SessionTurnStages
 from careerforge.workflows.runtime_adapter import GraphRuntimeAdapter
 
@@ -77,7 +77,7 @@ async def test_real_paid_graph_stages_and_no_ordinary_router(env, monkeypatch):
             "finalize_turn_result",
         }
     assert not app.runtime.stage(run.id, "orchestration")
-    from careerforge.contracts_session_tutor_v166 import SessionTutorTurnInput
+    from careerforge.contracts.session_tutor import SessionTutorTurnInput
 
     with app.db.read() as db:
         request = db.get(WorkflowTutorRequest, started["request_id"])
@@ -236,7 +236,7 @@ async def test_delivery_capability_remains_fail_closed(env, monkeypatch, corrupt
 
             db.get(FundingAgreement, env["funding"]).status = "revoked"
         elif corruption == "control":
-            from careerforge.models_dialogue import WorkflowSession
+            from careerforge.models.dialogue import WorkflowSession
 
             request = db.get(WorkflowTutorRequest, started["request_id"])
             db.get(WorkflowSession, request.workflow_id).control_state = "paused"
@@ -269,7 +269,7 @@ async def test_central_pending_request_blocks_ordinary_admission_without_turn(en
 @pytest.mark.asyncio
 async def test_pause_heartbeat_retains_inflight_lease_but_paid_boundary_stops(env):
     from careerforge.errors import PauseBoundary
-    from careerforge.models_dialogue import WorkflowSession
+    from careerforge.models.dialogue import WorkflowSession
 
     app = env["app"]
     started = await admitted(env)
@@ -364,7 +364,7 @@ async def test_finalizer_locks_conversation_first_and_never_mutable_selection(en
 
 async def recover_and_reconcile_request(env, started, epoch):
     """Complete only witnessed projections, then let the real unpaid L reconcile."""
-    from careerforge.models_dialogue import WorkflowExecution
+    from careerforge.models.dialogue import WorkflowExecution
 
     app = env["app"]
     with app.db.read() as db:
@@ -384,7 +384,7 @@ def schedule_evidence_gap_is_explicit_bounded_and_not_question_success(
     env, started, gap_id, result
 ):
     from careerforge.models import FundingAgreement, KnowledgeGap
-    from careerforge.models_dialogue import WorkflowExecution
+    from careerforge.models.dialogue import WorkflowExecution
     from careerforge.services.security import create_principal
     from careerforge.util import fingerprint
 
@@ -464,7 +464,7 @@ async def test_gap_delivery_recovery_preserves_question_verdict_and_unpaid_wait(
     from test_answer_completion_v166 import completion_model
 
     from careerforge.contracts import ModelOutput
-    from careerforge.contracts_answer_completion_v166 import ANSWER_COMPLETION_STAGE
+    from careerforge.contracts.answer_completion import ANSWER_COMPLETION_STAGE
     from careerforge.models import AnswerBlock, KnowledgeGap, ModelReceipt
     from careerforge.services.citation_claim_review import CITATION_CLAIM_CONTRACT
     from careerforge.util import fingerprint
@@ -612,7 +612,7 @@ async def test_gap_delivery_recovery_preserves_question_verdict_and_unpaid_wait(
 async def test_operational_completion_gap_is_unverified_not_schedulable_evidence(
     env, monkeypatch, code, category
 ):
-    from careerforge.contracts_answer_completion_v166 import ANSWER_COMPLETION_STAGE
+    from careerforge.contracts.answer_completion import ANSWER_COMPLETION_STAGE
     from careerforge.models import AnswerBlock, KnowledgeGap, ModelReceipt
 
     app = env["app"]

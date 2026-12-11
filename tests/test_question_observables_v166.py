@@ -11,8 +11,8 @@ from test_model_assessment_v166 import setup_model, start, submitted
 
 from careerforge.adapters.model import strict_schema
 from careerforge.contracts import ModelOutput
-from careerforge.contracts_assessment_v166 import AssessmentDraft
-from careerforge.contracts_learning_ext import (
+from careerforge.contracts.assessment import AssessmentDraft
+from careerforge.contracts.learning import (
     ActivityInput,
     AdjustmentInput,
     AttemptInput,
@@ -22,8 +22,8 @@ from careerforge.contracts_learning_ext import (
     PersonalizedPlanInput,
     ProfileUpdate,
 )
-from careerforge.contracts_learning_plan_v162 import PersonalizedPlanDraftV162
-from careerforge.contracts_learning_scope_v166 import (
+from careerforge.contracts.learning_planning import PersonalizedPlanDraftV162
+from careerforge.contracts.learning_scope import (
     QUESTION_DRAFT_VERSION,
     QUESTION_PLAN_CONTRACT,
     QUESTION_SCOPE,
@@ -39,7 +39,7 @@ from careerforge.models import (
     ObjectRow,
     PlanVersion,
 )
-from careerforge.models_learning_ext import LearningObservationRecord, PlanProposalManifest
+from careerforge.models.learning import LearningObservationRecord, PlanProposalManifest
 from careerforge.services import assessment, learning_ext
 from careerforge.services.dependencies import invalidate
 from careerforge.services.learning_projection import QUOTE_PROJECTION_VERSION, project_task

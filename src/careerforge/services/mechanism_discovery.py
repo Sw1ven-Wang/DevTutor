@@ -10,7 +10,7 @@ from pydantic import Field
 from sqlalchemy import select
 
 from ..contracts import Contract, MechanismEdgeTarget, MechanismReadTarget
-from ..contracts_scoped_review_v166 import MECHANISM_PUBLICATION_CONTRACT
+from ..contracts.scoped_review import MECHANISM_PUBLICATION_CONTRACT
 from ..errors import DomainError
 from ..models import AgentRun, StageArtifact
 from ..util import fingerprint

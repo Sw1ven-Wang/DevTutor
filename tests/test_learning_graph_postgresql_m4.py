@@ -16,8 +16,8 @@ from test_learning_graph_admission_m4 import direct
 from test_m3_migration_postgresql import migration_env  # noqa: F401
 from test_runtime_postgresql import pg_runtime  # noqa: F401
 
-from careerforge.contracts_conversation_actions_v3 import LearningDialogueMessageV1
-from careerforge.models_dialogue import WorkflowExecution, WorkflowTutorRequest
+from careerforge.contracts.conversation_actions import LearningDialogueMessageV1
+from careerforge.models.dialogue import WorkflowExecution, WorkflowTutorRequest
 from careerforge.workflows.checkpointer import Checkpointers
 from careerforge.workflows.learning_session import LearningSessionGraphAdapter
 from careerforge.workflows.runtime_adapter import GraphRuntimeAdapter

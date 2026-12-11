@@ -7,7 +7,7 @@ from conftest import publish_fixture
 from sqlalchemy import select
 
 from careerforge.contracts import RetrievalTaskSpec, TaskType
-from careerforge.contracts_scoped_review_v166 import (
+from careerforge.contracts.scoped_review import (
     REVIEW_READ_COMPLETION,
     SCOPED_REVIEW_VERSION,
     ScopedCoverageOutput,

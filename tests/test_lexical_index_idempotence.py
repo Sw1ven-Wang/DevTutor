@@ -16,7 +16,7 @@ from careerforge.models import (
     Outbox,
     Publication,
 )
-from careerforge.models_privacy_ext import PrivacyState
+from careerforge.models.privacy import PrivacyState
 from careerforge.services.dependencies import invalidate
 from careerforge.services.security import create_principal
 from careerforge.util import fingerprint

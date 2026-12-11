@@ -25,7 +25,7 @@ from test_session_claim_m6 import FAMILIES, admitted, execution_state, paid_stat
 from careerforge.db import aware, clock, locked
 from careerforge.errors import LeaseLost
 from careerforge.models import AgentRun, Outbox, Principal
-from careerforge.models_dialogue import WorkflowEvolutionRequest, WorkflowExecution, WorkflowSession
+from careerforge.models.dialogue import WorkflowEvolutionRequest, WorkflowExecution, WorkflowSession
 from careerforge.workflows.checkpointer import Checkpointers
 
 pytestmark = pytest.mark.production

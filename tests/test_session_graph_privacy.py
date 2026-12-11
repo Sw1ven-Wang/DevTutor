@@ -7,7 +7,7 @@ from test_privacy_v16 import confirm
 from test_session_graph_m2 import prepare
 
 from careerforge.models import Outbox
-from careerforge.models_dialogue import WorkflowExecution, WorkflowPlanRequest
+from careerforge.models.dialogue import WorkflowExecution, WorkflowPlanRequest
 
 
 @pytest.mark.parametrize("phase", ["active", "completed"])
@@ -45,7 +45,7 @@ async def test_erasure_covers_execution_requests_and_wakes(env, phase):
 
 
 async def test_session_goal_addendum_body_is_in_erasure_scope(env):
-    from careerforge.models_dialogue import GoalAddendum
+    from careerforge.models.dialogue import GoalAddendum
 
     app = env["app"]
     async with api_client(env) as api:

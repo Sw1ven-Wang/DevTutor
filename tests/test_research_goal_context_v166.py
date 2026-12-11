@@ -5,7 +5,7 @@ from copy import deepcopy
 import pytest
 
 from careerforge.contracts import KnowledgeBuildInput, ModelOutput
-from careerforge.contracts_jd_v166 import JDExtractionInput, JDImportInput
+from careerforge.contracts.job_description import JDExtractionInput, JDImportInput
 
 
 def generic_extraction(document):
@@ -309,7 +309,7 @@ async def test_persisted_identity_privacy_and_revocation_are_rechecked_before_di
 
     from careerforge.errors import DomainError
     from careerforge.models import AgentRun, GoalVersion, ObjectRow, StageArtifact
-    from careerforge.models_privacy_ext import PrivacyState
+    from careerforge.models.privacy import PrivacyState
     from careerforge.util import fingerprint
 
     prepared = await prepared_run(env)
@@ -581,8 +581,8 @@ async def test_external_goal_search_never_caches_private_results_and_rechecks_af
     from careerforge.adapters.github import GitHubProvider
     from careerforge.errors import DomainError
     from careerforge.models import FundingAgreement, ObjectRow
-    from careerforge.models_privacy_ext import PrivacyState
-    from careerforge.models_retrieval_ext import GitHubHttpCache
+    from careerforge.models.privacy import PrivacyState
+    from careerforge.models.retrieval import GitHubHttpCache
 
     prepared = await prepared_run(env)
     document, goal_id, run, _, _, _, _ = prepared

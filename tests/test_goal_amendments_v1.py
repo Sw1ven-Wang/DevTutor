@@ -6,10 +6,10 @@ from uuid import uuid4
 import pytest
 from sqlalchemy import func, select
 
-from careerforge.contracts_conversation_actions_v2 import ConversationActionPlanV2
+from careerforge.contracts.conversation_actions import ConversationActionPlanV2
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, CareerGoal, Conversation, GoalVersion, ModelReceipt
-from careerforge.models_dialogue import ConversationActionReceipt, GoalAddendum, WorkflowSession
+from careerforge.models.dialogue import ConversationActionReceipt, GoalAddendum, WorkflowSession
 from careerforge.services.goal_amendments import (
     create_goal_amendment_in,
     dialogue_command_source,
@@ -424,7 +424,7 @@ def test_typed_receipt_cannot_counterfeit_source_qualifiers(env, change):
 
 
 def test_old_typed_target_action_retains_v1_shape(env):
-    from careerforge.contracts_conversation_actions_v1 import ConversationActionPlan
+    from careerforge.contracts.conversation_actions import ConversationActionPlan
 
     cid, wid, _, _ = base_goal(env)
     app, actor = env["app"], env["actor"]

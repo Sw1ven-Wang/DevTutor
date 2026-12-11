@@ -13,7 +13,7 @@ from typing import Any
 
 from sqlalchemy import select
 
-from ..contracts_learning_events_v166 import (
+from ..contracts.learning_events import (
     NavigationAckInput,
     PreferenceEventInput,
     PreferenceScope,

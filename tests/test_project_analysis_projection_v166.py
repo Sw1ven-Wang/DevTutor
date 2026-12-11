@@ -11,7 +11,7 @@ from typer.testing import CliRunner
 
 from careerforge.api import create_app
 from careerforge.cli.integration_v166 import register_cli
-from careerforge.contracts_project_analysis_v166 import (
+from careerforge.contracts.project_analysis import (
     PROJECT_ANALYSIS_FIELDS,
     PROJECT_ANALYSIS_VERSION,
 )

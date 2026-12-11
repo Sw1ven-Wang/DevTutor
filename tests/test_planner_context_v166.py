@@ -11,11 +11,11 @@ from sqlalchemy import select
 from test_learning_loop_v16 import configure_planner
 
 from careerforge.adapters.model import strict_schema
-from careerforge.contracts_learning_ext import LearningPreferences, ProfileUpdate
-from careerforge.contracts_session_plan_v166 import SessionPlanInput
+from careerforge.contracts.learning import LearningPreferences, ProfileUpdate
+from careerforge.contracts.session_planning import SessionPlanInput
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, CareerGoal, GoalVersion, ModelReceipt
-from careerforge.models_learning_ext import PlanProposalManifest
+from careerforge.models.learning import PlanProposalManifest
 from careerforge.services.knowledge import KnowledgeService
 from careerforge.services.learning_ext import RUBRIC_TEXT, STEP_TEXT, _planner_contract
 from careerforge.services.learning_projection import text_catalog

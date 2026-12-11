@@ -2,7 +2,7 @@
 
 from sqlalchemy import select
 
-from ..contracts_answer_completion_v166 import ANSWER_COMPLETION_STAGE
+from ..contracts.answer_completion import ANSWER_COMPLETION_STAGE
 from ..errors import DomainError
 from ..models import AgentRun, StageArtifact, Turn
 from ..util import fingerprint

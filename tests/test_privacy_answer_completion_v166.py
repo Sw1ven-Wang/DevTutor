@@ -9,7 +9,7 @@ from sqlalchemy import select
 from test_privacy_v16 import confirm, service
 
 from careerforge.contracts import TurnInput
-from careerforge.contracts_answer_completion_v166 import EVIDENCE_ANSWER_STATE
+from careerforge.contracts.answer_completion import EVIDENCE_ANSWER_STATE
 from careerforge.errors import DomainError
 from careerforge.models import (
     AccessGrant,

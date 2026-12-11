@@ -10,8 +10,8 @@ from copy import deepcopy
 
 from sqlalchemy import select
 
-from ..contracts_session_plan_v166 import SessionPreferences
-from ..contracts_session_tutor_v166 import SessionTutorTurnInput
+from ..contracts.session_planning import SessionPreferences
+from ..contracts.session_tutor import SessionTutorTurnInput
 from ..db import aware, clock
 from ..errors import DomainError
 from ..models import (
@@ -24,7 +24,7 @@ from ..models import (
     Turn,
     Workspace,
 )
-from ..models_learning_ext import LearningProfile, PlanProposalManifest
+from ..models.learning import LearningProfile, PlanProposalManifest
 from ..util import fingerprint, uid
 from .bounded_evidence import byte_size, fact_support, project_pack, refresh_context_pack
 from .checker_evidence import (
@@ -217,7 +217,7 @@ def _authority(
     frozen = proposal.payload.get("input", {})
     if (frozen.get("goal") or {}).get("origin_contract") == "command-goal-v1":
         from ..models import GoalVersion
-        from ..models_dialogue import WorkflowSession
+        from ..models.dialogue import WorkflowSession
         from .goal_plan_v1 import goal_payload, validate_plan_scope_in
         from .research_coverage import read_goal_version
 

@@ -11,7 +11,7 @@ from careerforge.api import create_app
 from careerforge.cli.stream import StreamProtocolError, parse_events
 from careerforge.contracts import TurnInput
 from careerforge.models import ResearchNode
-from careerforge.models_privacy_ext import PrivacyState
+from careerforge.models.privacy import PrivacyState
 
 
 def envelope(seq=1, kind="answer.delta"):

@@ -9,7 +9,7 @@ from test_langgraph_postgres_m1 import checkpoint_postgres  # noqa: F401
 from test_session_controls_m3 import m3
 from test_session_graph_m2 import prepare
 
-from careerforge.models_dialogue import WorkflowExecution, WorkflowSession
+from careerforge.models.dialogue import WorkflowExecution, WorkflowSession
 from careerforge.workflows.checkpointer import Checkpointers
 from careerforge.workflows.session_control_graph import ControlSessionGraphAdapter
 

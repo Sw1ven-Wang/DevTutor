@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import func, select
 
 from careerforge.contracts import ImportSourceInput, ModelOutput, ToolCall
-from careerforge.contracts_scoped_review_v166 import REVIEW_READ_COMPLETION, SCOPED_REVIEW_VERSION
+from careerforge.contracts.scoped_review import REVIEW_READ_COMPLETION, SCOPED_REVIEW_VERSION
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, ModelReceipt, SourceRead
 from careerforge.services.dependencies import invalidate
@@ -205,7 +205,7 @@ def test_forged_continuation_cannot_expand_original_request(env, mutation):
 
 @pytest.mark.asyncio
 async def test_v2_completes_long_requested_range_without_hidden_truncation(env):
-    from careerforge.contracts_scoped_review_v166 import REVIEW_READ_COMPLETION_V2
+    from careerforge.contracts.scoped_review import REVIEW_READ_COMPLETION_V2
 
     inv, _, content = setup_reader(
         env, reads=24, tools=36, lines=300, completion=REVIEW_READ_COMPLETION_V2
@@ -220,7 +220,7 @@ async def test_v2_completes_long_requested_range_without_hidden_truncation(env):
 
 @pytest.mark.asyncio
 async def test_v2_cannot_claim_sufficiency_when_budget_leaves_unread_pages(env):
-    from careerforge.contracts_scoped_review_v166 import REVIEW_READ_COMPLETION_V2
+    from careerforge.contracts.scoped_review import REVIEW_READ_COMPLETION_V2
 
     inv, _, _ = setup_reader(env, reads=1, tools=8, lines=300, completion=REVIEW_READ_COMPLETION_V2)
 
@@ -252,7 +252,7 @@ async def test_v2_cannot_claim_sufficiency_when_budget_leaves_unread_pages(env):
 
 @pytest.mark.asyncio
 async def test_v2_finish_reports_explicit_candidate_file_not_read(env):
-    from careerforge.contracts_scoped_review_v166 import REVIEW_READ_COMPLETION_V2
+    from careerforge.contracts.scoped_review import REVIEW_READ_COMPLETION_V2
 
     inv, _, _ = setup_reader(env, reads=24, tools=36, completion=REVIEW_READ_COMPLETION_V2)
     env["model"].overrides["reviewer"] = lambda request: ModelOutput(

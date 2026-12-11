@@ -12,11 +12,11 @@ from test_dialogue_actions import api_client, open_dialogue, send
 from test_dialogue_workflow_e2e import fixed_source
 
 from careerforge.contracts import QueryPlan
-from careerforge.contracts_conversation_actions_v1 import ConversationActionPlan, DialogueMessage
+from careerforge.contracts.conversation_actions import ConversationActionPlan, DialogueMessage
 from careerforge.db import aware, clock
 from careerforge.errors import DomainError, LeaseLost
 from careerforge.models import AgentRun, FundingAgreement, ModelReceipt
-from careerforge.models_dialogue import WorkflowExecution
+from careerforge.models.dialogue import WorkflowExecution
 from careerforge.services.build_execution import (
     BUILD_EXECUTION_CONTRACT,
     UNLIMITED_BUILD_EXECUTION,

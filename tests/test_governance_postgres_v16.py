@@ -15,10 +15,10 @@ from test_taxonomy_governance_v16 import approve, definition, evidence_fixture, 
 
 from careerforge.application import Application
 from careerforge.config import Settings
-from careerforge.contracts_governance import TaxonomyDecisionInput, UpdateExecutionInput
+from careerforge.contracts.governance import TaxonomyDecisionInput, UpdateExecutionInput
 from careerforge.errors import DomainError
 from careerforge.models import ProjectSelection
-from careerforge.models_governance import TaxonomyRelease
+from careerforge.models.governance import TaxonomyRelease
 
 
 @pytest.mark.production

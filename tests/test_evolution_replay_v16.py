@@ -10,7 +10,7 @@ from test_evolution import candidate, dataset
 
 from careerforge.api import create_app
 from careerforge.contracts import ModelOutput, PolicyPatch, TurnInput
-from careerforge.contracts_learning_ext import (
+from careerforge.contracts.learning import (
     DatasetAttestationInput,
     ReplayCase,
     ReplayDatasetInput,
@@ -29,7 +29,7 @@ from careerforge.models import (
     PolicyVersion,
     Turn,
 )
-from careerforge.models_learning_ext import PolicyReplayManifest
+from careerforge.models.learning import PolicyReplayManifest
 from careerforge.services.evolution_replay import independence_groups
 from careerforge.services.policies import render_teaching_skill, validate_policy
 from careerforge.services.security import create_principal, set_grant

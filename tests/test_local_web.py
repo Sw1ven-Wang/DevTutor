@@ -7,7 +7,7 @@ import httpx
 import pytest
 from conftest import publish_fixture
 
-from careerforge.contracts_jd_v166 import JDImportInput
+from careerforge.contracts.job_description import JDImportInput
 from careerforge.local_web import create_local_web
 from careerforge.services.security import create_principal
 
@@ -295,7 +295,7 @@ async def test_recovery_post_requires_same_server_and_no_uncertain_admission(env
 async def test_standalone_extracted_goal_opens_one_owned_resumable_conversation(env):
     from test_jd_lineage_v166 import configure_extractor
 
-    from careerforge.contracts_jd_v166 import JDExtractionInput
+    from careerforge.contracts.job_description import JDExtractionInput
 
     app, actor = env["app"], env["actor"]
     configure_extractor(env)

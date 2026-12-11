@@ -6,23 +6,21 @@ import json
 from fastapi import Depends, Header, Query, Request
 from fastapi.responses import StreamingResponse
 
-from ..contracts_conversation_actions_v1 import (
+from ..contracts.conversation_actions import (
     DialogueMessage,
+    GoalAmendmentInput,
     GoalRevisionInput,
-    WorkflowControl,
-    WorkflowFocus,
-)
-from ..contracts_conversation_actions_v2 import GoalAmendmentInput
-from ..contracts_conversation_actions_v3 import (
     LearningDialogueMessageV1,
     LearningPlanConfirmationV1,
     LearningSessionAdmissionV1,
     ModuleSelectionV1,
     TutorRequestAuthorizationV1,
+    WorkflowControl,
+    WorkflowFocus,
 )
-from ..contracts_practice_dialogue_v1 import PracticeDialogueMessageV1
+from ..contracts.practice_dialogue import PracticeDialogueMessageV1
 from ..errors import DomainError
-from ..models_dialogue import WorkflowSession
+from ..models.dialogue import WorkflowSession
 
 
 def _read_activity(service, user, identifier, cursor):
@@ -47,7 +45,7 @@ def _read_activity(service, user, identifier, cursor):
 
 
 def register_dialogue_routes(app, service, actor):
-    from ..contracts_learning_language import (
+    from ..contracts.learning_language import (
         ImplementationLanguageInput,
         KnowledgeImplementationLinkInput,
     )
@@ -225,7 +223,7 @@ def register_dialogue_routes(app, service, actor):
 
     @app.get("/api/v1/conversations/{identifier}/tutor-requests/{request_id}")
     def tutor_request(identifier: str, request_id: str, user=Depends(actor)):
-        from ..models_dialogue import WorkflowTutorRequest
+        from ..models.dialogue import WorkflowTutorRequest
 
         with service.db.read() as db:
             service.workflows.conversation(db, user, identifier)

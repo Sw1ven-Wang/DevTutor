@@ -23,7 +23,7 @@ from ..config import Settings
 from ..db import Database, aware, clock
 from ..errors import DomainError
 from ..models import ExternalRequest
-from ..models_retrieval_ext import ExternalBudget, GitHubHttpCache, GitHubRateBucket
+from ..models.retrieval import ExternalBudget, GitHubHttpCache, GitHubRateBucket
 from ..services.dependencies import check_closure
 from ..services.privacy import assert_personal_access
 from ..services.research_query import validate_public_search_query

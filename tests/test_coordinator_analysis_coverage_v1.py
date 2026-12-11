@@ -9,7 +9,7 @@ from support import FILES
 from test_research_coverage_v163 import coverage, evaluate
 
 from careerforge.contracts import ImportSourceInput, KnowledgeBuildInput
-from careerforge.contracts_research_v163 import ResearchTaskContract
+from careerforge.contracts.research import ResearchTaskContract
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun
 from careerforge.services.analysis_coordination import (
@@ -599,7 +599,7 @@ def test_satisfied_or_branch_is_not_an_open_objective():
 def test_negative_optional_and_unknown_depth_preserve_distinct_semantics():
     from test_jd_lineage_v166 import document, extraction, freeze_requirements
 
-    from careerforge.contracts_jd_v166 import RequirementExtractionOutput
+    from careerforge.contracts.job_description import RequirementExtractionOutput
     from careerforge.services.analysis_coordination import goal_objectives
     from careerforge.services.research_coverage import freeze_research_task
 

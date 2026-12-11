@@ -13,7 +13,7 @@ from sqlalchemy import select
 from careerforge.adapters.github import GitHubProvider
 from careerforge.errors import DomainError
 from careerforge.models import ExternalRequest
-from careerforge.models_retrieval_ext import ExternalBudget, GitHubHttpCache, GitHubRateBucket
+from careerforge.models.retrieval import ExternalBudget, GitHubHttpCache, GitHubRateBucket
 
 TOKEN = "fixture-only-never-a-real-token"
 
@@ -271,7 +271,7 @@ async def test_external_allowlist_size_and_unbacked_304_fail_closed(env):
 
 @pytest.mark.asyncio
 async def test_generation_changed_during_http_never_returns_or_refills_cache(env):
-    from careerforge.models_privacy_ext import PrivacyState
+    from careerforge.models.privacy import PrivacyState
 
     identifier = run(env)
 
@@ -348,7 +348,7 @@ async def test_research_freezes_exact_external_receipt_ids(env):
 
 @pytest.mark.asyncio
 async def test_public_system_github_request_can_continue_after_personal_erasure_fence(env):
-    from careerforge.models_privacy_ext import PrivacyState
+    from careerforge.models.privacy import PrivacyState
 
     app, actor, public_ns = env["app"], env["actor"], env["owner"]["public_namespace_id"]
     funding = app.runtime.create_funding(actor, public_ns, 2)

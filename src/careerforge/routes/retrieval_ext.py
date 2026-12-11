@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Callable
 
 from fastapi import Depends, FastAPI
 
-from ..contracts_retrieval_ext import IndexJobInput
+from ..contracts.retrieval import IndexJobInput
 
 if TYPE_CHECKING:
     from ..application import Application

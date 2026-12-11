@@ -9,7 +9,7 @@ from test_m3_migration_compatibility import complete_state
 from test_v16_migrations import migrate
 
 from careerforge.db import SCHEMA_REVISION
-from careerforge.models_dialogue import WorkflowEvolutionRequest
+from careerforge.models.dialogue import WorkflowEvolutionRequest
 
 
 def test_m6_empty_schema_roundtrip_and_actual_constraints(tmp_path):

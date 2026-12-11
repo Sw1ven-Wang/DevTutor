@@ -7,7 +7,7 @@ from sqlalchemy import select
 from test_evolution import candidate
 from test_evolution_replay_v16 import replay_data
 
-from careerforge.contracts_evolution_graph import EvolutionSessionInput
+from careerforge.contracts.evolution_workflow import EvolutionSessionInput
 from careerforge.models import (
     AgentRun,
     Conversation,

@@ -13,7 +13,7 @@ from sqlalchemy import func, select
 from careerforge.adapters.model import OpenAICompatibleProvider
 from careerforge.config import Settings
 from careerforge.contracts import RetrievalTaskSpec
-from careerforge.contracts_retrieval_ext import IndexJobInput
+from careerforge.contracts.retrieval import IndexJobInput
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, CodeSymbol
 from careerforge.services.retrieval import EmbeddingResult

@@ -6,7 +6,7 @@ import pytest
 from pydantic import ValidationError
 
 from careerforge.contracts import AnalysisOutput, CoverageOutput, KnowledgeBuildInput, ReviewOutput
-from careerforge.contracts_research_v163 import (
+from careerforge.contracts.research import (
     ResearchAnalysisOutput,
     ResearchCoverageDraft,
     ResearchReviewOutput,
@@ -21,7 +21,7 @@ from careerforge.models import (
     ObjectRow,
     StageArtifact,
 )
-from careerforge.models_privacy_ext import PrivacyState
+from careerforge.models.privacy import PrivacyState
 from careerforge.services.research_coverage import (
     DEPTH_DIMENSIONS,
     RESEARCH_CONTRACT_VERSION,
@@ -560,7 +560,7 @@ def test_root_stage_cannot_change_original_question_or_research_scope(env, chang
 def test_flat_question_coverage_preserves_every_value_and_rejects_ambiguous_inputs():
     from pydantic import ValidationError
 
-    from careerforge.contracts_research_v163 import ResearchAnalysisOutput
+    from careerforge.contracts.research import ResearchAnalysisOutput
 
     coverage = {
         "status": "partial",

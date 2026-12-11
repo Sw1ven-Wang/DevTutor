@@ -5,7 +5,7 @@ from sqlalchemy import select
 from ..db import locked
 from ..errors import DomainError
 from ..models import AgentRun, Conversation, Turn
-from ..models_dialogue import WorkflowExecution, WorkflowSession
+from ..models.dialogue import WorkflowExecution, WorkflowSession
 from ..util import fingerprint
 from ..workflows.registry import validate_session_binding
 from .learning_binding import accepted_binding_in, profile_in, require_assistance_in
@@ -411,7 +411,7 @@ class LearningExecutions(SessionExecutions):
         ]
         if not pending:
             from ..models import LearningPlan
-            from ..models_learning_ext import LearningProfile
+            from ..models.learning import LearningProfile
 
             accepted = execution.binding_payload["accepted"]
             plan = db.get(LearningPlan, accepted["plan_id"])

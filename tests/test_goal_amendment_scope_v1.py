@@ -240,7 +240,7 @@ async def test_scope_omission_or_tampering_fences_paid_dispatch(env, change):
 
 
 def test_pending_mapping_does_not_invent_topic_or_drop_objective(env):
-    from careerforge.models_dialogue import WorkflowSession
+    from careerforge.models.dialogue import WorkflowSession
 
     cid, wid, _, _ = base_goal(env)
     app, actor = env["app"], env["actor"]

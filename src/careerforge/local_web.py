@@ -332,7 +332,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
 
     def repeated_course_lesson(user, cid, text):
         from .desk_dialogue import recent_lessons
-        from .models_learning_ext import LearningProfile
+        from .models.learning import LearningProfile
 
         actor = user["id"]
         with service.db.read() as db:
@@ -441,7 +441,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         }
 
     async def execute_intent(key, job, classification_status, publish_progress):
-        from .contracts_conversation_actions_v1 import DialogueMessage
+        from .contracts.conversation_actions import DialogueMessage
         from .desk_workflow import execute_desk_job
 
         decision = service.runtime.stage(job["run_id"], "result")
@@ -884,7 +884,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                     .order_by(LearningPlan.created_at.desc())
                 )
             )
-            from .models_dialogue import WorkflowSession
+            from .models.dialogue import WorkflowSession
 
             titles: dict[str, str] = {}
             for job in jobs.values():
@@ -1056,7 +1056,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
         )
 
     def flow_detail(user, cid):
-        from .models_dialogue import WorkflowRunLink, WorkflowSession
+        from .models.dialogue import WorkflowRunLink, WorkflowSession
 
         view = dialogue_status(user, cid)
         with service.db.read() as db:
@@ -1073,7 +1073,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
 
                 data["goal"] = read_goal_version(db, user["id"], view["goal_version_id"])
                 if w and target.get("user_topics") and target.get("goal_addendum_id"):
-                    from .models_dialogue import GoalAddendum
+                    from .models.dialogue import GoalAddendum
 
                     amendment = db.get(GoalAddendum, target["goal_addendum_id"])
                     if (
@@ -1395,7 +1395,7 @@ def create_local_web(service: Application | None = None) -> FastAPI:
             raise HTTPException(422, "请输入学习问题。")
         async with admission:
             from . import desk_dialogue
-            from .contracts_conversation_actions_v1 import DialogueMessage
+            from .contracts.conversation_actions import DialogueMessage
             from .services.dialogue_routing import explicit_actions
 
             key = "message:" + body.request_id

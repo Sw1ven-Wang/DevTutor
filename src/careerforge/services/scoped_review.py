@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from ..contracts_scoped_review_v166 import (
+from ..contracts.scoped_review import (
     PARTIAL_TITLE,
     REVIEW_READ_COMPLETION,
     REVIEW_READ_COMPLETION_V2,

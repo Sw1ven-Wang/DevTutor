@@ -14,7 +14,7 @@ from careerforge.contracts import ModelOutput
 from careerforge.db import clock
 from careerforge.errors import DomainError, GraphCheckpointUnavailable, PauseBoundary
 from careerforge.models import AgentRun, FundingAgreement, ModelReceipt
-from careerforge.models_dialogue import WorkflowExecution, WorkflowSession
+from careerforge.models.dialogue import WorkflowExecution, WorkflowSession
 
 
 @pytest.mark.asyncio

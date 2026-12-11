@@ -18,16 +18,17 @@ from sqlalchemy.orm import Session
 
 from ..adapters.model import ModelGateway
 from ..contracts import ModelOutput
-from ..contracts_learning_ext import (
+from ..contracts.learning import (
     DatasetAttestationInput,
     ReplayDatasetInput,
     ReplayInput,
     ResearchReplayDatasetInput,
     TypedReplayDatasetInput,
 )
-from ..contracts_retrieval_replay import RetrievalR3ReplayDatasetInput
+from ..contracts.retrieval_replay import RetrievalR3ReplayDatasetInput
 from ..db import locked
 from ..errors import DomainError, LeaseLost
+from ..implementation_identity import carried_digest
 from ..models import (
     AgentRun,
     EvalDataset,
@@ -44,7 +45,7 @@ from ..models import (
     SearchObservation,
     SourceSet,
 )
-from ..models_learning_ext import EvaluationDatasetAttestation, PolicyReplayManifest
+from ..models.learning import EvaluationDatasetAttestation, PolicyReplayManifest
 from ..util import fingerprint, uid
 from .answers import AnswerService
 from .dependencies import check_closure, depend, register
@@ -204,15 +205,27 @@ class BudgetedReplayGateway(ModelGateway):
 def engine_versions() -> dict[str, str]:
     from importlib import import_module
 
-    from .. import (
-        contracts,
-        contracts_answer_completion_v166,
-        contracts_learning_ext,
-        contracts_retrieval_replay,
-        contracts_session_plan_v166,
-        contracts_session_progress_v166,
-        contracts_session_tutor_v166,
-        contracts_streaming_ext,
+    from .. import contracts
+    from ..contracts import (
+        answer_completion as answer_completion_contract,
+    )
+    from ..contracts import (
+        learning as learning_contract,
+    )
+    from ..contracts import (
+        retrieval_replay as retrieval_replay_contract,
+    )
+    from ..contracts import (
+        session_planning as session_planning_contract,
+    )
+    from ..contracts import (
+        session_progress as session_progress_contract,
+    )
+    from ..contracts import (
+        session_tutor as session_tutor_contract,
+    )
+    from ..contracts import (
+        streaming as streaming_contract,
     )
     from . import (
         answer_completion,
@@ -258,7 +271,7 @@ def engine_versions() -> dict[str, str]:
         if exc.name != "careerforge.services.answer_relevance":
             raise
         relevance_source = "not_available"
-    return {
+    identity = {
         "evaluator": REPLAY_VERSION,
         "session_tutor_implementation": fingerprint(
             inspect.getsource(session_tutor)
@@ -266,9 +279,9 @@ def engine_versions() -> dict[str, str]:
             + inspect.getsource(learning_ext)
             + inspect.getsource(session_plans)
             + inspect.getsource(learning_events)
-            + inspect.getsource(contracts_session_tutor_v166)
-            + inspect.getsource(contracts_session_plan_v166)
-            + inspect.getsource(contracts_session_progress_v166)
+            + inspect.getsource(session_tutor_contract)
+            + inspect.getsource(session_planning_contract)
+            + inspect.getsource(session_progress_contract)
             + inspect.getsource(session_progress)
         ),
         "answer_relevance_implementation": fingerprint(relevance_source),
@@ -280,10 +293,10 @@ def engine_versions() -> dict[str, str]:
         ),
         "typed_contracts_implementation": fingerprint(
             inspect.getsource(contracts)
-            + inspect.getsource(contracts_streaming_ext)
-            + inspect.getsource(contracts_learning_ext)
-            + inspect.getsource(contracts_retrieval_replay)
-            + inspect.getsource(contracts_answer_completion_v166)
+            + inspect.getsource(streaming_contract)
+            + inspect.getsource(learning_contract)
+            + inspect.getsource(retrieval_replay_contract)
+            + inspect.getsource(answer_completion_contract)
         ),
         "policy_evaluator_implementation": fingerprint(inspect.getsource(evolution)),
         "replay_evaluator_implementation": fingerprint(inspect.getsource(import_module(__name__))),
@@ -336,6 +349,7 @@ def engine_versions() -> dict[str, str]:
         "embedding": "explicit_profile_dimensions_and_budget_when_retrieval_uses_vectors",
         "tool_capabilities": "no_tools_no_execution_no_publication",
     }
+    return {key: carried_digest(f"replay.{key}", digest) for key, digest in identity.items()}
 
 
 def independence_groups(cases: list[dict[str, Any]]) -> dict[str, str]:
@@ -848,7 +862,7 @@ class EvolutionReplay:
                     self.app, db, actor, candidate.namespace_id, frozen
                 ),
             }
-            from ..models_dialogue import WorkflowEvolutionRequest
+            from ..models.dialogue import WorkflowEvolutionRequest
 
             request_row = db.get(WorkflowEvolutionRequest, graph_binding["request_id"])
             if request_row is None or request_row.admission_manifest_hash is not None:

@@ -14,14 +14,15 @@ from uuid import NAMESPACE_URL, uuid5
 
 from sqlalchemy import select
 
-from ..contracts_feedback_target_v1 import (
+from ..contracts.answer_feedback import (
     FEEDBACK_TARGET_CHOICE,
     FEEDBACK_TARGET_CONTRACT,
     FEEDBACK_TARGET_KEY,
     AnswerFeedbackConversationInput,
 )
-from ..contracts_ordinary_checker_v166 import ORDINARY_CHECKER_KEY
+from ..contracts.ordinary_checker import ORDINARY_CHECKER_KEY
 from ..errors import DomainError
+from ..implementation_identity import carried_digest
 from ..models import (
     AgentRun,
     Conversation,
@@ -48,7 +49,7 @@ _MODE_CONFLICT = "目标答案反馈只支持下一次相同问题、相同来�
 
 
 def creation_request(value):
-    return {
+    identity = {
         "contract": FEEDBACK_TARGET_CONTRACT,
         "choice": value.model_dump(mode="json"),
         "implementation_hash": fingerprint(
@@ -57,7 +58,7 @@ def creation_request(value):
                 for name in (
                     "services.feedback_target_v1",
                     "services.evolution",
-                    "contracts_feedback_target_v1",
+                    "contracts.answer_feedback",
                     "services.learning_events",
                     "services.preference_scope_v166",
                     "services.preference_control_v166",
@@ -65,6 +66,10 @@ def creation_request(value):
             }
         ),
     }
+    identity["implementation_hash"] = carried_digest(
+        "feedback_target", identity["implementation_hash"]
+    )
+    return identity
 
 
 def _fail(message="目标答案反馈的固定绑定缺失、冲突或已改变。"):

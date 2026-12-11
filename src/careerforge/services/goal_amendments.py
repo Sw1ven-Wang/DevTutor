@@ -5,11 +5,11 @@ from copy import deepcopy
 from pydantic import ValidationError
 from sqlalchemy import select
 
-from ..contracts_goal_amendment_v1 import GoalAmendmentManifestV2
+from ..contracts.goal_amendment import GoalAmendmentManifestV2
 from ..db import locked
 from ..errors import DomainError
 from ..models import CareerGoal, GoalVersion, ObjectRow
-from ..models_dialogue import ConversationActionReceipt, GoalAddendum, WorkflowSession
+from ..models.dialogue import ConversationActionReceipt, GoalAddendum, WorkflowSession
 from ..util import digest, fingerprint
 from .dependencies import check_closure, depend, register, require_object
 from .taxonomy import require_topic, topic_object_id, visible_topics
@@ -137,8 +137,7 @@ def _validate_receipt_plan(
     learning_priority="unspecified",
     command_source=None,
 ):
-    from ..contracts_conversation_actions_v1 import ConversationActionPlan
-    from ..contracts_conversation_actions_v2 import ConversationActionPlanV2
+    from ..contracts.conversation_actions import ConversationActionPlan, ConversationActionPlanV2
 
     if not isinstance(receipt.plan, dict) or receipt.action_plan_hash != fingerprint(receipt.plan):
         _fail()

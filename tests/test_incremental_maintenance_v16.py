@@ -9,7 +9,7 @@ from support import FILES
 from test_taxonomy_governance_v16 import customize_analysis
 
 from careerforge.contracts import ImportSourceInput, KnowledgeBuildInput
-from careerforge.contracts_governance import (
+from careerforge.contracts.governance import (
     MaintenanceInput,
     MaintenanceToggle,
     UpdateExecutionInput,
@@ -24,7 +24,7 @@ from careerforge.models import (
     Publication,
     UnitVersion,
 )
-from careerforge.models_governance import MaintenanceOccurrence, MaintenanceSchedule
+from careerforge.models.governance import MaintenanceOccurrence, MaintenanceSchedule
 from careerforge.services.dependencies import invalidate
 from careerforge.services.security import create_principal
 from careerforge.util import digest
@@ -476,7 +476,7 @@ def test_gap_scheduling_cannot_restore_erased_state_between_transactions(env, mo
 
 def test_gap_scheduled_replay_is_blocked_during_personal_erasure(env):
     from careerforge.models import KnowledgeGap
-    from careerforge.models_privacy_ext import PrivacyState
+    from careerforge.models.privacy import PrivacyState
 
     with env["app"].db.transaction() as db:
         gap = KnowledgeGap(

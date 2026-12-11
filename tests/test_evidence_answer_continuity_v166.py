@@ -12,7 +12,7 @@ from test_evolution import candidate, dataset
 
 from careerforge.api import create_app
 from careerforge.contracts import TurnInput
-from careerforge.contracts_answer_completion_v166 import (
+from careerforge.contracts.answer_completion import (
     EVIDENCE_ANSWER_STATE,
     EVIDENCE_CONTINUITY_CONTRACT,
 )
@@ -25,7 +25,7 @@ from careerforge.models import (
     PolicyObservation,
     Turn,
 )
-from careerforge.models_privacy_ext import PrivacyState
+from careerforge.models.privacy import PrivacyState
 from careerforge.services import answer_continuity, answers, conversations, rollouts
 from careerforge.services.dependencies import invalidate
 from careerforge.services.evolution_replay import engine_versions

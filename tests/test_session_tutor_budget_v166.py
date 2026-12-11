@@ -9,8 +9,8 @@ from test_session_module_progress_v166 import ack_input
 from test_session_plans_v166 import request
 
 from careerforge.contracts import ModelOutput
-from careerforge.contracts_session_plan_v166 import SessionPreferences
-from careerforge.contracts_session_tutor_v166 import SessionTutorTurnInput
+from careerforge.contracts.session_planning import SessionPreferences
+from careerforge.contracts.session_tutor import SessionTutorTurnInput
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, Turn
 

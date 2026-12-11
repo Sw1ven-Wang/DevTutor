@@ -13,7 +13,7 @@ from datetime import datetime
 from sqlalchemy import select
 
 from ..contracts import IntentDecision, TaskType
-from ..contracts_answer_completion_v166 import ANSWER_COMPLETION_STAGE
+from ..contracts.answer_completion import ANSWER_COMPLETION_STAGE
 from ..db import aware, clock, locked
 from ..errors import DomainError, LeaseLost
 from ..models import (
@@ -101,7 +101,7 @@ def _identity(db, run, turn, snapshot):
         or metrics.payload.get("started_at") != started.payload.get("started_at")
     ):
         _fail()
-    from ..models_dialogue import WorkflowExecution, WorkflowTutorRequest
+    from ..models.dialogue import WorkflowExecution, WorkflowTutorRequest
 
     request = db.get(
         WorkflowTutorRequest, run.input_manifest.get(REQUEST_KEY, {}).get("request_id")
@@ -222,8 +222,8 @@ def validate_delivery_in(db, run):
     artifacts. Its three extra relaxations (funding, independent mode and source
     workflow control) are explicitly restored below before granting capability.
     """
-    from ..models_dialogue import WorkflowSession
-    from ..models_learning_ext import PlanProposalManifest
+    from ..models.dialogue import WorkflowSession
+    from ..models.learning import PlanProposalManifest
     from .feedback_target_v1 import validate_run_in as feedback_run
     from .learning_requests import validate_delivered_request_in
     from .ordinary_checker import validate_ordinary_run_in

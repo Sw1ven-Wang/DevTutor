@@ -4,12 +4,12 @@ from types import SimpleNamespace
 import jsonschema
 import pytest
 
-from careerforge.contracts_scoped_review_v166 import ScopedCoverageOutput
+from careerforge.contracts.scoped_review import ScopedCoverageOutput
 from careerforge.services.scope_binding import coverage_identity_schema
 
 
 def test_reviewer_references_are_limited_to_its_own_reads():
-    from careerforge.contracts_scope_binding_v166 import RetryableScopedResearchReviewOutput
+    from careerforge.contracts.scope_binding import RetryableScopedResearchReviewOutput
     from careerforge.services.scope_binding import reviewer_identity_schema
 
     schema = reviewer_identity_schema(
@@ -22,7 +22,7 @@ def test_reviewer_references_are_limited_to_its_own_reads():
 
 
 def test_relation_schema_excludes_claim_issue_indices_and_blocked_annotations():
-    from careerforge.contracts_scoped_review_v166 import RelationScopedCoverageOutput
+    from careerforge.contracts.scoped_review import RelationScopedCoverageOutput
 
     subject = {
         "scope_identity": {"unit_version_id": "u", "content_hash": "c", "render_hash": "r"},
@@ -134,7 +134,7 @@ def test_local_issue_cannot_become_global_while_facts_remain_bound(declared, fac
 
 
 def test_reviewer_object_selection_rejects_truncated_and_wrong_kind_ids():
-    from careerforge.contracts_scope_binding_v166 import RangeRetryableScopedResearchReviewOutput
+    from careerforge.contracts.scope_binding import RangeRetryableScopedResearchReviewOutput
     from careerforge.services.scope_binding import reviewer_identity_schema
 
     subject = {

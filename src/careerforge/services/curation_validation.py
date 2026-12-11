@@ -1,6 +1,6 @@
 """Isolated model review / Tutor preview over immutable curated candidate views."""
 
-from ..contracts_curation_validation import (
+from ..contracts.curation_validation import (
     CuratedReviewOutput,
     CuratedTrialCheck,
     CuratedTutorOutput,

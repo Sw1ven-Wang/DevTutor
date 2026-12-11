@@ -2,7 +2,7 @@
 
 from sqlalchemy import select
 
-from careerforge.models_dialogue import WorkflowExecution, WorkflowSession, WorkflowTutorRequest
+from careerforge.models.dialogue import WorkflowExecution, WorkflowSession, WorkflowTutorRequest
 from careerforge.services.evolution_replay import DEVELOPMENT_PROBE_CONTRACT
 
 

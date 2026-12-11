@@ -8,7 +8,7 @@ from test_dialogue_actions import api_client
 from test_jd_lineage_v166 import configure_extractor
 
 from careerforge.config import Settings
-from careerforge.contracts_jd_v166 import JDExtractionInput, JDImportInput
+from careerforge.contracts.job_description import JDExtractionInput, JDImportInput
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, ModelReceipt, ObjectRow, RunEvent
 from careerforge.workflows.checkpointer import Checkpointers

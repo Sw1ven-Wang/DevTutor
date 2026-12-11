@@ -19,8 +19,8 @@ from copy import deepcopy
 from typing import Any
 from urllib.parse import unquote
 
-from ..contracts_jd_v166 import REQUIREMENT_VERSION
-from ..contracts_learning_ext import (
+from ..contracts.job_description import REQUIREMENT_VERSION
+from ..contracts.learning import (
     PersonalizedPlanDraft,
     PlanAcceptanceDraft,
     PlanGoalGapDraft,
@@ -28,13 +28,13 @@ from ..contracts_learning_ext import (
     PlanTaskDraft,
     PlanTextReference,
 )
-from ..contracts_learning_plan_v162 import (
+from ..contracts.learning_planning import (
     PLAN_CONTRACT_VERSION,
     PersonalizedPlanDraftV162,
     PlanModuleDraftV162,
     PlanTaskV162,
 )
-from ..contracts_learning_scope_v166 import (
+from ..contracts.learning_scope import (
     QUESTION_PLAN_CONTRACT,
     QuestionModuleDraft,
     QuestionPlanDraft,

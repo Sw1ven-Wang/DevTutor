@@ -21,7 +21,7 @@ from pydantic import ValidationError
 from rich.console import Console
 
 from ..config import Settings
-from ..contracts_conversation_actions_v1 import DialogueMessage
+from ..contracts.conversation_actions import DialogueMessage
 from ..services.dialogue_routing import explicit_actions
 from .control_ext import register_cli as register_control_cli
 from .integration_v166 import register_cli as register_integration_cli
@@ -147,7 +147,7 @@ def legacy_export(
 @app.command("legacy-import")
 def legacy_import(bundle_file: Path, confirm: str, namespace: str | None = None):
     """导入已导出的历史归档到本人私域；confirm必须为IMPORT_UNREVIEWED。"""
-    from ..contracts_compat import LegacyBundle
+    from ..contracts.compatibility import LegacyBundle
 
     if bundle_file.stat().st_size > 24_000_000:
         raise typer.BadParameter("导出文件过大。")

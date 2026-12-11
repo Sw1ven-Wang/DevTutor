@@ -13,8 +13,8 @@ from test_typed_execution_replay_v16 import execute, typed_candidate
 
 from careerforge.api import create_app
 from careerforge.contracts import ImportSourceInput, KnowledgeBuildInput, ModelOutput, ToolCall
-from careerforge.contracts_learning_ext import ReplayInput, ReplayThresholds
-from careerforge.contracts_retrieval_replay import (
+from careerforge.contracts.learning import ReplayInput, ReplayThresholds
+from careerforge.contracts.retrieval_replay import (
     RetrievalFactLabel,
     RetrievalLabelProvenance,
     RetrievalR3ReplayCase,
@@ -499,7 +499,7 @@ async def test_r3_live_selection_binding_rejects_reuse_tamper_and_revocation(env
     # The separate r4 test above rejects using this evidence for new admissions.
     import careerforge.services.evolution_replay as replay_module
     from careerforge.models import AgentRun, ModelReceipt, PolicyHead, PolicyRollout
-    from careerforge.models_learning_ext import PolicyReplayManifest
+    from careerforge.models.learning import PolicyReplayManifest
     from careerforge.services.evolution_retrieval_r3 import check_r3_trace
     from careerforge.services.policies import ensure_policies
 
@@ -778,7 +778,7 @@ def test_r3_hard_scope_cannot_be_replaced_by_pinned_membership(scope):
 async def test_r3_recomputed_selector_rejects_fully_rehashed_derived_selection(env):
     """Privileged local derived-storage corruption, not an HTTP permission bypass."""
     from careerforge.models import EvolutionEvaluation, StageArtifact
-    from careerforge.models_learning_ext import PolicyReplayManifest
+    from careerforge.models.learning import PolicyReplayManifest
     from careerforge.services.bounded_evidence import select_bounded_facts
     from careerforge.services.evolution import paired_report
     from careerforge.services.evolution_retrieval_r3 import check_r3_trace
@@ -899,7 +899,7 @@ async def test_r3_terminal_report_binds_all_fields_and_rejects_rehashed_latency_
     from types import SimpleNamespace
 
     from careerforge.models import AgentRun, EvolutionEvaluation, StageArtifact
-    from careerforge.models_learning_ext import PolicyReplayManifest
+    from careerforge.models.learning import PolicyReplayManifest
     from careerforge.services import evolution_replay
     from careerforge.services.evolution import paired_report
     from careerforge.services.evolution_retrieval_r3 import check_r3_terminal_report

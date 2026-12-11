@@ -10,7 +10,7 @@ from sqlalchemy import select
 
 from ..errors import DomainError
 from ..models import Namespace, ObjectRow
-from ..models_dialogue import WorkflowEvolutionRequest
+from ..models.dialogue import WorkflowEvolutionRequest
 from ..util import fingerprint
 from .dependencies import _reachable, check_closure
 from .privacy import assert_personal_access

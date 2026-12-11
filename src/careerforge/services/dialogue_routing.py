@@ -2,7 +2,7 @@
 
 import re
 
-from ..contracts_conversation_actions_v1 import ActionStep, ConversationActionPlan
+from ..contracts.conversation_actions import ActionStep, ConversationActionPlan
 
 LANGUAGE_PREFIX = (
     r"(?:/language\s+|(?:后端(?:实现)?语言|后端|实现语言)\s*(?:选择|使用|用|选|是|[:：])\s*)"
@@ -239,10 +239,10 @@ def explicit_actions(message):
 
 
 def bound_plan(conversation, workflow, message, actions):
-    from ..contracts_practice_dialogue_v1 import PracticeDialogueMessageV1
+    from ..contracts.practice_dialogue import PracticeDialogueMessageV1
 
     if isinstance(message, PracticeDialogueMessageV1):
-        from ..contracts_conversation_actions_v4 import ConversationActionPlanV4
+        from ..contracts.conversation_actions import ConversationActionPlanV4
 
         return ConversationActionPlanV4(
             conversation_id=conversation.id,
@@ -261,7 +261,7 @@ def bound_plan(conversation, workflow, message, actions):
         }
         for name, _ in actions
     ):
-        from ..contracts_conversation_actions_v3 import ActionStepV3, ConversationActionPlanV3
+        from ..contracts.conversation_actions import ActionStepV3, ConversationActionPlanV3
 
         return ConversationActionPlanV3(
             conversation_id=conversation.id,
@@ -278,7 +278,7 @@ def bound_plan(conversation, workflow, message, actions):
             ],
         )
     if any(name in {"add_learning_objective", "cancel_workflow"} for name, _ in actions):
-        from ..contracts_conversation_actions_v2 import ActionStepV2, ConversationActionPlanV2
+        from ..contracts.conversation_actions import ActionStepV2, ConversationActionPlanV2
 
         return ConversationActionPlanV2(
             conversation_id=conversation.id,

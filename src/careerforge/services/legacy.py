@@ -10,9 +10,9 @@ from sqlalchemy.orm import Session
 
 from ..adapters.github import GitHubProvider
 from ..contracts import ImportSourceInput
-from ..contracts_compat import LegacyImportInput, LegacySourceInput
+from ..contracts.compatibility import LegacyImportInput, LegacySourceInput
 from ..errors import DomainError
-from ..models_compat import LegacyImportBatch, LegacyImportRecord
+from ..models.compatibility import LegacyImportBatch, LegacyImportRecord
 from ..util import digest, fingerprint, validate_files
 from .privacy import assert_personal_access
 from .security import namespace_access

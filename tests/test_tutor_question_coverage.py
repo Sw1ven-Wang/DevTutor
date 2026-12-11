@@ -6,7 +6,7 @@ import pytest
 from test_bounded_fact_evidence_v166 import pack
 
 from careerforge.contracts import AnswerPart
-from careerforge.contracts_streaming_ext import RelevantSemanticCheck
+from careerforge.contracts.streaming import RelevantSemanticCheck
 from careerforge.errors import DomainError
 from careerforge.services.answer_completion import AnswerCompletionMixin
 from careerforge.services.answer_relevance import RelevantAnswerMixin

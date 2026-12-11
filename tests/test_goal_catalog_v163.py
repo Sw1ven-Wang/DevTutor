@@ -7,7 +7,7 @@ from conftest import publish_fixture
 from sqlalchemy import select
 from test_learning_loop_v16 import configure_planner, plan_input
 
-from careerforge.contracts_learning_ext import LearningPreferences, PlanTextReference, ProfileUpdate
+from careerforge.contracts.learning import LearningPreferences, PlanTextReference, ProfileUpdate
 from careerforge.errors import DomainError
 from careerforge.models import AgentRun, CareerGoal, GoalVersion, ModelReceipt, ObjectRow
 from careerforge.services import learning_ext
