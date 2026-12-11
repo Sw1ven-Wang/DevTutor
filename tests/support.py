@@ -26,6 +26,46 @@ class FixtureModel:
         self.overrides = {}
         self.embedding_dimension = 8
 
+    @staticmethod
+    def _citation_verdicts(request, response):
+        if (request.get("schema") or {}).get("title") != "CitationClaimReview":
+            return response
+        legacy = response.structured or {}
+        if "verdicts" in legacy or "supported" not in legacy:
+            return response
+        # Translate scripted semantic verdicts to the new wire shape for protocol fixtures.
+        # This fixture deliberately provides no independent semantic-quality evidence.
+        context = request["context"]
+        evidence = context.get("reviewed_evidence", {})
+        citations = evidence.get("citations", context.get("cited_source_lines", []))
+        keys = (
+            "supported",
+            "conditions_preserved",
+            "quantifiers_preserved",
+            "no_new_project_facts",
+            "evidence_relevant",
+        )
+        indices = (
+            list(range(len(context["draft_claims"])))
+            if all(legacy.get(key) for key in keys)
+            else []
+        )
+        return response.model_copy(
+            update={
+                "structured": {
+                    "verdicts": [
+                        {
+                            "citation_id": citation["citation_id"],
+                            "supported_claims": indices,
+                            "reason": "; ".join(legacy.get("reasons", []))
+                            or "scripted test verdict",
+                        }
+                        for citation in citations
+                    ]
+                }
+            }
+        )
+
     async def complete(self, request):
         self.calls.append(deepcopy(request))
         role, c = request["role"], request["context"]
@@ -33,7 +73,7 @@ class FixtureModel:
             value = self.overrides[role](request)
             if isinstance(value, Exception):
                 raise value
-            return value
+            return self._citation_verdicts(request, value)
         if role in {"analysis", "reviewer"} and not request.get("schema"):
             return ModelOutput(
                 synthetic=True,
@@ -284,7 +324,10 @@ class FixtureModel:
                 "no_new_project_facts": False,
                 "reasons": ["fixture_reject_free_paraphrase"],
             }
-            if "evidence_relevant" in request.get("schema", {}).get("properties", {}):
+            if (
+                "evidence_relevant" in request.get("schema", {}).get("properties", {})
+                or request["schema"]["title"] == "CitationClaimReview"
+            ):
                 exact = c["proposed_block"]["text"] == c["facts"][0]["text"]
                 value.update(
                     supported=exact,
@@ -341,8 +384,13 @@ class FixtureModel:
             }
         else:
             raise AssertionError("Fixture missing role: " + role)
-        return ModelOutput(
-            structured=value, synthetic=True, usage={"prompt_tokens": 100, "completion_tokens": 50}
+        return self._citation_verdicts(
+            request,
+            ModelOutput(
+                structured=value,
+                synthetic=True,
+                usage={"prompt_tokens": 100, "completion_tokens": 50},
+            ),
         )
 
 

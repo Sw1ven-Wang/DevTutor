@@ -627,7 +627,13 @@ function turnsHTML() {
             ? `<div class="block-kicker">${icon("alert")}证据缺口</div>`
             : "";
         const cites = b.citations?.length
-          ? `<div class="citations"><span class="citation-label">源码定位</span>${b.citations.map((c, ci) => citationButton(c, ti, bi, ci, b.block_id)).join("")}</div>`
+          ? `<div class="citations"><span class="citation-label">源码定位</span>${b.citations.map((c, ci) => {
+              const button = citationButton(c, ti, bi, ci, b.block_id);
+              const claim = b.citation_claims?.[c.citation_id];
+              return claim && claim !== b.text
+                ? `<div>${button}<small>${esc(claim)}</small></div>`
+                : button;
+            }).join("")}</div>`
           : "";
         return `<div class="answer-block ${cls}">${kicker}<div class="block-prose">${esc(b.text || b.question || b.message || "")}</div>${cites}</div>`;
       })

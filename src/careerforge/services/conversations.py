@@ -45,8 +45,9 @@ from ..models import (
 from ..models_learning_ext import LearningProfile
 from ..util import fingerprint
 from .answer_continuity import continuation_projection, continued_focus
-from .answer_relevance import CITATION_REVIEW_CONTRACT, CITATION_REVIEW_KEY
+from .answer_relevance import CITATION_REVIEW_KEY
 from .answers import stream_event
+from .citation_claim_review import CITATION_CLAIM_CONTRACT
 from .explicit_source_paths import (
     LOCATE_PATH_GUARD,
     SOURCE_PATH_CONTRACT,
@@ -576,7 +577,7 @@ class ConversationService:
                         "model_profile": self.app.provider.profile_version,
                         "funding_id": value.funding_id,
                         "answer_contract": "atomic-answer-1.6.1",
-                        CITATION_REVIEW_KEY: CITATION_REVIEW_CONTRACT,
+                        CITATION_REVIEW_KEY: CITATION_CLAIM_CONTRACT,
                         "answer_completion_contract": ANSWER_COMPLETION_CONTRACT,
                         "answer_aspect_contract": ANSWER_ASPECT_CONTRACT,
                         "policy_input_contract": "policy-lineage-1.6.1",

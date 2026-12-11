@@ -466,7 +466,7 @@ async def test_gap_delivery_recovery_preserves_question_verdict_and_unpaid_wait(
     from careerforge.contracts import ModelOutput
     from careerforge.contracts_answer_completion_v166 import ANSWER_COMPLETION_STAGE
     from careerforge.models import AnswerBlock, KnowledgeGap, ModelReceipt
-    from careerforge.services.answer_relevance import CITATION_REVIEW_CONTRACT
+    from careerforge.services.citation_claim_review import CITATION_CLAIM_CONTRACT
     from careerforge.util import fingerprint
 
     app = env["app"]
@@ -554,15 +554,17 @@ async def test_gap_delivery_recovery_preserves_question_verdict_and_unpaid_wait(
                 select(ModelReceipt).where(
                     ModelReceipt.run_id == started["run_id"],
                     ModelReceipt.stage_key.endswith(
-                        f".v2.check:0:{checker_contract}:{CITATION_REVIEW_CONTRACT}"
+                        f".v2.check:0:{checker_contract}:{CITATION_CLAIM_CONTRACT}"
                     ),
                 )
             )
             assert receipt and receipt.role == "answer_checker" and receipt.status == "completed"
-            assert receipt.response["structured"]["supported"] is False
-            assert receipt.response["structured"]["reasons"] == [
-                "synthetic_m4_independent_checker_reject"
-            ]
+            verdicts = receipt.response["structured"]["verdicts"]
+            assert verdicts and all(
+                not verdict["supported_claims"]
+                and verdict["reason"] == "synthetic_m4_independent_checker_reject"
+                for verdict in verdicts
+            )
         else:
             assert assessment["checked"] == "independent_model" and len(observed) == 1
             assert assessment["model_assessment"]["status"] == "partial"
