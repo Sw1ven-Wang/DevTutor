@@ -81,3 +81,14 @@ $env:CAREERFORGE_STATE_DIR = Join-Path $PWD 'private\local-runtime'
 ```
 
 其他模型、项目和网络条件下的结果需另行验证。许可证见 [LICENSE](LICENSE)。
+
+### Local CPU retrieval models
+
+Install the optional extra and enable the pinned embedding and reranking models:
+
+```bash
+python -m pip install -e '.[local-models]'
+export CAREERFORGE_LOCAL_RETRIEVAL_MODELS=1
+```
+
+DevTutor uses BGE-small-en-v1.5 for 384-dimensional embeddings and MiniLM-L-6-v2 for reranking. The first request can download the pinned model files into the user's cache. Later requests can use those files offline. The local setting applies to embedding and reranking roles, and the chat provider keeps its own configuration. See the [evaluation documentation](eval/README.md) for model revisions and reproducible commands.
