@@ -151,7 +151,17 @@ async def channel_query(app, actor, spec, arm, run, citation_index):
 
 
 async def evaluate(
-    app, actor, namespace, rows, sources, per_repo, statuses, repositories, *, index_vectors=True
+    app,
+    actor,
+    namespace,
+    rows,
+    sources,
+    per_repo,
+    statuses,
+    repositories,
+    *,
+    index_vectors=True,
+    recipe_overrides=None,
 ):
     by_source = {source: repo for repo, source in sources.items()}
     with app.db.read() as db:
@@ -198,6 +208,7 @@ async def evaluate(
                                 "vector_enabled": arm != "product_offline",
                                 "rerank_enabled": arm == "hybrid_rerank",
                                 "offline_rrf": arm == "hybrid_rrf_offline",
+                                **(recipe_overrides or {}),
                             },
                             step_prefix=arm + ":",
                         )

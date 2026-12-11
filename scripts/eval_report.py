@@ -127,7 +127,7 @@ def render(summary):
                 totals = live.get("paid_test_usage", {})
                 dry = live["dry_run"]
                 sections.append(
-                    f"Live model `{live['model']}`. Two-question dry run recorded "
+                    f"Live model `{live['model']}`. The {len(live['dry_run_rows'])}-question dev dry run recorded "
                     f"{dry['input_tokens']} input and {dry['output_tokens']} output tokens."
                 )
                 projection = live.get("projected_full_cost_usd")

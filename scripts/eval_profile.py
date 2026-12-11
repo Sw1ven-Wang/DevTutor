@@ -79,6 +79,13 @@ async def profile(app, actor, namespace, sources, questions):
 
 async def main(args):
     dataset, snapshots, _, digest = load_dataset(args.dataset, args.cache)
+    if args.weights and args.split != "dev":
+        raise ValueError("Channel weighting experiments are restricted to dev")
+    overrides = (
+        dict(zip(("lexical_weight", "topic_weight", "vector_weight"), args.weights, strict=True))
+        if args.weights
+        else {}
+    )
     settings = Settings.from_env()
     if not settings.local_retrieval_models:
         raise ValueError("The frozen evaluation fixture requires the pinned local models")
@@ -96,6 +103,12 @@ async def main(args):
         app = Application(replace(temporary.settings, database_url=f"sqlite+pysqlite:///{path}"))
         try:
             questions = [row for row in dataset["questions"] if row["split"] == args.split]
+            if args.task:
+                if args.split != "dev":
+                    raise ValueError("Task filters are for development runs")
+                questions = [row for row in questions if row["task_type"] == args.task]
+                if not questions:
+                    raise ValueError(f"No dev questions for {args.task}")
             if args.profile:
                 if args.split != "dev":
                     raise ValueError("Use dev questions for profiling")
@@ -114,7 +127,11 @@ async def main(args):
                             raise ValueError(
                                 f"Checkpoint does not match the dataset revision for {repo}"
                             )
-                    indexed = db.scalar(select(func.count()).select_from(KnowledgeEmbedding))
+                    indexed = db.scalar(
+                        select(func.count()).where(
+                            KnowledgeEmbedding.model_version == app.provider.profile_version
+                        )
+                    )
                     if indexed != sum(len(roster) for roster in publications.values()):
                         raise ValueError("Checkpoint does not contain the complete embedded corpus")
                 arms = await evaluate(
@@ -127,6 +144,7 @@ async def main(args):
                     dict.fromkeys(args.arms),
                     dataset["repositories"],
                     index_vectors=False,
+                    recipe_overrides=overrides,
                 )
                 write_result(
                     args.output,
@@ -141,6 +159,7 @@ async def main(args):
                             repo: len(items) for repo, items in publications.items()
                         },
                         "arms": arms,
+                        "dev_recipe_overrides": overrides,
                     },
                 )
         finally:
@@ -155,5 +174,7 @@ if __name__ == "__main__":
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--split", choices=("dev", "test"), default="dev")
     parser.add_argument("--profile", action="store_true")
+    parser.add_argument("--task", help="Evaluate a single task on dev")
+    parser.add_argument("--weights", type=float, nargs=3, metavar=("LEXICAL", "TOPIC", "VECTOR"))
     parser.add_argument("--arms", nargs="+", choices=ARMS, default=[])
     asyncio.run(main(parser.parse_args()))
