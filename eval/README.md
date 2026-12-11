@@ -202,3 +202,40 @@ All 672 non-comparison arm/question pairs returned identical ranked spans to rou
 ### Offline verification
 
 CI's four offline shards selected 4,184 tests and excluded 76 by marker. The initial runs recorded 4,176 passes, four failures and four skips. All four failures passed targeted confirmations, including a stale expectation reproduced on the round-3 baseline. Two skipped SDK cases passed with CI's pinned Node dependencies. Across the shards and confirmations, 4,182 passed and two legacy compatibility tests skipped because their external harnesses were unavailable. [Shard evidence and confirmations](results/2026-12-11-v4-final/ci-summary.json) · [Round 4 handoff](results/2026-12-11-v4-final/worker-report.md)
+
+## Round 5
+
+The new [public-source holdout](datasets/public-source-holdout-v1.json) has 50 test-only questions and 95 anchor-validated source spans. It has ten questions each for symbol location, concept understanding, architecture, implementation, and cross-project comparison. Each repository has five questions in each single-project category and appears on one side of all ten comparisons. Colorama uses Python at `3de9f013df4b470069d03d250224062e8cf15c49`. Termenv uses Go at `2e6fa35162bb1c735367736319813b2dc01a77a4`. Neither repository appeared in the earlier benchmark. Both are terminal libraries, so the holdout measures transfer to new repositories in a related domain. AI-authored labels passed exact-anchor validation. Human review is pending.
+
+Commit `021c606` froze the question set and its [SHA-256](datasets/public-source-holdout-v1.sha256) before the product fixes and measurements. Development used the existing v2 dev split. The v2 test split is development-contaminated after round 2 for live citations because its earlier outputs informed later fixes. Round-5 v2 results provide continuity. The fresh holdout is the independent headline result.
+
+The structural precheck resolves the draft to one freshly authorized fact. It discards unmatched reference IDs, restores canonical fact metadata, and drops an incomplete fenced tail. The checker still has to verify each original fragment and its conditions before admission. A draft with zero or multiple authorized fact matches or an explicit evidence gap stays a gap. The verdict parser isolates malformed, duplicate, missing and out-of-range entries. It can request one schema repair for the affected citation IDs under a separate model receipt. Unverified entries stay excluded. Previously verified entries cannot be overwritten by the repair.
+
+### Reproduce round 5
+
+Use Python 3.12 and the pinned local CPU models described above. Direct symbol location bypasses Tutor review, so it is excluded from the paid path. The dry run uses 12 v2 dev questions. Both final live passes use one append-only journal and a USD 2.00 ceiling. The dry run projects the combined spend before either test set is queried. If the projection exceeds the ceiling, the harness reduces both test selections by task strata. It stops dispatching when the next request cannot be reserved or the previous request cannot be reconciled. Only run the two paid commands with a fresh journal and explicit budget authorization.
+
+```bash
+sha256sum -c eval/datasets/public-source-holdout-v1.sha256
+python -m scripts.eval_dataset --dataset eval/datasets/public-source-holdout-v1.json
+
+output=eval/results/my-round-5
+for split in holdout v2; do
+  case "$split" in
+    holdout) dataset=public-source-holdout-v1 ;;
+    v2) dataset=public-source-v2 ;;
+  esac
+  CAREERFORGE_LOCAL_RETRIEVAL_MODELS=1 python -m scripts.eval_profile \
+    --checkpoint "$output/checkpoint-$split" --split test \
+    --dataset "eval/datasets/$dataset.json" --output "$output/$split" \
+    --arms lexical symbol vector product_offline hybrid_rrf_offline hybrid_rrf hybrid_rerank
+  python -m scripts.eval_citations --split test \
+    --dataset "eval/datasets/$dataset.json" --output "$output/$split"
+done
+python -m scripts.eval_round5_live --output "$output/paid" \
+  --holdout-output "$output/holdout" --v2-output "$output/v2" --dry-only
+python -m scripts.eval_round5_live --output "$output/paid" \
+  --holdout-output "$output/holdout" --v2-output "$output/v2" --resume
+```
+
+The [five-round report](results/2026-12-11-v5-final/summary.md) distinguishes fresh holdout and v2 continuity results. The [fresh holdout](results/2026-12-11-v5-holdout/summary.md) and [v2 continuity](results/2026-12-11-v5-v2/summary.md) directories contain all arm scores, offline corruptions and raw live judgments. [Shared usage ledger](results/2026-12-11-v5-paid/live-usage.jsonl)
