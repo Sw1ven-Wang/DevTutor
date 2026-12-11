@@ -1,0 +1,119 @@
+{
+  "model": "gpt-6.1-terra",
+  "rate_card": "https://openai.com/index/introducing-gpt-6-1-terra/",
+  "cap_usd": 4.0,
+  "dry_run": {
+    "input_tokens": 13954,
+    "cached_input_tokens": 0,
+    "output_tokens": 841,
+    "calls": 8,
+    "cost_usd": 0.018159
+  },
+  "dry_run_rows": [
+    {
+      "id": "color-07",
+      "before": [
+        {
+          "claim": "`NoColor` 是影响所有颜色的全局选项；`DisableColor()` 可用于控制单个颜色块。",
+          "citation": {
+            "citation_id": "eval0000000000000000000000000951",
+            "source_id": "eval0000000000000000000000000003",
+            "repository": "fatih/color",
+            "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+            "path": "color.go",
+            "start_line": 17,
+            "end_line": 32,
+            "quote": "\t// false or true based on the stdout's file descriptor referring to a terminal\n\t// or not. It's also set to true if the NO_COLOR environment variable is\n\t// set (regardless of its value). This is a global option and affects all\n\t// colors. For more control over each color block use the methods\n\t// DisableColor() individually.\n\tNoColor = noColorIsSet() || os.Getenv(\"TERM\") == \"dumb\" || !stdoutIsTerminal()\n\n\t// Output defines the standard output of the print functions. By default,\n\t// stdOut() is used.\n\tOutput = stdOut()\n\n\t// Error defines the standard error of the print functions. By default,\n\t// stdErr() is used.\n\tError = stdErr()\n\n\t// colorsCache is used to reduce the count of created Color objects and",
+            "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+            "quote_hash": "cbd375b1d8b3367a0bb9cbe509ccccab4daad4e354d57ef5ad333b6d42f0a942",
+            "read_id": "23ccc044-f8e2-4045-b86c-0de95dc804e6"
+          },
+          "error": null
+        },
+        {
+          "claim": "The documentation shows a package-wide setting, `color.NoColor = true`, and a local control on an individual color: `c.DisableColor()`.",
+          "citation": {
+            "citation_id": "eval0000000000000000000000000d0d",
+            "source_id": "eval0000000000000000000000000003",
+            "repository": "fatih/color",
+            "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+            "path": "doc.go",
+            "start_line": 113,
+            "end_line": 128,
+            "quote": "\n\tvar flagNoColor = flag.Bool(\"no-color\", false, \"Disable color output\")\n\n\tif *flagNoColor {\n\t\tcolor.NoColor = true // disables colorized output\n\t}\n\nYou can also disable the color by setting the NO_COLOR environment variable to any value.\n\nIt also has support for single color definitions (local). You can\ndisable/enable color output on the fly:\n\n\tc := color.New(color.FgCyan)\n\tc.Println(\"Prints cyan text\")\n\n\tc.DisableColor()",
+            "file_hash": "41bad19e3e9f753e0a35ff80e9b59455eeef15c3dd0478c157f5a0bd4c15f7eb",
+            "quote_hash": "58fa212c241ef5068f91297d180f9d8308010a52817f45777977e307cb04d1b7",
+            "read_id": "a5eff36c-4b77-46b7-b24c-3016ecc6dfbd"
+          },
+          "error": null
+        }
+      ],
+      "after": [
+        {
+          "claim": "\t// false or true based on the stdout's file descriptor referring to a terminal\n\t// or not. It's also set to true if the NO_COLOR environment variable is\n\t// set (regardless of its value). This is a global option and affects all\n\t// colors. For more control over each color block use the methods\n\t// DisableColor() individually.\n\tNoColor = noColorIsSet() || os.Getenv(\"TERM\") == \"dumb\" || !stdoutIsTerminal()\n\n\t// Output defines the standard output of the print functions. By default,\n\t// stdOut() is used.\n\tOutput = stdOut()\n\n\t// Error defines the standard error of the print functions. By default,\n\t// stdErr() is used.\n\tError = stdErr()\n\n\t// colorsCache is used to reduce the count of created Color objects and",
+          "citation": {
+            "citation_id": "eval0000000000000000000000000951",
+            "source_id": "eval0000000000000000000000000003",
+            "repository": "fatih/color",
+            "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+            "path": "color.go",
+            "start_line": 17,
+            "end_line": 32,
+            "quote": "\t// false or true based on the stdout's file descriptor referring to a terminal\n\t// or not. It's also set to true if the NO_COLOR environment variable is\n\t// set (regardless of its value). This is a global option and affects all\n\t// colors. For more control over each color block use the methods\n\t// DisableColor() individually.\n\tNoColor = noColorIsSet() || os.Getenv(\"TERM\") == \"dumb\" || !stdoutIsTerminal()\n\n\t// Output defines the standard output of the print functions. By default,\n\t// stdOut() is used.\n\tOutput = stdOut()\n\n\t// Error defines the standard error of the print functions. By default,\n\t// stdErr() is used.\n\tError = stdErr()\n\n\t// colorsCache is used to reduce the count of created Color objects and",
+            "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+            "quote_hash": "cbd375b1d8b3367a0bb9cbe509ccccab4daad4e354d57ef5ad333b6d42f0a942",
+            "read_id": "23ccc044-f8e2-4045-b86c-0de95dc804e6"
+          },
+          "error": "unsupported_by_cited_lines"
+        }
+      ]
+    },
+    {
+      "id": "color-12",
+      "before": [],
+      "after": []
+    }
+  ],
+  "prior_provider_usage": {
+    "input_tokens": 13954,
+    "cached_input_tokens": 0,
+    "output_tokens": 841,
+    "calls": 8,
+    "cost_usd": 0.018159
+  },
+  "earlier_provider_usage": {
+    "input_tokens": 9760,
+    "cached_input_tokens": 0,
+    "output_tokens": 815,
+    "calls": 7,
+    "cost_usd": 0.013835
+  },
+  "known_prior_cost_usd": 0.031994,
+  "unreconciled_spend_holdback_usd": 1.670628,
+  "unscored_locate_ids": [
+    "hooks-02",
+    "hooks-03",
+    "hooks-04",
+    "its-02",
+    "its-03",
+    "its-04",
+    "color-02",
+    "color-03",
+    "color-04",
+    "v2-l-02",
+    "v2-l-03",
+    "v2-l-05",
+    "v2-l-06",
+    "v2-l-07",
+    "v2-l-09",
+    "v2-l-10",
+    "v2-l-11",
+    "v2-l-12",
+    "v2-l-13",
+    "v2-l-15",
+    "v2-l-16",
+    "v2-l-17",
+    "v2-l-19",
+    "v2-l-20"
+  ]
+}

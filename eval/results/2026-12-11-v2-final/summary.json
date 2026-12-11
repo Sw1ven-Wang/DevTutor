@@ -1,0 +1,2200 @@
+{
+  "citations": {
+    "dataset_sha256": "47be235fb58826dfea7d470a9fa78f32e271d46af7ebf55f4e51740de53aad45",
+    "split": "test",
+    "questions": 116,
+    "offline": {
+      "metrics": {
+        "overall": {
+          "tp": 1226,
+          "fp": 0,
+          "fn": 52,
+          "tn": 213,
+          "precision": 1.0,
+          "recall": 0.9593114241001565,
+          "false_rejection_rate": 0.0
+        },
+        "wrong_file": {
+          "tp": 213,
+          "fp": 0,
+          "fn": 0,
+          "tn": 213,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "shifted_range": {
+          "tp": 213,
+          "fp": 0,
+          "fn": 0,
+          "tn": 213,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "out_of_range": {
+          "tp": 213,
+          "fp": 0,
+          "fn": 0,
+          "tn": 213,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "absent_quote": {
+          "tp": 213,
+          "fp": 0,
+          "fn": 0,
+          "tn": 213,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "unrelated_lines": {
+          "tp": 161,
+          "fp": 0,
+          "fn": 52,
+          "tn": 213,
+          "precision": 1.0,
+          "recall": 0.755868544600939,
+          "false_rejection_rate": 0.0
+        },
+        "different_commit": {
+          "tp": 213,
+          "fp": 0,
+          "fn": 0,
+          "tn": 213,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        }
+      }
+    },
+    "live": {
+      "model": "gpt-6.1-terra",
+      "rate_card": "https://openai.com/index/introducing-gpt-6-1-terra/",
+      "cap_usd": 4.0,
+      "dry_run": {
+        "input_tokens": 13954,
+        "cached_input_tokens": 0,
+        "output_tokens": 841,
+        "calls": 8,
+        "cost_usd": 0.018159
+      },
+      "dry_run_rows": [
+        {
+          "id": "color-07",
+          "before": [
+            {
+              "claim": "`NoColor` 是影响所有颜色的全局选项；`DisableColor()` 可用于控制单个颜色块。",
+              "citation": {
+                "citation_id": "eval0000000000000000000000000951",
+                "source_id": "eval0000000000000000000000000003",
+                "repository": "fatih/color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "start_line": 17,
+                "end_line": 32,
+                "quote": "\t// false or true based on the stdout's file descriptor referring to a terminal\n\t// or not. It's also set to true if the NO_COLOR environment variable is\n\t// set (regardless of its value). This is a global option and affects all\n\t// colors. For more control over each color block use the methods\n\t// DisableColor() individually.\n\tNoColor = noColorIsSet() || os.Getenv(\"TERM\") == \"dumb\" || !stdoutIsTerminal()\n\n\t// Output defines the standard output of the print functions. By default,\n\t// stdOut() is used.\n\tOutput = stdOut()\n\n\t// Error defines the standard error of the print functions. By default,\n\t// stdErr() is used.\n\tError = stdErr()\n\n\t// colorsCache is used to reduce the count of created Color objects and",
+                "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+                "quote_hash": "cbd375b1d8b3367a0bb9cbe509ccccab4daad4e354d57ef5ad333b6d42f0a942",
+                "read_id": "23ccc044-f8e2-4045-b86c-0de95dc804e6"
+              },
+              "error": null
+            },
+            {
+              "claim": "The documentation shows a package-wide setting, `color.NoColor = true`, and a local control on an individual color: `c.DisableColor()`.",
+              "citation": {
+                "citation_id": "eval0000000000000000000000000d0d",
+                "source_id": "eval0000000000000000000000000003",
+                "repository": "fatih/color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "doc.go",
+                "start_line": 113,
+                "end_line": 128,
+                "quote": "\n\tvar flagNoColor = flag.Bool(\"no-color\", false, \"Disable color output\")\n\n\tif *flagNoColor {\n\t\tcolor.NoColor = true // disables colorized output\n\t}\n\nYou can also disable the color by setting the NO_COLOR environment variable to any value.\n\nIt also has support for single color definitions (local). You can\ndisable/enable color output on the fly:\n\n\tc := color.New(color.FgCyan)\n\tc.Println(\"Prints cyan text\")\n\n\tc.DisableColor()",
+                "file_hash": "41bad19e3e9f753e0a35ff80e9b59455eeef15c3dd0478c157f5a0bd4c15f7eb",
+                "quote_hash": "58fa212c241ef5068f91297d180f9d8308010a52817f45777977e307cb04d1b7",
+                "read_id": "a5eff36c-4b77-46b7-b24c-3016ecc6dfbd"
+              },
+              "error": null
+            }
+          ],
+          "after": [
+            {
+              "claim": "\t// false or true based on the stdout's file descriptor referring to a terminal\n\t// or not. It's also set to true if the NO_COLOR environment variable is\n\t// set (regardless of its value). This is a global option and affects all\n\t// colors. For more control over each color block use the methods\n\t// DisableColor() individually.\n\tNoColor = noColorIsSet() || os.Getenv(\"TERM\") == \"dumb\" || !stdoutIsTerminal()\n\n\t// Output defines the standard output of the print functions. By default,\n\t// stdOut() is used.\n\tOutput = stdOut()\n\n\t// Error defines the standard error of the print functions. By default,\n\t// stdErr() is used.\n\tError = stdErr()\n\n\t// colorsCache is used to reduce the count of created Color objects and",
+              "citation": {
+                "citation_id": "eval0000000000000000000000000951",
+                "source_id": "eval0000000000000000000000000003",
+                "repository": "fatih/color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "start_line": 17,
+                "end_line": 32,
+                "quote": "\t// false or true based on the stdout's file descriptor referring to a terminal\n\t// or not. It's also set to true if the NO_COLOR environment variable is\n\t// set (regardless of its value). This is a global option and affects all\n\t// colors. For more control over each color block use the methods\n\t// DisableColor() individually.\n\tNoColor = noColorIsSet() || os.Getenv(\"TERM\") == \"dumb\" || !stdoutIsTerminal()\n\n\t// Output defines the standard output of the print functions. By default,\n\t// stdOut() is used.\n\tOutput = stdOut()\n\n\t// Error defines the standard error of the print functions. By default,\n\t// stdErr() is used.\n\tError = stdErr()\n\n\t// colorsCache is used to reduce the count of created Color objects and",
+                "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+                "quote_hash": "cbd375b1d8b3367a0bb9cbe509ccccab4daad4e354d57ef5ad333b6d42f0a942",
+                "read_id": "23ccc044-f8e2-4045-b86c-0de95dc804e6"
+              },
+              "error": "unsupported_by_cited_lines"
+            }
+          ]
+        },
+        {
+          "id": "color-12",
+          "before": [],
+          "after": []
+        }
+      ],
+      "prior_provider_usage": {
+        "input_tokens": 13954,
+        "cached_input_tokens": 0,
+        "output_tokens": 841,
+        "calls": 8,
+        "cost_usd": 0.018159
+      },
+      "earlier_provider_usage": {
+        "input_tokens": 9760,
+        "cached_input_tokens": 0,
+        "output_tokens": 815,
+        "calls": 7,
+        "cost_usd": 0.013835
+      },
+      "known_prior_cost_usd": 0.031994,
+      "unreconciled_spend_holdback_usd": 1.670628,
+      "unscored_locate_ids": [
+        "hooks-02",
+        "hooks-03",
+        "hooks-04",
+        "its-02",
+        "its-03",
+        "its-04",
+        "color-02",
+        "color-03",
+        "color-04",
+        "v2-l-02",
+        "v2-l-03",
+        "v2-l-05",
+        "v2-l-06",
+        "v2-l-07",
+        "v2-l-09",
+        "v2-l-10",
+        "v2-l-11",
+        "v2-l-12",
+        "v2-l-13",
+        "v2-l-15",
+        "v2-l-16",
+        "v2-l-17",
+        "v2-l-19",
+        "v2-l-20"
+      ],
+      "projected_full_cost_usd": 2.537936,
+      "selected_questions": 92,
+      "status": "measured",
+      "metrics": {
+        "before": {
+          "citations": 112,
+          "errors": 12,
+          "error_rate": 0.10714285714285714,
+          "questions_with_citations": 83
+        },
+        "after": {
+          "citations": 85,
+          "errors": 11,
+          "error_rate": 0.12941176470588237,
+          "questions_with_citations": 64
+        }
+      },
+      "failed_questions": 0,
+      "scored_questions": 92,
+      "paid_test_usage": {
+        "input_tokens": 653893,
+        "cached_input_tokens": 0,
+        "output_tokens": 47302,
+        "calls": 394,
+        "cost_usd": 0.890403
+      },
+      "total_paid_usage": {
+        "input_tokens": 653893,
+        "cached_input_tokens": 0,
+        "output_tokens": 47302,
+        "calls": 394,
+        "cost_usd": 0.890403
+      },
+      "usage_uncertain": false,
+      "cumulative_accounted_usd": 2.593025,
+      "usage_by_call": [
+        {
+          "input_tokens": 3904,
+          "cached_input_tokens": 0,
+          "output_tokens": 103
+        },
+        {
+          "input_tokens": 593,
+          "cached_input_tokens": 0,
+          "output_tokens": 92
+        },
+        {
+          "input_tokens": 256,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 350,
+          "cached_input_tokens": 0,
+          "output_tokens": 27
+        },
+        {
+          "input_tokens": 4383,
+          "cached_input_tokens": 0,
+          "output_tokens": 94
+        },
+        {
+          "input_tokens": 4405,
+          "cached_input_tokens": 0,
+          "output_tokens": 150
+        },
+        {
+          "input_tokens": 614,
+          "cached_input_tokens": 0,
+          "output_tokens": 118
+        },
+        {
+          "input_tokens": 308,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 375,
+          "cached_input_tokens": 0,
+          "output_tokens": 26
+        },
+        {
+          "input_tokens": 4537,
+          "cached_input_tokens": 0,
+          "output_tokens": 134
+        },
+        {
+          "input_tokens": 603,
+          "cached_input_tokens": 0,
+          "output_tokens": 72
+        },
+        {
+          "input_tokens": 287,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 364,
+          "cached_input_tokens": 0,
+          "output_tokens": 38
+        },
+        {
+          "input_tokens": 4253,
+          "cached_input_tokens": 0,
+          "output_tokens": 217
+        },
+        {
+          "input_tokens": 571,
+          "cached_input_tokens": 0,
+          "output_tokens": 137
+        },
+        {
+          "input_tokens": 327,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 4319,
+          "cached_input_tokens": 0,
+          "output_tokens": 139
+        },
+        {
+          "input_tokens": 615,
+          "cached_input_tokens": 0,
+          "output_tokens": 87
+        },
+        {
+          "input_tokens": 306,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 375,
+          "cached_input_tokens": 0,
+          "output_tokens": 29
+        },
+        {
+          "input_tokens": 4303,
+          "cached_input_tokens": 0,
+          "output_tokens": 86
+        },
+        {
+          "input_tokens": 4389,
+          "cached_input_tokens": 0,
+          "output_tokens": 261
+        },
+        {
+          "input_tokens": 550,
+          "cached_input_tokens": 0,
+          "output_tokens": 126
+        },
+        {
+          "input_tokens": 309,
+          "cached_input_tokens": 0,
+          "output_tokens": 39
+        },
+        {
+          "input_tokens": 4457,
+          "cached_input_tokens": 0,
+          "output_tokens": 173
+        },
+        {
+          "input_tokens": 623,
+          "cached_input_tokens": 0,
+          "output_tokens": 117
+        },
+        {
+          "input_tokens": 3540,
+          "cached_input_tokens": 0,
+          "output_tokens": 161
+        },
+        {
+          "input_tokens": 641,
+          "cached_input_tokens": 0,
+          "output_tokens": 143
+        },
+        {
+          "input_tokens": 2607,
+          "cached_input_tokens": 0,
+          "output_tokens": 151
+        },
+        {
+          "input_tokens": 683,
+          "cached_input_tokens": 0,
+          "output_tokens": 144
+        },
+        {
+          "input_tokens": 1647,
+          "cached_input_tokens": 0,
+          "output_tokens": 147
+        },
+        {
+          "input_tokens": 471,
+          "cached_input_tokens": 0,
+          "output_tokens": 155
+        },
+        {
+          "input_tokens": 295,
+          "cached_input_tokens": 0,
+          "output_tokens": 39
+        },
+        {
+          "input_tokens": 293,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 306,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 229,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 383,
+          "cached_input_tokens": 0,
+          "output_tokens": 70
+        },
+        {
+          "input_tokens": 397,
+          "cached_input_tokens": 0,
+          "output_tokens": 37
+        },
+        {
+          "input_tokens": 443,
+          "cached_input_tokens": 0,
+          "output_tokens": 49
+        },
+        {
+          "input_tokens": 4336,
+          "cached_input_tokens": 0,
+          "output_tokens": 183
+        },
+        {
+          "input_tokens": 567,
+          "cached_input_tokens": 0,
+          "output_tokens": 161
+        },
+        {
+          "input_tokens": 3423,
+          "cached_input_tokens": 0,
+          "output_tokens": 100
+        },
+        {
+          "input_tokens": 325,
+          "cached_input_tokens": 0,
+          "output_tokens": 109
+        },
+        {
+          "input_tokens": 383,
+          "cached_input_tokens": 0,
+          "output_tokens": 272
+        },
+        {
+          "input_tokens": 4347,
+          "cached_input_tokens": 0,
+          "output_tokens": 159
+        },
+        {
+          "input_tokens": 518,
+          "cached_input_tokens": 0,
+          "output_tokens": 190
+        },
+        {
+          "input_tokens": 277,
+          "cached_input_tokens": 0,
+          "output_tokens": 49
+        },
+        {
+          "input_tokens": 4282,
+          "cached_input_tokens": 0,
+          "output_tokens": 92
+        },
+        {
+          "input_tokens": 518,
+          "cached_input_tokens": 0,
+          "output_tokens": 98
+        },
+        {
+          "input_tokens": 277,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 3605,
+          "cached_input_tokens": 0,
+          "output_tokens": 268
+        },
+        {
+          "input_tokens": 636,
+          "cached_input_tokens": 0,
+          "output_tokens": 231
+        },
+        {
+          "input_tokens": 2691,
+          "cached_input_tokens": 0,
+          "output_tokens": 256
+        },
+        {
+          "input_tokens": 653,
+          "cached_input_tokens": 0,
+          "output_tokens": 107
+        },
+        {
+          "input_tokens": 311,
+          "cached_input_tokens": 0,
+          "output_tokens": 41
+        },
+        {
+          "input_tokens": 296,
+          "cached_input_tokens": 0,
+          "output_tokens": 34
+        },
+        {
+          "input_tokens": 396,
+          "cached_input_tokens": 0,
+          "output_tokens": 66
+        },
+        {
+          "input_tokens": 4278,
+          "cached_input_tokens": 0,
+          "output_tokens": 116
+        },
+        {
+          "input_tokens": 642,
+          "cached_input_tokens": 0,
+          "output_tokens": 91
+        },
+        {
+          "input_tokens": 295,
+          "cached_input_tokens": 0,
+          "output_tokens": 40
+        },
+        {
+          "input_tokens": 400,
+          "cached_input_tokens": 0,
+          "output_tokens": 40
+        },
+        {
+          "input_tokens": 4405,
+          "cached_input_tokens": 0,
+          "output_tokens": 195
+        },
+        {
+          "input_tokens": 687,
+          "cached_input_tokens": 0,
+          "output_tokens": 135
+        },
+        {
+          "input_tokens": 313,
+          "cached_input_tokens": 0,
+          "output_tokens": 30
+        },
+        {
+          "input_tokens": 4245,
+          "cached_input_tokens": 0,
+          "output_tokens": 102
+        },
+        {
+          "input_tokens": 533,
+          "cached_input_tokens": 0,
+          "output_tokens": 89
+        },
+        {
+          "input_tokens": 289,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 4247,
+          "cached_input_tokens": 0,
+          "output_tokens": 191
+        },
+        {
+          "input_tokens": 566,
+          "cached_input_tokens": 0,
+          "output_tokens": 149
+        },
+        {
+          "input_tokens": 254,
+          "cached_input_tokens": 0,
+          "output_tokens": 42
+        },
+        {
+          "input_tokens": 4244,
+          "cached_input_tokens": 0,
+          "output_tokens": 182
+        },
+        {
+          "input_tokens": 682,
+          "cached_input_tokens": 0,
+          "output_tokens": 159
+        },
+        {
+          "input_tokens": 302,
+          "cached_input_tokens": 0,
+          "output_tokens": 38
+        },
+        {
+          "input_tokens": 442,
+          "cached_input_tokens": 0,
+          "output_tokens": 48
+        },
+        {
+          "input_tokens": 4443,
+          "cached_input_tokens": 0,
+          "output_tokens": 163
+        },
+        {
+          "input_tokens": 693,
+          "cached_input_tokens": 0,
+          "output_tokens": 111
+        },
+        {
+          "input_tokens": 309,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 4255,
+          "cached_input_tokens": 0,
+          "output_tokens": 213
+        },
+        {
+          "input_tokens": 506,
+          "cached_input_tokens": 0,
+          "output_tokens": 287
+        },
+        {
+          "input_tokens": 263,
+          "cached_input_tokens": 0,
+          "output_tokens": 33
+        },
+        {
+          "input_tokens": 4429,
+          "cached_input_tokens": 0,
+          "output_tokens": 210
+        },
+        {
+          "input_tokens": 541,
+          "cached_input_tokens": 0,
+          "output_tokens": 135
+        },
+        {
+          "input_tokens": 299,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 4288,
+          "cached_input_tokens": 0,
+          "output_tokens": 183
+        },
+        {
+          "input_tokens": 526,
+          "cached_input_tokens": 0,
+          "output_tokens": 159
+        },
+        {
+          "input_tokens": 3375,
+          "cached_input_tokens": 0,
+          "output_tokens": 114
+        },
+        {
+          "input_tokens": 285,
+          "cached_input_tokens": 0,
+          "output_tokens": 25
+        },
+        {
+          "input_tokens": 4452,
+          "cached_input_tokens": 0,
+          "output_tokens": 163
+        },
+        {
+          "input_tokens": 730,
+          "cached_input_tokens": 0,
+          "output_tokens": 105
+        },
+        {
+          "input_tokens": 3456,
+          "cached_input_tokens": 0,
+          "output_tokens": 203
+        },
+        {
+          "input_tokens": 559,
+          "cached_input_tokens": 0,
+          "output_tokens": 135
+        },
+        {
+          "input_tokens": 353,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 318,
+          "cached_input_tokens": 0,
+          "output_tokens": 27
+        },
+        {
+          "input_tokens": 491,
+          "cached_input_tokens": 0,
+          "output_tokens": 26
+        },
+        {
+          "input_tokens": 4329,
+          "cached_input_tokens": 0,
+          "output_tokens": 188
+        },
+        {
+          "input_tokens": 508,
+          "cached_input_tokens": 0,
+          "output_tokens": 233
+        },
+        {
+          "input_tokens": 261,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 343,
+          "cached_input_tokens": 0,
+          "output_tokens": 39
+        },
+        {
+          "input_tokens": 4306,
+          "cached_input_tokens": 0,
+          "output_tokens": 142
+        },
+        {
+          "input_tokens": 498,
+          "cached_input_tokens": 0,
+          "output_tokens": 90
+        },
+        {
+          "input_tokens": 3456,
+          "cached_input_tokens": 0,
+          "output_tokens": 189
+        },
+        {
+          "input_tokens": 534,
+          "cached_input_tokens": 0,
+          "output_tokens": 275
+        },
+        {
+          "input_tokens": 250,
+          "cached_input_tokens": 0,
+          "output_tokens": 37
+        },
+        {
+          "input_tokens": 289,
+          "cached_input_tokens": 0,
+          "output_tokens": 27
+        },
+        {
+          "input_tokens": 4954,
+          "cached_input_tokens": 0,
+          "output_tokens": 101
+        },
+        {
+          "input_tokens": 676,
+          "cached_input_tokens": 0,
+          "output_tokens": 96
+        },
+        {
+          "input_tokens": 300,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 437,
+          "cached_input_tokens": 0,
+          "output_tokens": 27
+        },
+        {
+          "input_tokens": 4557,
+          "cached_input_tokens": 0,
+          "output_tokens": 146
+        },
+        {
+          "input_tokens": 545,
+          "cached_input_tokens": 0,
+          "output_tokens": 280
+        },
+        {
+          "input_tokens": 304,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 4568,
+          "cached_input_tokens": 0,
+          "output_tokens": 89
+        },
+        {
+          "input_tokens": 4352,
+          "cached_input_tokens": 0,
+          "output_tokens": 113
+        },
+        {
+          "input_tokens": 525,
+          "cached_input_tokens": 0,
+          "output_tokens": 62
+        },
+        {
+          "input_tokens": 284,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 4433,
+          "cached_input_tokens": 0,
+          "output_tokens": 219
+        },
+        {
+          "input_tokens": 599,
+          "cached_input_tokens": 0,
+          "output_tokens": 94
+        },
+        {
+          "input_tokens": 354,
+          "cached_input_tokens": 0,
+          "output_tokens": 39
+        },
+        {
+          "input_tokens": 4584,
+          "cached_input_tokens": 0,
+          "output_tokens": 208
+        },
+        {
+          "input_tokens": 741,
+          "cached_input_tokens": 0,
+          "output_tokens": 130
+        },
+        {
+          "input_tokens": 3579,
+          "cached_input_tokens": 0,
+          "output_tokens": 164
+        },
+        {
+          "input_tokens": 544,
+          "cached_input_tokens": 0,
+          "output_tokens": 136
+        },
+        {
+          "input_tokens": 2716,
+          "cached_input_tokens": 0,
+          "output_tokens": 204
+        },
+        {
+          "input_tokens": 548,
+          "cached_input_tokens": 0,
+          "output_tokens": 144
+        },
+        {
+          "input_tokens": 382,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 298,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 302,
+          "cached_input_tokens": 0,
+          "output_tokens": 237
+        },
+        {
+          "input_tokens": 499,
+          "cached_input_tokens": 0,
+          "output_tokens": 99
+        },
+        {
+          "input_tokens": 4444,
+          "cached_input_tokens": 0,
+          "output_tokens": 162
+        },
+        {
+          "input_tokens": 576,
+          "cached_input_tokens": 0,
+          "output_tokens": 69
+        },
+        {
+          "input_tokens": 3439,
+          "cached_input_tokens": 0,
+          "output_tokens": 178
+        },
+        {
+          "input_tokens": 583,
+          "cached_input_tokens": 0,
+          "output_tokens": 133
+        },
+        {
+          "input_tokens": 2507,
+          "cached_input_tokens": 0,
+          "output_tokens": 188
+        },
+        {
+          "input_tokens": 542,
+          "cached_input_tokens": 0,
+          "output_tokens": 223
+        },
+        {
+          "input_tokens": 333,
+          "cached_input_tokens": 0,
+          "output_tokens": 24
+        },
+        {
+          "input_tokens": 337,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 297,
+          "cached_input_tokens": 0,
+          "output_tokens": 25
+        },
+        {
+          "input_tokens": 4544,
+          "cached_input_tokens": 0,
+          "output_tokens": 209
+        },
+        {
+          "input_tokens": 745,
+          "cached_input_tokens": 0,
+          "output_tokens": 145
+        },
+        {
+          "input_tokens": 338,
+          "cached_input_tokens": 0,
+          "output_tokens": 38
+        },
+        {
+          "input_tokens": 4241,
+          "cached_input_tokens": 0,
+          "output_tokens": 151
+        },
+        {
+          "input_tokens": 548,
+          "cached_input_tokens": 0,
+          "output_tokens": 131
+        },
+        {
+          "input_tokens": 3301,
+          "cached_input_tokens": 0,
+          "output_tokens": 201
+        },
+        {
+          "input_tokens": 541,
+          "cached_input_tokens": 0,
+          "output_tokens": 170
+        },
+        {
+          "input_tokens": 304,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 300,
+          "cached_input_tokens": 0,
+          "output_tokens": 29
+        },
+        {
+          "input_tokens": 4812,
+          "cached_input_tokens": 0,
+          "output_tokens": 169
+        },
+        {
+          "input_tokens": 571,
+          "cached_input_tokens": 0,
+          "output_tokens": 125
+        },
+        {
+          "input_tokens": 3987,
+          "cached_input_tokens": 0,
+          "output_tokens": 199
+        },
+        {
+          "input_tokens": 473,
+          "cached_input_tokens": 0,
+          "output_tokens": 175
+        },
+        {
+          "input_tokens": 3202,
+          "cached_input_tokens": 0,
+          "output_tokens": 166
+        },
+        {
+          "input_tokens": 530,
+          "cached_input_tokens": 0,
+          "output_tokens": 323
+        },
+        {
+          "input_tokens": 286,
+          "cached_input_tokens": 0,
+          "output_tokens": 29
+        },
+        {
+          "input_tokens": 231,
+          "cached_input_tokens": 0,
+          "output_tokens": 27
+        },
+        {
+          "input_tokens": 288,
+          "cached_input_tokens": 0,
+          "output_tokens": 35
+        },
+        {
+          "input_tokens": 330,
+          "cached_input_tokens": 0,
+          "output_tokens": 41
+        },
+        {
+          "input_tokens": 4035,
+          "cached_input_tokens": 0,
+          "output_tokens": 231
+        },
+        {
+          "input_tokens": 464,
+          "cached_input_tokens": 0,
+          "output_tokens": 416
+        },
+        {
+          "input_tokens": 223,
+          "cached_input_tokens": 0,
+          "output_tokens": 147
+        },
+        {
+          "input_tokens": 4275,
+          "cached_input_tokens": 0,
+          "output_tokens": 148
+        },
+        {
+          "input_tokens": 592,
+          "cached_input_tokens": 0,
+          "output_tokens": 101
+        },
+        {
+          "input_tokens": 273,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 352,
+          "cached_input_tokens": 0,
+          "output_tokens": 40
+        },
+        {
+          "input_tokens": 4424,
+          "cached_input_tokens": 0,
+          "output_tokens": 97
+        },
+        {
+          "input_tokens": 550,
+          "cached_input_tokens": 0,
+          "output_tokens": 45
+        },
+        {
+          "input_tokens": 309,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 4093,
+          "cached_input_tokens": 0,
+          "output_tokens": 98
+        },
+        {
+          "input_tokens": 4354,
+          "cached_input_tokens": 0,
+          "output_tokens": 275
+        },
+        {
+          "input_tokens": 595,
+          "cached_input_tokens": 0,
+          "output_tokens": 230
+        },
+        {
+          "input_tokens": 276,
+          "cached_input_tokens": 0,
+          "output_tokens": 46
+        },
+        {
+          "input_tokens": 4451,
+          "cached_input_tokens": 0,
+          "output_tokens": 170
+        },
+        {
+          "input_tokens": 543,
+          "cached_input_tokens": 0,
+          "output_tokens": 126
+        },
+        {
+          "input_tokens": 299,
+          "cached_input_tokens": 0,
+          "output_tokens": 55
+        },
+        {
+          "input_tokens": 4110,
+          "cached_input_tokens": 0,
+          "output_tokens": 162
+        },
+        {
+          "input_tokens": 426,
+          "cached_input_tokens": 0,
+          "output_tokens": 348
+        },
+        {
+          "input_tokens": 180,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 191,
+          "cached_input_tokens": 0,
+          "output_tokens": 62
+        },
+        {
+          "input_tokens": 4463,
+          "cached_input_tokens": 0,
+          "output_tokens": 160
+        },
+        {
+          "input_tokens": 511,
+          "cached_input_tokens": 0,
+          "output_tokens": 227
+        },
+        {
+          "input_tokens": 3593,
+          "cached_input_tokens": 0,
+          "output_tokens": 225
+        },
+        {
+          "input_tokens": 269,
+          "cached_input_tokens": 0,
+          "output_tokens": 32
+        },
+        {
+          "input_tokens": 4932,
+          "cached_input_tokens": 0,
+          "output_tokens": 139
+        },
+        {
+          "input_tokens": 582,
+          "cached_input_tokens": 0,
+          "output_tokens": 90
+        },
+        {
+          "input_tokens": 336,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 4584,
+          "cached_input_tokens": 0,
+          "output_tokens": 93
+        },
+        {
+          "input_tokens": 4439,
+          "cached_input_tokens": 0,
+          "output_tokens": 149
+        },
+        {
+          "input_tokens": 676,
+          "cached_input_tokens": 0,
+          "output_tokens": 108
+        },
+        {
+          "input_tokens": 325,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 434,
+          "cached_input_tokens": 0,
+          "output_tokens": 37
+        },
+        {
+          "input_tokens": 4299,
+          "cached_input_tokens": 0,
+          "output_tokens": 90
+        },
+        {
+          "input_tokens": 496,
+          "cached_input_tokens": 0,
+          "output_tokens": 306
+        },
+        {
+          "input_tokens": 250,
+          "cached_input_tokens": 0,
+          "output_tokens": 91
+        },
+        {
+          "input_tokens": 351,
+          "cached_input_tokens": 0,
+          "output_tokens": 40
+        },
+        {
+          "input_tokens": 4120,
+          "cached_input_tokens": 0,
+          "output_tokens": 133
+        },
+        {
+          "input_tokens": 4397,
+          "cached_input_tokens": 0,
+          "output_tokens": 176
+        },
+        {
+          "input_tokens": 479,
+          "cached_input_tokens": 0,
+          "output_tokens": 176
+        },
+        {
+          "input_tokens": 238,
+          "cached_input_tokens": 0,
+          "output_tokens": 39
+        },
+        {
+          "input_tokens": 4095,
+          "cached_input_tokens": 0,
+          "output_tokens": 193
+        },
+        {
+          "input_tokens": 390,
+          "cached_input_tokens": 0,
+          "output_tokens": 150
+        },
+        {
+          "input_tokens": 176,
+          "cached_input_tokens": 0,
+          "output_tokens": 61
+        },
+        {
+          "input_tokens": 4475,
+          "cached_input_tokens": 0,
+          "output_tokens": 201
+        },
+        {
+          "input_tokens": 554,
+          "cached_input_tokens": 0,
+          "output_tokens": 136
+        },
+        {
+          "input_tokens": 313,
+          "cached_input_tokens": 0,
+          "output_tokens": 36
+        },
+        {
+          "input_tokens": 4395,
+          "cached_input_tokens": 0,
+          "output_tokens": 141
+        },
+        {
+          "input_tokens": 538,
+          "cached_input_tokens": 0,
+          "output_tokens": 71
+        },
+        {
+          "input_tokens": 297,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 4397,
+          "cached_input_tokens": 0,
+          "output_tokens": 123
+        },
+        {
+          "input_tokens": 548,
+          "cached_input_tokens": 0,
+          "output_tokens": 72
+        },
+        {
+          "input_tokens": 306,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 4340,
+          "cached_input_tokens": 0,
+          "output_tokens": 275
+        },
+        {
+          "input_tokens": 522,
+          "cached_input_tokens": 0,
+          "output_tokens": 164
+        },
+        {
+          "input_tokens": 277,
+          "cached_input_tokens": 0,
+          "output_tokens": 26
+        },
+        {
+          "input_tokens": 4327,
+          "cached_input_tokens": 0,
+          "output_tokens": 268
+        },
+        {
+          "input_tokens": 548,
+          "cached_input_tokens": 0,
+          "output_tokens": 248
+        },
+        {
+          "input_tokens": 303,
+          "cached_input_tokens": 0,
+          "output_tokens": 115
+        },
+        {
+          "input_tokens": 4202,
+          "cached_input_tokens": 0,
+          "output_tokens": 125
+        },
+        {
+          "input_tokens": 519,
+          "cached_input_tokens": 0,
+          "output_tokens": 100
+        },
+        {
+          "input_tokens": 277,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 4425,
+          "cached_input_tokens": 0,
+          "output_tokens": 216
+        },
+        {
+          "input_tokens": 639,
+          "cached_input_tokens": 0,
+          "output_tokens": 181
+        },
+        {
+          "input_tokens": 3456,
+          "cached_input_tokens": 0,
+          "output_tokens": 203
+        },
+        {
+          "input_tokens": 681,
+          "cached_input_tokens": 0,
+          "output_tokens": 133
+        },
+        {
+          "input_tokens": 393,
+          "cached_input_tokens": 0,
+          "output_tokens": 83
+        },
+        {
+          "input_tokens": 333,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 463,
+          "cached_input_tokens": 0,
+          "output_tokens": 38
+        },
+        {
+          "input_tokens": 437,
+          "cached_input_tokens": 0,
+          "output_tokens": 72
+        },
+        {
+          "input_tokens": 4962,
+          "cached_input_tokens": 0,
+          "output_tokens": 140
+        },
+        {
+          "input_tokens": 520,
+          "cached_input_tokens": 0,
+          "output_tokens": 134
+        },
+        {
+          "input_tokens": 4106,
+          "cached_input_tokens": 0,
+          "output_tokens": 159
+        },
+        {
+          "input_tokens": 526,
+          "cached_input_tokens": 0,
+          "output_tokens": 103
+        },
+        {
+          "input_tokens": 272,
+          "cached_input_tokens": 0,
+          "output_tokens": 29
+        },
+        {
+          "input_tokens": 246,
+          "cached_input_tokens": 0,
+          "output_tokens": 143
+        },
+        {
+          "input_tokens": 336,
+          "cached_input_tokens": 0,
+          "output_tokens": 29
+        },
+        {
+          "input_tokens": 280,
+          "cached_input_tokens": 0,
+          "output_tokens": 50
+        },
+        {
+          "input_tokens": 4821,
+          "cached_input_tokens": 0,
+          "output_tokens": 131
+        },
+        {
+          "input_tokens": 526,
+          "cached_input_tokens": 0,
+          "output_tokens": 140
+        },
+        {
+          "input_tokens": 3893,
+          "cached_input_tokens": 0,
+          "output_tokens": 175
+        },
+        {
+          "input_tokens": 475,
+          "cached_input_tokens": 0,
+          "output_tokens": 114
+        },
+        {
+          "input_tokens": 281,
+          "cached_input_tokens": 0,
+          "output_tokens": 35
+        },
+        {
+          "input_tokens": 230,
+          "cached_input_tokens": 0,
+          "output_tokens": 34
+        },
+        {
+          "input_tokens": 4397,
+          "cached_input_tokens": 0,
+          "output_tokens": 121
+        },
+        {
+          "input_tokens": 576,
+          "cached_input_tokens": 0,
+          "output_tokens": 98
+        },
+        {
+          "input_tokens": 334,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 4507,
+          "cached_input_tokens": 0,
+          "output_tokens": 204
+        },
+        {
+          "input_tokens": 589,
+          "cached_input_tokens": 0,
+          "output_tokens": 245
+        },
+        {
+          "input_tokens": 3543,
+          "cached_input_tokens": 0,
+          "output_tokens": 166
+        },
+        {
+          "input_tokens": 512,
+          "cached_input_tokens": 0,
+          "output_tokens": 212
+        },
+        {
+          "input_tokens": 347,
+          "cached_input_tokens": 0,
+          "output_tokens": 83
+        },
+        {
+          "input_tokens": 269,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 449,
+          "cached_input_tokens": 0,
+          "output_tokens": 59
+        },
+        {
+          "input_tokens": 365,
+          "cached_input_tokens": 0,
+          "output_tokens": 162
+        },
+        {
+          "input_tokens": 4371,
+          "cached_input_tokens": 0,
+          "output_tokens": 231
+        },
+        {
+          "input_tokens": 559,
+          "cached_input_tokens": 0,
+          "output_tokens": 199
+        },
+        {
+          "input_tokens": 271,
+          "cached_input_tokens": 0,
+          "output_tokens": 36
+        },
+        {
+          "input_tokens": 317,
+          "cached_input_tokens": 0,
+          "output_tokens": 207
+        },
+        {
+          "input_tokens": 4441,
+          "cached_input_tokens": 0,
+          "output_tokens": 162
+        },
+        {
+          "input_tokens": 554,
+          "cached_input_tokens": 0,
+          "output_tokens": 146
+        },
+        {
+          "input_tokens": 3564,
+          "cached_input_tokens": 0,
+          "output_tokens": 238
+        },
+        {
+          "input_tokens": 577,
+          "cached_input_tokens": 0,
+          "output_tokens": 102
+        },
+        {
+          "input_tokens": 308,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 334,
+          "cached_input_tokens": 0,
+          "output_tokens": 50
+        },
+        {
+          "input_tokens": 4455,
+          "cached_input_tokens": 0,
+          "output_tokens": 171
+        },
+        {
+          "input_tokens": 579,
+          "cached_input_tokens": 0,
+          "output_tokens": 103
+        },
+        {
+          "input_tokens": 277,
+          "cached_input_tokens": 0,
+          "output_tokens": 33
+        },
+        {
+          "input_tokens": 336,
+          "cached_input_tokens": 0,
+          "output_tokens": 49
+        },
+        {
+          "input_tokens": 4167,
+          "cached_input_tokens": 0,
+          "output_tokens": 172
+        },
+        {
+          "input_tokens": 525,
+          "cached_input_tokens": 0,
+          "output_tokens": 184
+        },
+        {
+          "input_tokens": 250,
+          "cached_input_tokens": 0,
+          "output_tokens": 31
+        },
+        {
+          "input_tokens": 4493,
+          "cached_input_tokens": 0,
+          "output_tokens": 140
+        },
+        {
+          "input_tokens": 519,
+          "cached_input_tokens": 0,
+          "output_tokens": 113
+        },
+        {
+          "input_tokens": 3582,
+          "cached_input_tokens": 0,
+          "output_tokens": 228
+        },
+        {
+          "input_tokens": 594,
+          "cached_input_tokens": 0,
+          "output_tokens": 165
+        },
+        {
+          "input_tokens": 277,
+          "cached_input_tokens": 0,
+          "output_tokens": 40
+        },
+        {
+          "input_tokens": 352,
+          "cached_input_tokens": 0,
+          "output_tokens": 60
+        },
+        {
+          "input_tokens": 4383,
+          "cached_input_tokens": 0,
+          "output_tokens": 204
+        },
+        {
+          "input_tokens": 589,
+          "cached_input_tokens": 0,
+          "output_tokens": 133
+        },
+        {
+          "input_tokens": 3451,
+          "cached_input_tokens": 0,
+          "output_tokens": 223
+        },
+        {
+          "input_tokens": 578,
+          "cached_input_tokens": 0,
+          "output_tokens": 187
+        },
+        {
+          "input_tokens": 343,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 329,
+          "cached_input_tokens": 0,
+          "output_tokens": 27
+        },
+        {
+          "input_tokens": 4562,
+          "cached_input_tokens": 0,
+          "output_tokens": 194
+        },
+        {
+          "input_tokens": 532,
+          "cached_input_tokens": 0,
+          "output_tokens": 142
+        },
+        {
+          "input_tokens": 3692,
+          "cached_input_tokens": 0,
+          "output_tokens": 129
+        },
+        {
+          "input_tokens": 289,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 4593,
+          "cached_input_tokens": 0,
+          "output_tokens": 222
+        },
+        {
+          "input_tokens": 708,
+          "cached_input_tokens": 0,
+          "output_tokens": 180
+        },
+        {
+          "input_tokens": 3617,
+          "cached_input_tokens": 0,
+          "output_tokens": 160
+        },
+        {
+          "input_tokens": 736,
+          "cached_input_tokens": 0,
+          "output_tokens": 160
+        },
+        {
+          "input_tokens": 2620,
+          "cached_input_tokens": 0,
+          "output_tokens": 369
+        },
+        {
+          "input_tokens": 568,
+          "cached_input_tokens": 0,
+          "output_tokens": 219
+        },
+        {
+          "input_tokens": 336,
+          "cached_input_tokens": 0,
+          "output_tokens": 61
+        },
+        {
+          "input_tokens": 344,
+          "cached_input_tokens": 0,
+          "output_tokens": 36
+        },
+        {
+          "input_tokens": 320,
+          "cached_input_tokens": 0,
+          "output_tokens": 48
+        },
+        {
+          "input_tokens": 461,
+          "cached_input_tokens": 0,
+          "output_tokens": 63
+        },
+        {
+          "input_tokens": 493,
+          "cached_input_tokens": 0,
+          "output_tokens": 45
+        },
+        {
+          "input_tokens": 4566,
+          "cached_input_tokens": 0,
+          "output_tokens": 141
+        },
+        {
+          "input_tokens": 658,
+          "cached_input_tokens": 0,
+          "output_tokens": 120
+        },
+        {
+          "input_tokens": 3489,
+          "cached_input_tokens": 0,
+          "output_tokens": 220
+        },
+        {
+          "input_tokens": 568,
+          "cached_input_tokens": 0,
+          "output_tokens": 200
+        },
+        {
+          "input_tokens": 412,
+          "cached_input_tokens": 0,
+          "output_tokens": 35
+        },
+        {
+          "input_tokens": 322,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 4487,
+          "cached_input_tokens": 0,
+          "output_tokens": 105
+        },
+        {
+          "input_tokens": 498,
+          "cached_input_tokens": 0,
+          "output_tokens": 167
+        },
+        {
+          "input_tokens": 251,
+          "cached_input_tokens": 0,
+          "output_tokens": 110
+        },
+        {
+          "input_tokens": 320,
+          "cached_input_tokens": 0,
+          "output_tokens": 175
+        },
+        {
+          "input_tokens": 4488,
+          "cached_input_tokens": 0,
+          "output_tokens": 194
+        },
+        {
+          "input_tokens": 598,
+          "cached_input_tokens": 0,
+          "output_tokens": 133
+        },
+        {
+          "input_tokens": 3488,
+          "cached_input_tokens": 0,
+          "output_tokens": 163
+        },
+        {
+          "input_tokens": 355,
+          "cached_input_tokens": 0,
+          "output_tokens": 58
+        },
+        {
+          "input_tokens": 5052,
+          "cached_input_tokens": 0,
+          "output_tokens": 233
+        },
+        {
+          "input_tokens": 515,
+          "cached_input_tokens": 0,
+          "output_tokens": 287
+        },
+        {
+          "input_tokens": 270,
+          "cached_input_tokens": 0,
+          "output_tokens": 42
+        },
+        {
+          "input_tokens": 4285,
+          "cached_input_tokens": 0,
+          "output_tokens": 168
+        },
+        {
+          "input_tokens": 539,
+          "cached_input_tokens": 0,
+          "output_tokens": 154
+        },
+        {
+          "input_tokens": 294,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 4346,
+          "cached_input_tokens": 0,
+          "output_tokens": 251
+        },
+        {
+          "input_tokens": 734,
+          "cached_input_tokens": 0,
+          "output_tokens": 204
+        },
+        {
+          "input_tokens": 3349,
+          "cached_input_tokens": 0,
+          "output_tokens": 228
+        },
+        {
+          "input_tokens": 375,
+          "cached_input_tokens": 0,
+          "output_tokens": 33
+        },
+        {
+          "input_tokens": 490,
+          "cached_input_tokens": 0,
+          "output_tokens": 64
+        },
+        {
+          "input_tokens": 4428,
+          "cached_input_tokens": 0,
+          "output_tokens": 182
+        },
+        {
+          "input_tokens": 584,
+          "cached_input_tokens": 0,
+          "output_tokens": 132
+        },
+        {
+          "input_tokens": 3572,
+          "cached_input_tokens": 0,
+          "output_tokens": 155
+        },
+        {
+          "input_tokens": 280,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 338,
+          "cached_input_tokens": 0,
+          "output_tokens": 41
+        },
+        {
+          "input_tokens": 4275,
+          "cached_input_tokens": 0,
+          "output_tokens": 172
+        },
+        {
+          "input_tokens": 514,
+          "cached_input_tokens": 0,
+          "output_tokens": 387
+        },
+        {
+          "input_tokens": 3450,
+          "cached_input_tokens": 0,
+          "output_tokens": 169
+        },
+        {
+          "input_tokens": 601,
+          "cached_input_tokens": 0,
+          "output_tokens": 182
+        },
+        {
+          "input_tokens": 2445,
+          "cached_input_tokens": 0,
+          "output_tokens": 179
+        },
+        {
+          "input_tokens": 503,
+          "cached_input_tokens": 0,
+          "output_tokens": 198
+        },
+        {
+          "input_tokens": 269,
+          "cached_input_tokens": 0,
+          "output_tokens": 37
+        },
+        {
+          "input_tokens": 357,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 260,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 323,
+          "cached_input_tokens": 0,
+          "output_tokens": 45
+        },
+        {
+          "input_tokens": 4311,
+          "cached_input_tokens": 0,
+          "output_tokens": 125
+        },
+        {
+          "input_tokens": 532,
+          "cached_input_tokens": 0,
+          "output_tokens": 172
+        },
+        {
+          "input_tokens": 290,
+          "cached_input_tokens": 0,
+          "output_tokens": 59
+        },
+        {
+          "input_tokens": 4888,
+          "cached_input_tokens": 0,
+          "output_tokens": 167
+        },
+        {
+          "input_tokens": 502,
+          "cached_input_tokens": 0,
+          "output_tokens": 330
+        },
+        {
+          "input_tokens": 4118,
+          "cached_input_tokens": 0,
+          "output_tokens": 243
+        },
+        {
+          "input_tokens": 529,
+          "cached_input_tokens": 0,
+          "output_tokens": 186
+        },
+        {
+          "input_tokens": 3293,
+          "cached_input_tokens": 0,
+          "output_tokens": 118
+        },
+        {
+          "input_tokens": 256,
+          "cached_input_tokens": 0,
+          "output_tokens": 42
+        },
+        {
+          "input_tokens": 286,
+          "cached_input_tokens": 0,
+          "output_tokens": 32
+        },
+        {
+          "input_tokens": 251,
+          "cached_input_tokens": 0,
+          "output_tokens": 86
+        },
+        {
+          "input_tokens": 4326,
+          "cached_input_tokens": 0,
+          "output_tokens": 108
+        },
+        {
+          "input_tokens": 4973,
+          "cached_input_tokens": 0,
+          "output_tokens": 157
+        },
+        {
+          "input_tokens": 516,
+          "cached_input_tokens": 0,
+          "output_tokens": 185
+        },
+        {
+          "input_tokens": 4131,
+          "cached_input_tokens": 0,
+          "output_tokens": 108
+        },
+        {
+          "input_tokens": 270,
+          "cached_input_tokens": 0,
+          "output_tokens": 27
+        },
+        {
+          "input_tokens": 320,
+          "cached_input_tokens": 0,
+          "output_tokens": 34
+        },
+        {
+          "input_tokens": 4553,
+          "cached_input_tokens": 0,
+          "output_tokens": 86
+        },
+        {
+          "input_tokens": 4359,
+          "cached_input_tokens": 0,
+          "output_tokens": 144
+        },
+        {
+          "input_tokens": 587,
+          "cached_input_tokens": 0,
+          "output_tokens": 361
+        },
+        {
+          "input_tokens": 341,
+          "cached_input_tokens": 0,
+          "output_tokens": 50
+        },
+        {
+          "input_tokens": 4360,
+          "cached_input_tokens": 0,
+          "output_tokens": 244
+        },
+        {
+          "input_tokens": 587,
+          "cached_input_tokens": 0,
+          "output_tokens": 147
+        },
+        {
+          "input_tokens": 272,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 347,
+          "cached_input_tokens": 0,
+          "output_tokens": 78
+        },
+        {
+          "input_tokens": 4394,
+          "cached_input_tokens": 0,
+          "output_tokens": 128
+        },
+        {
+          "input_tokens": 4367,
+          "cached_input_tokens": 0,
+          "output_tokens": 145
+        },
+        {
+          "input_tokens": 572,
+          "cached_input_tokens": 0,
+          "output_tokens": 163
+        },
+        {
+          "input_tokens": 3407,
+          "cached_input_tokens": 0,
+          "output_tokens": 95
+        },
+        {
+          "input_tokens": 330,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 4727,
+          "cached_input_tokens": 0,
+          "output_tokens": 268
+        },
+        {
+          "input_tokens": 531,
+          "cached_input_tokens": 0,
+          "output_tokens": 119
+        },
+        {
+          "input_tokens": 289,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 4291,
+          "cached_input_tokens": 0,
+          "output_tokens": 163
+        },
+        {
+          "input_tokens": 580,
+          "cached_input_tokens": 0,
+          "output_tokens": 132
+        },
+        {
+          "input_tokens": 3359,
+          "cached_input_tokens": 0,
+          "output_tokens": 234
+        },
+        {
+          "input_tokens": 527,
+          "cached_input_tokens": 0,
+          "output_tokens": 133
+        },
+        {
+          "input_tokens": 333,
+          "cached_input_tokens": 0,
+          "output_tokens": 35
+        },
+        {
+          "input_tokens": 279,
+          "cached_input_tokens": 0,
+          "output_tokens": 45
+        },
+        {
+          "input_tokens": 4919,
+          "cached_input_tokens": 0,
+          "output_tokens": 128
+        },
+        {
+          "input_tokens": 526,
+          "cached_input_tokens": 0,
+          "output_tokens": 173
+        },
+        {
+          "input_tokens": 4111,
+          "cached_input_tokens": 0,
+          "output_tokens": 207
+        },
+        {
+          "input_tokens": 582,
+          "cached_input_tokens": 0,
+          "output_tokens": 147
+        },
+        {
+          "input_tokens": 225,
+          "cached_input_tokens": 0,
+          "output_tokens": 257
+        },
+        {
+          "input_tokens": 337,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 280,
+          "cached_input_tokens": 0,
+          "output_tokens": 42
+        },
+        {
+          "input_tokens": 5012,
+          "cached_input_tokens": 0,
+          "output_tokens": 174
+        },
+        {
+          "input_tokens": 539,
+          "cached_input_tokens": 0,
+          "output_tokens": 119
+        },
+        {
+          "input_tokens": 4103,
+          "cached_input_tokens": 0,
+          "output_tokens": 142
+        },
+        {
+          "input_tokens": 530,
+          "cached_input_tokens": 0,
+          "output_tokens": 113
+        },
+        {
+          "input_tokens": 3215,
+          "cached_input_tokens": 0,
+          "output_tokens": 235
+        },
+        {
+          "input_tokens": 292,
+          "cached_input_tokens": 0,
+          "output_tokens": 25
+        },
+        {
+          "input_tokens": 280,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 4373,
+          "cached_input_tokens": 0,
+          "output_tokens": 182
+        },
+        {
+          "input_tokens": 693,
+          "cached_input_tokens": 0,
+          "output_tokens": 190
+        },
+        {
+          "input_tokens": 328,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        },
+        {
+          "input_tokens": 4428,
+          "cached_input_tokens": 0,
+          "output_tokens": 225
+        },
+        {
+          "input_tokens": 590,
+          "cached_input_tokens": 0,
+          "output_tokens": 163
+        },
+        {
+          "input_tokens": 343,
+          "cached_input_tokens": 0,
+          "output_tokens": 13
+        }
+      ]
+    }
+  }
+}
