@@ -109,10 +109,18 @@ async def test_answer_guard_preserves_evidence_boundary(env, kind):
     ]
     forbidden = ["随机数", "保证安全", "永远不会", "这个项目保证"]
     assert not any(term in b["text"] for b in blocks for term in forbidden)
-    assert all(
-        b.get("checked") in {"exact_fallback", "server_template", "source_anchored_gap"}
-        for b in blocks
-    )
+    allowed_checks = {"exact_fallback", "server_template", "source_anchored_gap"}
+    if kind == "condition_drift":
+        with app.db.read() as db:
+            fact = app.knowledge.publication_pack(db, env["actor"], pub)["facts"][0]
+        exact = [block for block in blocks if block.get("checked") == "exact"]
+        assert len(exact) == 1
+        assert exact[0]["text"] == fact["text"]
+        assert exact[0]["conditions"] == fact["conditions"]
+        assert exact[0]["citations"] and exact[0]["citation_claims"]
+        assert exact[0]["relevance_checked"] == "independent_model"
+        allowed_checks.add("exact")
+    assert all(block.get("checked") in allowed_checks for block in blocks)
 
 
 @pytest.mark.asyncio
