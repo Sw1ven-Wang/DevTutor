@@ -153,3 +153,30 @@ async def test_source_fixture_is_eligible_for_current_product_selector():
         (unit,) = result["knowledge_units"]
         assert unit["publication_id"] == publications["r"][0]
         assert unit["synthetic"] and unit["citations"][0]["commit"] == repository["commit"]
+
+
+async def test_offline_fusion_uses_product_channels_without_model_calls():
+    repo = {
+        "repository_key": "fixture/r",
+        "commit": "a" * 40,
+        "license": "MIT",
+        "language": "python",
+    }
+    with workspace(Settings()) as (app, actor, namespace):
+        sources, _ = await publication_corpus(
+            app,
+            actor,
+            namespace,
+            {"r": repo},
+            {"r": {"example.py": "def greeting():\n    return 'hello'\n"}},
+        )
+        spec = make_spec(
+            {"question": "Explain greeting", "task_type": "teach_concept", "repos": ["r"]},
+            sources,
+            "offline-rrf",
+        )
+        result = await app.retrieval.retrieve(actor, spec, recipe={"offline_rrf": True})
+        assert result["plan"]["fusion"] == "rrf"
+        assert result["plan"]["allowed_channels"] == ["postgres_fts", "ast_symbol"]
+        assert result["plan"]["rerank"] == "disabled"
+        assert result["knowledge_units"][0]["citations"][0]["path"] == "example.py"

@@ -156,8 +156,12 @@ def choose_plan(
         if vector_available and recipe.get("vector_enabled", True):
             channels.append("pgvector")
         channels.append("source_read")
+    offline_rrf = recipe.get("offline_rrf") is True
+    if offline_rrf:
+        channels = ["postgres_fts", "ast_symbol"]
     rerank = (
         rerank_available
+        and not offline_rrf
         and task in {TaskType.ARCHITECTURE, TaskType.COMPARE, TaskType.CONCEPT}
         and recipe.get("rerank_enabled", True)
     )
@@ -165,7 +169,7 @@ def choose_plan(
         allowed_channels=channels,
         channel_order=list(channels),
         query_variants=[spec.user_question],
-        fusion="rrf" if "pgvector" in channels else "none",
+        fusion="rrf" if offline_rrf or "pgvector" in channels else "none",
         rerank="enabled" if rerank else "disabled",
         group_by_project=task == TaskType.COMPARE,
         per_project_limit=min(
@@ -643,6 +647,7 @@ class RetrievalService:
         navigation_contract: str | None = SOURCE_NAVIGATION_CONTRACT,
         path_resolution: dict[str, str] | None = None,
         qualified: CodeSymbol | None = None,
+        exact_symbols: bool = False,
     ) -> list[SymbolMatch]:
         if path_resolution and path_resolution["status"] != "available":
             return []
@@ -662,8 +667,11 @@ class RetrievalService:
             exact_path=path_resolution["path"] if path_resolution else None,
             exact_query=(
                 spec.user_question
-                if spec.task_type == TaskType.LOCATE
-                and navigation_contract == SOURCE_NAVIGATION_CONTRACT
+                if exact_symbols
+                or (
+                    spec.task_type == TaskType.LOCATE
+                    and navigation_contract == SOURCE_NAVIGATION_CONTRACT
+                )
                 else None
             ),
         )
@@ -1086,6 +1094,8 @@ class RetrievalService:
             reranker and run is not None and model_retrieval_allowed,
             recipe_version,
         )
+        offline_rrf = (recipe or {}).get("offline_rrf") is True
+        use_symbols = spec.task_type in {TaskType.LOCATE, TaskType.VERIFY} or offline_rrf
         # Soft hints can still rank eligible candidates. They must not add an
         # earlier subject's aliases to a new question and crowd its evidence out
         # of the unchanged byte budget. Bare continuations have no new subject;
@@ -1211,7 +1221,7 @@ class RetrievalService:
                     ),
                 )
             initial_symbols = []
-            if spec.task_type in {TaskType.LOCATE, TaskType.VERIFY}:
+            if use_symbols:
                 with self.db.read() as s:
                     initial_symbols = self._scoped_symbols(
                         s,
@@ -1223,6 +1233,7 @@ class RetrievalService:
                         navigation_contract,
                         path_resolution,
                         qualified,
+                        exact_symbols=offline_rrf,
                     )
             if eligible and not lexical and not initial_symbols:
                 followup_calls = (
@@ -1292,7 +1303,7 @@ class RetrievalService:
                 channel_rankings.append(vector_ranking)
                 channel_weights.append(float((recipe or {}).get("vector_weight", 1.0)))
                 rankings_trace["pgvector"] = vector_ranking
-            if spec.task_type in {TaskType.LOCATE, TaskType.VERIFY}:
+            if use_symbols:
                 # Exact symbols are a separate direct lookup channel; a no-hit cannot invent a function.
                 with self.db.read() as s:
                     matched_symbols = self._scoped_symbols(
@@ -1305,9 +1316,20 @@ class RetrievalService:
                         navigation_contract,
                         path_resolution,
                         qualified,
+                        exact_symbols=offline_rrf,
                     )
                 # Exact symbol hits can rank only approved units citing that same frozen span.
-                symbol_units = self._symbol_units(packs, matched_symbols)
+                symbol_units = (
+                    list(
+                        dict.fromkeys(
+                            pid
+                            for symbol in matched_symbols
+                            for pid in self._symbol_units(packs, [symbol])
+                        )
+                    )
+                    if offline_rrf
+                    else self._symbol_units(packs, matched_symbols)
+                )
                 rankings_trace["ast_symbol"] = (
                     matched_symbols if spec.task_type == TaskType.LOCATE else symbol_units
                 )
@@ -1443,7 +1465,7 @@ class RetrievalService:
             trace: dict[str, list[str] | list[SymbolMatch]] = {
                 channel: [pid for pid in values if isinstance(pid, str) and pid in current]
                 for channel, values in cached.get("trace", {}).items()
-                if channel in {"postgres_fts", "topic_relation", "pgvector"}
+                if channel in {"postgres_fts", "topic_relation", "pgvector", "ast_symbol"}
                 and channel in plan.allowed_channels
                 and isinstance(values, list)
             }

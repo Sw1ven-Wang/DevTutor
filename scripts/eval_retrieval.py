@@ -32,7 +32,15 @@ from .eval_workspace import (
     workspace,
 )
 
-ARMS = ("lexical", "symbol", "vector", "product_offline", "hybrid_rrf", "hybrid_rerank")
+ARMS = (
+    "lexical",
+    "symbol",
+    "vector",
+    "product_offline",
+    "hybrid_rrf_offline",
+    "hybrid_rrf",
+    "hybrid_rerank",
+)
 
 
 def add_arguments(parser):
@@ -184,6 +192,7 @@ async def evaluate(app, actor, namespace, rows, sources, per_repo, statuses, rep
                             {
                                 "vector_enabled": arm != "product_offline",
                                 "rerank_enabled": arm == "hybrid_rerank",
+                                "offline_rrf": arm == "hybrid_rrf_offline",
                             },
                             step_prefix=arm + ":",
                         )
