@@ -56,6 +56,7 @@ from .sources import (
     QUOTE_MAX_CANDIDATES,
     QUOTE_MAX_FEEDBACK_BYTES,
     SourceService,
+    matches_quote_interval,
     quote_line_contract_supported,
     quote_occurrences,
 )
@@ -1369,9 +1370,9 @@ class KnowledgeService:
         ):
             raise DomainError("EVIDENCE_HASH", "证据内容与固定来源不一致。")
         position = read.text.index(evidence.exact_quote)
-        start = read.first_line + read.text[:position].count("\n")
-        end = start + evidence.exact_quote.rstrip("\n").count("\n")
-        if (evidence.start_line, evidence.end_line) != (start, end):
+        if not matches_quote_interval(
+            read, position, evidence.exact_quote, evidence.start_line, evidence.end_line
+        ):
             raise DomainError("EVIDENCE_HASH", "证据内容与固定来源不一致。")
         return {
             "citation_id": evidence.id,

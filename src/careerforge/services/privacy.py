@@ -595,7 +595,7 @@ class PrivacyService:
 
         from ..models import Evidence, Namespace, ObjectRow, SourceRead, SourceSet
         from ..util import digest, fingerprint, manifest
-        from .sources import quote_occurrences
+        from .sources import matches_quote_interval, quote_occurrences
 
         evidence_object, source_object = aliased(ObjectRow), aliased(ObjectRow)
         public_namespaces = select(Namespace.id).where(Namespace.kind == "shared_public")
@@ -678,9 +678,9 @@ class PrivacyService:
             offsets = quote_occurrences(read.text, evidence.exact_quote)
             if len(offsets) != 1:
                 continue
-            first = read.first_line + read.text[: offsets[0]].count("\n")
-            last = first + evidence.exact_quote.rstrip("\n").count("\n")
-            if (evidence.start_line, evidence.end_line) == (first, last):
+            if matches_quote_interval(
+                read, offsets[0], evidence.exact_quote, evidence.start_line, evidence.end_line
+            ):
                 retained.add(read.id)
         return retained
 

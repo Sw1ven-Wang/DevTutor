@@ -94,6 +94,25 @@ def quote_line_contract_supported(text: str) -> bool:
     return re.search(r"\r(?!\n)|[\v\f\x1c-\x1e\x85\u2028\u2029]", text) is None
 
 
+def quote_interval(read: SourceRead, position: int, quote: str) -> tuple[int, int]:
+    offsets = [0]
+    for line in read.text.splitlines(keepends=True):
+        offsets.append(offsets[-1] + len(line))
+    return (
+        read.first_line + bisect_right(offsets, position) - 1,
+        read.first_line + bisect_right(offsets, position + len(quote) - 1) - 1,
+    )
+
+
+def matches_quote_interval(
+    read: SourceRead, position: int, quote: str, start: int, end: int
+) -> bool:
+    # Existing immutable evidence used LF offsets and stripped every trailing LF.
+    legacy_start = read.first_line + read.text[:position].count("\n")
+    legacy = (legacy_start, legacy_start + quote.rstrip("\n").count("\n"))
+    return (start, end) in (quote_interval(read, position, quote), legacy)
+
+
 def reference_sites(files, query, *, whole_word=True):
     """Return diverse lexical navigation leads. Only a separate source read supplies evidence."""
     query = query.strip()
@@ -916,8 +935,7 @@ class SourceService:
         if len(positions) != 1:
             raise DomainError("AMBIGUOUS_QUOTE", "引用须在已读范围内连续、精确且唯一。", 422)
         pos = positions[0]
-        start = read.first_line + read.text[:pos].count("\n")
-        end = start + quote.rstrip("\n").count("\n")
+        start, end = quote_interval(read, pos, quote)
         obj = register(
             db,
             actor,
