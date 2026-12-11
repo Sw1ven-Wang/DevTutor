@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import json
 import os
+from itertools import chain
 from pathlib import Path
 
 from careerforge.config import Settings
@@ -47,22 +48,29 @@ def corruption_cases(span, correct, files, alternate_files, alternate_commit, qu
         and quote not in window(files, name, first, first + width - 1)
     )
     shifted = next(
-        first
-        for first in (end + 1, start - width)
-        if 1 <= first <= size - width + 1
-        and quote not in window(files, path, first, first + width - 1)
+        (
+            first
+            for first in chain((end + 1, start - width), range(1, size - width + 2))
+            if 1 <= first <= size - width + 1
+            and first != start
+            and quote not in window(files, path, first, first + width - 1)
+        ),
+        None,
     )
     unrelated = next(
-        (n, line.rstrip("\n"))
-        for n, line in enumerate(files[path].splitlines(keepends=True), 1)
-        if len(line.strip()) >= 4
-        and not any(
-            s["repo"] == span["repo"]
-            and s["path"] == path
-            and s["first_line"] - 8 <= n <= s["last_line"] + 8
-            for s in question_spans
-        )
-        and line.rstrip("\n") != quote
+        (
+            (n, line.rstrip("\n"))
+            for n, line in enumerate(files[path].splitlines(keepends=True), 1)
+            if len(line.strip()) >= 4
+            and not any(
+                s["repo"] == span["repo"]
+                and s["path"] == path
+                and s["first_line"] - 8 <= n <= s["last_line"] + 8
+                for s in question_spans
+            )
+            and line.rstrip("\n") != quote
+        ),
+        None,
     )
     alt_lines = alternate_files[path].splitlines(keepends=True)
     alt_start = min(start, len(alt_lines))
@@ -73,22 +81,27 @@ def corruption_cases(span, correct, files, alternate_files, alternate_commit, qu
             "first_line": wrong_start,
             "last_line": wrong_start + width - 1,
         },
-        "shifted_range": {"first_line": shifted, "last_line": shifted + width - 1},
         "out_of_range": {"first_line": size + 1, "last_line": size + width},
         "absent_quote": {"quote": quote + " [absent benchmark text]"},
-        "unrelated_lines": {
+    }
+    if shifted is not None:
+        changes["shifted_range"] = {"first_line": shifted, "last_line": shifted + width - 1}
+    if unrelated is not None:
+        changes["unrelated_lines"] = {
             "first_line": unrelated[0],
             "last_line": unrelated[0],
             "quote": unrelated[1],
-        },
-        "different_commit": {
-            "commit": alternate_commit,
-            "first_line": alt_start,
-            "last_line": alt_end,
-            "quote": "".join(alt_lines[alt_start - 1 : alt_end]).rstrip("\n"),
-        },
+        }
+    changes["different_commit"] = {
+        "commit": alternate_commit,
+        "first_line": alt_start,
+        "last_line": alt_end,
+        "quote": "".join(alt_lines[alt_start - 1 : alt_end]).rstrip("\n"),
     }
-    return {"control": correct, **{key: {**correct, **change} for key, change in changes.items()}}
+    return {
+        "control": correct,
+        **{key: {**correct, **changes[key]} for key in CORRUPTIONS if key in changes},
+    }
 
 
 def verify(app, actor, namespace, expected_source, cited_source, value, claim):
@@ -149,6 +162,7 @@ def offline(app, actor, namespace, dataset, rows, snapshots, alternates):
         app, actor, namespace, repositories, alternates, "alternate_commit"
     )
     records = []
+    unavailable = []
     for question in rows:
         for index, span in enumerate(question["gold"], start=1):
             repo = span["repo"]
@@ -161,6 +175,11 @@ def offline(app, actor, namespace, dataset, rows, snapshots, alternates):
                 alternates[repo],
                 repositories[repo]["alternate_commit"],
                 question["gold"],
+            )
+            unavailable.extend(
+                {"id": question["id"], "gold_span": index, "type": kind}
+                for kind in CORRUPTIONS
+                if kind not in cases
             )
             for kind, value in cases.items():
                 error = verify(
@@ -186,6 +205,7 @@ def offline(app, actor, namespace, dataset, rows, snapshots, alternates):
                 )
     return {
         "rows": records,
+        **({"unavailable_corruptions": unavailable} if unavailable else {}),
         "metrics": {
             "overall": detection_summary(records),
             **{
