@@ -237,13 +237,26 @@ class SourceService:
     def get(db: Session, actor: str, source_id: str) -> SourceSet:
         obj = require_object(db, actor, source_id, "source_set")
         row = db.get(SourceSet, source_id)
-        if row is None or row.metadata_json.get("file_manifest_hash") != manifest(row.files):
+        expected = row.metadata_json.get("file_manifest_hash") if row is not None else None
+        if row is None or not isinstance(expected, str):
             raise DomainError("SOURCE_HASH", "来源文件哈希不一致。")
+        transaction = db.get_transaction()
+        saved_transaction, verified = db.info.get("source_file_manifests", (None, {}))
+        if transaction is not saved_transaction:
+            verified = {}
+            db.info["source_file_manifests"] = (transaction, verified)
+        key = (source_id, expected)
+        # Retain a shallow copy of immutable strings. A replaced or in-place
+        # edited projection must be rehashed even under the old claimed hash.
+        if key not in verified or verified[key] != row.files:
+            if expected != manifest(row.files):
+                raise DomainError("SOURCE_HASH", "来源文件哈希不一致。")
+            verified[key] = dict(row.files)
         identity = {
             "origin": row.origin_kind,
             "repository": row.repository_key,
             "commit": row.commit_sha,
-            "files": manifest(row.files),
+            "files": expected,
         }
         if (
             any(obj.payload.get(key) != value for key, value in identity.items())
