@@ -1,0 +1,78 @@
+{
+  "citations": {
+    "dataset_sha256": "47be235fb58826dfea7d470a9fa78f32e271d46af7ebf55f4e51740de53aad45",
+    "split": "test",
+    "questions": 116,
+    "offline": {
+      "metrics": {
+        "overall": {
+          "tp": 1226,
+          "fp": 0,
+          "fn": 52,
+          "tn": 213,
+          "precision": 1.0,
+          "recall": 0.9593114241001565,
+          "false_rejection_rate": 0.0
+        },
+        "wrong_file": {
+          "tp": 213,
+          "fp": 0,
+          "fn": 0,
+          "tn": 213,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "shifted_range": {
+          "tp": 213,
+          "fp": 0,
+          "fn": 0,
+          "tn": 213,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "out_of_range": {
+          "tp": 213,
+          "fp": 0,
+          "fn": 0,
+          "tn": 213,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "absent_quote": {
+          "tp": 213,
+          "fp": 0,
+          "fn": 0,
+          "tn": 213,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "unrelated_lines": {
+          "tp": 161,
+          "fp": 0,
+          "fn": 52,
+          "tn": 213,
+          "precision": 1.0,
+          "recall": 0.755868544600939,
+          "false_rejection_rate": 0.0
+        },
+        "different_commit": {
+          "tp": 213,
+          "fp": 0,
+          "fn": 0,
+          "tn": 213,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        }
+      }
+    },
+    "live": {
+      "status": "skipped",
+      "reason": "Budgeted live mode was not requested"
+    }
+  }
+}

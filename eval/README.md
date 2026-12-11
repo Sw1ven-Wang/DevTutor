@@ -134,3 +134,9 @@ python -m scripts.eval_round3_report --baseline eval/results/2026-12-11-v2-basel
 ```
 
 The profiling commits in chronological order are `c69d382` (v2), `250b360` (manifest), `608dd30` (authority scan), `a5eb6d8` (cold pool), `6254e63` (topic scan), and `a2c410c` (retain validated ORM rows). To reproduce an intermediate profile, run `scripts.eval_profile` from the round-3 checkout with that revision's `src/` first on `PYTHONPATH`. Use the same fixture checkpoint and omit `--arms`.
+
+### Round 3 live result
+
+Across 92 graded Tutor questions, citation errors fell from 9/98 (9.18%) in the drafts to 2/46 (4.35%) after review. The same-locator audit found 7 erroneous citations and 45 correct citations removed. The 46 retained occurrences kept their original claim and citation. Questions with citations fell from 81 to 37. The lower citation error rate therefore came with substantially lower coverage.
+
+The offline check matched round 2, including 161/213 unrelated-line corruptions detected and 0/213 correct controls flagged. The paid journal reconciled 303 requests, 617,393 input tokens and 34,326 output tokens to USD 0.789023, with zero cached input tokens and no uncertain reservations. The held-out requests accounted for USD 0.729093. The projection was USD 0.742501 for both calibrations and the full test pass.

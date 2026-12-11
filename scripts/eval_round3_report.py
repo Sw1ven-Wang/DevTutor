@@ -4,7 +4,13 @@ import argparse
 import json
 from pathlib import Path
 
-from .eval_compare import CITATION_FIELDS, RETRIEVAL_FIELDS, read, require_same_run
+from .eval_compare import (
+    CITATION_FIELDS,
+    RETRIEVAL_FIELDS,
+    read,
+    require_same_run,
+    selection_counts,
+)
 from .eval_report import number, render, result_table, write_json, write_result
 
 
@@ -60,6 +66,18 @@ def comparison(directories):
             matched = [row for row in subset if row["id"] in (common or ())]
             common_rows.append(live_counts(name, task, matched))
 
+    depths = []
+    for name, directory in zip(("v2 baseline", "round 2", "round 3"), directories, strict=True):
+        counts = selection_counts(directory)
+        depths.append(
+            [
+                name,
+                counts["median"],
+                counts["max"],
+                counts["with_6_or_more"],
+                counts["with_recall_gain_after_5"],
+            ]
+        )
     return "\n\n".join(
         [
             "## v2 baseline → round 2 → round 3",
@@ -80,6 +98,17 @@ def comparison(directories):
             result_table(
                 ["Corruption", "TP", "FP", "FN", "TN", "Precision", "Recall", "False rejection"],
                 citation_rows,
+            ),
+            "### Offline product evidence depth",
+            result_table(
+                [
+                    "Round",
+                    "Median units",
+                    "Maximum units",
+                    "At least six units",
+                    "Questions gaining recall after rank 5",
+                ],
+                depths,
             ),
             "### Live citation results on each round's scored questions",
             live_table(live_rows),
@@ -157,6 +186,7 @@ def profile_rows(paths):
                             "require_object",
                             "check_closure",
                             "visible_topics",
+                            "manifest",
                         )
                     ],
                 ]
@@ -179,6 +209,7 @@ def profile_comparison(paths, output, later_paths):
             "Object s",
             "Closure s",
             "Taxonomy s",
+            "Manifest s",
         ],
         [*rows, *later],
     )
@@ -230,6 +261,7 @@ def development(directories, locate_directory, output):
     original_time, faster_time = [arm["metrics"]["overall"] for arm in (original, faster)]
     sections = [
         "# Frozen development results",
+        "The first table reports Recall@5 by task and retrieval arm.",
         result_table(
             [
                 "Task",
