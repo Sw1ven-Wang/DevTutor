@@ -22,13 +22,12 @@ from ..util import digest, fingerprint
 from .checker_evidence import check_context_budget
 from .citation_claim_review import CITATION_BATCH_RULES, CitationVerdictBatch
 from .dependencies import _graph_lock, check_closure, invalidate, require_object
-from .freshness_mapping import CitationMapper, line_window
+from .freshness_mapping import PRESERVED, CitationMapper, line_window
 from .runtime import leased
 from .security import namespace_access, namespace_admin, private_namespace
 from .sources import READ_MAX_CHARACTERS, READ_MAX_LINES, SourceService, quote_occurrences
 
 CONTRACT = "citation-refresh-v1"
-PRESERVED = frozenset({"unchanged", "remapped"})
 
 
 class RefreshInput(Contract):

@@ -11,6 +11,8 @@ from ..errors import DomainError
 from ..util import digest
 from .sources import quote_occurrences
 
+PRESERVED = frozenset({"unchanged", "remapped"})
+
 
 @dataclass(frozen=True)
 class Hunk:
