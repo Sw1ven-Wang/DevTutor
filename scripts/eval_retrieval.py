@@ -104,9 +104,10 @@ async def embed_corpus(app, actor, namespace, funding, per_repo):
             with app.db.read() as db:
                 active = db.get(AgentRun, run[0])
             try:
-                await app.retrieval.execute_index(active, run[1], run[2])
+                with app.runtime.maintain_lease(*run):
+                    await app.retrieval.execute_index(active, run[1], run[2])
             except DomainError:
-                finish(app, run, "failed")
+                app.runtime.finish(*run, "failed")
                 raise
             finish(app, run)
 
