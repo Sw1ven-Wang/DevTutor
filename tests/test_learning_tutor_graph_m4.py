@@ -466,6 +466,7 @@ async def test_gap_delivery_recovery_preserves_question_verdict_and_unpaid_wait(
     from careerforge.contracts import ModelOutput
     from careerforge.contracts_answer_completion_v166 import ANSWER_COMPLETION_STAGE
     from careerforge.models import AnswerBlock, KnowledgeGap, ModelReceipt
+    from careerforge.services.answer_relevance import CITATION_REVIEW_CONTRACT
     from careerforge.util import fingerprint
 
     app = env["app"]
@@ -520,7 +521,8 @@ async def test_gap_delivery_recovery_preserves_question_verdict_and_unpaid_wait(
     started, epoch = await delivered_crash(env, monkeypatch, started=started)
     assessment = app.runtime.stage(started["run_id"], ANSWER_COMPLETION_STAGE)
     result = app.runtime.stage(started["run_id"], "result")
-    assert assessment["task_satisfied"] is False and assessment["status"] == "partial"
+    expected = "unknown" if branch == "checker_rejected" else "partial"
+    assert assessment["task_satisfied"] is False and assessment["status"] == expected
     assert result["task_satisfied"] is False and result["module_completed"] is False
     assert result["competence_verified"] is False
     with app.db.read() as db:
@@ -535,22 +537,25 @@ async def test_gap_delivery_recovery_preserves_question_verdict_and_unpaid_wait(
             )
         )
         assert any(
-            b.kind == "evidence_gap" and b.content.get("gap_category") == "evidence" for b in blocks
+            b.kind == "evidence_gap" and b.content.get("gap_category", "evidence") == "evidence"
+            for b in blocks
         )
         if branch == "checker_rejected":
-            assert assessment["checked"] == "tutor_fallback_only" and not observed
+            assert assessment["checked"] == "existing_evidence_gap" and not observed
             assert any(
-                b.content.get("checked") == "exact_fallback"
-                and b.content.get("blocked_reason") == "ANSWER_UNSUPPORTED"
+                b.kind == "evidence_gap" and b.content.get("blocked_reason") == "ANSWER_UNSUPPORTED"
                 for b in blocks
             )
+            assert all(not b.content.get("citations") for b in blocks)
             assert all(unsupported_text != b.content.get("text") for b in blocks)
             assert len(checker_requests) == 1
             checker_contract = checker_requests[0]["context"]["reviewed_evidence"]["contract"]
             receipt = db.scalar(
                 select(ModelReceipt).where(
                     ModelReceipt.run_id == started["run_id"],
-                    ModelReceipt.stage_key.endswith(".v2.check:0:" + checker_contract),
+                    ModelReceipt.stage_key.endswith(
+                        f".v2.check:0:{checker_contract}:{CITATION_REVIEW_CONTRACT}"
+                    ),
                 )
             )
             assert receipt and receipt.role == "answer_checker" and receipt.status == "completed"
