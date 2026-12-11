@@ -150,7 +150,9 @@ async def channel_query(app, actor, spec, arm, run, citation_index):
         return [citation_index[pid] for pid in ranking], None
 
 
-async def evaluate(app, actor, namespace, rows, sources, per_repo, statuses, repositories):
+async def evaluate(
+    app, actor, namespace, rows, sources, per_repo, statuses, repositories, *, index_vectors=True
+):
     by_source = {source: repo for repo, source in sources.items()}
     with app.db.read() as db:
         # Resolve immutable, authorized benchmark publications once outside the timer.
@@ -160,7 +162,7 @@ async def evaluate(app, actor, namespace, rows, sources, per_repo, statuses, rep
             for pid in publications
         }
     funding = app.runtime.create_funding(actor, namespace, 1000)
-    if any(
+    if index_vectors and any(
         arm in statuses and statuses[arm] is None
         for arm in ("vector", "hybrid_rrf", "hybrid_rerank")
     ):
