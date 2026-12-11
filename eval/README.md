@@ -1,5 +1,16 @@
 # DevTutor public-source evaluation
 
+<!-- headline results -->
+## Headline results
+
+| Round | Hybrid-rerank R@5 / MRR | Hybrid p50 / p95 | Offline p50 / p95 | Corruptions detected | Reviewed citation error | Supported retained | Cited questions |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| v2 baseline | 32.47% / 0.2874 | 9.96 / 18.93 s | 10.55 / 24.27 s | 1065/1278 | — | — | — |
+| round 2 | 52.87% / 0.5323 | 8.45 / 14.49 s | 8.92 / 14.13 s | 1226/1278 | 12.94% | 68/100 (68.00%) | 64 |
+| round 3 | 57.33% / 0.5582 | 4.39 / 7.01 s | 1.75 / 2.88 s | 1226/1278 | 4.35% | 44/89 (49.44%) | 37 |
+| round 4 | 58.19% / 0.5618 | 5.36 / 10.17 s | 2.26 / 3.41 s | 1226/1278 | 6.67% | 69/98 (70.41%) | 56 |
+<!-- headline results -->
+
 The v1 dataset and [results](results/2026-12-11/summary.md) are frozen. V2 retains all v1 rows and IDs, and adds labeled questions over a fourth pinned repository, mattn/go-colorable v0.1.15. That commit implements the go-colorable dependency declared by the pinned fatih/color snapshot.
 
 ## Dataset and controls
@@ -181,3 +192,9 @@ The two 12-question dev calibrations retained 11/12 and 12/12 supported draft ci
 On the 91 scored questions, the reviewed error rate was 5/75 (6.67%), compared with 8/106 (7.55%) before review. Review retained 69/98 supported draft citations (70.41%) and 56 questions had citations after review. All three round-4 targets fell short. Retention and cited-question coverage improved over round 3, while the reviewed error rate increased. Five unsupported citations survived, two were removed, and one became supported after restricting it to a verified draft fragment. Among the 31 removals, 27 received no checker call and four got negative citation verdicts. The draft-level structural gate remains the largest source of removals.
 
 One test question was unscored. The checker returned index 2 for a two-fragment draft, so the server rejected the response. [Checker receipt](results/2026-12-11-v4-final/live-schema-failure.json)
+
+### Round 4 held-out retrieval
+
+The [four-round report](results/2026-12-11-v4-final/summary.md) includes results for all seven retrieval arms and all tasks. On 20 comparison questions, Recall@5 recovered from 13.33% to 22.50% for hybrid RRF and from 16.67% to 21.67% for hybrid-rerank. Those match the round-2 rates. Both repositories appeared in the evidence for all 20 comparisons in both funded arms, up from 7 for RRF and 9 for reranking. The no-vector RRF arm showed both sides in 18 comparisons, up from 5, while its comparison Recall@5 fell from 14.17% to 12.50%.
+
+All 672 non-comparison arm/question pairs returned identical ranked spans to round 3. Latency was higher during the concurrent CI runs. Even the unchanged lexical arm moved from 0.84 to 3.03 seconds p50, so the times alone cannot isolate the effect of the comparison change.
