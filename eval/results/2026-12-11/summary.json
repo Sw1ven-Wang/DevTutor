@@ -1,0 +1,298 @@
+{
+  "retrieval": {
+    "dataset_sha256": "542969e0aeb8a593c3ec4db0d20718279806078da7c1bdd88ac5697011a98cb2",
+    "split": "test",
+    "questions": 44,
+    "indexed_publications": {
+      "hooks": 121,
+      "its": 116,
+      "color": 99
+    },
+    "indexed_symbols_by_parser": {
+      "hooks": {
+        "python-ast": 116
+      },
+      "its": {
+        "python-ast": 144
+      },
+      "color": {
+        "tree-sitter:tree_sitter_go:0.25.0": 107
+      }
+    },
+    "embedding_model": null,
+    "rerank_model": null,
+    "arms": {
+      "lexical": {
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 44,
+            "recall_at_5": 0.42045454545454547,
+            "recall_at_10": 0.5189393939393939,
+            "mrr": 0.44843090406014274,
+            "ndcg_at_10": 0.4042954886670003,
+            "p50_ms": 716.3539478788152,
+            "p95_ms": 778.7728626281023
+          },
+          "compare_projects": {
+            "n": 2,
+            "recall_at_5": 0.16666666666666666,
+            "recall_at_10": 0.16666666666666666,
+            "mrr": 0.5066666666666667,
+            "ndcg_at_10": 0.23463936301137822,
+            "p50_ms": 927.4257901124656,
+            "p95_ms": 953.6678272066638
+          },
+          "explain_implementation": {
+            "n": 9,
+            "recall_at_5": 0.18518518518518517,
+            "recall_at_10": 0.18518518518518517,
+            "mrr": 0.4199084214967914,
+            "ndcg_at_10": 0.22129500250217093,
+            "p50_ms": 711.1878499854356,
+            "p95_ms": 741.107265651226
+          },
+          "explain_project_architecture": {
+            "n": 12,
+            "recall_at_5": 0.3333333333333333,
+            "recall_at_10": 0.4444444444444444,
+            "mrr": 0.41242891771151546,
+            "ndcg_at_10": 0.37241544223048173,
+            "p50_ms": 711.9790490251034,
+            "p95_ms": 764.6948994020931
+          },
+          "locate_symbol": {
+            "n": 9,
+            "recall_at_5": 0.6666666666666666,
+            "recall_at_10": 0.8888888888888888,
+            "mrr": 0.5079412746079413,
+            "ndcg_at_10": 0.594661592124976,
+            "p50_ms": 717.7287829108536,
+            "p95_ms": 741.3177447393537
+          },
+          "teach_concept": {
+            "n": 12,
+            "recall_at_5": 0.5416666666666666,
+            "recall_at_10": 0.625,
+            "mrr": 0.45148601398601396,
+            "ndcg_at_10": 0.4589273430762629,
+            "p50_ms": 721.3608084712178,
+            "p95_ms": 768.30868992256
+          }
+        }
+      },
+      "symbol": {
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 44,
+            "recall_at_5": 0.48863636363636365,
+            "recall_at_10": 0.5568181818181818,
+            "mrr": 0.4562655347045299,
+            "ndcg_at_10": 0.41977172860956546,
+            "p50_ms": 196.17842440493405,
+            "p95_ms": 240.81422408344224
+          },
+          "compare_projects": {
+            "n": 2,
+            "recall_at_5": 0.16666666666666666,
+            "recall_at_10": 0.16666666666666666,
+            "mrr": 0.125,
+            "ndcg_at_10": 0.09077089626867633,
+            "p50_ms": 196.17842440493405,
+            "p95_ms": 196.2272427044809
+          },
+          "explain_implementation": {
+            "n": 9,
+            "recall_at_5": 0.46296296296296297,
+            "recall_at_10": 0.5740740740740741,
+            "mrr": 0.42962962962962964,
+            "ndcg_at_10": 0.32226520653730273,
+            "p50_ms": 196.4358219411224,
+            "p95_ms": 232.25677255541083
+          },
+          "explain_project_architecture": {
+            "n": 12,
+            "recall_at_5": 0.25,
+            "recall_at_10": 0.3333333333333333,
+            "mrr": 0.2781954887218045,
+            "ndcg_at_10": 0.2451360647575515,
+            "p50_ms": 196.96395995561033,
+            "p95_ms": 238.58477930771187
+          },
+          "locate_symbol": {
+            "n": 9,
+            "recall_at_5": 0.8888888888888888,
+            "recall_at_10": 0.8888888888888888,
+            "mrr": 0.8249158249158249,
+            "ndcg_at_10": 0.8333333333333334,
+            "p50_ms": 194.74772200919688,
+            "p95_ms": 211.64312325417995
+          },
+          "teach_concept": {
+            "n": 12,
+            "recall_at_5": 0.5,
+            "recall_at_10": 0.5833333333333334,
+            "mrr": 0.4330357142857143,
+            "ndcg_at_10": 0.41219955252976553,
+            "p50_ms": 196.33976998738945,
+            "p95_ms": 236.81578354444355
+          }
+        }
+      },
+      "vector": {
+        "status": "skipped",
+        "reason": "No configured EMBEDDING_BASE_URL, EMBEDDING_API_KEY and EMBEDDING_MODEL",
+        "metrics": {}
+      },
+      "product_offline": {
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 44,
+            "recall_at_5": 0.39015151515151514,
+            "recall_at_10": 0.39015151515151514,
+            "mrr": 0.3712121212121212,
+            "ndcg_at_10": 0.34926626873907357,
+            "p50_ms": 6751.077078981325,
+            "p95_ms": 7287.7522948081605
+          },
+          "compare_projects": {
+            "n": 2,
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0,
+            "p50_ms": 11656.927410396747,
+            "p95_ms": 11679.870498774108
+          },
+          "explain_implementation": {
+            "n": 9,
+            "recall_at_5": 0.18518518518518517,
+            "recall_at_10": 0.18518518518518517,
+            "mrr": 0.2962962962962963,
+            "ndcg_at_10": 0.1804043197980358,
+            "p50_ms": 6819.666110910475,
+            "p95_ms": 7201.9049977418035
+          },
+          "explain_project_architecture": {
+            "n": 12,
+            "recall_at_5": 0.3333333333333333,
+            "recall_at_10": 0.3333333333333333,
+            "mrr": 0.3333333333333333,
+            "ndcg_at_10": 0.3266433990956823,
+            "p50_ms": 6751.077078981325,
+            "p95_ms": 7243.868087453302
+          },
+          "locate_symbol": {
+            "n": 9,
+            "recall_at_5": 0.4444444444444444,
+            "recall_at_10": 0.4444444444444444,
+            "mrr": 0.4444444444444444,
+            "ndcg_at_10": 0.4444444444444444,
+            "p50_ms": 6367.444803006947,
+            "p95_ms": 6928.620895603672
+          },
+          "teach_concept": {
+            "n": 12,
+            "recall_at_5": 0.625,
+            "recall_at_10": 0.625,
+            "mrr": 0.4722222222222222,
+            "ndcg_at_10": 0.4853630130990607,
+            "p50_ms": 6766.015831613913,
+            "p95_ms": 7098.265841510147
+          }
+        }
+      },
+      "hybrid_rrf": {
+        "status": "skipped",
+        "reason": "No configured EMBEDDING_BASE_URL, EMBEDDING_API_KEY and EMBEDDING_MODEL",
+        "metrics": {}
+      },
+      "hybrid_rerank": {
+        "status": "skipped",
+        "reason": "No configured EMBEDDING_BASE_URL, EMBEDDING_API_KEY and EMBEDDING_MODEL; No configured RERANK_URL, RERANK_API_KEY and RERANK_MODEL",
+        "metrics": {}
+      }
+    }
+  },
+  "citations": {
+    "dataset_sha256": "542969e0aeb8a593c3ec4db0d20718279806078da7c1bdd88ac5697011a98cb2",
+    "split": "test",
+    "questions": 44,
+    "offline": {
+      "metrics": {
+        "overall": {
+          "tp": 350,
+          "fp": 0,
+          "fn": 70,
+          "tn": 70,
+          "precision": 1.0,
+          "recall": 0.8333333333333334,
+          "false_rejection_rate": 0.0
+        },
+        "wrong_file": {
+          "tp": 70,
+          "fp": 0,
+          "fn": 0,
+          "tn": 70,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "shifted_range": {
+          "tp": 70,
+          "fp": 0,
+          "fn": 0,
+          "tn": 70,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "out_of_range": {
+          "tp": 70,
+          "fp": 0,
+          "fn": 0,
+          "tn": 70,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "absent_quote": {
+          "tp": 70,
+          "fp": 0,
+          "fn": 0,
+          "tn": 70,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "unrelated_lines": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 70,
+          "tn": 70,
+          "precision": null,
+          "recall": 0.0,
+          "false_rejection_rate": 0.0
+        },
+        "different_commit": {
+          "tp": 70,
+          "fp": 0,
+          "fn": 0,
+          "tn": 70,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        }
+      }
+    },
+    "live": {
+      "status": "skipped",
+      "reason": "Tutor and checker require OPENAI_BASE_URL, OPENAI_API_KEY and MODEL_NAME or configured role model names"
+    }
+  }
+}

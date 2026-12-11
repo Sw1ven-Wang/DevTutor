@@ -27,7 +27,7 @@ def render(summary):
     for kind, run in summary.items():
         sections.append(
             f"## {kind.title()}\n\n"
-            f"Dataset SHA-256 `{run['dataset_sha256']}`  \n"
+            f"Dataset SHA-256 `{run['dataset_sha256']}`\n\n"
             f"Split `{run['split']}`, {run['questions']} questions."
         )
         if kind == "retrieval":
