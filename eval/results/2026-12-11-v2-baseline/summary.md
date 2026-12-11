@@ -20,16 +20,30 @@ Split `test`, 116 questions.
 | symbol | explain_project_architecture | 24 | 0.2708 | 0.3542 | 0.3117 | 0.2663 | 231.6482 | 281.7947 |
 | symbol | locate_symbol | 24 | 0.7917 | 0.8750 | 0.7391 | 0.7643 | 218.8911 | 223.8261 |
 | symbol | teach_concept | 24 | 0.5625 | 0.6458 | 0.4621 | 0.4347 | 224.4330 | 370.6907 |
+| vector | overall | 116 | 0.5747 | 0.6710 | 0.4711 | 0.4481 | 1155.5690 | 2189.4287 |
+| vector | compare_projects | 20 | 0.1333 | 0.2583 | 0.2298 | 0.1640 | 1939.3659 | 2682.5250 |
+| vector | explain_implementation | 24 | 0.5486 | 0.6875 | 0.5274 | 0.4230 | 1227.2819 | 1814.4912 |
+| vector | explain_project_architecture | 24 | 0.5556 | 0.6944 | 0.4274 | 0.4446 | 1098.3822 | 1760.8054 |
+| vector | locate_symbol | 24 | 0.8333 | 0.8333 | 0.5931 | 0.6481 | 959.8637 | 1133.5925 |
+| vector | teach_concept | 24 | 0.7292 | 0.8125 | 0.5376 | 0.5136 | 1143.7281 | 1739.9112 |
 | product_offline | overall | 116 | 0.3247 | 0.3247 | 0.2874 | 0.2580 | 10551.5531 | 24270.1827 |
 | product_offline | compare_projects | 20 | 0.1083 | 0.1083 | 0.1083 | 0.0796 | 22770.3996 | 29130.2373 |
 | product_offline | explain_implementation | 24 | 0.2708 | 0.2708 | 0.2951 | 0.1832 | 12770.1776 | 16601.1195 |
 | product_offline | explain_project_architecture | 24 | 0.3333 | 0.3333 | 0.2951 | 0.2884 | 8814.4451 | 14643.4564 |
 | product_offline | locate_symbol | 24 | 0.3333 | 0.3333 | 0.2917 | 0.3026 | 7702.0372 | 10557.6168 |
 | product_offline | teach_concept | 24 | 0.5417 | 0.5417 | 0.4167 | 0.4067 | 10397.8904 | 14896.5134 |
-
-- `vector` skipped. No configured EMBEDDING_BASE_URL, EMBEDDING_API_KEY and EMBEDDING_MODEL.
-- `hybrid_rrf` skipped. No configured EMBEDDING_BASE_URL, EMBEDDING_API_KEY and EMBEDDING_MODEL.
-- `hybrid_rerank` skipped. No configured EMBEDDING_BASE_URL, EMBEDDING_API_KEY and EMBEDDING_MODEL; No configured RERANK_URL, RERANK_API_KEY and RERANK_MODEL.
+| hybrid_rrf | overall | 116 | 0.3247 | 0.3247 | 0.2874 | 0.2580 | 13386.1862 | 18558.1048 |
+| hybrid_rrf | compare_projects | 20 | 0.1083 | 0.1083 | 0.1083 | 0.0796 | 17419.2143 | 28008.0812 |
+| hybrid_rrf | explain_implementation | 24 | 0.2708 | 0.2708 | 0.2951 | 0.1832 | 12310.0145 | 17387.0912 |
+| hybrid_rrf | explain_project_architecture | 24 | 0.3333 | 0.3333 | 0.2951 | 0.2884 | 11630.7024 | 15566.8580 |
+| hybrid_rrf | locate_symbol | 24 | 0.3333 | 0.3333 | 0.2917 | 0.3026 | 12824.3417 | 17352.9661 |
+| hybrid_rrf | teach_concept | 24 | 0.5417 | 0.5417 | 0.4167 | 0.4067 | 13883.3102 | 15914.7888 |
+| hybrid_rerank | overall | 116 | 0.3247 | 0.3247 | 0.2874 | 0.2580 | 9959.7779 | 18932.7480 |
+| hybrid_rerank | compare_projects | 20 | 0.1083 | 0.1083 | 0.1083 | 0.0796 | 17096.9480 | 24159.8691 |
+| hybrid_rerank | explain_implementation | 24 | 0.2708 | 0.2708 | 0.2951 | 0.1832 | 8399.3639 | 9638.0725 |
+| hybrid_rerank | explain_project_architecture | 24 | 0.3333 | 0.3333 | 0.2951 | 0.2884 | 11511.6578 | 15760.9862 |
+| hybrid_rerank | locate_symbol | 24 | 0.3333 | 0.3333 | 0.2917 | 0.3026 | 7967.4489 | 11981.9440 |
+| hybrid_rerank | teach_concept | 24 | 0.5417 | 0.5417 | 0.4167 | 0.4067 | 10640.2738 | 13512.7137 |
 
 ## Citations
 

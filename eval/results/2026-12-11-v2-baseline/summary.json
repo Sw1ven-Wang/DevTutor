@@ -23,8 +23,8 @@
         "tree-sitter:tree_sitter_go:0.25.0": 47
       }
     },
-    "embedding_model": null,
-    "rerank_model": null,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "rerank_model": "Xenova/ms-marco-MiniLM-L-6-v2",
     "arms": {
       "lexical": {
         "status": "measured",
@@ -147,9 +147,64 @@
         }
       },
       "vector": {
-        "status": "skipped",
-        "reason": "No configured EMBEDDING_BASE_URL, EMBEDDING_API_KEY and EMBEDDING_MODEL",
-        "metrics": {}
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 116,
+            "recall_at_5": 0.5747126436781609,
+            "recall_at_10": 0.6709770114942528,
+            "mrr": 0.47109460678953025,
+            "ndcg_at_10": 0.4481224595100288,
+            "p50_ms": 1155.5690055247396,
+            "p95_ms": 2189.4286567694508
+          },
+          "compare_projects": {
+            "n": 20,
+            "recall_at_5": 0.13333333333333333,
+            "recall_at_10": 0.2583333333333333,
+            "mrr": 0.22978140806196398,
+            "ndcg_at_10": 0.1639975190901336,
+            "p50_ms": 1939.365911995992,
+            "p95_ms": 2682.525045820512
+          },
+          "explain_implementation": {
+            "n": 24,
+            "recall_at_5": 0.548611111111111,
+            "recall_at_10": 0.6875,
+            "mrr": 0.5274170274170275,
+            "ndcg_at_10": 0.4229580906583837,
+            "p50_ms": 1227.2818674100563,
+            "p95_ms": 1814.4912071642466
+          },
+          "explain_project_architecture": {
+            "n": 24,
+            "recall_at_5": 0.5555555555555556,
+            "recall_at_10": 0.6944444444444444,
+            "mrr": 0.4273598461098461,
+            "ndcg_at_10": 0.4446497545413807,
+            "p50_ms": 1098.3821518020704,
+            "p95_ms": 1760.8054142678156
+          },
+          "locate_symbol": {
+            "n": 24,
+            "recall_at_5": 0.8333333333333334,
+            "recall_at_10": 0.8333333333333334,
+            "mrr": 0.593085232668566,
+            "ndcg_at_10": 0.6480787158901289,
+            "p50_ms": 959.8636870505288,
+            "p95_ms": 1133.5924829007126
+          },
+          "teach_concept": {
+            "n": 24,
+            "recall_at_5": 0.7291666666666666,
+            "recall_at_10": 0.8125,
+            "mrr": 0.5376106532356533,
+            "ndcg_at_10": 0.513574060633468,
+            "p50_ms": 1143.728099996224,
+            "p95_ms": 1739.9111966369674
+          }
+        }
       },
       "product_offline": {
         "status": "measured",
@@ -212,14 +267,124 @@
         }
       },
       "hybrid_rrf": {
-        "status": "skipped",
-        "reason": "No configured EMBEDDING_BASE_URL, EMBEDDING_API_KEY and EMBEDDING_MODEL",
-        "metrics": {}
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 116,
+            "recall_at_5": 0.32471264367816094,
+            "recall_at_10": 0.32471264367816094,
+            "mrr": 0.28735632183908044,
+            "ndcg_at_10": 0.25804490892056575,
+            "p50_ms": 13386.18622138165,
+            "p95_ms": 18558.10481525259
+          },
+          "compare_projects": {
+            "n": 20,
+            "recall_at_5": 0.10833333333333334,
+            "recall_at_10": 0.10833333333333334,
+            "mrr": 0.10833333333333334,
+            "ndcg_at_10": 0.07960819109658653,
+            "p50_ms": 17419.214306981303,
+            "p95_ms": 28008.081175142433
+          },
+          "explain_implementation": {
+            "n": 24,
+            "recall_at_5": 0.2708333333333333,
+            "recall_at_10": 0.2708333333333333,
+            "mrr": 0.2951388888888889,
+            "ndcg_at_10": 0.18317864718296525,
+            "p50_ms": 12310.0144949276,
+            "p95_ms": 17387.09124665475
+          },
+          "explain_project_architecture": {
+            "n": 24,
+            "recall_at_5": 0.3333333333333333,
+            "recall_at_10": 0.3333333333333333,
+            "mrr": 0.2951388888888889,
+            "ndcg_at_10": 0.2883766277573709,
+            "p50_ms": 11630.702352966182,
+            "p95_ms": 15566.857999598144
+          },
+          "locate_symbol": {
+            "n": 24,
+            "recall_at_5": 0.3333333333333333,
+            "recall_at_10": 0.3333333333333333,
+            "mrr": 0.2916666666666667,
+            "ndcg_at_10": 0.30257747946428815,
+            "p50_ms": 12824.341658968478,
+            "p95_ms": 17352.966060419567
+          },
+          "teach_concept": {
+            "n": 24,
+            "recall_at_5": 0.5416666666666666,
+            "recall_at_10": 0.5416666666666666,
+            "mrr": 0.4166666666666667,
+            "ndcg_at_10": 0.4067441461309548,
+            "p50_ms": 13883.310202974826,
+            "p95_ms": 15914.788795111235
+          }
+        }
       },
       "hybrid_rerank": {
-        "status": "skipped",
-        "reason": "No configured EMBEDDING_BASE_URL, EMBEDDING_API_KEY and EMBEDDING_MODEL; No configured RERANK_URL, RERANK_API_KEY and RERANK_MODEL",
-        "metrics": {}
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 116,
+            "recall_at_5": 0.32471264367816094,
+            "recall_at_10": 0.32471264367816094,
+            "mrr": 0.28735632183908044,
+            "ndcg_at_10": 0.25804490892056575,
+            "p50_ms": 9959.777902928181,
+            "p95_ms": 18932.748024293687
+          },
+          "compare_projects": {
+            "n": 20,
+            "recall_at_5": 0.10833333333333334,
+            "recall_at_10": 0.10833333333333334,
+            "mrr": 0.10833333333333334,
+            "ndcg_at_10": 0.07960819109658653,
+            "p50_ms": 17096.94795694668,
+            "p95_ms": 24159.86909797648
+          },
+          "explain_implementation": {
+            "n": 24,
+            "recall_at_5": 0.2708333333333333,
+            "recall_at_10": 0.2708333333333333,
+            "mrr": 0.2951388888888889,
+            "ndcg_at_10": 0.18317864718296525,
+            "p50_ms": 8399.363864446059,
+            "p95_ms": 9638.072519458365
+          },
+          "explain_project_architecture": {
+            "n": 24,
+            "recall_at_5": 0.3333333333333333,
+            "recall_at_10": 0.3333333333333333,
+            "mrr": 0.2951388888888889,
+            "ndcg_at_10": 0.2883766277573709,
+            "p50_ms": 11511.657768045552,
+            "p95_ms": 15760.986197553579
+          },
+          "locate_symbol": {
+            "n": 24,
+            "recall_at_5": 0.3333333333333333,
+            "recall_at_10": 0.3333333333333333,
+            "mrr": 0.2916666666666667,
+            "ndcg_at_10": 0.30257747946428815,
+            "p50_ms": 7967.448894982226,
+            "p95_ms": 11981.943990872245
+          },
+          "teach_concept": {
+            "n": 24,
+            "recall_at_5": 0.5416666666666666,
+            "recall_at_10": 0.5416666666666666,
+            "mrr": 0.4166666666666667,
+            "ndcg_at_10": 0.4067441461309548,
+            "p50_ms": 10640.273806988262,
+            "p95_ms": 13512.713737017475
+          }
+        }
       }
     }
   },
