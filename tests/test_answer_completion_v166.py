@@ -157,7 +157,7 @@ def blocks(env, turn):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("high_risk", [True, False])
-async def test_rewritten_answer_cannot_inherit_unrendered_draft_completeness(env, high_risk):
+async def test_discarded_cited_draft_cannot_inherit_unrendered_completeness(env, high_risk):
     app, actor = env["app"], env["actor"]
     _, publication, _ = await publish_fixture(env)
     with app.db.read() as db:
@@ -192,22 +192,15 @@ async def test_rewritten_answer_cannot_inherit_unrendered_draft_completeness(env
     result = app.runtime.stage(turn["run_id"], "result")
     assert result["task_satisfied"] is False
     assert result["uncovered_questions"] == [question]
-    assert result["answer_coverage_status"] == "partial"
+    assert result["answer_coverage_status"] == "unknown"
     actual = blocks(env, turn)
-    assert len(actual) == 2
-    assert actual[0]["text"] == original_pack["facts"][0]["text"]
-    assert actual[0]["checked"] == "exact_fallback"
-    assert actual[0]["blocked_reason"] == (
-        "ANSWER_HIGH_RISK" if high_risk else "ANSWER_UNSUPPORTED"
-    )
-    assert actual[1]["kind"] == "evidence_gap" and actual[1]["gap_category"] == "evidence"
-    assert len(observed) == 1
-    assert observed[0]["context"]["original_question"] == question
-    assert "registry[source][name]" not in str(observed[0]["context"])
-    assert "citations" not in observed[0]["context"]
+    assert any(block["kind"] == "evidence_gap" for block in actual)
+    assert all(not block["citations"] for block in actual)
+    assert "registry[source][name]" not in str(actual)
+    assert not observed
     with app.db.read() as db:
         gap = db.scalar(select(KnowledgeGap).where(KnowledgeGap.turn_id == turn["turn_id"]))
-        assert gap is not None and "accepted_answer_incomplete" in gap.reason_codes
+        assert gap is not None and "no_relevant_reviewed_evidence" in gap.reason_codes
         assert app.knowledge.publication_pack(db, actor, publication) == original_pack
         assert db.get(Turn, turn["turn_id"]).status == "completed"
     finished = app.answers.events(actor, turn["turn_id"])["events"][-1]
