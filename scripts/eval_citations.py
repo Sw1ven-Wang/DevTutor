@@ -219,6 +219,7 @@ async def main(args):
             json.loads(args.prior_dry_run.read_text()) if args.prior_dry_run else None,
             unreconciled=args.unreconciled_test_attempt,
             strict_review=args.strict_review,
+            citation_claims=args.citation_claims,
             dry_only=args.dry_only,
             resume_dry_run=json.loads(args.resume_dry_run.read_text())
             if args.resume_dry_run
@@ -248,6 +249,7 @@ if __name__ == "__main__":
     parser.add_argument("--prior-dry-run", type=Path)
     parser.add_argument("--unreconciled-test-attempt", action="store_true")
     parser.add_argument("--strict-review", action="store_true")
+    parser.add_argument("--citation-claims", action="store_true")
     parser.add_argument("--dry-only", action="store_true")
     parser.add_argument("--resume-dry-run", type=Path)
     parser.add_argument("--max-microdollars", type=int, default=4_000_000)
