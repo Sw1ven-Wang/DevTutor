@@ -1,5 +1,7 @@
 # Frozen development results
 
+The first table reports Recall@5 by task and retrieval arm.
+
 | Task | N | Original hybrid | Vector candidates kept | Weighted hybrid | Blended rerank and exact LOCATE | Lexical | Symbol | Vector |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | overall | 47 | 0.4397 | 0.4504 | 0.5018 | 0.6046 | 0.4149 | 0.5035 | 0.6684 |

@@ -140,3 +140,17 @@ The profiling commits in chronological order are `c69d382` (v2), `250b360` (mani
 Across 92 graded Tutor questions, citation errors fell from 9/98 (9.18%) in the drafts to 2/46 (4.35%) after review. The same-locator audit found 7 erroneous citations and 45 correct citations removed. The 46 retained occurrences kept their original claim and citation. Questions with citations fell from 81 to 37. The lower citation error rate therefore came with substantially lower coverage.
 
 The offline check matched round 2, including 161/213 unrelated-line corruptions detected and 0/213 correct controls flagged. The paid journal reconciled 303 requests, 617,393 input tokens and 34,326 output tokens to USD 0.789023, with zero cached input tokens and no uncertain reservations. The held-out requests accounted for USD 0.729093. The projection was USD 0.742501 for both calibrations and the full test pass.
+
+### Round 3 held-out retrieval
+
+All seven arms completed on 116 questions. The [three-round comparison](results/2026-12-11-v3-final/summary.md) contains per-task results, p50 and p95, live counts, offline citation results and evidence depth.
+
+| Metric | V2 baseline | Round 2 | Round 3 |
+| --- | ---: | ---: | ---: |
+| Offline product Recall@5 | 32.47% | 42.82% | 46.26% |
+| Offline product p50 / p95 | 10.55 / 24.27 s | 8.92 / 14.13 s | 1.75 / 2.88 s |
+| Hybrid-rerank Recall@5 | 32.47% | 52.87% | 57.33% |
+| Hybrid-rerank p50 / p95 | 9.96 / 18.93 s | 8.45 / 14.49 s | 4.39 / 7.01 s |
+| Vector Recall@5 | 57.47% | 57.47% | 57.47% |
+
+The offline product met both latency targets. The funded hybrid arms remained above both targets. Exact LOCATE reached 100.00% Recall@5 on 24 questions in the offline product. Hybrid comparison Recall@5 fell from 22.50% to 13.33% without reranking and from 21.67% to 16.67% with reranking. The hybrid-rerank arm remained 0.14 percentage points below vector-only overall. Vector-only returns a ranked candidate list, while product arms retain the fixed evidence byte limit.

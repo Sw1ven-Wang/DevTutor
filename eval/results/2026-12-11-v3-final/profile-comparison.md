@@ -1,39 +1,39 @@
 Ordered publication IDs matched after every pure performance change on each of the five profiled dev queries.
 
-| Run | Task | Question | Wall s under cProfile | Pack s | Pool s | Object s | Closure s | Taxonomy s |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-11-v3-profile-before | locate_symbol | hooks-01 | 13.0527 | 9.8106 | 2.2609 | 5.7388 | 4.3107 | 0.8347 |
-| 2026-12-11-v3-profile-before | teach_concept | hooks-07 | 13.7516 | 10.0593 | 2.3824 | 6.1358 | 4.4268 | 0.7413 |
-| 2026-12-11-v3-profile-before | explain_project_architecture | hooks-12 | 13.8919 | 10.2614 | 2.3321 | 6.2164 | 4.4858 | 0.7765 |
-| 2026-12-11-v3-profile-before | explain_implementation | hooks-16 | 14.2824 | 10.3962 | 2.3785 | 6.4133 | 4.5454 | 0.7638 |
-| 2026-12-11-v3-profile-before | compare_projects | hooks+its-01 | 27.0379 | 20.8816 | 3.7990 | 11.9024 | 8.8126 | 1.1233 |
-| 2026-12-11-v3-profile-manifest | locate_symbol | hooks-01 | 13.9968 | 10.2339 | 2.5014 | 6.2932 | 4.9234 | 1.0850 |
-| 2026-12-11-v3-profile-manifest | teach_concept | hooks-07 | 13.6631 | 10.0148 | 2.2941 | 6.4040 | 4.6045 | 0.8452 |
-| 2026-12-11-v3-profile-manifest | explain_project_architecture | hooks-12 | 14.1038 | 10.3808 | 2.2086 | 6.6277 | 4.7319 | 0.7925 |
-| 2026-12-11-v3-profile-manifest | explain_implementation | hooks-16 | 15.9948 | 12.2850 | 2.3464 | 7.5447 | 5.3675 | 0.8548 |
-| 2026-12-11-v3-profile-manifest | compare_projects | hooks+its-01 | 25.8033 | 20.4383 | 3.2603 | 12.0644 | 8.8694 | 1.0697 |
-| 2026-12-11-v3-profile-authority | locate_symbol | hooks-01 | 6.6911 | 4.0909 | 1.3815 | 1.6657 | 1.9371 | 1.0369 |
-| 2026-12-11-v3-profile-authority | teach_concept | hooks-07 | 7.4341 | 4.7729 | 1.3550 | 2.0705 | 1.9857 | 0.7793 |
-| 2026-12-11-v3-profile-authority | explain_project_architecture | hooks-12 | 6.9925 | 4.2585 | 1.4143 | 1.9747 | 1.8378 | 0.7917 |
-| 2026-12-11-v3-profile-authority | explain_implementation | hooks-16 | 8.2375 | 4.3925 | 1.8968 | 2.2753 | 2.4286 | 1.3175 |
-| 2026-12-11-v3-profile-authority | compare_projects | hooks+its-01 | 12.7309 | 8.2698 | 2.5183 | 3.5086 | 3.4317 | 0.9793 |
-| 2026-12-11-v3-profile-final | locate_symbol | hooks-01 | 3.6088 | 2.0162 | 0.6704 | 0.9081 | 1.1154 | 0.7894 |
-| 2026-12-11-v3-profile-final | teach_concept | hooks-07 | 4.7737 | 2.2200 | 1.0429 | 1.3959 | 1.4143 | 1.0101 |
-| 2026-12-11-v3-profile-final | explain_project_architecture | hooks-12 | 4.1636 | 2.0498 | 0.6718 | 1.3421 | 1.1471 | 0.8210 |
-| 2026-12-11-v3-profile-final | explain_implementation | hooks-16 | 4.0379 | 2.0520 | 0.7094 | 1.2067 | 1.1094 | 0.7778 |
-| 2026-12-11-v3-profile-final | compare_projects | hooks+its-01 | 6.9892 | 4.1932 | 1.0552 | 2.0731 | 1.8238 | 0.7929 |
-| 2026-12-11-v3-dev | locate_symbol | hooks-01 | 4.0254 | 2.6461 | 0.9498 | 0.9662 | 1.0391 | 0.2367 |
-| 2026-12-11-v3-dev | teach_concept | hooks-07 | 5.1371 | 3.1901 | 1.1750 | 1.3958 | 1.3008 | 0.2681 |
-| 2026-12-11-v3-dev | explain_project_architecture | hooks-12 | 3.6070 | 2.2338 | 0.7138 | 1.0629 | 0.7918 | 0.1515 |
-| 2026-12-11-v3-dev | explain_implementation | hooks-16 | 3.5596 | 2.1074 | 0.7829 | 1.0456 | 0.8080 | 0.1826 |
-| 2026-12-11-v3-dev | compare_projects | hooks+its-01 | 7.5141 | 4.6398 | 1.0530 | 2.4822 | 1.5012 | 0.2233 |
-| 2026-12-11-v3-profile-preobjects | locate_symbol | hooks-01 | 5.6212 | 3.5983 | 1.4301 | 1.3289 | 1.5020 | 0.3070 |
-| 2026-12-11-v3-profile-preobjects | teach_concept | hooks-07 | 8.9746 | 5.9389 | 1.5251 | 2.6906 | 1.9741 | 0.3116 |
-| 2026-12-11-v3-profile-preobjects | explain_project_architecture | hooks-12 | 9.9511 | 4.8210 | 2.5141 | 3.0685 | 2.1857 | 0.8276 |
-| 2026-12-11-v3-profile-preobjects | explain_implementation | hooks-16 | 10.7571 | 6.8694 | 2.3028 | 2.9070 | 2.4016 | 0.4933 |
-| 2026-12-11-v3-profile-preobjects | compare_projects | hooks+its-01 | 15.2540 | 9.7349 | 2.5221 | 4.8265 | 3.3697 | 0.4310 |
-| 2026-12-11-v3-profile-objects | locate_symbol | hooks-01 | 7.6932 | 4.1879 | 2.5928 | 0.9104 | 2.0373 | 0.4518 |
-| 2026-12-11-v3-profile-objects | teach_concept | hooks-07 | 9.4637 | 5.2780 | 2.0998 | 1.9079 | 2.5463 | 0.5567 |
-| 2026-12-11-v3-profile-objects | explain_project_architecture | hooks-12 | 7.2468 | 3.8784 | 1.5715 | 1.3720 | 1.7588 | 0.5212 |
-| 2026-12-11-v3-profile-objects | explain_implementation | hooks-16 | 7.2637 | 3.6439 | 1.9684 | 1.2437 | 2.0494 | 0.3594 |
-| 2026-12-11-v3-profile-objects | compare_projects | hooks+its-01 | 10.0245 | 5.4942 | 2.6853 | 1.6916 | 3.0295 | 0.3789 |
+| Run | Task | Question | Wall s under cProfile | Pack s | Pool s | Object s | Closure s | Taxonomy s | Manifest s |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-11-v3-profile-before | locate_symbol | hooks-01 | 13.0527 | 9.8106 | 2.2609 | 5.7388 | 4.3107 | 0.8347 | 0.6491 |
+| 2026-12-11-v3-profile-before | teach_concept | hooks-07 | 13.7516 | 10.0593 | 2.3824 | 6.1358 | 4.4268 | 0.7413 | 0.7068 |
+| 2026-12-11-v3-profile-before | explain_project_architecture | hooks-12 | 13.8919 | 10.2614 | 2.3321 | 6.2164 | 4.4858 | 0.7765 | 0.7059 |
+| 2026-12-11-v3-profile-before | explain_implementation | hooks-16 | 14.2824 | 10.3962 | 2.3785 | 6.4133 | 4.5454 | 0.7638 | 0.7232 |
+| 2026-12-11-v3-profile-before | compare_projects | hooks+its-01 | 27.0379 | 20.8816 | 3.7990 | 11.9024 | 8.8126 | 1.1233 | 1.6914 |
+| 2026-12-11-v3-profile-manifest | locate_symbol | hooks-01 | 13.9968 | 10.2339 | 2.5014 | 6.2932 | 4.9234 | 1.0850 | — |
+| 2026-12-11-v3-profile-manifest | teach_concept | hooks-07 | 13.6631 | 10.0148 | 2.2941 | 6.4040 | 4.6045 | 0.8452 | — |
+| 2026-12-11-v3-profile-manifest | explain_project_architecture | hooks-12 | 14.1038 | 10.3808 | 2.2086 | 6.6277 | 4.7319 | 0.7925 | — |
+| 2026-12-11-v3-profile-manifest | explain_implementation | hooks-16 | 15.9948 | 12.2850 | 2.3464 | 7.5447 | 5.3675 | 0.8548 | — |
+| 2026-12-11-v3-profile-manifest | compare_projects | hooks+its-01 | 25.8033 | 20.4383 | 3.2603 | 12.0644 | 8.8694 | 1.0697 | — |
+| 2026-12-11-v3-profile-authority | locate_symbol | hooks-01 | 6.6911 | 4.0909 | 1.3815 | 1.6657 | 1.9371 | 1.0369 | — |
+| 2026-12-11-v3-profile-authority | teach_concept | hooks-07 | 7.4341 | 4.7729 | 1.3550 | 2.0705 | 1.9857 | 0.7793 | — |
+| 2026-12-11-v3-profile-authority | explain_project_architecture | hooks-12 | 6.9925 | 4.2585 | 1.4143 | 1.9747 | 1.8378 | 0.7917 | — |
+| 2026-12-11-v3-profile-authority | explain_implementation | hooks-16 | 8.2375 | 4.3925 | 1.8968 | 2.2753 | 2.4286 | 1.3175 | — |
+| 2026-12-11-v3-profile-authority | compare_projects | hooks+its-01 | 12.7309 | 8.2698 | 2.5183 | 3.5086 | 3.4317 | 0.9793 | — |
+| 2026-12-11-v3-profile-final | locate_symbol | hooks-01 | 3.6088 | 2.0162 | 0.6704 | 0.9081 | 1.1154 | 0.7894 | — |
+| 2026-12-11-v3-profile-final | teach_concept | hooks-07 | 4.7737 | 2.2200 | 1.0429 | 1.3959 | 1.4143 | 1.0101 | — |
+| 2026-12-11-v3-profile-final | explain_project_architecture | hooks-12 | 4.1636 | 2.0498 | 0.6718 | 1.3421 | 1.1471 | 0.8210 | — |
+| 2026-12-11-v3-profile-final | explain_implementation | hooks-16 | 4.0379 | 2.0520 | 0.7094 | 1.2067 | 1.1094 | 0.7778 | — |
+| 2026-12-11-v3-profile-final | compare_projects | hooks+its-01 | 6.9892 | 4.1932 | 1.0552 | 2.0731 | 1.8238 | 0.7929 | — |
+| 2026-12-11-v3-dev | locate_symbol | hooks-01 | 4.0254 | 2.6461 | 0.9498 | 0.9662 | 1.0391 | 0.2367 | — |
+| 2026-12-11-v3-dev | teach_concept | hooks-07 | 5.1371 | 3.1901 | 1.1750 | 1.3958 | 1.3008 | 0.2681 | — |
+| 2026-12-11-v3-dev | explain_project_architecture | hooks-12 | 3.6070 | 2.2338 | 0.7138 | 1.0629 | 0.7918 | 0.1515 | — |
+| 2026-12-11-v3-dev | explain_implementation | hooks-16 | 3.5596 | 2.1074 | 0.7829 | 1.0456 | 0.8080 | 0.1826 | — |
+| 2026-12-11-v3-dev | compare_projects | hooks+its-01 | 7.5141 | 4.6398 | 1.0530 | 2.4822 | 1.5012 | 0.2233 | — |
+| 2026-12-11-v3-profile-preobjects | locate_symbol | hooks-01 | 5.6212 | 3.5983 | 1.4301 | 1.3289 | 1.5020 | 0.3070 | — |
+| 2026-12-11-v3-profile-preobjects | teach_concept | hooks-07 | 8.9746 | 5.9389 | 1.5251 | 2.6906 | 1.9741 | 0.3116 | — |
+| 2026-12-11-v3-profile-preobjects | explain_project_architecture | hooks-12 | 9.9511 | 4.8210 | 2.5141 | 3.0685 | 2.1857 | 0.8276 | — |
+| 2026-12-11-v3-profile-preobjects | explain_implementation | hooks-16 | 10.7571 | 6.8694 | 2.3028 | 2.9070 | 2.4016 | 0.4933 | — |
+| 2026-12-11-v3-profile-preobjects | compare_projects | hooks+its-01 | 15.2540 | 9.7349 | 2.5221 | 4.8265 | 3.3697 | 0.4310 | — |
+| 2026-12-11-v3-profile-objects | locate_symbol | hooks-01 | 7.6932 | 4.1879 | 2.5928 | 0.9104 | 2.0373 | 0.4518 | — |
+| 2026-12-11-v3-profile-objects | teach_concept | hooks-07 | 9.4637 | 5.2780 | 2.0998 | 1.9079 | 2.5463 | 0.5567 | — |
+| 2026-12-11-v3-profile-objects | explain_project_architecture | hooks-12 | 7.2468 | 3.8784 | 1.5715 | 1.3720 | 1.7588 | 0.5212 | — |
+| 2026-12-11-v3-profile-objects | explain_implementation | hooks-16 | 7.2637 | 3.6439 | 1.9684 | 1.2437 | 2.0494 | 0.3594 | — |
+| 2026-12-11-v3-profile-objects | compare_projects | hooks+its-01 | 10.0245 | 5.4942 | 2.6853 | 1.6916 | 3.0295 | 0.3789 | — |
