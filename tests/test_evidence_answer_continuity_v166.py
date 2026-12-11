@@ -17,6 +17,7 @@ from careerforge.contracts.answer_completion import (
     EVIDENCE_CONTINUITY_CONTRACT,
 )
 from careerforge.errors import DomainError
+from careerforge.implementation_identity import carried_digest
 from careerforge.models import (
     AgentRun,
     Conversation,
@@ -361,11 +362,12 @@ def test_continuity_marker_is_not_public_input_and_engine_binds_all_helpers(monk
                 }
             )
     original = inspect.getsource
-    before = engine_versions()
-    assert before["answer_continuity_implementation"] == fingerprint(
-        original(answer_continuity) + original(conversations) + original(rollouts)
-    )
-    for target in (answer_continuity, conversations, rollouts):
+    scope = "answer_continuity_implementation"
+    helpers = (answer_continuity, conversations, rollouts)
+    original_digest = fingerprint("".join(original(helper) for helper in helpers))
+    before = engine_versions()[scope]
+    assert before == carried_digest(f"replay.{scope}", original_digest)
+    for target in helpers:
         with monkeypatch.context() as patch:
             patch.setattr(
                 inspect,
@@ -374,10 +376,9 @@ def test_continuity_marker_is_not_public_input_and_engine_binds_all_helpers(monk
                     original(obj) + "\n# synthetic drift" if obj is target else original(obj)
                 ),
             )
-            assert (
-                engine_versions()["answer_continuity_implementation"]
-                != before["answer_continuity_implementation"]
-            )
+            live_digest = fingerprint("".join(inspect.getsource(helper) for helper in helpers))
+            assert live_digest != before
+            assert engine_versions()[scope] == live_digest
 
 
 @pytest.mark.asyncio
