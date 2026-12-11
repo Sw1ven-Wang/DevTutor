@@ -471,3 +471,22 @@ async def test_cold_sqlite_pool_reused_only_without_an_intervening_commit(
         cached = await app.retrieval.retrieve(actor, spec(project_source_ids=[source]))
         assert [unit["publication_id"] for unit in cached["knowledge_units"]] == [publication]
         assert pack_calls == [publication, publication]
+
+
+@pytest.mark.asyncio
+async def test_retrieval_infers_and_expands_from_one_authorized_topic_scan(env, monkeypatch):
+    from careerforge.services import retrieval
+
+    app, actor = env["app"], env["actor"]
+    actual = retrieval.visible_topics
+    scanned = []
+
+    def record(db, principal):
+        result = actual(db, principal)
+        scanned.append([topic.key for topic in result])
+        return result
+
+    monkeypatch.setattr(retrieval, "visible_topics", record)
+    result = await app.retrieval.retrieve(actor, spec(user_question="How does cache work?"))
+    assert len(scanned) == 1 and "storage.redis" in scanned[0]
+    assert "storage.redis" in result["query_normalization"]["selected_topic_keys"]

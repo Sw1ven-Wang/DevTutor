@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Iterable
 from importlib.resources import files
 from typing import Any
 from uuid import NAMESPACE_URL, uuid5
@@ -189,26 +190,33 @@ def term_matches(text: str, term: str) -> bool:
     return re.search(left + re.escape(term) + right, text, re.IGNORECASE) is not None
 
 
-def resolve_topics(db: Database, text: str, actor: str | None = None) -> list[str]:
+def infer_topic_keys(text: str, topics: Iterable[Topic]) -> list[str]:
     matches = []
-    with db.read() as s:
-        for topic in visible_topics(s, actor):
-            # Do not map Go as a substring of arbitrary English prose.
-            aliases = [
-                a for a in topic.aliases if len(a) >= 3 or any("\u4e00" <= c <= "\u9fff" for c in a)
-            ]
-            if any(term_matches(text, alias) for alias in aliases) or term_matches(text, topic.key):
-                matches.append(topic.key)
+    for topic in topics:
+        # Do not map Go as a substring of arbitrary English prose.
+        aliases = [
+            a for a in topic.aliases if len(a) >= 3 or any("\u4e00" <= c <= "\u9fff" for c in a)
+        ]
+        if any(term_matches(text, alias) for alias in aliases) or term_matches(text, topic.key):
+            matches.append(topic.key)
     return matches
+
+
+def resolve_topics(db: Database, text: str, actor: str | None = None) -> list[str]:
+    with db.read() as s:
+        return infer_topic_keys(text, visible_topics(s, actor))
+
+
+def expand_visible_query(text: str, topic_keys: list[str], topics: Iterable[Topic]) -> list[str]:
+    values = [text]
+    for topic in topics:
+        if topic.key in topic_keys:
+            values += [topic.title, *topic.aliases]
+    return list(dict.fromkeys(values))[:30]
 
 
 def expand_query(
     db: Database, text: str, topic_keys: list[str], actor: str | None = None
 ) -> list[str]:
-    values = [text]
     with db.read() as s:
-        for topic in visible_topics(s, actor):
-            if topic.key not in topic_keys:
-                continue
-            values += [topic.title, *topic.aliases]
-    return list(dict.fromkeys(values))[:30]
+        return expand_visible_query(text, topic_keys, visible_topics(s, actor))

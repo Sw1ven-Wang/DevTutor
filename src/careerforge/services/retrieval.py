@@ -67,8 +67,8 @@ from .security import (
 )
 from .sources import SourceService
 from .taxonomy import (
-    expand_query,
-    resolve_topics,
+    expand_visible_query,
+    infer_topic_keys,
     taxonomy_revision,
     topic_object_id,
     topic_terms,
@@ -1028,7 +1028,7 @@ class RetrievalService:
             else {}
         )
         start = time.monotonic()
-        with self.db.read() as s:
+        with self.db.read() as s, publication_validation_snapshot(s):
             generation = assert_personal_access(s, actor)
             namespace_rows = accessible_namespaces(s, actor)
             owner_generations = {
@@ -1040,6 +1040,7 @@ class RetrievalService:
             authorized = [n.id for n in namespace_rows]
             auth = authorization_revision(s, actor)
             taxonomy = taxonomy_revision(s, actor)
+            topics = visible_topics(s, actor)
             for identifier in spec.project_source_ids:
                 SourceService.get(s, actor, identifier)
             path_request, qualified = resolve_navigation_target(
@@ -1078,9 +1079,8 @@ class RetrievalService:
         )
         # Legacy topic_keys is a hard user constraint. Inference belongs only
         # in hints; a zero-hit hint cannot remove an authorized reviewed unit.
-        inferred = resolve_topics(self.db, spec.user_question, actor)
-        with self.db.read() as db:
-            visible = {topic.key for topic in visible_topics(db, actor)}
+        inferred = infer_topic_keys(spec.user_question, topics)
+        visible = {topic.key for topic in topics}
         hints = list(dict.fromkeys(k for k in [*spec.topic_hints, *inferred] if k in visible))[:30]
         spec = spec.model_copy(update={"topic_hints": hints})
         vector, reranker = self._available()
@@ -1109,13 +1109,12 @@ class RetrievalService:
             else inferred
         )
         normalization_topics = list(dict.fromkeys([*spec.topic_keys, *expansion_hints]))
-        variants = expand_query(self.db, spec.user_question, normalization_topics, actor)
-        with self.db.read() as db:
-            normalization_dependencies = [
-                topic_object_id(topic.key, topic.version)
-                for topic in visible_topics(db, actor)
-                if topic.key in normalization_topics
-            ]
+        variants = expand_visible_query(spec.user_question, normalization_topics, topics)
+        normalization_dependencies = [
+            topic_object_id(topic.key, topic.version)
+            for topic in topics
+            if topic.key in normalization_topics
+        ]
         plan.query_variants = variants
         query_terms = tokens(" ".join(variants))
         key = fingerprint(
