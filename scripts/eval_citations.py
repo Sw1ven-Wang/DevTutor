@@ -217,6 +217,7 @@ async def main(args):
             os.getenv("OPENAI_API_KEY"),
             args.output,
             json.loads(args.prior_dry_run.read_text()) if args.prior_dry_run else None,
+            unreconciled=args.unreconciled_test_attempt,
         )
     else:
         live_result = {"status": "skipped", "reason": "Budgeted live mode was not requested"}
@@ -239,4 +240,5 @@ if __name__ == "__main__":
     add_arguments(parser)
     parser.add_argument("--live-openai", action="store_true")
     parser.add_argument("--prior-dry-run", type=Path)
+    parser.add_argument("--unreconciled-test-attempt", action="store_true")
     asyncio.run(main(parser.parse_args()))

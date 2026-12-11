@@ -1,3 +1,5 @@
+import json
+
 import httpx
 import pytest
 
@@ -6,7 +8,9 @@ from scripts.eval_api_budget import BASE_URL, MODEL, BudgetTransport
 
 
 @pytest.mark.asyncio
-async def test_paid_budget_is_checked_before_dispatch_and_uses_provider_usage(monkeypatch):
+async def test_paid_budget_is_checked_before_dispatch_and_uses_provider_usage(
+    monkeypatch, tmp_path
+):
     sent = []
 
     def reply(request):
@@ -22,7 +26,8 @@ async def test_paid_budget_is_checked_before_dispatch_and_uses_provider_usage(mo
             },
         )
 
-    transport = BudgetTransport(httpx.MockTransport(reply))
+    ledger = tmp_path / "usage.jsonl"
+    transport = BudgetTransport(httpx.MockTransport(reply), ledger=ledger)
     async with httpx.AsyncClient(transport=transport) as client:
         kwargs = {"json": {"model": MODEL, "max_completion_tokens": 10}}
         await client.post(BASE_URL + "/chat/completions", **kwargs)
@@ -37,3 +42,6 @@ async def test_paid_budget_is_checked_before_dispatch_and_uses_provider_usage(mo
         with pytest.raises(DomainError, match="exceeds the evaluation budget"):
             await client.post(BASE_URL + "/chat/completions", **kwargs)
     assert len(sent) == 1
+    events = [json.loads(line) for line in ledger.read_text().splitlines()]
+    assert [event["event"] for event in events] == ["request_reserved", "usage"]
+    assert events[1]["output_tokens"] == 10

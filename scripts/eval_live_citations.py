@@ -3,13 +3,13 @@
 from sqlalchemy import select
 
 from careerforge.contracts import Contract
-from careerforge.errors import DomainError
+from careerforge.errors import DomainError, LeaseLost
 from careerforge.models import ModelReceipt
 from careerforge.services.answer_relevance import ANSWER_CONTRACT
 from careerforge.services.policies import TeachingSkill
 
 from .eval_retrieval import configured, make_spec
-from .eval_workspace import begin, finish, publication_corpus, workspace
+from .eval_workspace import begin, publication_corpus, workspace
 
 
 class SupportJudgment(Contract):
@@ -130,32 +130,39 @@ async def live_rows(app, actor, namespace, rows, snapshots, sources, phase, tran
             records.append({"id": row["id"], "error": "EVAL_API_UNCERTAIN"})
             continue
         run = begin(app, actor, namespace, funding, "research", {}, 8, f"{phase}-live-{row['id']}")
-        judge = begin(
-            app, actor, namespace, funding, "research", {}, 48, f"{phase}-judge-{row['id']}"
-        )
+        active = run
         try:
-            spec = make_spec(row, sources, f"cite-{row['id']}")
-            evidence = await app.retrieval.retrieve(actor, spec)
-            checked = await app.answers.tutor(
-                actor,
-                row["question"],
-                evidence,
-                {"teaching_skill": {"content": TeachingSkill().model_dump(mode="json")}},
-                {},
-                run,
-                step_prefix="eval-citation",
-                answer_contract=ANSWER_CONTRACT,
+            with app.runtime.maintain_lease(*run):
+                spec = make_spec(row, sources, f"cite-{row['id']}")
+                evidence = await app.retrieval.retrieve(actor, spec)
+                checked = await app.answers.tutor(
+                    actor,
+                    row["question"],
+                    evidence,
+                    {"teaching_skill": {"content": TeachingSkill().model_dump(mode="json")}},
+                    {},
+                    run,
+                    step_prefix="eval-citation",
+                    answer_contract=ANSWER_CONTRACT,
+                )
+                drafts = raw_drafts(app, run, evidence)
+                if not app.runtime.finish(*run, "succeeded"):
+                    raise LeaseLost()
+            active = judge = begin(
+                app, actor, namespace, funding, "research", {}, 48, f"{phase}-judge-{row['id']}"
             )
-            drafts = raw_drafts(app, run, evidence)
-            judgments = await grade(app, row, drafts, checked, snapshots, sources, judge)
+            with app.runtime.maintain_lease(*judge):
+                judgments = await grade(app, row, drafts, checked, snapshots, sources, judge)
+                if not app.runtime.finish(*judge, "succeeded"):
+                    raise LeaseLost()
+            record = {"id": row["id"], **judgments}
         except DomainError as error:
-            finish(app, run, "failed")
-            finish(app, judge, "failed")
-            records.append({"id": row["id"], "error": error.code})
-        else:
-            finish(app, run)
-            finish(app, judge)
-            records.append({"id": row["id"], **judgments})
+            # An expired lease is already fenced. Record the case and continue.
+            app.runtime.finish(*active, "failed")
+            record = {"id": row["id"], "error": error.code}
+        if transport is not None:
+            transport.record({"event": "question_settled", "phase": phase, "question": record})
+        records.append(record)
     return records
 
 
@@ -188,7 +195,9 @@ def summarize_live(records):
     }
 
 
-async def budgeted_live(settings, dataset, rows, snapshots, provider_key, output, prior):
+async def budgeted_live(
+    settings, dataset, rows, snapshots, provider_key, output, prior, *, unreconciled=False
+):
     """Use the same funded Tutor and checker path with a hard transport budget."""
     from dataclasses import replace
     from decimal import Decimal
@@ -227,10 +236,35 @@ async def budgeted_live(settings, dataset, rows, snapshots, provider_key, output
         model_reasoning_effort="low",
         max_output_tokens=2048,
     )
-    transport = BudgetTransport()
-    prior_usage = prior["dry_run"] if prior else {}
-    transport.spent = Decimal(str(prior_usage.get("cost_usd", 0))) * 1_000_000
     eligible_rows = [row for row in rows if row["task_type"] != "locate_symbol"]
+    prior_usage = prior["dry_run"] if prior else {}
+    earlier_usage = prior.get("prior_provider_usage", {}) if unreconciled and prior else {}
+    known_prior = sum(
+        (Decimal(str(item.get("cost_usd", 0))) for item in (prior_usage, earlier_usage)), Decimal(0)
+    )
+    holdback = Decimal(0)
+    if unreconciled:
+        if (
+            not prior
+            or len(prior.get("dry_run_rows", [])) != 2
+            or any("error" in row for row in prior["dry_run_rows"])
+        ):
+            raise ValueError("Prior recovery requires two completed dry-run questions")
+        # Reserve twice the observed cost per question for every eligible test
+        # question, even though the interrupted attempt processed fewer.
+        holdback = Decimal(str(prior_usage["cost_usd"])) * len(eligible_rows)
+    if not known_prior.is_finite() or not 0 <= known_prior + holdback < Decimal(4):
+        raise ValueError("Prior usage leaves no budget for live evaluation")
+    output.mkdir(parents=True, exist_ok=True)
+    transport = BudgetTransport(ledger=output / "live-usage.jsonl")
+    transport.spent = (known_prior + holdback) * 1_000_000
+    transport.record(
+        {
+            "event": "opening_budget",
+            "known_prior_usd": float(known_prior),
+            "unreconciled_holdback_usd": float(holdback),
+        }
+    )
     async with httpx.AsyncClient(transport=transport, trust_env=False) as client:
         provider = OpenAICompatibleProvider(settings, client=client)
         with workspace(settings, provider=provider) as (app, actor, namespace):
@@ -245,8 +279,15 @@ async def budgeted_live(settings, dataset, rows, snapshots, provider_key, output
                 ],
                 2,
             )
-            dry = await live_rows(app, actor, namespace, dev, snapshots, sources, "dry")
-            sample = transport.totals()
+            if unreconciled:
+                dry, sample = prior["dry_run_rows"], prior_usage
+                dry_calls = 0
+            else:
+                dry = await live_rows(
+                    app, actor, namespace, dev, snapshots, sources, "dry", transport
+                )
+                sample = transport.totals()
+                dry_calls = sample["calls"]
             report = {
                 "model": MODEL,
                 "rate_card": RATE_CARD,
@@ -254,6 +295,9 @@ async def budgeted_live(settings, dataset, rows, snapshots, provider_key, output
                 "dry_run": sample,
                 "dry_run_rows": dry,
                 "prior_provider_usage": prior_usage,
+                "earlier_provider_usage": earlier_usage,
+                "known_prior_cost_usd": float(known_prior),
+                "unreconciled_spend_holdback_usd": float(holdback),
                 "unscored_locate_ids": [
                     row["id"] for row in rows if row["task_type"] == "locate_symbol"
                 ],
@@ -281,7 +325,7 @@ async def budgeted_live(settings, dataset, rows, snapshots, provider_key, output
             records = await live_rows(
                 app, actor, namespace, selected, snapshots, sources, "final", transport
             )
-            totals = transport.totals(sample["calls"])
+            totals = transport.totals(dry_calls)
             measured = summarize_live(records)
             return {
                 **report,
@@ -289,6 +333,6 @@ async def budgeted_live(settings, dataset, rows, snapshots, provider_key, output
                 "paid_test_usage": totals,
                 "total_paid_usage": transport.totals(),
                 "usage_uncertain": transport.uncertain,
-                "cumulative_cost_usd": float(transport.spent / 1_000_000),
+                "cumulative_accounted_usd": float(transport.spent / 1_000_000),
                 "usage_by_call": transport.calls,
             }

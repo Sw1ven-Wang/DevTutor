@@ -1,6 +1,7 @@
 """Explicit GPT-6.1 Terra live evaluation budget with request-level reservations."""
 
 import json
+import os
 from collections import defaultdict
 from decimal import Decimal
 
@@ -15,11 +16,21 @@ CAP_MICRODOLLARS = 4_000_000
 
 
 class BudgetTransport(httpx.AsyncBaseTransport):
-    def __init__(self, transport=None):
+    def __init__(self, transport=None, *, ledger=None):
         self.transport = transport or httpx.AsyncHTTPTransport(retries=0)
         self.spent = Decimal(0)
         self.uncertain = False
         self.calls = []
+        self.ledger = ledger
+        if ledger is not None:
+            ledger.touch(exist_ok=False)
+
+    def record(self, event):
+        if self.ledger is not None:
+            with self.ledger.open("a", encoding="utf-8") as stream:
+                stream.write(json.dumps(event, allow_nan=False) + "\n")
+                stream.flush()
+                os.fsync(stream.fileno())
 
     async def handle_async_request(self, request):
         body = json.loads(request.content)
@@ -36,6 +47,8 @@ class BudgetTransport(httpx.AsyncBaseTransport):
         if self.uncertain or input_limit > 272000 or self.spent + reservation > CAP_MICRODOLLARS:
             raise DomainError("EVAL_API_BUDGET", "The next request exceeds the evaluation budget.")
         self.uncertain = True
+        sequence = len(self.calls) + 1
+        self.record({"event": "request_reserved", "call": sequence, "microdollars": reservation})
         response = await self.transport.handle_async_request(request)
         await response.aread()
         if response.is_error:
@@ -53,9 +66,9 @@ class BudgetTransport(httpx.AsyncBaseTransport):
         ):
             raise DomainError("EVAL_API_UNCERTAIN", "The provider usage receipt was incomplete.")
         self.spent += inputs - cached + Decimal("0.05") * cached + 5 * outputs
-        self.calls.append(
-            {"input_tokens": inputs, "cached_input_tokens": cached, "output_tokens": outputs}
-        )
+        receipt = {"input_tokens": inputs, "cached_input_tokens": cached, "output_tokens": outputs}
+        self.record({"event": "usage", "call": sequence, **receipt})
+        self.calls.append(receipt)
         self.uncertain = False
         return response
 
