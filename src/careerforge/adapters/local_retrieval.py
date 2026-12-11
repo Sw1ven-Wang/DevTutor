@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Any
 
 EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
 EMBEDDING_DIMENSIONS = 384
@@ -13,15 +14,22 @@ RERANK_REVISION = "a09144355adeed5f58c8ed011d209bf8ee5a1fec"
 
 def snapshot(repo: str, revision: str, model_file: str) -> str:
     from huggingface_hub import snapshot_download
+    from huggingface_hub.errors import LocalEntryNotFoundError
 
-    return snapshot_download(
-        repo,
-        revision=revision,
-        allow_patterns=["*.json", model_file],
-        cache_dir=Path.home() / ".cache" / "careerforge" / "retrieval-models",
-        max_workers=2,
-        token=False,
-    )
+    options: dict[str, Any] = {
+        "revision": revision,
+        "allow_patterns": ["*.json", model_file],
+        "cache_dir": Path.home() / ".cache" / "careerforge" / "retrieval-models",
+        "max_workers": 2,
+        "token": False,
+    }
+    try:
+        cached = snapshot_download(repo, local_files_only=True, **options)
+        if (Path(cached) / model_file).is_file() and (Path(cached) / "tokenizer.json").is_file():
+            return cached
+    except LocalEntryNotFoundError:
+        pass
+    return snapshot_download(repo, **options)
 
 
 @lru_cache(maxsize=1)
