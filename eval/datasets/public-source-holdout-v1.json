@@ -1,0 +1,1416 @@
+{
+  "version": "public-source-holdout-v1",
+  "provenance": {
+    "author": "AI agent",
+    "validation": "Exact anchors validated in pinned commits. Human relevance and completeness review remains pending.",
+    "human_review": "pending",
+    "split_protocol": "All 50 questions are untouched test data from repositories absent from the prior benchmark. Labels and digest frozen before first retrieval or citation measurement. Do not use for tuning."
+  },
+  "repositories": {
+    "colorama": {
+      "cache_name": "colorama",
+      "url": "https://github.com/tartley/colorama.git",
+      "repository_key": "tartley/colorama",
+      "commit": "3de9f013df4b470069d03d250224062e8cf15c49",
+      "alternate_commit": "f8ab4fd9e8494d7208d669df5c2d5e3d59439643",
+      "license": "BSD-3-Clause",
+      "language": "python"
+    },
+    "termenv": {
+      "cache_name": "termenv",
+      "url": "https://github.com/muesli/termenv.git",
+      "repository_key": "muesli/termenv",
+      "commit": "2e6fa35162bb1c735367736319813b2dc01a77a4",
+      "alternate_commit": "51d72d34e2b9778a31aa5dd79fbdd8cdac50b4d5",
+      "license": "MIT",
+      "language": "go"
+    }
+  },
+  "questions": [
+    {
+      "id": "new-locate-symbol-01",
+      "repos": [
+        "colorama"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Where is Colorama's just_fix_windows_console defined?",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/initialise.py",
+          "first_line": 72,
+          "last_line": 72,
+          "anchor": "def just_fix_windows_console():"
+        }
+      ]
+    },
+    {
+      "id": "new-locate-symbol-02",
+      "repos": [
+        "colorama"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Find the declaration of Colorama's AnsiToWin32 class.",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/ansitowin32.py",
+          "first_line": 72,
+          "last_line": 72,
+          "anchor": "class AnsiToWin32(object):"
+        }
+      ]
+    },
+    {
+      "id": "new-locate-symbol-03",
+      "repos": [
+        "colorama"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Where is the WinTerm class defined in Colorama?",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/winterm.py",
+          "first_line": 28,
+          "last_line": 28,
+          "anchor": "class WinTerm(object):"
+        }
+      ]
+    },
+    {
+      "id": "new-locate-symbol-04",
+      "repos": [
+        "colorama"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Locate Colorama's code_to_chars function.",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/ansi.py",
+          "first_line": 12,
+          "last_line": 12,
+          "anchor": "def code_to_chars(code):"
+        }
+      ]
+    },
+    {
+      "id": "new-locate-symbol-05",
+      "repos": [
+        "colorama"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Where does Colorama define the colorama_text context manager?",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/initialise.py",
+          "first_line": 95,
+          "last_line": 96,
+          "anchor": "def colorama_text(*args, **kwargs):"
+        }
+      ]
+    },
+    {
+      "id": "new-locate-symbol-06",
+      "repos": [
+        "termenv"
+      ],
+      "commits": {
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Locate the definition of termenv's NewOutput.",
+      "gold": [
+        {
+          "repo": "termenv",
+          "path": "output.go",
+          "first_line": 65,
+          "last_line": 65,
+          "anchor": "func NewOutput(w io.Writer, opts ...OutputOption) *Output {"
+        }
+      ]
+    },
+    {
+      "id": "new-locate-symbol-07",
+      "repos": [
+        "termenv"
+      ],
+      "commits": {
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Find termenv's Profile type declaration.",
+      "gold": [
+        {
+          "repo": "termenv",
+          "path": "profile.go",
+          "first_line": 12,
+          "last_line": 12,
+          "anchor": "type Profile int"
+        }
+      ]
+    },
+    {
+      "id": "new-locate-symbol-08",
+      "repos": [
+        "termenv"
+      ],
+      "commits": {
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Where is the RGBColor type declared in termenv?",
+      "gold": [
+        {
+          "repo": "termenv",
+          "path": "color.go",
+          "first_line": 50,
+          "last_line": 50,
+          "anchor": "type RGBColor string"
+        }
+      ]
+    },
+    {
+      "id": "new-locate-symbol-09",
+      "repos": [
+        "termenv"
+      ],
+      "commits": {
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Find termenv's SetDefaultOutput definition.",
+      "gold": [
+        {
+          "repo": "termenv",
+          "path": "output.go",
+          "first_line": 60,
+          "last_line": 60,
+          "anchor": "func SetDefaultOutput(o *Output) {"
+        }
+      ]
+    },
+    {
+      "id": "new-locate-symbol-10",
+      "repos": [
+        "termenv"
+      ],
+      "commits": {
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Where is the Style struct declared in termenv?",
+      "gold": [
+        {
+          "repo": "termenv",
+          "path": "style.go",
+          "first_line": 24,
+          "last_line": 28,
+          "anchor": "type Style struct {"
+        }
+      ]
+    },
+    {
+      "id": "new-compare-projects-01",
+      "repos": [
+        "colorama",
+        "termenv"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49",
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Compare what Colorama and termenv do by default when output is not connected to a terminal.",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/ansitowin32.py",
+          "first_line": 101,
+          "last_line": 113,
+          "anchor": "strip = need_conversion or not have_tty"
+        },
+        {
+          "repo": "termenv",
+          "path": "termenv_unix.go",
+          "first_line": 23,
+          "last_line": 26,
+          "anchor": "return Ascii"
+        }
+      ]
+    },
+    {
+      "id": "new-compare-projects-02",
+      "repos": [
+        "colorama",
+        "termenv"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49",
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Compare how Colorama and termenv enable native Windows virtual terminal processing, including restoration where implemented.",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/winterm.py",
+          "first_line": 178,
+          "last_line": 195,
+          "anchor": "mode = win32.GetConsoleMode(handle)"
+        },
+        {
+          "repo": "termenv",
+          "path": "termenv_windows.go",
+          "first_line": 112,
+          "last_line": 137,
+          "anchor": "if err2 := windows.SetConsoleMode(windows.Handle(tty.Fd()), mode|windows.ENABLE_VIRTUAL_TERMINAL_PROCESSING); err2 "
+        }
+      ]
+    },
+    {
+      "id": "new-compare-projects-03",
+      "repos": [
+        "colorama",
+        "termenv"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49",
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Compare how Colorama's Cursor.UP and termenv's Output.CursorUp deliver an upward movement escape.",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/ansi.py",
+          "first_line": 36,
+          "last_line": 40,
+          "anchor": "return CSI + str(n) + 'A'"
+        },
+        {
+          "repo": "termenv",
+          "path": "screen.go",
+          "first_line": 145,
+          "last_line": 148,
+          "anchor": "fmt.Fprintf(o.w, CSI+CursorUpSeq, n) //nolint:errcheck"
+        }
+      ]
+    },
+    {
+      "id": "new-compare-projects-04",
+      "repos": [
+        "colorama",
+        "termenv"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49",
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Compare how Colorama and termenv construct the escape for setting a terminal window title.",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/ansi.py",
+          "first_line": 15,
+          "last_line": 16,
+          "anchor": "return OSC + '2;' + title + BEL"
+        },
+        {
+          "repo": "termenv",
+          "path": "screen.go",
+          "first_line": 289,
+          "last_line": 292,
+          "anchor": "fmt.Fprintf(o.w, OSC+SetWindowTitleSeq, title) //nolint:errcheck"
+        }
+      ]
+    },
+    {
+      "id": "new-compare-projects-05",
+      "repos": [
+        "colorama",
+        "termenv"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49",
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Compare Colorama's autoreset after a write with termenv's reset after rendering styled text.",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/ansitowin32.py",
+          "first_line": 175,
+          "last_line": 189,
+          "anchor": "self.reset_all()"
+        },
+        {
+          "repo": "termenv",
+          "path": "style.go",
+          "first_line": 43,
+          "last_line": 56,
+          "anchor": "return fmt.Sprintf(\"%s%sm%s%sm\", CSI, seq, s, CSI+ResetSeq)"
+        }
+      ]
+    },
+    {
+      "id": "new-compare-projects-06",
+      "repos": [
+        "colorama",
+        "termenv"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49",
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Compare how callers override Colorama's automatic strip choice and termenv's automatic color profile choice.",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/ansitowin32.py",
+          "first_line": 105,
+          "last_line": 108,
+          "anchor": "if strip is None:"
+        },
+        {
+          "repo": "termenv",
+          "path": "output.go",
+          "first_line": 79,
+          "last_line": 101,
+          "anchor": "o.Profile = profile"
+        }
+      ]
+    },
+    {
+      "id": "new-compare-projects-07",
+      "repos": [
+        "colorama",
+        "termenv"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49",
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Compare how Colorama and termenv create foreground escape sequences for basic ANSI colors.",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/ansi.py",
+          "first_line": 12,
+          "last_line": 13,
+          "anchor": "return CSI + str(code) + 'm'"
+        },
+        {
+          "repo": "colorama",
+          "path": "colorama/ansi.py",
+          "first_line": 49,
+          "last_line": 66,
+          "anchor": "BLACK           = 30"
+        },
+        {
+          "repo": "termenv",
+          "path": "color.go",
+          "first_line": 76,
+          "last_line": 89,
+          "anchor": "return fmt.Sprintf(\"%d\", bgMod(col)+30) //nolint:mnd"
+        }
+      ]
+    },
+    {
+      "id": "new-compare-projects-08",
+      "repos": [
+        "colorama",
+        "termenv"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49",
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Compare Colorama's default clear_line sequence with termenv's Output.ClearLine implementation.",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/ansi.py",
+          "first_line": 21,
+          "last_line": 22,
+          "anchor": "return CSI + str(mode) + 'K'"
+        },
+        {
+          "repo": "termenv",
+          "path": "screen.go",
+          "first_line": 177,
+          "last_line": 181,
+          "anchor": "fmt.Fprint(o.w, CSI+EraseEntireLineSeq) //nolint:errcheck"
+        }
+      ]
+    },
+    {
+      "id": "new-compare-projects-09",
+      "repos": [
+        "colorama",
+        "termenv"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49",
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Compare Colorama's stdout and stderr wrapping with termenv's writer selection for NewOutput.",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/initialise.py",
+          "first_line": 45,
+          "last_line": 57,
+          "anchor": "sys.stderr = wrapped_stderr = \\"
+        },
+        {
+          "repo": "termenv",
+          "path": "output.go",
+          "first_line": 64,
+          "last_line": 86,
+          "anchor": "o.w = os.Stdout"
+        }
+      ]
+    },
+    {
+      "id": "new-compare-projects-10",
+      "repos": [
+        "colorama",
+        "termenv"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49",
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Compare the terminal-detection special cases in Colorama's StreamWrapper.isatty and termenv's Output.isTTY.",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/ansitowin32.py",
+          "first_line": 49,
+          "last_line": 59,
+          "anchor": "if 'PYCHARM_HOSTED' in os.environ:"
+        },
+        {
+          "repo": "termenv",
+          "path": "termenv.go",
+          "first_line": 28,
+          "last_line": 39,
+          "anchor": "if o.assumeTTY || o.unsafe {"
+        }
+      ]
+    },
+    {
+      "id": "new-teach-concept-01",
+      "repos": [
+        "colorama"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "What does autoreset do after a Colorama write?",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/ansitowin32.py",
+          "first_line": 175,
+          "last_line": 189,
+          "anchor": "if self.autoreset:"
+        }
+      ]
+    },
+    {
+      "id": "new-teach-concept-02",
+      "repos": [
+        "colorama"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "When does Colorama's default strip option remove ANSI from redirected output?",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/ansitowin32.py",
+          "first_line": 101,
+          "last_line": 108,
+          "anchor": "strip = need_conversion or not have_tty"
+        }
+      ]
+    },
+    {
+      "id": "new-teach-concept-03",
+      "repos": [
+        "colorama"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "What are the default CSI cursor coordinates when Colorama receives an empty absolute-position command?",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/ansitowin32.py",
+          "first_line": 220,
+          "last_line": 225,
+          "anchor": "params = tuple(int(p) if len(p) != 0 else 1 for p in paramstring.split(';'))"
+        }
+      ]
+    },
+    {
+      "id": "new-teach-concept-04",
+      "repos": [
+        "colorama"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "Why can the Windows console fix return immediately after init has already wrapped a stream?",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/initialise.py",
+          "first_line": 72,
+          "last_line": 85,
+          "anchor": "if wrapped_stdout is not None or wrapped_stderr is not None:"
+        }
+      ]
+    },
+    {
+      "id": "new-teach-concept-05",
+      "repos": [
+        "colorama"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "What initial state does Colorama's WinTerm remember in order to reset its console attributes?",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/winterm.py",
+          "first_line": 28,
+          "last_line": 35,
+          "anchor": "self._default = win32.GetConsoleScreenBufferInfo(win32.STDOUT).wAttributes"
+        },
+        {
+          "repo": "colorama",
+          "path": "colorama/winterm.py",
+          "first_line": 50,
+          "last_line": 53,
+          "anchor": "self.set_attrs(self._default)"
+        }
+      ]
+    },
+    {
+      "id": "new-teach-concept-06",
+      "repos": [
+        "termenv"
+      ],
+      "commits": {
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "What takes precedence between NO_COLOR and CLICOLOR_FORCE in termenv?",
+      "gold": [
+        {
+          "repo": "termenv",
+          "path": "termenv.go",
+          "first_line": 65,
+          "last_line": 70,
+          "anchor": "return o.environ.Getenv(\"NO_COLOR\") != \"\" || (o.environ.Getenv(\"CLICOLOR\") == \"0\" && !o.cliColorForced())"
+        }
+      ]
+    },
+    {
+      "id": "new-teach-concept-07",
+      "repos": [
+        "termenv"
+      ],
+      "commits": {
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "When does termenv's Styled output leave the original string unchanged?",
+      "gold": [
+        {
+          "repo": "termenv",
+          "path": "style.go",
+          "first_line": 42,
+          "last_line": 56,
+          "anchor": "return s"
+        }
+      ]
+    },
+    {
+      "id": "new-teach-concept-08",
+      "repos": [
+        "termenv"
+      ],
+      "commits": {
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "What color capability levels does termenv's Profile represent?",
+      "gold": [
+        {
+          "repo": "termenv",
+          "path": "profile.go",
+          "first_line": 11,
+          "last_line": 23,
+          "anchor": "type Profile int"
+        }
+      ]
+    },
+    {
+      "id": "new-teach-concept-09",
+      "repos": [
+        "termenv"
+      ],
+      "commits": {
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "How does termenv decide whether a background color is dark?",
+      "gold": [
+        {
+          "repo": "termenv",
+          "path": "output.go",
+          "first_line": 174,
+          "last_line": 179,
+          "anchor": "return l < 0.5 //nolint:mnd"
+        }
+      ]
+    },
+    {
+      "id": "new-teach-concept-10",
+      "repos": [
+        "termenv"
+      ],
+      "commits": {
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "What does terminal color detection on Unix do for a screen session claiming truecolor when it isn't tmux?",
+      "gold": [
+        {
+          "repo": "termenv",
+          "path": "termenv_unix.go",
+          "first_line": 32,
+          "last_line": 45,
+          "anchor": "if o.environ.Getenv(\"TERM_PROGRAM\") != \"tmux\" {"
+        }
+      ]
+    },
+    {
+      "id": "new-explain-project-architecture-01",
+      "repos": [
+        "colorama"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How are Colorama's initialization API, escape constants, and conversion class exposed from its package?",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/__init__.py",
+          "first_line": 1,
+          "last_line": 4,
+          "anchor": "from .initialise import init, deinit, reinit, colorama_text, just_fix_windows_console"
+        }
+      ]
+    },
+    {
+      "id": "new-explain-project-architecture-02",
+      "repos": [
+        "colorama"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "Describe Colorama's division of responsibilities between the stream proxy and the ANSI converter.",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/ansitowin32.py",
+          "first_line": 16,
+          "last_line": 29,
+          "anchor": "self.__wrapped = wrapped"
+        },
+        {
+          "repo": "colorama",
+          "path": "colorama/ansitowin32.py",
+          "first_line": 46,
+          "last_line": 47,
+          "anchor": "self.__convertor.write(text)"
+        },
+        {
+          "repo": "colorama",
+          "path": "colorama/ansitowin32.py",
+          "first_line": 81,
+          "last_line": 89,
+          "anchor": "self.stream = StreamWrapper(wrapped, self)"
+        }
+      ]
+    },
+    {
+      "id": "new-explain-project-architecture-03",
+      "repos": [
+        "colorama"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does the Colorama initialization layer manage original streams and optional wrapped streams?",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/initialise.py",
+          "first_line": 42,
+          "last_line": 57,
+          "anchor": "wrap_stream(orig_stdout, convert, strip, autoreset, wrap)"
+        },
+        {
+          "repo": "colorama",
+          "path": "colorama/initialise.py",
+          "first_line": 65,
+          "last_line": 69,
+          "anchor": "sys.stdout = orig_stdout"
+        },
+        {
+          "repo": "colorama",
+          "path": "colorama/initialise.py",
+          "first_line": 111,
+          "last_line": 117,
+          "anchor": "stream = wrapper.stream"
+        }
+      ]
+    },
+    {
+      "id": "new-explain-project-architecture-04",
+      "repos": [
+        "colorama"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How are escape-string constructors and the Win32 console state layer separated in Colorama?",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/ansi.py",
+          "first_line": 12,
+          "last_line": 22,
+          "anchor": "return CSI + str(code) + 'm'"
+        },
+        {
+          "repo": "colorama",
+          "path": "colorama/winterm.py",
+          "first_line": 28,
+          "last_line": 43,
+          "anchor": "self._default = win32.GetConsoleScreenBufferInfo(win32.STDOUT).wAttributes"
+        },
+        {
+          "repo": "colorama",
+          "path": "colorama/winterm.py",
+          "first_line": 83,
+          "last_line": 89,
+          "anchor": "if on_stderr:"
+        }
+      ]
+    },
+    {
+      "id": "new-explain-project-architecture-05",
+      "repos": [
+        "colorama"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does Colorama separate parsed CSI dispatch from the console operations implementing screen and cursor changes?",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/ansitowin32.py",
+          "first_line": 238,
+          "last_line": 257,
+          "anchor": "winterm.erase_screen(params[0], on_stderr=self.on_stderr)"
+        },
+        {
+          "repo": "colorama",
+          "path": "colorama/winterm.py",
+          "first_line": 99,
+          "last_line": 122,
+          "anchor": "def erase_screen(self, mode=0, on_stderr=False):"
+        }
+      ]
+    },
+    {
+      "id": "new-explain-project-architecture-06",
+      "repos": [
+        "termenv"
+      ],
+      "commits": {
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does termenv organize the default output and independently configurable writer-backed Output instances?",
+      "gold": [
+        {
+          "repo": "termenv",
+          "path": "output.go",
+          "first_line": 9,
+          "last_line": 10,
+          "anchor": "var output = NewOutput(os.Stdout)"
+        },
+        {
+          "repo": "termenv",
+          "path": "output.go",
+          "first_line": 23,
+          "last_line": 36,
+          "anchor": "w       io.Writer"
+        },
+        {
+          "repo": "termenv",
+          "path": "output.go",
+          "first_line": 64,
+          "last_line": 86,
+          "anchor": "o.Profile = o.EnvColorProfile()"
+        }
+      ]
+    },
+    {
+      "id": "new-explain-project-architecture-07",
+      "repos": [
+        "termenv"
+      ],
+      "commits": {
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How are color capability and string styling connected in termenv's architecture?",
+      "gold": [
+        {
+          "repo": "termenv",
+          "path": "profile.go",
+          "first_line": 40,
+          "last_line": 46,
+          "anchor": "return Style{"
+        },
+        {
+          "repo": "termenv",
+          "path": "style.go",
+          "first_line": 24,
+          "last_line": 39,
+          "anchor": "string"
+        },
+        {
+          "repo": "termenv",
+          "path": "style.go",
+          "first_line": 43,
+          "last_line": 56,
+          "anchor": "return fmt.Sprintf(\"%s%sm%s%sm\", CSI, seq, s, CSI+ResetSeq)"
+        }
+      ]
+    },
+    {
+      "id": "new-explain-project-architecture-08",
+      "repos": [
+        "termenv"
+      ],
+      "commits": {
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How are terminal foreground and background state stored and cached inside a termenv Output?",
+      "gold": [
+        {
+          "repo": "termenv",
+          "path": "output.go",
+          "first_line": 23,
+          "last_line": 36,
+          "anchor": "fgSync    *sync.Once"
+        },
+        {
+          "repo": "termenv",
+          "path": "output.go",
+          "first_line": 136,
+          "last_line": 171,
+          "anchor": "o.fgSync.Do(f)"
+        }
+      ]
+    },
+    {
+      "id": "new-explain-project-architecture-09",
+      "repos": [
+        "termenv"
+      ],
+      "commits": {
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does termenv separate generic environment-driven profile policy from Unix terminal capability detection?",
+      "gold": [
+        {
+          "repo": "termenv",
+          "path": "termenv.go",
+          "first_line": 95,
+          "last_line": 108,
+          "anchor": "p := o.ColorProfile()"
+        },
+        {
+          "repo": "termenv",
+          "path": "termenv_unix.go",
+          "first_line": 21,
+          "last_line": 45,
+          "anchor": "if !o.isTTY() {"
+        }
+      ]
+    },
+    {
+      "id": "new-explain-project-architecture-10",
+      "repos": [
+        "termenv"
+      ],
+      "commits": {
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does the termenv package separate instance screen controls from operations on the default output?",
+      "gold": [
+        {
+          "repo": "termenv",
+          "path": "screen.go",
+          "first_line": 115,
+          "last_line": 124,
+          "anchor": "func (o Output) ClearScreen() {"
+        },
+        {
+          "repo": "termenv",
+          "path": "screen.go",
+          "first_line": 367,
+          "last_line": 375,
+          "anchor": "output.ClearScreen()"
+        }
+      ]
+    },
+    {
+      "id": "new-explain-implementation-01",
+      "repos": [
+        "colorama"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "Trace how Colorama's init call can replace stdout with a proxy that forwards writes to the converter.",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/initialise.py",
+          "first_line": 45,
+          "last_line": 57,
+          "anchor": "wrap_stream(orig_stdout, convert, strip, autoreset, wrap)"
+        },
+        {
+          "repo": "colorama",
+          "path": "colorama/initialise.py",
+          "first_line": 111,
+          "last_line": 117,
+          "anchor": "stream = wrapper.stream"
+        },
+        {
+          "repo": "colorama",
+          "path": "colorama/ansitowin32.py",
+          "first_line": 46,
+          "last_line": 47,
+          "anchor": "self.__convertor.write(text)"
+        }
+      ]
+    },
+    {
+      "id": "new-explain-implementation-02",
+      "repos": [
+        "colorama"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does Colorama carry a matched CSI clear-screen escape from the text-processing loop to WinTerm?",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/ansitowin32.py",
+          "first_line": 192,
+          "last_line": 205,
+          "anchor": "self.convert_ansi(*match.groups())"
+        },
+        {
+          "repo": "colorama",
+          "path": "colorama/ansitowin32.py",
+          "first_line": 214,
+          "last_line": 217,
+          "anchor": "self.call_win32(command, params)"
+        },
+        {
+          "repo": "colorama",
+          "path": "colorama/ansitowin32.py",
+          "first_line": 247,
+          "last_line": 250,
+          "anchor": "winterm.erase_screen(params[0], on_stderr=self.on_stderr)"
+        },
+        {
+          "repo": "colorama",
+          "path": "colorama/winterm.py",
+          "first_line": 117,
+          "last_line": 124,
+          "anchor": "def erase_screen(self, mode=0, on_stderr=False):"
+        }
+      ]
+    },
+    {
+      "id": "new-explain-implementation-03",
+      "repos": [
+        "colorama"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does Colorama's Windows console fix use converter detection to decide whether to replace stdout?",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/initialise.py",
+          "first_line": 83,
+          "last_line": 93,
+          "anchor": "if new_stdout.convert:"
+        },
+        {
+          "repo": "colorama",
+          "path": "colorama/ansitowin32.py",
+          "first_line": 91,
+          "last_line": 113,
+          "anchor": "convert = need_conversion and have_tty"
+        }
+      ]
+    },
+    {
+      "id": "new-explain-implementation-04",
+      "repos": [
+        "colorama"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "Follow a Colorama ANSI title-setting string from its construction to the Windows title call.",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/ansi.py",
+          "first_line": 15,
+          "last_line": 16,
+          "anchor": "return OSC + '2;' + title + BEL"
+        },
+        {
+          "repo": "colorama",
+          "path": "colorama/ansitowin32.py",
+          "first_line": 260,
+          "last_line": 273,
+          "anchor": "winterm.set_title(params[1])"
+        },
+        {
+          "repo": "colorama",
+          "path": "colorama/winterm.py",
+          "first_line": 174,
+          "last_line": 175,
+          "anchor": "def set_title(self, title):"
+        }
+      ]
+    },
+    {
+      "id": "new-explain-implementation-05",
+      "repos": [
+        "colorama"
+      ],
+      "commits": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does Colorama's generated reset escape map to restoration of the default WinTerm attributes?",
+      "gold": [
+        {
+          "repo": "colorama",
+          "path": "colorama/ansi.py",
+          "first_line": 12,
+          "last_line": 13,
+          "anchor": "return CSI + str(code) + 'm'"
+        },
+        {
+          "repo": "colorama",
+          "path": "colorama/ansi.py",
+          "first_line": 93,
+          "last_line": 102,
+          "anchor": "RESET_ALL = 0"
+        },
+        {
+          "repo": "colorama",
+          "path": "colorama/ansitowin32.py",
+          "first_line": 131,
+          "last_line": 137,
+          "anchor": "AnsiStyle.RESET_ALL: (winterm.reset_all, ),"
+        },
+        {
+          "repo": "colorama",
+          "path": "colorama/winterm.py",
+          "first_line": 50,
+          "last_line": 53,
+          "anchor": "self.set_attrs(self._default)"
+        }
+      ]
+    },
+    {
+      "id": "new-explain-implementation-06",
+      "repos": [
+        "termenv"
+      ],
+      "commits": {
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "Trace how termenv selects a profile in NewOutput when no explicit profile is given and NO_COLOR is set.",
+      "gold": [
+        {
+          "repo": "termenv",
+          "path": "output.go",
+          "first_line": 64,
+          "last_line": 84,
+          "anchor": "o.Profile = o.EnvColorProfile()"
+        },
+        {
+          "repo": "termenv",
+          "path": "termenv.go",
+          "first_line": 68,
+          "last_line": 70,
+          "anchor": "return o.environ.Getenv(\"NO_COLOR\") != \"\" || (o.environ.Getenv(\"CLICOLOR\") == \"0\" && !o.cliColorForced())"
+        },
+        {
+          "repo": "termenv",
+          "path": "termenv.go",
+          "first_line": 99,
+          "last_line": 107,
+          "anchor": "return Ascii"
+        }
+      ]
+    },
+    {
+      "id": "new-explain-implementation-07",
+      "repos": [
+        "termenv"
+      ],
+      "commits": {
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does termenv take a hex color string through Profile.Color and down-convert it for a terminal that only supports ANSI256?",
+      "gold": [
+        {
+          "repo": "termenv",
+          "path": "profile.go",
+          "first_line": 84,
+          "last_line": 106,
+          "anchor": "return p.Convert(c)"
+        },
+        {
+          "repo": "termenv",
+          "path": "profile.go",
+          "first_line": 64,
+          "last_line": 76,
+          "anchor": "ac := hexToANSI256Color(h)"
+        }
+      ]
+    },
+    {
+      "id": "new-explain-implementation-08",
+      "repos": [
+        "termenv"
+      ],
+      "commits": {
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does termenv include an RGB foreground color in the final styled string?",
+      "gold": [
+        {
+          "repo": "termenv",
+          "path": "style.go",
+          "first_line": 43,
+          "last_line": 64,
+          "anchor": "t.styles = append(t.styles, c.Sequence(false))"
+        },
+        {
+          "repo": "termenv",
+          "path": "color.go",
+          "first_line": 101,
+          "last_line": 112,
+          "anchor": "return fmt.Sprintf(\"%s;2;%d;%d;%d\", prefix, uint8(f.R*255), uint8(f.G*255), uint8(f.B*255)) //nolint:mnd"
+        }
+      ]
+    },
+    {
+      "id": "new-explain-implementation-09",
+      "repos": [
+        "termenv"
+      ],
+      "commits": {
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does termenv's package-level MoveCursor send an escape sequence to a supplied output writer?",
+      "gold": [
+        {
+          "repo": "termenv",
+          "path": "screen.go",
+          "first_line": 373,
+          "last_line": 375,
+          "anchor": "output.MoveCursor(row, column)"
+        },
+        {
+          "repo": "termenv",
+          "path": "screen.go",
+          "first_line": 120,
+          "last_line": 123,
+          "anchor": "fmt.Fprintf(o.w, CSI+CursorPositionSeq, row, column) //nolint:errcheck"
+        },
+        {
+          "repo": "termenv",
+          "path": "output.go",
+          "first_line": 198,
+          "last_line": 205,
+          "anchor": "return o.w.Write(p) //nolint:wrapcheck"
+        }
+      ]
+    },
+    {
+      "id": "new-explain-implementation-10",
+      "repos": [
+        "termenv"
+      ],
+      "commits": {
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "Follow the default Unix foreground-color read from termenv Output to xTermColor and its COLORFGBG fallback.",
+      "gold": [
+        {
+          "repo": "termenv",
+          "path": "output.go",
+          "first_line": 136,
+          "last_line": 152,
+          "anchor": "o.fgColor = o.foregroundColor()"
+        },
+        {
+          "repo": "termenv",
+          "path": "termenv_unix.go",
+          "first_line": 78,
+          "last_line": 98,
+          "anchor": "c, err := xTermColor(s)"
+        },
+        {
+          "repo": "termenv",
+          "path": "color.go",
+          "first_line": 114,
+          "last_line": 130,
+          "anchor": "func xTermColor(s string) (RGBColor, error) {"
+        }
+      ]
+    }
+  ]
+}
