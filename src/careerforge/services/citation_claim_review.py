@@ -10,7 +10,8 @@ from pydantic import Field
 from ..contracts import Contract
 from ..errors import DomainError
 
-CITATION_CLAIM_CONTRACT = "per-citation-claim-v1"
+LEGACY_CITATION_CLAIM_CONTRACT = "per-citation-claim-v1"
+CITATION_CLAIM_CONTRACT = "per-citation-claim-v2"
 CITATION_CLAIM_RULES = (
     "Review each exact candidate claim separately against each cited source excerpt. "
     "For every citation, return its ID, the indices of the complete claims that its "
@@ -59,6 +60,15 @@ def claim_fragments(text: str) -> list[str]:
     if chunk := text[start:].strip():
         result.append(chunk)
     return result
+
+
+def complete_claim_fragments(text: str) -> list[str]:
+    """Keep the complete draft before an unterminated display fence, if any."""
+    for match in _CODE.finditer(text):
+        code = match.group()
+        if code.startswith(("```", "~~~")) and not code[3:].endswith(code[:3]):
+            return claim_fragments(text[: match.start()])
+    return claim_fragments(text)
 
 
 def checked_claims(

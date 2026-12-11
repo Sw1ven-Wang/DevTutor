@@ -34,9 +34,11 @@ from .checker_evidence import (
 from .citation_claim_review import (
     CITATION_CLAIM_CONTRACT,
     CITATION_CLAIM_RULES,
+    LEGACY_CITATION_CLAIM_CONTRACT,
     CitationClaimReview,
     checked_claims,
     claim_fragments,
+    complete_claim_fragments,
 )
 from .dependencies import check_closure
 from .learning_events import PREFERENCE_CONTRACT, teaching_instruction, teaching_preferences
@@ -310,7 +312,11 @@ class RelevantAnswerMixin:
                 "meaning": "No shared meaningful identifiers or terms. Advisory only; independently assess semantics.",
             }
         if strict:
-            contract = CITATION_CLAIM_CONTRACT if claims is not None else CITATION_REVIEW_CONTRACT
+            contract = (
+                (self._citation_review_enabled(run) or CITATION_CLAIM_CONTRACT)
+                if claims is not None
+                else CITATION_REVIEW_CONTRACT
+            )
             context[CITATION_REVIEW_KEY] = contract
             if claims is not None:
                 context["draft_claims"] = claims
@@ -398,13 +404,36 @@ class RelevantAnswerMixin:
             active = db.get(AgentRun, run[0])
             version = active.input_manifest.get(CITATION_REVIEW_KEY) if active else None
             return (
-                version if version in (CITATION_REVIEW_CONTRACT, CITATION_CLAIM_CONTRACT) else None
+                version
+                if version
+                in (
+                    CITATION_REVIEW_CONTRACT,
+                    LEGACY_CITATION_CLAIM_CONTRACT,
+                    CITATION_CLAIM_CONTRACT,
+                )
+                else None
             )
 
     async def _guard_relevant_block(
         self, actor, question, block, candidates, skill, run, stage_key, *, scope_focus=None
     ):
         facts = {(u["publication_id"], u["facts"][0]["fact_atom_id"]): u for u in candidates}
+        strict = self._citation_review_enabled(run)
+        if strict == CITATION_CLAIM_CONTRACT and block.kind != "evidence_gap":
+            matches = [
+                (publication, fact)
+                for publication, fact in facts
+                if publication in block.publication_ids and fact in block.fact_atom_ids
+            ]
+            if len(matches) != 1:
+                return {
+                    **self.action("gap", ["no_relevant_reviewed_evidence"]),
+                    "blocked_reason": "ANSWER_SCOPE",
+                }
+            publication, fact_id = matches[0]
+            block = block.model_copy(
+                update={"publication_ids": [publication], "fact_atom_ids": [fact_id]}
+            )
         if len(block.fact_atom_ids) != 1 or len(block.publication_ids) != 1:
             result = self.action("gap", ["no_relevant_reviewed_evidence"])
             if block.kind != "evidence_gap":
@@ -431,7 +460,6 @@ class RelevantAnswerMixin:
         scope_valid = block.publication_ids == exact.publication_ids
         conditions_valid = set(block.conditions) == set(fact["conditions"])
         is_gap = block.kind == "evidence_gap"
-        strict = self._citation_review_enabled(run)
         valid = (
             scope_valid
             and conditions_valid
@@ -459,13 +487,32 @@ class RelevantAnswerMixin:
         )
         checked = None
         if run:
-            if strict and (is_gap or not valid):
+            if strict and (is_gap or (not valid and strict != CITATION_CLAIM_CONTRACT)):
                 return {
                     **self.action("gap", ["no_relevant_reviewed_evidence"]),
                     "blocked_reason": blocked_reason or "ANSWER_UNSUPPORTED",
                 }
-            if strict == CITATION_CLAIM_CONTRACT:
-                claims = claim_fragments(proposed.text)
+            if strict in (LEGACY_CITATION_CLAIM_CONTRACT, CITATION_CLAIM_CONTRACT):
+                if strict == CITATION_CLAIM_CONTRACT:
+                    claims = complete_claim_fragments(block.text)
+                    if not claims:
+                        return {
+                            **self.action("gap", ["no_relevant_reviewed_evidence"]),
+                            "blocked_reason": "ANSWER_UNSUPPORTED",
+                        }
+                    text = (
+                        block.text if claims == claim_fragments(block.text) else "\n\n".join(claims)
+                    )
+                    # The source owns the metadata. Only unchanged draft fragments
+                    # enter the checker, which still judges the conditions in the text.
+                    proposed = exact.model_copy(
+                        update={
+                            "text": text,
+                            "transformation": "exact" if text == fact["text"] else "paraphrase",
+                        }
+                    )
+                else:
+                    claims = claim_fragments(proposed.text)
                 verdict = await self._check_relevance(
                     actor, question, proposed, unit, run, stage_key, strict=True, claims=claims
                 )
