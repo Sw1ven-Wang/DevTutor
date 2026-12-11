@@ -223,6 +223,9 @@ async def live_rows(
         if transport is not None and transport.uncertain:
             records.append({"id": row["id"], "error": "EVAL_API_UNCERTAIN"})
             continue
+        if transport is not None and transport.exhausted:
+            records.append({"id": row["id"], "error": "EVAL_API_BUDGET"})
+            continue
         contract = CITATION_CLAIM_CONTRACT if citation_claims else CITATION_REVIEW_CONTRACT
         manifest = {CITATION_REVIEW_KEY: contract} if strict_review or citation_claims else {}
         run = begin(

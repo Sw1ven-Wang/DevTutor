@@ -41,6 +41,12 @@ async def test_paid_budget_is_checked_before_dispatch_and_uses_provider_usage(tm
         }
         with pytest.raises(DomainError, match="exceeds the evaluation budget"):
             await client.post(BASE_URL + "/chat/completions", **kwargs)
+        assert transport.exhausted
+        with pytest.raises(DomainError, match="exceeds the evaluation budget"):
+            await client.post(
+                BASE_URL + "/chat/completions",
+                json={"model": MODEL, "max_completion_tokens": 1},
+            )
     assert len(sent) == 1
     events = [json.loads(line) for line in ledger.read_text().splitlines()]
     assert [event["event"] for event in events] == ["request_reserved", "usage"]
