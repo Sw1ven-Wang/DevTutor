@@ -198,3 +198,7 @@ One test question was unscored. The checker returned index 2 for a two-fragment 
 The [four-round report](results/2026-12-11-v4-final/summary.md) includes results for all seven retrieval arms and all tasks. On 20 comparison questions, Recall@5 recovered from 13.33% to 22.50% for hybrid RRF and from 16.67% to 21.67% for hybrid-rerank. Those match the round-2 rates. Both repositories appeared in the evidence for all 20 comparisons in both funded arms, up from 7 for RRF and 9 for reranking. The no-vector RRF arm showed both sides in 18 comparisons, up from 5, while its comparison Recall@5 fell from 14.17% to 12.50%.
 
 All 672 non-comparison arm/question pairs returned identical ranked spans to round 3. Latency was higher during the concurrent CI runs. Even the unchanged lexical arm moved from 0.84 to 3.03 seconds p50, so the times alone cannot isolate the effect of the comparison change.
+
+### Offline verification
+
+CI's four offline shards selected 4,184 tests and excluded 76 by marker. The initial runs recorded 4,176 passes, four failures and four skips. All four failures passed targeted confirmations, including a stale expectation reproduced on the round-3 baseline. Two skipped SDK cases passed with CI's pinned Node dependencies. Across the shards and confirmations, 4,182 passed and two legacy compatibility tests skipped because their external harnesses were unavailable. [Shard evidence and confirmations](results/2026-12-11-v4-final/ci-summary.json) · [Round 4 handoff](results/2026-12-11-v4-final/worker-report.md)

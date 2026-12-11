@@ -1,0 +1,162 @@
+{
+  "shards": [
+    {
+      "shard": 1,
+      "selected": 1046,
+      "outcomes": {
+        "passed": 1045,
+        "skipped": 1
+      },
+      "exit_code": 0,
+      "status": "passed",
+      "source_manifest_sha256": "dca863090fe21648921633f1d791a097da36c0f0cfd99e0e292621914927e5dd",
+      "junit": {
+        "tests": 1046,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 1
+      },
+      "failures": [],
+      "skips": [
+        {
+          "test": "tests/test_ordinary_completion_legacy_v166.py::test_real_legacy_paid_and_no_run_completion_recovery",
+          "details": "/tmp/devtutor-r4-archive-1/tests/test_ordinary_completion_legacy_v166.py:20: Explicit legacy source and completion compatibility harness are required"
+        }
+      ],
+      "continued": 0
+    },
+    {
+      "shard": 2,
+      "selected": 1046,
+      "outcomes": {
+        "passed": 1045,
+        "failed": 1
+      },
+      "exit_code": 1,
+      "status": "failed",
+      "source_manifest_sha256": "dca863090fe21648921633f1d791a097da36c0f0cfd99e0e292621914927e5dd",
+      "junit": {
+        "tests": 1046,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failures": [
+        {
+          "test": "tests/test_desk_projects.py::test_project_question_builds_reviews_and_answers_in_same_conversation[explain-False]",
+          "details": "client = <httpx.AsyncClient object at 0x7f723498fe90>, question = '从整体架构上讲一下'\ncid = 'df82ef06-21b3-410a-bdf1-4238da26bbc9'\nexpected_status = 'partially_succeeded', extra = {}\n\n    async def send(client, question, cid=None, *, expected_status=\"completed\", **extra):\n        response = await client.post(\n            \"/desk/messages?include_flow=true\",\n            json={\n                \"question\": question,\n                \"conversation_id\": cid,\n                \"request_id\": uuid4().hex,\n                \"use_model\": True,\n                **extra,\n            },\n        )\n        assert response.status_code == 202, response.text\n        job = response.json()\n        request_id = job[\"request_id\"]\n        current = job\n        try:\n            async with asyncio.timeout(120):\n                while current[\"status\"] == \"running\":\n>                   await asyncio.sleep(0.25)\n\ntests/test_desk_learning_flow.py:33: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\ndelay = 0.25, result = None\n\n    async def sleep(delay, result=None):\n        \"\"\"Coroutine that completes after a given time (in seconds).\"\"\"\n        if delay <= 0:\n            await __sleep0()\n            return result\n    \n        loop = events.get_running_loop()\n        future = loop.create_future()\n        h = loop.call_later(delay,\n                            futures._set_result_unless_cancelled,\n                            future, result)\n        try:\n>           return await future\n                   ^^^^^^^^^^^^\nE           asyncio.exceptions.CancelledError\n\n/home/orca/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/tasks.py:665: CancelledError\n\nThe above exception was the direct cause of the following exception:\n\nclient = <httpx.AsyncClient object at 0x7f723498fe90>, question = '从整体架构上讲一下'\ncid = 'df82ef06-21b3-410a-bdf1-4238da26bbc9'\nexpected_status = 'partially_succeeded', extra = {}\n\n    async def send(client, question, cid=None, *, expected_status=\"completed\", **extra):\n        response = await client.post(\n            \"/desk/messages?include_flow=true\",\n            json={\n                \"question\": question,\n                \"conversation_id\": cid,\n                \"request_id\": uuid4().hex,\n                \"use_model\": True,\n                **extra,\n            },\n        )\n        assert response.status_code == 202, response.text\n        job = response.json()\n        request_id = job[\"request_id\"]\n        current = job\n        try:\n>           async with asyncio.timeout(120):\n                       ^^^^^^^^^^^^^^^^^^^^\n\ntests/test_desk_learning_flow.py:31: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <Timeout [expired]>\nexc_type = <class 'asyncio.exceptions.CancelledError'>\nexc_val = CancelledError(), exc_tb = <traceback object at 0x7f721fe16a40>\n\n    async def __aexit__(\n        self,\n        exc_type: Optional[Type[BaseException]],\n        exc_val: Optional[BaseException],\n        exc_tb: Optional[TracebackType],\n    ) -> Optional[bool]:\n        assert self._state in (_State.ENTERED, _State.EXPIRING)\n    \n        if self._timeout_handler is not None:\n            self._timeout_handler.cancel()\n            self._timeout_handler = None\n    \n        if self._state is _State.EXPIRING:\n            self._state = _State.EXPIRED\n    \n            if self._task.uncancel() <= self._cancelling and exc_type is exceptions.CancelledError:\n                # Since there are no new cancel requests, we're\n                # handling this.\n>               raise TimeoutError from exc_val\nE               TimeoutError\n\n/home/orca/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/timeouts.py:115: TimeoutError\n\nDuring handling of the above exception, another exception occurred:\n\nenv = {'app': <careerforge.application.Application object at 0x7f723476ea80>, 'owner': {'principal_id': '81f7ef10-bd34-433e-...OrqsFyW6j6bQW9DH'}, 'actor': '81f7ef10-bd34-433e-a744-1ed294bbba01', 'ns': '0998e617-2a34-4a07-ab42-770cbf888235', ...}\nrecognized = 'explain', malformed = False\n\n    @pytest.mark.asyncio\n    @pytest.mark.parametrize(\n        (\"recognized\", \"malformed\"),\n        [(\"explain\", False), (\"start\", False), (\"discover\", False), (\"explain\", True)],\n    )\n    async def test_project_question_builds_reviews_and_answers_in_same_conversation(\n        env, recognized, malformed\n    ):\n        from careerforge.contracts import ModelOutput\n    \n        env[\"model\"].overrides[\"query_rewriter\"] = lambda request: ModelOutput(\n            structured={\n                \"variants\": [\"tool dispatch\"],\n                \"selected_topic_keys\": [],\n                \"reason\": \"symbol_hint\",\n            },\n            synthetic=True,\n        )\n        configured(env)\n        classifier(env, recognized)\n        configure_review_outputs(env)\n        if malformed:\n            valid = env[\"model\"].complete\n            corrections = []\n    \n            async def empty_candidate(request):\n                result = await valid(request)\n                if request[\"role\"] == \"analysis\" and request.get(\"schema\"):\n                    if \"validation_errors\" not in request[\"context\"]:\n                        return result.model_copy(update={\"structured\": {}})\n                    corrections.append(request[\"context\"][\"validation_errors\"])\n                return result\n    \n            env[\"model\"].complete = empty_candidate\n        seen = []\n        snapshot = env[\"repos\"].snapshot\n    \n        async def record(url, run_id, request_cap):\n            seen.append(url)\n            return await snapshot(url, run_id, request_cap)\n    \n        env[\"repos\"].snapshot = record\n        async with desk(env) as client:\n            question = URL + \" 学这个的架构\"\n            cid = None\n            workflow = None\n            if recognized == \"explain\" and not malformed:\n                intro, initial = await send(client, \"能否帮我学习某个项目\")\n                cid = intro[\"conversation_id\"]\n                workflow = initial[\"flow\"][\"status\"][\"workflow_id\"]\n                await send(client, URL + \" 这个吧\", cid)\n                _, progress = await send(client, \"查询学习进度\", cid)\n                assert progress[\"flow\"][\"status\"][\"workflow_id\"] == workflow\n                question = \"从整体架构上讲一下\"\n>           job, detail = await send(client, question, cid, expected_status=\"partially_succeeded\")\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests/test_desk_projects.py:172: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nclient = <httpx.AsyncClient object at 0x7f723498fe90>, question = '从整体架构上讲一下'\ncid = 'df82ef06-21b3-410a-bdf1-4238da26bbc9'\nexpected_status = 'partially_succeeded', extra = {}\n\n    async def send(client, question, cid=None, *, expected_status=\"completed\", **extra):\n        response = await client.post(\n            \"/desk/messages?include_flow=true\",\n            json={\n                \"question\": question,\n                \"conversation_id\": cid,\n                \"request_id\": uuid4().hex,\n                \"use_model\": True,\n                **extra,\n            },\n        )\n        assert response.status_code == 202, response.text\n        job = response.json()\n        request_id = job[\"request_id\"]\n        current = job\n        try:\n            async with asyncio.timeout(120):\n                while current[\"status\"] == \"running\":\n                    await asyncio.sleep(0.25)\n                    receipt = await client.get(f\"/desk/messages/{request_id}\", params={\"compact\": True})\n                    assert receipt.status_code == 200, receipt.text\n                    current = receipt.json()[\"job\"]\n                    assert current and current[\"request_id\"] == request_id, current\n        except TimeoutError:\n>           pytest.fail(\n                f\"Desk request {request_id} still pending after 120s; \"\n                f\"run={current.get('run_id')}, status={current['status']}, \"\n                f\"actions={current.get('action_receipts', [])}\"\n            )\nE           Failed: Desk request 5a4f36f614fa430c93f021232e325ada still pending after 120s; run=841ae8de-7bcf-480e-8094-ec6aa238a681, status=running, actions=[]\n\ntests/test_desk_learning_flow.py:39: Failed"
+        }
+      ],
+      "skips": [],
+      "continued": 0
+    },
+    {
+      "shard": 3,
+      "selected": 1046,
+      "outcomes": {
+        "passed": 1044,
+        "skipped": 1,
+        "failed": 1
+      },
+      "exit_code": 1,
+      "status": "failed",
+      "source_manifest_sha256": "dca863090fe21648921633f1d791a097da36c0f0cfd99e0e292621914927e5dd",
+      "junit": {
+        "tests": 1046,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 1
+      },
+      "failures": [
+        {
+          "test": "tests/test_session_tutor_budget_v166.py::test_last_fact_false_does_not_need_empty_complete_to_invent_completion[12-25]",
+          "details": "self = <sqlalchemy.engine.base.Connection object at 0x7f3e11399f10>\ndialect = <sqlalchemy.dialects.sqlite.pysqlite.SQLiteDialect_pysqlite object at 0x7f3e260ec380>\ncontext = <sqlalchemy.dialects.sqlite.base.SQLiteExecutionContext object at 0x7f3e1139b4a0>\nstatement = <sqlalchemy.dialects.sqlite.base.SQLiteCompiler object at 0x7f3e131ad9a0>\nparameters = [()]\n\n    def _exec_single_context(\n        self,\n        dialect: Dialect,\n        context: ExecutionContext,\n        statement: Union[str, Compiled],\n        parameters: Optional[_AnyMultiExecuteParams],\n    ) -> CursorResult[Unpack[TupleAny]]:\n        \"\"\"continue the _execute_context() method for a single DBAPI\n        cursor.execute() or cursor.executemany() call.\n    \n        \"\"\"\n        if dialect.bind_typing is BindTyping.SETINPUTSIZES:\n            generic_setinputsizes = context._prepare_set_input_sizes()\n    \n            if generic_setinputsizes:\n                try:\n                    dialect.do_set_input_sizes(\n                        context.cursor, generic_setinputsizes, context\n                    )\n                except BaseException as e:\n                    self._handle_dbapi_exception(\n                        e, str(statement), parameters, None, context\n                    )\n    \n        cursor, str_statement, parameters = (\n            context.cursor,\n            context.statement,\n            context.parameters,\n        )\n    \n        effective_parameters: Optional[_AnyExecuteParams]\n    \n        if not context.executemany:\n            effective_parameters = parameters[0]\n        else:\n            effective_parameters = parameters\n    \n        evt_handled: bool = False\n        try:\n            if self._has_events or self.engine._has_events:\n                for fn in self.dispatch.before_cursor_execute:\n                    str_statement, effective_parameters = fn(\n                        self,\n                        cursor,\n                        str_statement,\n                        effective_parameters,\n                        context,\n                        context.executemany,\n                    )\n    \n            if self._echo:\n                self._log_info(str_statement)\n    \n                stats = context._get_cache_stats()\n    \n                self._log_parameters(\n                    effective_parameters, stats, ismulti=context.executemany\n                )\n    \n            if context.execute_style is ExecuteStyle.EXECUTEMANY:\n                effective_parameters = cast(\n                    \"_CoreMultiExecuteParams\", effective_parameters\n                )\n                if self.dialect._has_events:\n                    for fn in self.dialect.dispatch.do_executemany:\n                        if fn(\n                            cursor,\n                            str_statement,\n                            effective_parameters,\n                            context,\n                        ):\n                            evt_handled = True\n                            break\n                if not evt_handled:\n                    self.dialect.do_executemany(\n                        cursor,\n                        str_statement,\n                        effective_parameters,\n                        context,\n                    )\n            elif not effective_parameters and context.no_parameters:\n                if self.dialect._has_events:\n                    for fn in self.dialect.dispatch.do_execute_no_params:\n                        if fn(cursor, str_statement, context):\n                            evt_handled = True\n                            break\n                if not evt_handled:\n                    self.dialect.do_execute_no_params(\n                        cursor, str_statement, context\n                    )\n            else:\n                effective_parameters = cast(\n                    \"_CoreSingleExecuteParams\", effective_parameters\n                )\n                if self.dialect._has_events:\n                    for fn in self.dialect.dispatch.do_execute:\n                        if fn(\n                            cursor,\n                            str_statement,\n                            effective_parameters,\n                            context,\n                        ):\n                            evt_handled = True\n                            break\n                if not evt_handled:\n>                   self.dialect.do_execute(\n                        cursor, str_statement, effective_parameters, context\n                    )\n\n../devtutor-final/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1977: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <sqlalchemy.dialects.sqlite.pysqlite.SQLiteDialect_pysqlite object at 0x7f3e260ec380>\ncursor = <sqlite3.Cursor object at 0x7f3e108400c0>\nstatement = 'BEGIN IMMEDIATE', parameters = ()\ncontext = <sqlalchemy.dialects.sqlite.base.SQLiteExecutionContext object at 0x7f3e1139b4a0>\n\n    def do_execute(self, cursor, statement, parameters, context=None):\n>       cursor.execute(statement, parameters)\nE       sqlite3.OperationalError: database is locked\n\n../devtutor-final/lib/python3.12/site-packages/sqlalchemy/engine/default.py:1192: OperationalError\n\nThe above exception was the direct cause of the following exception:\n\nenv = {'app': <careerforge.application.Application object at 0x7f3e10ba6180>, 'owner': {'principal_id': 'dd9fc82e-6dcc-4c9b-...IiZ66mLl9BGiZiYQ'}, 'actor': 'dd9fc82e-6dcc-4c9b-acc7-e61b4a20a485', 'ns': '05172b4c-fe49-4e8d-b5b4-2e07b0dfdc0e', ...}\nfact_count = 12, cap = 25\n\n    @pytest.mark.asyncio\n    @pytest.mark.parametrize(\"fact_count,cap\", [(4, 9), (12, 25)])\n    async def test_last_fact_false_does_not_need_empty_complete_to_invent_completion(\n        env, fact_count, cap\n    ):\n        app, actor = env[\"app\"], env[\"actor\"]\n        # The provider is ready to return empty complete after all facts, but the\n        # engine stops from actual coverage, then obtains an independent assessment.\n        conv, value = await many_fact_session(\n            env, fact_count, cap=cap, last_false=True, empty_after=fact_count\n        )\n        started = app.conversations.submit_session(actor, conv, value)\n>       await app.execute(started[\"run_id\"])\n\ntests/test_session_tutor_budget_v166.py:153: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nsrc/careerforge/application.py:170: in execute\n    await self._execute(run_id, epoch, worker, heartbeat)\nsrc/careerforge/application.py:266: in _execute\n    heartbeat.check()\nsrc/careerforge/lease_heartbeat.py:60: in check\n    raise error\nsrc/careerforge/lease_heartbeat.py:44: in _run\n    self._callback()\nsrc/careerforge/services/runtime.py:752: in <lambda>\n    lambda: self.heartbeat(run_id, epoch, worker),\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/careerforge/services/runtime.py:758: in heartbeat\n    with self.db.transaction() as s:\n         ^^^^^^^^^^^^^^^^^^^^^\n/home/orca/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/contextlib.py:137: in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\nsrc/careerforge/db.py:130: in transaction\n    session.execute(text(\"BEGIN IMMEDIATE\"))\n../devtutor-final/lib/python3.12/site-packages/sqlalchemy/orm/session.py:2555: in execute\n    return self._execute_internal(\n../devtutor-final/lib/python3.12/site-packages/sqlalchemy/orm/session.py:2455: in _execute_internal\n    result = conn.execute(\n../devtutor-final/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1494: in execute\n    return meth(\n../devtutor-final/lib/python3.12/site-packages/sqlalchemy/sql/elements.py:534: in _execute_on_connection\n    return connection._execute_clauseelement(\n../devtutor-final/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1714: in _execute_clauseelement\n    ret = self._execute_context(\n../devtutor-final/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1868: in _execute_context\n    return self._exec_single_context(\n../devtutor-final/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1996: in _exec_single_context\n    self._handle_dbapi_exception(\n../devtutor-final/lib/python3.12/site-packages/sqlalchemy/engine/base.py:2351: in _handle_dbapi_exception\n    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e\n../devtutor-final/lib/python3.12/site-packages/sqlalchemy/engine/base.py:1977: in _exec_single_context\n    self.dialect.do_execute(\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <sqlalchemy.dialects.sqlite.pysqlite.SQLiteDialect_pysqlite object at 0x7f3e260ec380>\ncursor = <sqlite3.Cursor object at 0x7f3e108400c0>\nstatement = 'BEGIN IMMEDIATE', parameters = ()\ncontext = <sqlalchemy.dialects.sqlite.base.SQLiteExecutionContext object at 0x7f3e1139b4a0>\n\n    def do_execute(self, cursor, statement, parameters, context=None):\n>       cursor.execute(statement, parameters)\nE       sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) database is locked\nE       [SQL: BEGIN IMMEDIATE]\nE       (Background on this error at: https://sqlalche.me/e/21/e3q8)\n\n../devtutor-final/lib/python3.12/site-packages/sqlalchemy/engine/default.py:1192: OperationalError"
+        }
+      ],
+      "skips": [
+        {
+          "test": "tests/test_pi_runtime.py::test_installed_pi_sdk_reads_bounded_chunks_then_proposes_without_paid_inference[]",
+          "details": "/tmp/devtutor-r4-archive-3/tests/test_pi_runtime.py:148: Install frozen coding-agent npm dependencies; no fixture SDK substitution."
+        }
+      ],
+      "continued": 0
+    },
+    {
+      "shard": 4,
+      "selected": 1046,
+      "outcomes": {
+        "passed": 1042,
+        "failed": 2,
+        "skipped": 2
+      },
+      "exit_code": 1,
+      "status": "failed",
+      "source_manifest_sha256": "dca863090fe21648921633f1d791a097da36c0f0cfd99e0e292621914927e5dd",
+      "junit": {
+        "tests": 1046,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 2
+      },
+      "failures": [
+        {
+          "test": "tests/test_api.py::test_real_loopback_cli_chat_sources_and_feedback",
+          "details": "env = {'app': <careerforge.application.Application object at 0x7ff88c37b800>, 'owner': {'principal_id': '3877ac1e-1c5d-43df-...DBnZwrk1GKbVvn3o'}, 'actor': '3877ac1e-1c5d-43df-91e5-09d85792972d', 'ns': '131b55be-1f27-4885-b481-ca592aabf76b', ...}\ntmp_path = PosixPath('/tmp/devtutor-r4-ci-4/r4-shard-4_tmp/popen-gw0/test_real_loopback_cli_chat_so0')\n\n    @pytest.mark.asyncio\n    async def test_real_loopback_cli_chat_sources_and_feedback(env, tmp_path):\n        \"\"\"Real socket + subprocess Typer CLI + SSE; only external providers are fixtures.\"\"\"\n        import asyncio\n        import os\n        import socket\n        import subprocess\n        import sys\n        import threading\n        from pathlib import Path\n    \n        import uvicorn\n    \n        app = env[\"app\"]\n        await publish_fixture(env)\n        sock = socket.socket()\n        sock.bind((\"127.0.0.1\", 0))\n        port = sock.getsockname()[1]\n        sock.close()\n        server = uvicorn.Server(\n            uvicorn.Config(\n                create_app(app),\n                host=\"127.0.0.1\",\n                port=port,\n                log_level=\"error\",\n                lifespan=\"off\",\n                ws=\"none\",\n            )\n        )\n        thread = threading.Thread(target=server.run, daemon=True)\n        thread.start()\n        state = tmp_path / \"cli-state\"\n        state.mkdir()\n        (state / \"client.json\").write_text(\n            json.dumps({**env[\"owner\"], \"api_url\": f\"http://127.0.0.1:{port}\"})\n        )\n        childenv = {\n            **os.environ,\n            \"CAREERFORGE_STATE_DIR\": str(state),\n            \"PYTHONPATH\": str(Path(__file__).parents[1] / \"src\"),\n            \"NO_COLOR\": \"1\",\n        }\n        try:\n            for _ in range(100):\n                if server.started:\n                    break\n                await asyncio.sleep(0.02)\n            assert server.started\n            for args in [\n                [\"chat\", \"--once\", \"讲解Tool Calling\", \"--evidence-only\"],\n                [\"sources\"],\n                [\"tasks\"],\n            ]:\n>               p = await asyncio.to_thread(\n                    subprocess.run,\n                    [sys.executable, \"-m\", \"careerforge.cli.main\", *args],\n                    env=childenv,\n                    capture_output=True,\n                    text=True,\n                    timeout=15,\n                )\n\ntests/test_api.py:164: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n/home/orca/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/threads.py:25: in to_thread\n    return await loop.run_in_executor(None, func_call)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/home/orca/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/concurrent/futures/thread.py:59: in run\n    result = self.fn(*self.args, **self.kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/home/orca/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/subprocess.py:550: in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/home/orca/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/subprocess.py:1209: in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n/home/orca/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/subprocess.py:2116: in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <Popen: returncode: -9 args: ['/tmp/devtutor-final/bin/python', '-m', 'caree...>\nendtime = 1081011.077127868, orig_timeout = 15, stdout_seq = [], stderr_seq = []\nskip_check_and_raise = False\n\n    def _check_timeout(self, endtime, orig_timeout, stdout_seq, stderr_seq,\n                       skip_check_and_raise=False):\n        \"\"\"Convenience for checking if a timeout has expired.\"\"\"\n        if endtime is None:\n            return\n        if skip_check_and_raise or _time() > endtime:\n>           raise TimeoutExpired(\n                    self.args, orig_timeout,\n                    output=b''.join(stdout_seq) if stdout_seq else None,\n                    stderr=b''.join(stderr_seq) if stderr_seq else None)\nE           subprocess.TimeoutExpired: Command '['/tmp/devtutor-final/bin/python', '-m', 'careerforge.cli.main', 'chat', '--once', '讲解Tool Calling', '--evidence-only']' timed out after 15 seconds\n\n/home/orca/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/subprocess.py:1253: TimeoutExpired"
+        },
+        {
+          "test": "tests/test_evolution_feedback_v16.py::test_real_guard_failure_is_system_event_not_source_correction",
+          "details": "env = {'app': <careerforge.application.Application object at 0x7ff5af87a6c0>, 'owner': {'principal_id': 'a6853e65-b1d9-498a-...EwQLyEPWcITJeFiu'}, 'actor': 'a6853e65-b1d9-498a-8fbe-c6fe10b795b8', 'ns': '99a2fc8c-f35c-41a3-b8cc-d607cd7cafae', ...}\n\n    @pytest.mark.asyncio\n    async def test_real_guard_failure_is_system_event_not_source_correction(env):\n        app, actor = env[\"app\"], env[\"actor\"]\n        await publish_fixture(env)\n    \n        def malicious(request):\n            unit = request[\"context\"][\"evidence_pack\"][\"knowledge_units\"][0]\n            fact = unit[\"facts\"][0]\n            return ModelOutput(\n                synthetic=True,\n                structured={\n                    \"blocks\": [\n                        {\n                            \"kind\": \"repository_fact\",\n                            \"text\": \"永久安全且永远不会失败。\",\n                            \"fact_atom_ids\": [fact[\"fact_atom_id\"]],\n                            \"publication_ids\": [unit[\"publication_id\"]],\n                            \"conditions\": fact[\"conditions\"],\n                            \"transformation\": \"paraphrase\",\n                        }\n                    ]\n                },\n            )\n    \n        env[\"model\"].overrides[\"tutor\"] = malicious\n        conv = app.conversations.create(actor)\n        turn = await complete_turn(env, conv, question=\"解释Tool Calling返回路径\", funding=True)\n        result = app.evolution.capture_trace_feedback(\n            actor, TraceCaptureInput(turn_id=turn, signals=[\"guard_failure\"], consent=True)\n        )\n        assert len(result[\"collected\"]) == 1\n        item = result[\"collected\"][0]\n        assert item[\"signal_origin\"] == \"system_verified\" and not result[\"knowledge_changed\"]\n        with app.db.read() as db:\n            episode = db.get(Experience, item[\"experience_id\"])\n            assert episode.payload[\"measurements\"][\"guard_failure_count\"] >= 1\n>           assert \"ANSWER_HIGH_RISK\" in episode.payload[\"measurements\"][\"reason_codes\"]\nE           AssertionError: assert 'ANSWER_HIGH_RISK' in ['ANSWER_UNSUPPORTED']\n\ntests/test_evolution_feedback_v16.py:109: AssertionError"
+        }
+      ],
+      "skips": [
+        {
+          "test": "tests/test_ordinary_checker_legacy_v166.py::test_real_legacy_database_preserves_checker_wire_and_paid_replay",
+          "details": "/tmp/devtutor-r4-archive-4/tests/test_ordinary_checker_legacy_v166.py:20: An explicit legacy source checkout and compatibility harness are required"
+        },
+        {
+          "test": "tests/test_pi_runtime.py::test_installed_pi_sdk_reads_bounded_chunks_then_proposes_without_paid_inference[body1]",
+          "details": "/tmp/devtutor-r4-archive-4/tests/test_pi_runtime.py:148: Install frozen coding-agent npm dependencies; no fixture SDK substitution."
+        }
+      ],
+      "continued": 0
+    }
+  ],
+  "unique_selected": 4184,
+  "excluded": 76,
+  "totals": {
+    "passed": 4176,
+    "skipped": 4,
+    "failed": 4
+  },
+  "confirmations": [
+    {
+      "run": "early",
+      "status": "passed",
+      "outcomes": {
+        "passed": 3
+      },
+      "nodeids": [
+        "tests/test_api.py::test_real_loopback_cli_chat_sources_and_feedback",
+        "tests/test_desk_projects.py::test_project_question_builds_reviews_and_answers_in_same_conversation[explain-False]",
+        "tests/test_evolution_feedback_v16.py::test_real_guard_failure_is_system_event_not_source_correction"
+      ]
+    },
+    {
+      "run": "late",
+      "status": "passed",
+      "outcomes": {
+        "passed": 3
+      },
+      "nodeids": [
+        "tests/test_pi_runtime.py::test_installed_pi_sdk_reads_bounded_chunks_then_proposes_without_paid_inference[]",
+        "tests/test_pi_runtime.py::test_installed_pi_sdk_reads_bounded_chunks_then_proposes_without_paid_inference[body1]",
+        "tests/test_session_tutor_budget_v166.py::test_last_fact_false_does_not_need_empty_complete_to_invent_completion[12-25]"
+      ]
+    }
+  ],
+  "effective_totals": {
+    "passed": 4182,
+    "skipped": 2,
+    "failed": 0
+  }
+}
