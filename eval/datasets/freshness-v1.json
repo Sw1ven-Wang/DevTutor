@@ -1,0 +1,342 @@
+{
+  "version": "freshness-v1",
+  "question_datasets": [
+    "public-source-v2.json",
+    "public-source-holdout-v1.json"
+  ],
+  "selection": "For each repository, examine main history and pinned GitHub PR heads whose ancestry includes the original pin. Within each stratum prefer different cited-file change sets, then use commit date and SHA. Aim for five targets with at least one no-referenced-file control when available.",
+  "repositories": {
+    "hooks": {
+      "url": "https://github.com/pypa/pyproject-hooks.git",
+      "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+      "language": "python",
+      "targets": [
+        {
+          "commit": "ac270c497092484646e6f1421ace3f085d8bbea9",
+          "committed_at": "2026-10-12T17:16:17+08:00",
+          "prs": [
+            241
+          ],
+          "cited_files_changed": [
+            "src/pyproject_hooks/_in_process/_in_process.py"
+          ]
+        },
+        {
+          "commit": "29384e1b4ac86655f363292760484c5364a6bd44",
+          "committed_at": "2026-10-16T09:47:25+05:30",
+          "prs": [
+            242
+          ],
+          "cited_files_changed": [
+            "src/pyproject_hooks/_impl.py"
+          ]
+        },
+        {
+          "commit": "f0dd758965ac9505d186b58e41f25757d2c84d1d",
+          "committed_at": "2026-10-22T12:25:20+00:00",
+          "prs": [
+            243
+          ],
+          "cited_files_changed": [
+            "src/pyproject_hooks/_in_process/_in_process.py"
+          ]
+        },
+        {
+          "commit": "5d5051071a6bbf6b30b1502b023755723658df6c",
+          "committed_at": "2026-11-01T18:04:05+05:30",
+          "prs": [
+            246
+          ],
+          "cited_files_changed": [
+            "src/pyproject_hooks/_in_process/_in_process.py"
+          ]
+        },
+        {
+          "commit": "a6fc1eb65e30a398104b53d454603a0c0f1d7217",
+          "committed_at": "2026-10-29T10:44:43+00:00",
+          "prs": [
+            244
+          ],
+          "cited_files_changed": []
+        }
+      ]
+    },
+    "its": {
+      "url": "https://github.com/pallets/itsdangerous.git",
+      "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+      "language": "python",
+      "targets": [
+        {
+          "commit": "d3dd24ae8913276fade744746c91c86de2dcb526",
+          "committed_at": "2026-02-09T20:04:40+00:00",
+          "prs": [
+            412
+          ],
+          "cited_files_changed": [
+            "src/itsdangerous/url_safe.py"
+          ]
+        },
+        {
+          "commit": "f021e43914ec3e9e991d4d72124fa737da13038e",
+          "committed_at": "2026-03-13T00:50:44+05:30",
+          "prs": [
+            413
+          ],
+          "cited_files_changed": [
+            "src/itsdangerous/serializer.py"
+          ]
+        },
+        {
+          "commit": "9554b32a684b94cecce8f86105a0858c89f745d9",
+          "committed_at": "2026-05-04T01:00:56+05:00",
+          "prs": [
+            419
+          ],
+          "cited_files_changed": [
+            "src/itsdangerous/encoding.py"
+          ]
+        },
+        {
+          "commit": "974a575337fd10f03e812fd0586bcc32affd3805",
+          "committed_at": "2026-09-08T12:54:55+00:00",
+          "prs": [
+            437
+          ],
+          "cited_files_changed": [
+            "src/itsdangerous/timed.py"
+          ]
+        },
+        {
+          "commit": "baea3dc6d19f8841837db069ae5b9592feaf961c",
+          "committed_at": "2025-12-25T16:18:55+05:30",
+          "prs": [
+            411
+          ],
+          "cited_files_changed": []
+        }
+      ]
+    },
+    "color": {
+      "url": "https://github.com/fatih/color.git",
+      "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "language": "go",
+      "targets": [
+        {
+          "commit": "0de41bed8f352afc0d899687b998a860356ec18c",
+          "committed_at": "2026-07-23T18:15:50+08:00",
+          "prs": [
+            300
+          ],
+          "cited_files_changed": [
+            "color.go"
+          ]
+        },
+        {
+          "commit": "3a96a62214e95b497bf3b279f75db19497e07a43",
+          "committed_at": "2026-07-24T00:23:21+08:00",
+          "prs": [
+            301
+          ],
+          "cited_files_changed": [
+            "color.go"
+          ]
+        },
+        {
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "committed_at": "2026-09-04T17:51:16+02:00",
+          "prs": [
+            306
+          ],
+          "cited_files_changed": [
+            "color.go"
+          ]
+        },
+        {
+          "commit": "aa0484d8a4caccd42d115042402f29f68951e1e0",
+          "committed_at": "2026-09-05T20:59:31-05:00",
+          "prs": [
+            307
+          ],
+          "cited_files_changed": [
+            "color.go"
+          ]
+        },
+        {
+          "commit": "e3e4514a85324b9c65cbd43cc1e133be5833f672",
+          "committed_at": "2026-07-24T01:02:26+00:00",
+          "prs": [
+            302
+          ],
+          "cited_files_changed": []
+        }
+      ]
+    },
+    "colorable": {
+      "url": "https://github.com/mattn/go-colorable.git",
+      "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "language": "go",
+      "targets": [
+        {
+          "commit": "f789caf0f70cd6a3620aa34f73194b1dad0892c7",
+          "committed_at": "2026-07-22T16:16:09+08:00",
+          "prs": [
+            79
+          ],
+          "cited_files_changed": [
+            "colorable_others.go",
+            "colorable_windows.go"
+          ]
+        },
+        {
+          "commit": "97ef640cddfced9f06cea56004418892debff95f",
+          "committed_at": "2026-07-23T09:50:48+08:00",
+          "prs": [
+            80
+          ],
+          "cited_files_changed": [
+            "noncolorable.go"
+          ]
+        },
+        {
+          "commit": "f2ca4516308f24a0f7c7f79ba3b690e3125dafb3",
+          "committed_at": "2026-07-24T08:53:16+08:00",
+          "prs": [
+            82
+          ],
+          "cited_files_changed": [
+            "colorable_others.go",
+            "colorable_test.go",
+            "colorable_windows.go"
+          ]
+        },
+        {
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "committed_at": "2026-10-06T09:17:33+00:00",
+          "prs": [],
+          "cited_files_changed": [
+            "colorable_windows.go",
+            "noncolorable.go"
+          ]
+        },
+        {
+          "commit": "cd3a121223a9e1be23df0cdd872aa7901c96ba1f",
+          "committed_at": "2026-07-23T18:28:42+08:00",
+          "prs": [
+            81
+          ],
+          "cited_files_changed": [
+            "colorable_others.go",
+            "colorable_windows.go"
+          ]
+        }
+      ]
+    },
+    "colorama": {
+      "url": "https://github.com/tartley/colorama.git",
+      "commit": "3de9f013df4b470069d03d250224062e8cf15c49",
+      "language": "python",
+      "targets": [
+        {
+          "commit": "6f03975cc95a88b6d3edfbb248f5b92f3e267271",
+          "committed_at": "2022-10-24T21:46:54-05:00",
+          "prs": [],
+          "cited_files_changed": [
+            "colorama/__init__.py"
+          ]
+        },
+        {
+          "commit": "43491734a4738adb13a060edf7424f222e5e6f0c",
+          "committed_at": "2022-11-01T19:17:59-07:00",
+          "prs": [],
+          "cited_files_changed": [
+            "colorama/__init__.py",
+            "colorama/winterm.py"
+          ]
+        },
+        {
+          "commit": "406153f134db6b5c5391f223be46f9e8a902e6b6",
+          "committed_at": "2025-07-09T11:58:36-05:00",
+          "prs": [],
+          "cited_files_changed": [
+            "colorama/__init__.py",
+            "colorama/ansi.py",
+            "colorama/ansitowin32.py",
+            "colorama/initialise.py",
+            "colorama/winterm.py"
+          ]
+        },
+        {
+          "commit": "c28b1843069cd8e81f5315c1a3564f014119143a",
+          "committed_at": "2022-10-30T00:02:43+03:00",
+          "prs": [],
+          "cited_files_changed": [
+            "colorama/__init__.py"
+          ]
+        },
+        {
+          "commit": "8cf8f6d688d369808c51e69cb0e5a1139ecc04b6",
+          "committed_at": "2022-11-02T15:00:42+13:00",
+          "prs": [],
+          "cited_files_changed": [
+            "colorama/__init__.py",
+            "colorama/winterm.py"
+          ]
+        }
+      ]
+    },
+    "termenv": {
+      "url": "https://github.com/muesli/termenv.git",
+      "commit": "2e6fa35162bb1c735367736319813b2dc01a77a4",
+      "language": "go",
+      "targets": [
+        {
+          "commit": "33b642cf2d29c648e9e58c3ce7f5ab384c10d929",
+          "committed_at": "2026-09-06T17:20:34+05:30",
+          "prs": [
+            218
+          ],
+          "cited_files_changed": [
+            "color.go"
+          ]
+        },
+        {
+          "commit": "0b2d28d367e50ae0632364ef84d0a6aa1239ec5b",
+          "committed_at": "2026-09-27T17:52:00+09:00",
+          "prs": [
+            221
+          ],
+          "cited_files_changed": [
+            "screen.go"
+          ]
+        },
+        {
+          "commit": "db1394890273d0e9a275a3154114736f937f56f2",
+          "committed_at": "2026-10-09T22:20:19+07:00",
+          "prs": [
+            226
+          ],
+          "cited_files_changed": [
+            "color.go",
+            "screen.go"
+          ]
+        },
+        {
+          "commit": "a506e013469650c595b57c4c9e7330597bd74ec2",
+          "committed_at": "2026-11-01T15:39:16+05:30",
+          "prs": [
+            232
+          ],
+          "cited_files_changed": [
+            "profile.go"
+          ]
+        },
+        {
+          "commit": "2eeba510a727c7211d3797e19294bf7d8859f726",
+          "committed_at": "2025-04-14T17:25:16-03:00",
+          "prs": [],
+          "cited_files_changed": []
+        }
+      ]
+    }
+  }
+}
