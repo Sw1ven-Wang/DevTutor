@@ -233,6 +233,15 @@ class KnowledgeFreshness:
                     "title": pack["title"],
                     "affected": affected,
                     "requires_checker": checkable,
+                    "deterministic_status": (
+                        "remapped"
+                        if not affected
+                        else None
+                        if checkable
+                        else "needs_revision"
+                        if any(mapping["target"] for mapping in mappings)
+                        else "invalid"
+                    ),
                     "facts": [
                         {
                             "text": fact["text"],
@@ -278,7 +287,7 @@ class KnowledgeFreshness:
         return plan
 
     @staticmethod
-    def _validate(db, actor, plan):
+    def _validate(db, actor, plan, publication_ids=None):
         namespace_access(db, actor, plan.namespace_id)
         if (
             plan.manifest.get("contract") != CONTRACT
@@ -293,6 +302,8 @@ class KnowledgeFreshness:
         ):
             raise DomainError("FRESHNESS_HASH", "Refresh sources do not match the manifest.", 409)
         for item in plan.manifest["units"]:
+            if publication_ids is not None and item["publication_id"] not in publication_ids:
+                continue
             publication = require_object(
                 db, actor, item["publication_id"], "publication", active=False
             )
@@ -342,7 +353,7 @@ class KnowledgeFreshness:
                 if unit["publication_id"] != publication_id or unit["affected"]:
                     continue
                 try:
-                    _, new = self._validate(db, actor, plan)
+                    _, new = self._validate(db, actor, plan, {publication_id})
                 except DomainError:
                     continue
                 return {
@@ -362,12 +373,14 @@ class KnowledgeFreshness:
                 or plan.content_hash != active.input_manifest["refresh_hash"]
             ):
                 raise DomainError("FRESHNESS_HASH", "Run does not match its refresh manifest.", 409)
-            old, new = self._validate(db, active.principal_id, plan)
+            old, new = self._validate(db, active.principal_id, plan, set())
             check_closure(db, active.principal_id, [old.id, new.id])
         actor = active.principal_id
         classes = self.app.sources.data_classes(actor, new.id)
         results = []
         for index, unit in enumerate(plan.manifest["units"]):
+            if not unit["requires_checker"]:
+                continue
             key = f"refresh-unit:{index}"
             if (saved := self.app.runtime.stage(active.id, key)) is not None:
                 results.append(saved)
@@ -375,31 +388,25 @@ class KnowledgeFreshness:
             citations = [
                 versioned_citation(new, entry) for entry in unit["citations"] if entry["target"]
             ]
+            bounded = [citation for citation in citations if can_check(citation)]
+            with self.app.db.read() as db:
+                self._validate(db, actor, plan, {unit["publication_id"]})
             verdicts = []
-            status = "remapped"
-            if unit["affected"]:
-                if unit["requires_checker"]:
-                    bounded = [citation for citation in citations if can_check(citation)]
-                    if bounded:
-                        try:
-                            verdicts = await verify_changed_claims(
-                                self.app,
-                                run,
-                                key + ":checker",
-                                unit["facts"],
-                                bounded,
-                                [old.id, new.id],
-                                classes,
-                            )
-                        except DomainError as error:
-                            if error.code not in {
-                                "MODEL_SCHEMA",
-                                "MODEL_CONTEXT_LIMIT",
-                                "MODEL_TRUNCATED",
-                            }:
-                                raise
-                            verdicts = []
-                status = classification(unit["facts"], verdicts, has_replacement=bool(citations))
+            if bounded:
+                try:
+                    verdicts = await verify_changed_claims(
+                        self.app,
+                        run,
+                        key + ":checker",
+                        unit["facts"],
+                        bounded,
+                        [old.id, new.id],
+                        classes,
+                    )
+                except DomainError as error:
+                    if error.code not in {"MODEL_SCHEMA", "MODEL_CONTEXT_LIMIT", "MODEL_TRUNCATED"}:
+                        raise
+            status = classification(unit["facts"], verdicts, has_replacement=bool(citations))
             saved = {
                 "publication_id": unit["publication_id"],
                 "unit_version_id": unit["unit_version_id"],
@@ -410,7 +417,7 @@ class KnowledgeFreshness:
             }
             with self.app.db.transaction() as db:
                 current = leased(db, *run)
-                self._validate(db, actor, plan)
+                self._validate(db, actor, plan, {unit["publication_id"]})
                 check_closure(db, actor, [old.id, new.id])
                 self.app.runtime.save_stage_in(db, current, key, saved)
             results.append(saved)
@@ -460,7 +467,9 @@ class KnowledgeFreshness:
                 if not hits:
                     continue
                 try:
-                    _, new = self._validate(db, actor, plan)
+                    _, new = self._validate(
+                        db, actor, plan, {unit["publication_id"] for unit in hits}
+                    )
                     if any(
                         require_object(
                             db, actor, unit["publication_id"], "publication", active=False
@@ -488,9 +497,7 @@ class KnowledgeFreshness:
                             "title": unit["title"],
                             "status": verification["status"]
                             if verification
-                            else "stale"
-                            if unit["affected"]
-                            else "remapped",
+                            else unit.get("deterministic_status") or "stale",
                             "old_commit": plan.manifest["old_commit"],
                             "new_commit": new.commit_sha,
                             "citations": [
