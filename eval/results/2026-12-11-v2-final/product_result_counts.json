@@ -1,0 +1,25 @@
+{
+  "before": {
+    "median": 4.0,
+    "max": 5,
+    "with_6_or_more": 0,
+    "with_recall_gain_after_5": 0,
+    "counts": {
+      "0": 12,
+      "3": 4,
+      "4": 89,
+      "5": 11
+    }
+  },
+  "after": {
+    "median": 4.0,
+    "max": 5,
+    "with_6_or_more": 0,
+    "with_recall_gain_after_5": 0,
+    "counts": {
+      "3": 6,
+      "4": 99,
+      "5": 11
+    }
+  }
+}

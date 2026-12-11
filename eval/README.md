@@ -1,125 +1,96 @@
 # DevTutor public-source evaluation
 
-This suite measures whether DevTutor retrieves labeled source evidence and whether its source gates detect invalid citations. It uses three pinned public repositories, a fresh SQLite application database and a Git object cache. Fetching requires Git and network access on a cold cache. Upstream source files stay in the ignored cache and are never imported as executable modules.
+The v1 dataset and [results](results/2026-12-11/summary.md) are frozen. V2 retains all v1 rows and IDs, and adds labeled questions over a fourth pinned repository, mattn/go-colorable v0.1.15. That commit implements the go-colorable dependency declared by the pinned fatih/color snapshot.
 
-## Dataset
+## Dataset and controls
 
-The [dataset](datasets/public-source-v1.json) records exact repository URLs and commit SHAs, question text, task types, and inclusive one-based gold line ranges with literal anchors. Each comparison names both repositories and both commits. The alternate commits are real upstream parent commits used for the wrong-version corruption.
-
-| Repository scope | Dev | Held-out test |
-| --- | ---: | ---: |
-| pypa/pyproject-hooks (Python) | 6 | 14 |
-| pallets/itsdangerous (Python) | 6 | 14 |
-| fatih/color (Go) | 6 | 14 |
-| Cross-project pairs | 1 | 2 |
-| Total | 19 | 44 |
+The [v2 dataset](datasets/public-source-v2.json) contains 163 AI-authored questions and 297 exact source anchors. The validator reads pinned Git blobs and checks every path, inclusive line range and substring. Human review of semantic relevance and label completeness is pending. The split is by question. Candidates can share repositories, files, or vocabulary across splits. Use dev for ranking decisions and leave the test split frozen.
 
 | Task | Dev | Held-out test |
 | --- | ---: | ---: |
-| Symbol location | 6 | 9 |
-| Concept understanding | 3 | 12 |
-| Architecture | 3 | 12 |
-| Implementation and flow | 6 | 9 |
-| Project comparison | 1 | 2 |
+| Symbol location | 11 | 24 |
+| Concept understanding | 11 | 24 |
+| Architecture | 11 | 24 |
+| Implementation and flow | 11 | 24 |
+| Project comparison | 3 | 20 |
+| All | 47 | 116 |
 
-An AI agent authored the questions and evidence labels by inspecting the pinned source. The anchor validator reads Git blobs directly and checks every path, span and literal substring. Semantic relevance and completeness are pending human review. The held-out split is by question, with shared projects and possible shared files or vocabulary. Freeze this version before comparing configurations and use only the dev split for ranking decisions. The two test comparisons give low statistical resolution, and this split cannot measure generalization to unseen repositories.
+Repository incidence counts include each side of a comparison.
 
-## Retrieval
+| Repository | Dev | Held-out test |
+| --- | ---: | ---: |
+| pypa/pyproject-hooks | 14 | 34 |
+| pallets/itsdangerous | 16 | 31 |
+| fatih/color | 11 | 46 |
+| mattn/go-colorable | 9 | 25 |
 
-All supported text blobs are imported through `SourceService`. The Go source goes through the product's tree-sitter path when its parser is installed. Each tracked Python or Go file is split into consecutive 16-line chunks, including test code. Nonempty chunks are materialized as synthetic one-fact publications through the real source-read, analysis-save, review-save, publication and lexical-index services. The quote and fact text are the same verbatim source excerpt. A dedicated deterministic fixture issues synthetic reviewer and coverage receipts through the model gateway after checking the independently read excerpt. The current bounded selector requires these standalone scope receipts. The fixture receives source files and repository metadata only, and uses stable identifiers for existing tie breakers. These publications exercise the ranking pipeline with a fixed candidate pool and are not model-generated or human-reviewed knowledge.
+The test database imports source through DevTutor. The corpus uses 16-line source chunks, including test files, materialized as synthetic exact-excerpt publications with independent scope receipts. No questions or relevance labels are inserted into the corpus. The SQLite lexical path uses token intersection. The Go index uses tree-sitter when the parser is installed. The product's 12,000-byte evidence budget stays fixed, with a benchmark per-project publication limit of 10.
 
-- **Lexical** calls the production lexical channel against its index. On SQLite this is token intersection, with PostgreSQL FTS using its own ranking implementation.
-- **Symbol** directly queries the production exact-query symbol channel for every task to measure it independently. The product only activates the symbol channel on eligible intents.
-- **Vector** uses the real embedding index and query plus the production similarity channel. The project has fixture-only embeddings, so a missing embedding endpoint skips this arm.
-- **Product offline** invokes `RetrievalService.retrieve` using the current bounded evidence contract with embedding and reranking disabled. Without pgvector the planner combines channels in sequence where applicable.
-- **Hybrid RRF** runs the same production entry point with embeddings enabled and reranking disabled. The product itself determines which tasks permit fusion.
-- **Hybrid + rerank** enables the production reranker in the same path. Reranking is available only for product-eligible intents. The current non-location bounded selector rebuilds the final output from freshly validated candidates, so enabling an upstream ranking stage does not ensure it can affect the final returned evidence.
+A retrieval hit overlaps a gold line interval in the same pinned repository, commit and path. Recall@K counts recovered gold spans. MRR uses the first hit. nDCG@10 gives a binary gain to each position that recovers any new gold span. Recall, MRR and nDCG are macro averages over questions. p50 and p95 are interpolated percentiles of query latency, excluding setup, index construction and grading. The single channels measure their ranked candidate output. The product arms measure the evidence returned within the production byte and scope constraints.
 
-The single-channel arms score their channel output. The product arms score the final, budgeted knowledge-unit list, with the default 12,000-byte cap and a per-project ceiling of 10 so the requested cutoffs are possible. Cross-arm comparisons therefore include differences in the output boundary and latency scope. They cannot isolate a causal change in a shared final ranking. Rows contain the resulting product plan for inspection.
+The offline citation gate runs exact source-window, read authorization and quote validation. An exact quote with disjoint meaningful terms can be marked for review by the lexical check. The product independently supplies that flag to the answer checker, which retains semantic authority. The offline harness counts a warning as a flag, with structural and advisory error codes available in the raw rows. False rejection divides flagged controls by all controls. Correct offline controls are exact literal claims and do not measure false warnings on all valid paraphrases.
 
-A unit hits if any of its citations, or its direct symbol span for the symbol arm, matches the gold repository, commit and path and overlaps its closed line interval. **Recall@K** is the fraction of gold spans hit through rank K. **MRR** uses the first hit over the full list returned by the arm, with zero for an empty or wholly irrelevant list. **nDCG@10** awards one binary gain to a rank if it covers any previously unseen gold span. Its ideal gives one gain per gold span through rank ten. A unit covering multiple gold spans can achieve full Recall while contributing a single DCG gain. Metrics are macro-averaged per question. **Latency p50/p95** use linearly interpolated wall-clock milliseconds for one retrieval per question. Timing includes channel database work or the entire product retrieval call, as applicable. It excludes snapshot setup, indexing, resolving fixture publication locators for the single-channel probes, grading and reporting.
+## Changes and development measurements
 
-## Citations
+| Measurement | Baseline | Final |
+| --- | --- | --- |
+| Isolated fused/reranked order Recall@5 (three dev questions) | 33.33% | 50.00% |
+| Product Recall@5 | 36.17% | 40.43% |
+| Product LOCATE Recall@5 | 27.27% | 45.45% |
+| Product p50 / p95 | 7637.18 / 11603.69 ms | 14275.97 / 21152.48 ms |
+| Matched allocator fixture p50 / p95 | 211.10 / 350.03 ms | 4.69 / 8.39 ms |
+| No-vector hybrid RRF Recall@5 | New arm | 56.91% |
+| Unrelated-line citation recall | 0.00% | 75.00% |
+| Correct citation false-rejection rate | 0.00% | 0.00% |
 
-For each gold span, a literal claim and matching citation provide one control. The harness creates six corruptions per control. Wrong-file citations use another existing path, preserving the original line numbers when possible. Shifted ranges stay inside the same file and move outside the original interval. Out-of-range and absent-quote cases change one part of the citation. Unrelated-line cases provide exact text from a different region of the same file, so the structurally valid citation does not support the original literal claim. Wrong-commit cases supply a real read receipt from the alternate commit against the expected pinned source. The harness calls the production exact source read, quote preflight, evidence promotion and citation integrity paths. It compares the canonical locator to the proposed locator on successful promotion. This measures the structural gate, with the unrelated-line cases testing its semantic boundary.
+The development retrieval runs combine the changes and were measured under different concurrent machine loads. The isolated allocator benchmark interleaves both implementations on the same synthetic input and requires identical output. A separate three-question dev ablation reused the same locally reranked candidates while toggling whether bounded allocation receives their order. The ordering, method scope, and citation signal also have regression tests.
 
-Detection **precision** is TP/(TP+FP), **recall** is TP/(TP+FN), and **false rejection** is FP/(FP+TN) on controls. Every per-type row compares that corruption with the same controls. The overall row counts each control once. Undefined ratios appear as an em dash. The mix of corruptions is constructed and should not be used to estimate real-world error prevalence.
+- Bounded allocation accepts eligible candidates in the order produced by fusion and reranking, preserving existing authority checks and explicit coverage reservations.
+- LOCATE resolves literal dotted names only when the authorized index contains one matching method and the same token is not a file basename. Explicit file targeting and the earlier durable guard remain available.
+- The allocator reorders pending candidates only after an admission can change marginal costs, rather than repeating the same projection and sorting work after each rejection.
+- The no-vector arm uses the product's RRF with lexical and symbol channels. It is a new arm in v2 final.
+- The lexical citation advisory does not approve, reject, or repair semantics. Independent checking still sees exact source evidence.
 
-When provider settings are present, the live pass runs the genuine Tutor and answer checker on the test split. Tutor drafts provide fact/publication bindings, from which the pre-check citations are resolved. Post-check citations come from the emitted answer blocks. For each occurrence, the evaluator checks source/commit/path/range and the exact quote, then asks the configured answer-checker model in a separate stage-blind call to judge whether the cited lines support the claim. The judge sees the same question, claim and source excerpt in either stage, with identical pairs graded once per question. It is a model judgment drawn from the same provider configuration as the checker. Citation error rate divides invalid or unsupported occurrences by all citation occurrences at each stage. Counts and questions with citations accompany each rate because the checker can remove answers. No pre/post measurement is available for unconfigured or failed live runs.
+## Reproduce v2
 
-## Reproduce
-
-From the repository root in a Python 3.12 environment with the package and development extras installed:
+Use Python 3.12 in the repository root.
 
 ```bash
-python -m pip install -e '.[dev,production]'
-python -m scripts.eval_dataset
-python -m scripts.eval_retrieval --split test --output eval/results/2026-12-11
-python -m scripts.eval_citations --split test --output eval/results/2026-12-11
-python -m scripts.eval_report --summary eval/results/2026-12-11/summary.json --readme eval/README.md
-python -m pytest -q tests/test_public_source_eval.py
-python -m ruff check scripts/eval_*.py tests/test_public_source_eval.py
-python -m ruff format --check scripts/eval_*.py tests/test_public_source_eval.py
-python -m mypy src
+python -m pip install -e '.[dev,production,local-models]'
+python -m scripts.eval_dataset --dataset eval/datasets/public-source-v2.json
+CAREERFORGE_LOCAL_RETRIEVAL_MODELS=1 python -m scripts.eval_retrieval --dataset eval/datasets/public-source-v2.json --split test --output eval/results/2026-12-11-v2-final
+python -m scripts.eval_citations --dataset eval/datasets/public-source-v2.json --split test --output eval/results/2026-12-11-v2-final
+CAREERFORGE_LOCAL_RETRIEVAL_MODELS=1 python -m scripts.eval_fused_order --dataset eval/datasets/public-source-v2.json --output fused-order.json
+python -m scripts.eval_allocator --baseline-ref 5c07a36 --output alloc-timings.json
+python -m scripts.eval_compare --before eval/results/2026-12-11-v2-baseline --after eval/results/2026-12-11-v2-final
 ```
 
-Use `--split dev` with a separate output directory for development. Cached Git objects are checked by exact SHA. The measured environment used CPython 3.12.16, SQLite 3.54.1, SQLAlchemy 2.1.8, tree-sitter 0.25.2 and tree-sitter-go 0.25.0. Latencies are machine-specific. The reports include raw per-case output and the dataset hash.
+The CPU path uses FastEmbed 0.9.1 and ONNX Runtime 1.32.0. It pins the BGE-small-en-v1.5 weights to Qdrant revision `aa8f8b060edb00e03bfdd08813a2949946c8ba55` and the MiniLM-L-6-v2 cross-encoder to Xenova revision `a09144355adeed5f58c8ed011d209bf8ee5a1fec`. It downloads and caches the weights outside the checkout. Inference uses the existing model gateway and retrieval index.
 
-Provider configuration is read from DevTutor's environment settings. Chat uses `OPENAI_BASE_URL`, `OPENAI_API_KEY`, and `MODEL_NAME` or role overrides via `CAREERFORGE_ROLE_MODELS`. Vector arms use `EMBEDDING_BASE_URL`, `EMBEDDING_API_KEY`, `EMBEDDING_MODEL`, and `EMBEDDING_DIMENSIONS`. The reranker uses `RERANK_URL`, `RERANK_API_KEY`, and `RERANK_MODEL`. Configured live runs make provider calls using the public source excerpts and questions. Unset the corresponding model and endpoint settings to reproduce the offline run.
+The baseline product was the unchanged source from `5c07a36` with the expanded dataset committed at `d77645f`. For provider-dependent baseline arms, the pinned models are served over loopback by `python -m scripts.local_retrieval_server`. Use `EMBEDDING_BASE_URL=http://127.0.0.1:18847`, `EMBEDDING_API_KEY=local`, `EMBEDDING_MODEL=BAAI/bge-small-en-v1.5`, `RERANK_URL=http://127.0.0.1:18847/rerank`, `RERANK_API_KEY=local`, and `RERANK_MODEL=Xenova/ms-marco-MiniLM-L-6-v2` with the original product adapter. The baseline product uses the HTTP adapter, while final can call CPU inference in process. Latencies include that transport difference and the shared machine load.
 
-## Latest measured results
+For a separately authorized paid run, pass `--live-openai` to the citation command and use a fresh output directory. Live evaluation requires explicit `--live-openai` and reads the owner's key from the environment. It checks for the exact `gpt-6.1-terra` ID and measures two dev questions before selecting any test questions. A conservative reservation precedes each paid API request, and the round-wide cap is $4. Usage reservations and receipts are persisted in an append-only journal. The priced rate card and token totals come from the [published model pricing](https://openai.com/index/introducing-gpt-6-1-terra/) and provider usage receipts. Before/after live counts include citation occurrences judged for line support by a stage-blind model call through the configured provider.
 
-[Raw retrieval](results/2026-12-11/retrieval.json) · [Raw citations](results/2026-12-11/citations.json) · [Generated summary](results/2026-12-11/summary.md)
+## Held-out v2 results
 
-<!-- benchmark-results:start -->
+| Arm | Recall@5 | Recall@10 | MRR | nDCG@10 | p50 ms | p95 ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| lexical | 38.36% → 38.36% | 49.28% → 49.28% | 0.3663 → 0.3663 | 0.3316 → 0.3316 | 861.62 → 960.36 | 1134.14 → 1342.60 |
+| symbol | 46.98% → 46.98% | 54.89% → 54.89% | 0.4452 → 0.4452 | 0.3964 → 0.3964 | 223.74 → 243.38 | 281.01 → 378.22 |
+| vector | 57.47% → 57.47% | 67.10% → 67.10% | 0.4711 → 0.4711 | 0.4481 → 0.4481 | 1155.57 → 1124.30 | 2189.43 → 1806.92 |
+| product_offline | 32.47% → 42.82% | 32.47% → 42.82% | 0.2874 → 0.3908 | 0.2580 → 0.3615 | 10551.55 → 8919.68 | 24270.18 → 14132.46 |
+| hybrid_rrf_offline | — → 53.16% | — → 53.16% | — → 0.4691 | — → 0.4275 | — → 8016.75 | — → 14500.50 |
+| hybrid_rrf | 32.47% → 50.57% | 32.47% → 50.57% | 0.2874 → 0.4655 | 0.2580 → 0.4146 | 13386.19 → 7843.49 | 18558.10 → 12861.47 |
+| hybrid_rerank | 32.47% → 52.87% | 32.47% → 52.87% | 0.2874 → 0.5323 | 0.2580 → 0.4507 | 9959.78 → 8454.17 | 18932.75 → 14486.70 |
 
-## Retrieval
+Product LOCATE Recall@5 rose from 33.33% to 83.33%. LOCATE p50 increased from 7702.04 to 8551.01 ms. For hybrid RRF, concept MRR fell from 0.4167 to 0.3750. The lexical and symbol probes also had higher observed latencies.
 
-Dataset SHA-256 `542969e0aeb8a593c3ec4db0d20718279806078da7c1bdd88ac5697011a98cb2`
+Product evidence depth was a median of 4 with a maximum of 5 before the fixes and a median of 4 with a maximum of 5 after. The intentional byte budget keeps the retrieved context small.
 
-Split `test`, 44 questions.
+The advisory flagged 161 of 213 unrelated-line corruptions and 0 of 213 correct controls.
 
-| Arm | Task | N | Recall@5 | Recall@10 | MRR | nDCG@10 | p50 ms | p95 ms |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| lexical | overall | 44 | 0.4205 | 0.5189 | 0.4484 | 0.4043 | 716.3539 | 778.7729 |
-| lexical | compare_projects | 2 | 0.1667 | 0.1667 | 0.5067 | 0.2346 | 927.4258 | 953.6678 |
-| lexical | explain_implementation | 9 | 0.1852 | 0.1852 | 0.4199 | 0.2213 | 711.1878 | 741.1073 |
-| lexical | explain_project_architecture | 12 | 0.3333 | 0.4444 | 0.4124 | 0.3724 | 711.9790 | 764.6949 |
-| lexical | locate_symbol | 9 | 0.6667 | 0.8889 | 0.5079 | 0.5947 | 717.7288 | 741.3177 |
-| lexical | teach_concept | 12 | 0.5417 | 0.6250 | 0.4515 | 0.4589 | 721.3608 | 768.3087 |
-| symbol | overall | 44 | 0.4886 | 0.5568 | 0.4563 | 0.4198 | 196.1784 | 240.8142 |
-| symbol | compare_projects | 2 | 0.1667 | 0.1667 | 0.1250 | 0.0908 | 196.1784 | 196.2272 |
-| symbol | explain_implementation | 9 | 0.4630 | 0.5741 | 0.4296 | 0.3223 | 196.4358 | 232.2568 |
-| symbol | explain_project_architecture | 12 | 0.2500 | 0.3333 | 0.2782 | 0.2451 | 196.9640 | 238.5848 |
-| symbol | locate_symbol | 9 | 0.8889 | 0.8889 | 0.8249 | 0.8333 | 194.7477 | 211.6431 |
-| symbol | teach_concept | 12 | 0.5000 | 0.5833 | 0.4330 | 0.4122 | 196.3398 | 236.8158 |
-| product_offline | overall | 44 | 0.3902 | 0.3902 | 0.3712 | 0.3493 | 6751.0771 | 7287.7523 |
-| product_offline | compare_projects | 2 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 11656.9274 | 11679.8705 |
-| product_offline | explain_implementation | 9 | 0.1852 | 0.1852 | 0.2963 | 0.1804 | 6819.6661 | 7201.9050 |
-| product_offline | explain_project_architecture | 12 | 0.3333 | 0.3333 | 0.3333 | 0.3266 | 6751.0771 | 7243.8681 |
-| product_offline | locate_symbol | 9 | 0.4444 | 0.4444 | 0.4444 | 0.4444 | 6367.4448 | 6928.6209 |
-| product_offline | teach_concept | 12 | 0.6250 | 0.6250 | 0.4722 | 0.4854 | 6766.0158 | 7098.2658 |
+Live citation error rate rose after review.
 
-- `vector` skipped. No configured EMBEDDING_BASE_URL, EMBEDDING_API_KEY and EMBEDDING_MODEL.
-- `hybrid_rrf` skipped. No configured EMBEDDING_BASE_URL, EMBEDDING_API_KEY and EMBEDDING_MODEL.
-- `hybrid_rerank` skipped. No configured EMBEDDING_BASE_URL, EMBEDDING_API_KEY and EMBEDDING_MODEL; No configured RERANK_URL, RERANK_API_KEY and RERANK_MODEL.
+Live Terra citation errors were 12/112 (10.71%) before and 11/85 (12.94%) after review, across 92 graded test questions with 0 failures. The 24 LOCATE questions use a direct source navigation path without a Tutor checker stage.
 
-## Citations
-
-Dataset SHA-256 `542969e0aeb8a593c3ec4db0d20718279806078da7c1bdd88ac5697011a98cb2`
-
-Split `test`, 44 questions.
-
-| Corruption | TP | FP | FN | TN | Precision | Recall | False rejection |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| overall | 350 | 0 | 70 | 70 | 1.0000 | 0.8333 | 0.0000 |
-| wrong_file | 70 | 0 | 0 | 70 | 1.0000 | 1.0000 | 0.0000 |
-| shifted_range | 70 | 0 | 0 | 70 | 1.0000 | 1.0000 | 0.0000 |
-| out_of_range | 70 | 0 | 0 | 70 | 1.0000 | 1.0000 | 0.0000 |
-| absent_quote | 70 | 0 | 0 | 70 | 1.0000 | 1.0000 | 0.0000 |
-| unrelated_lines | 0 | 0 | 70 | 70 | — | 0.0000 | 0.0000 |
-| different_commit | 70 | 0 | 0 | 70 | 1.0000 | 1.0000 | 0.0000 |
-
-Live citation evaluation skipped. Tutor and checker require OPENAI_BASE_URL, OPENAI_API_KEY and MODEL_NAME or configured role model names.
-
-<!-- benchmark-results:end -->
+The [v2 baseline](results/2026-12-11-v2-baseline/summary.md) and [v2 final](results/2026-12-11-v2-final/summary.md) contain raw results and per-arm, per-task before/after tables.
