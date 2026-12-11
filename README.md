@@ -1,94 +1,107 @@
-# DevTutor — 对话式项目学习助手
+# DevTutor
 
-DevTutor 保留现有的 `careerforge` 命令、Python 导入路径和 `CAREERFORGE_*` 环境变量。
+DevTutor is a code-change-aware source Q&A agent for engineering teams.\
+It cites pinned source lines and rechecks affected knowledge after a merge.
 
-输入岗位要求和项目地址，DevTutor 会分析固定版本的源码，经独立审核后生成学习材料。你可以在「岗位与目标」中保存 JD、提取要求，再点「用这份岗位要求继续学习」；也可以直接在学习对话中导入 JD。确认计划后，点击「学习流程」查看当前模块、练习和阅读进度。
+**DevTutor 是一个代码变更感知的源码问答 Agent，用于团队新人上手与日常源码问答。**
 
-桌面端滚动到带引用的讲解时，右侧只读目录树会展开到对应文件，高亮引用行。可以浏览同一快照的其他文件，再点「返回讲解位置」。没有引用的讲解段落会提示「本段没有源码引用」。窄屏可点击行号打开源码面板。
+你问「这个服务在哪里重试失败请求？」DevTutor 给出引用提交 A 的答案。PR 合并到提交 B 后，它定位受影响的知识和历史回答，只复核相关证据，在工作台并排展示变更前后的提交、源码行与复核状态。
 
-## 本地流程验收
+## 架构
 
-Codex 订阅模型完成了从 JD 导入到练习反馈的用户流程。[2026-11-20 验收记录](docs/本地流程验收_20261120.md)。
+```mermaid
+flowchart LR
+    User["Desk / CLI"] --> API["FastAPI"]
+    API --> Store[("PostgreSQL / pgvector")]
+    API --> Outbox["Transactional outbox"]
+    Outbox --> Dispatcher["Dispatcher"]
+    Dispatcher --> Broker["Redis broker"]
+    Broker --> Worker["Celery worker"]
+    Worker --> Workflow["Durable workflows<br/>Legacy or LangGraph"]
+    Workflow -. "LangGraph checkpoints" .-> Checkpoint[("Postgres checkpointer")]
+    Workflow --> Retrieval["Bounded retrieval<br/>RRF / rerank"]
+    Retrieval --> Draft["Draft answer"]
+    Draft --> Checker["Independent per-citation checker"]
+    Checker --> Store
+    API --> Refresh["Code freshness<br/>Git diff and exact spans"]
+    Refresh --> Outbox
+    Refresh --> Checker
+    Workflow -. "local development" .-> SQLite[("SQLite")]
+```
 
-## 2026-11-18 架构问题验收
+## Headline results
 
-输入 `https://github.com/earendil-works/pi   我要学这个的架构`，真实模型验证完成项目导入、分析、独立审核、入库和架构概览讲解。最终 `task_satisfied=true`；6 个源码导航目标验证有效，页面引用点击实测通过。[验收摘要](docs/Pi原句闭环验收_20261118.md)。
+<!-- evaluation tables -->
+| Round-5 dataset | Retrieval N | Hybrid rerank R@5 / MRR | Hybrid p50 / p95 | Offline p50 / p95 | Corruptions detected | Reviewed citation error | Supported retained | Reviewed cited questions |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Fresh holdout | 50 | 49.50% / 0.5633 | 5.88 / 11.19 s | 4.44 / 8.27 s | 564/569 (99.12%) | 1/67 (1.49%) | 66/72 (91.67%) | 37 |
+| V2 continuity | 116 | 58.19% / 0.5618 | 4.23 / 6.69 s | 2.46 / 4.72 s | 1226/1278 (95.93%) | 7/113 (6.19%) | 104/112 (92.86%) | 73 |
 
-修复包括单句架构问题的分面检索、原回答缺口传递、分析读取分页，以及架构快照漏采大型会话实现文件。入库与回答的完成状态分别核验，局部知识不会自动等同于完整回答。
+| Knowledge freshness | Affected precision / recall | Exact remaps | Review units avoided | Detector p50 / p95 | Live re-verification |
+| --- | --- | --- | --- | --- | --- |
+| 30 descendant commits | 38.64% / 100.00% | 230/232 | 1186/1230 (96.42%) | 22.00 / 60.66 ms | 39 units, USD 0.045316 |
+<!-- evaluation tables -->
 
-## Linux / macOS 本地启动
+- [新仓库留出集](eval/results/2026-12-11-v5-holdout/summary.md)，50 个检索问题，其中 40 个进入实时引用审核。
+- [V2 连续评估](eval/results/2026-12-11-v5-v2/summary.md)，116 个检索问题，其中 92 个进入实时引用审核。第 2 轮之后曾查看这个集合的实时输出，用途是比较迭代连续性。
+- [源码刷新](eval/results/2026-12-11-freshness/summary.md)，六个仓库的 30 个后继提交，1,230 个问题与提交配对。耗时统计覆盖检测和映射。
 
-在仓库根目录使用 Python 3.12 执行以下命令。首次初始化后，用同一个状态目录启动工作台即可。
+## 工程要点
 
-```sh
+- **可恢复的任务执行。** 通过租约与持久化回执执行工作流，可显式启用 LangGraph 与 Postgres checkpoint。任务与 outbox 事件一起提交，重复投递可恢复。
+- **受控的证据和调用预算。** 关键词、符号和向量候选通过 RRF 合并，可重排。生成与逐条引用审核分开，审核只接收已授权的源码证据。
+- **按变化维护知识。** Git 差异、精确引文和符号身份用于迁移引用。受影响的发布通过依赖图传递状态，工作台显示新旧位置与复核结果。
+- **可操作的验证。** 单独的沙箱负责受控代码执行，任务状态与 Prometheus 指标用于观测。CI 在两个 Python 版本上运行离线分片、检查数据库迁移和构建制品。
+
+<details>
+<summary>工作台截图（本地离线示例，使用测试数据）</summary>
+
+![源码回答与只读引用面板](docs/images/answer-source.png)
+
+![复核后的新旧源码与提交对照](docs/images/freshness.png)
+
+</details>
+
+## 快速开始
+
+使用 Python 3.12 或 3.13。初始化一次后使用同一个状态目录。
+
+```bash
 python3.12 -m venv .venv
 . .venv/bin/activate
-python -m pip install -e .
+python -m pip install -e '.[local-models]'
 export CAREERFORGE_STATE_DIR="$HOME/.local/share/devtutor"
+export CAREERFORGE_LOCAL_RETRIEVAL_MODELS=1
 careerforge init --development
 careerforge desk
 ```
 
-在浏览器打开 <http://127.0.0.1:8001/>。如需模型讲解，先在启动服务的终端配置自己的 `OPENAI_BASE_URL`、`OPENAI_API_KEY` 和 `MODEL_NAME`。工作台与 API 共用一个本地端口。
+打开 <http://127.0.0.1:8001/>。本地模型用于嵌入和重排，首次运行下载固定版本的权重。问答生成与语义审核需配置 `OPENAI_BASE_URL`、`OPENAI_API_KEY`、`MODEL_NAME`。
 
-## Windows 本地启动（Python 3.12）
+使用 Docker Compose 时，先按[部署文档](docs/deployment.md)配置 `.env` 并初始化数据库，再运行 `docker compose up -d api worker dispatcher`。部署文档也涵盖 Windows、LangGraph 与沙箱。
 
-在仓库根目录的 PowerShell 中执行：
+## 项目布局
 
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e '.[dev]'
-$env:CAREERFORGE_STATE_DIR = Join-Path $PWD 'private\local-runtime'
-.\.venv\Scripts\careerforge.exe init --development
-```
+| 路径 | 内容 |
+| --- | --- |
+| `src/careerforge/` | API、工作流、检索、审核、刷新与 Desk；数据契约与 ORM 按领域分包 |
+| `tests/`、`scripts/` | 行为回归、离线验证、制品与 API 导出 |
+| `eval/` | 固定数据集、复现命令与原始评估结果 |
+| `deploy/`、`alembic/` | 容器、编码工作器、依赖约束与数据库迁移 |
+| `docs/`、`.github/` | 架构、部署、ADR、历史档案与 CI |
 
-在当前终端配置自己的 `OPENAI_BASE_URL`、`OPENAI_API_KEY` 环境变量，然后启动：
-
-```powershell
-.\run-web.ps1 Start -Model '你的模型名称'
-.\run-web.ps1 Status
-# 结束使用时：
-.\run-web.ps1 Stop
-```
-
-打开 <http://127.0.0.1:8001/#chat>，在对话框输入项目 URL 和学习目标。模型调用会消耗所配置服务的额度，源码与模型服务需网络可用。服务仅监听本机回环地址。
-
-`init` 仅用于首次初始化，不覆盖已有账号。本仓库包含源码和文档，不包含开发者的密钥、会话、知识库数据库或模型调用日志。首次启动的知识库为空，需通过对话导入项目。已有数据库请沿用自己的运行目录并遵循迁移说明，不要用旧快照覆盖运行库。
-
-## 启动与安装为桌面应用
-
-在已安装 DevTutor 的 Python 环境中，首次运行 `careerforge init --development` 初始化本机账号（已有账号请沿用初始化时的 `CAREERFORGE_STATE_DIR`）。
-
-- **直接以独立桌面应用窗口启动**：运行 `careerforge app`（或 `careerforge desk --app`，Windows 可执行 `.\run-app.ps1 -Model '你的模型名称'`）。如已安装 `pip install -e '.[desktop]'`，将使用原生 WebView 窗口（WebView2 / WKWebView / WebKitGTK）；否则自动以 Edge/Chrome/Chromium 独立 `--app` 窗口打开，关闭窗口时自动回收本地服务。
-- **创建系统应用菜单 / 桌面启动入口**：运行 `careerforge app --install-shortcut`。
-- **浏览器安装为 PWA**：运行 `careerforge desk` 后在 Chrome 或 Edge 打开 <http://127.0.0.1:8001/>，点击底部状态栏的「安装为桌面应用」或浏览器安装选项，即可从系统应用菜单打开独立窗口。学习数据保存在本机服务中。
-
-## 目录
-
-- `src/careerforge/`：API、协调和教学工作流、检索、审核及知识发布。
-- `src/careerforge/web/`：本地对话页面及源码侧栏。
-- `tests/`：离线回归与合同测试。
-- `coding-agent/`：受控编码工作器。
-- `scripts/`、`alembic/`、`deploy/`：验证工具、数据库迁移及部署支持。
-- `docs/`：设计和历史文档，历史报告仅代表对应版本。
-
-## 验证范围
-
-本轮相关回归：分页/预算/构建 98 项、架构快照 3 项、项目对话 14 项、缺口与覆盖 33 项、新增缺口绑定 2 项通过。较宽的 bounded evidence 测试仍有一个旧主题元数据用例失败，未宣称全量测试或生产验收通过。Pi 验收为架构入门概览，不等于全仓实现穷尽或运行过 Pi 项目。
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest tests/test_desk_projects.py tests/test_gap_research_context.py tests/test_tutor_question_coverage.py -q
-```
-
-其他模型、项目和网络条件下的结果需另行验证。许可证见 [LICENSE](LICENSE)。
-
-### Local CPU retrieval models
-
-Install the optional extra and enable the pinned embedding and reranking models:
+## 测试
 
 ```bash
-python -m pip install -e '.[local-models]'
-export CAREERFORGE_LOCAL_RETRIEVAL_MODELS=1
+python -m pip install -c deploy/constraints/constraints-langgraph-python312-linux.txt '.[dev,production,workflows]' pytest-cov build
+npm ci --prefix deploy/coding-agent --ignore-scripts --no-audit --no-fund
+python scripts/run_tests.py --coverage --workers 4
 ```
 
-DevTutor uses BGE-small-en-v1.5 for 384-dimensional embeddings and MiniLM-L-6-v2 for reranking. The first request can download the pinned model files into the user's cache. Later requests can use those files offline. The local setting applies to embedding and reranking roles, and the chat provider keeps its own configuration. See the [evaluation documentation](eval/README.md) for model revisions and reproducible commands.
+上面的依赖锁针对 Linux / Python 3.12。CI 也在 Python 3.13 上验证兼容性。离线运行排除真实基础设施、付费模型和 Docker 沙箱标记。评估复现与制品校验见[评估文档](docs/evaluation.md)及[部署文档](docs/deployment.md)。
+
+## 已知边界
+
+基准问题与引用标签由 AI 编写，固定锚点已通过校验，人工复核仍待完成。检索时延取自本地 SQLite；实时引用指标来自单一独立模型评分。源码刷新确认已有证据的变化，新版本仍按知识发布流程进入检索。
+
+[MIT License](LICENSE)
