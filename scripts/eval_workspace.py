@@ -39,7 +39,7 @@ class ExactExcerptFixture:
 
 
 @contextmanager
-def workspace(settings):
+def workspace(settings, *, provider=None):
     with TemporaryDirectory(prefix="devtutor-public-eval-") as directory:
         app = Application(
             replace(
@@ -52,7 +52,8 @@ def workspace(settings):
                 session_graph_version="knowledge-session-v1",
                 learning_graph_version=None,
                 evolution_graph_enabled=False,
-            )
+            ),
+            provider=provider,
         )
         owner = app.bootstrap()
         try:

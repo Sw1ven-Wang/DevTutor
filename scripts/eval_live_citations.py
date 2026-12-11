@@ -112,54 +112,166 @@ async def live(settings, dataset, rows, snapshots, split):
             "reason": "Tutor and checker require OPENAI_BASE_URL, OPENAI_API_KEY and MODEL_NAME "
             "or configured role model names",
         }
-    records = []
     with workspace(settings) as (app, actor, namespace):
         sources, _ = await publication_corpus(
             app, actor, namespace, dataset["repositories"], snapshots
         )
-        funding = app.runtime.create_funding(actor, namespace, 70 * len(rows))
-        for row in rows:
-            run = begin(app, actor, namespace, funding, "research", {}, 8, f"live-{row['id']}")
-            judge = begin(app, actor, namespace, funding, "research", {}, 48, f"judge-{row['id']}")
-            try:
-                spec = make_spec(row, sources, f"cite-{row['id']}")
-                evidence = await app.retrieval.retrieve(actor, spec)
-                checked = await app.answers.tutor(
-                    actor,
-                    row["question"],
-                    evidence,
-                    {"teaching_skill": {"content": TeachingSkill().model_dump(mode="json")}},
-                    {},
-                    run,
-                    step_prefix="eval-citation",
-                    answer_contract=ANSWER_CONTRACT,
-                )
-                drafts = raw_drafts(app, run, evidence)
-                judgments = await grade(app, row, drafts, checked, snapshots, sources, judge)
-            except DomainError as error:
-                finish(app, run, "failed")
-                finish(app, judge, "failed")
-                records.append({"id": row["id"], "error": error.code})
-            else:
-                finish(app, run)
-                finish(app, judge)
-                records.append({"id": row["id"], **judgments})
+        records = await live_rows(app, actor, namespace, rows, snapshots, sources, "live")
+    return summarize_live(records)
+
+
+async def live_rows(app, actor, namespace, rows, snapshots, sources, phase, transport=None):
+    records = []
+    if not rows:
+        return records
+    funding = app.runtime.create_funding(actor, namespace, 70 * len(rows))
+    for row in rows:
+        if transport is not None and transport.uncertain:
+            records.append({"id": row["id"], "error": "EVAL_API_UNCERTAIN"})
+            continue
+        run = begin(app, actor, namespace, funding, "research", {}, 8, f"{phase}-live-{row['id']}")
+        judge = begin(
+            app, actor, namespace, funding, "research", {}, 48, f"{phase}-judge-{row['id']}"
+        )
+        try:
+            spec = make_spec(row, sources, f"cite-{row['id']}")
+            evidence = await app.retrieval.retrieve(actor, spec)
+            checked = await app.answers.tutor(
+                actor,
+                row["question"],
+                evidence,
+                {"teaching_skill": {"content": TeachingSkill().model_dump(mode="json")}},
+                {},
+                run,
+                step_prefix="eval-citation",
+                answer_contract=ANSWER_CONTRACT,
+            )
+            drafts = raw_drafts(app, run, evidence)
+            judgments = await grade(app, row, drafts, checked, snapshots, sources, judge)
+        except DomainError as error:
+            finish(app, run, "failed")
+            finish(app, judge, "failed")
+            records.append({"id": row["id"], "error": error.code})
+        else:
+            finish(app, run)
+            finish(app, judge)
+            records.append({"id": row["id"], **judgments})
+    return records
+
+
+def summarize_live(records):
     failed = [row for row in records if "error" in row]
-    if failed:
+    if not records or len(failed) == len(records):
         codes = sorted({row["error"] for row in failed})
         return {
             "status": "skipped",
             "reason": f"{len(failed)} failed questions ({', '.join(codes)})",
             "rows": records,
         }
+    scored = [row for row in records if "error" not in row]
     metrics = {}
     for stage in ("before", "after"):
-        cites = [citation for row in records for citation in row[stage]]
+        cites = [citation for row in scored for citation in row[stage]]
         errors = sum(citation["error"] is not None for citation in cites)
         metrics[stage] = {
             "citations": len(cites),
             "errors": errors,
             "error_rate": errors / len(cites) if cites else None,
-            "questions_with_citations": sum(bool(row[stage]) for row in records),
+            "questions_with_citations": sum(bool(row[stage]) for row in scored),
         }
-    return {"status": "measured", "metrics": metrics, "rows": records}
+    return {
+        "status": "measured",
+        "metrics": metrics,
+        "rows": records,
+        "failed_questions": len(failed),
+        "scored_questions": len(scored),
+    }
+
+
+async def budgeted_live(settings, dataset, rows, snapshots, provider_key, output):
+    """Use the same funded Tutor and checker path with a hard transport budget."""
+    from dataclasses import replace
+
+    import httpx
+
+    from careerforge.adapters.model import OpenAICompatibleProvider
+
+    from .eval_api_budget import (
+        BASE_URL,
+        CAP_MICRODOLLARS,
+        MODEL,
+        RATE_CARD,
+        BudgetTransport,
+        stratified,
+    )
+
+    if not provider_key:
+        return {"status": "skipped", "reason": "OPENAI_API_KEY missing"}
+    headers = {"Authorization": f"Bearer {provider_key}"}
+    async with httpx.AsyncClient(timeout=30, trust_env=False) as verify:
+        response = await verify.get(BASE_URL + "/models", headers=headers)
+    if not response.is_success or MODEL not in {entry["id"] for entry in response.json()["data"]}:
+        return {
+            "status": "skipped",
+            "reason": "Exact model ID was absent from the OpenAI model list",
+        }
+    settings = replace(
+        settings,
+        model_base_url=BASE_URL,
+        model_api_key=provider_key,
+        model_name=MODEL,
+        role_models={},
+        model_streaming=False,
+        model_proxy="",
+        model_reasoning_effort="low",
+        max_output_tokens=2048,
+    )
+    transport = BudgetTransport()
+    async with httpx.AsyncClient(transport=transport, trust_env=False) as client:
+        provider = OpenAICompatibleProvider(settings, client=client)
+        with workspace(settings, provider=provider) as (app, actor, namespace):
+            sources, _ = await publication_corpus(
+                app, actor, namespace, dataset["repositories"], snapshots
+            )
+            dev = stratified([row for row in dataset["questions"] if row["split"] == "dev"], 2)
+            dry = await live_rows(app, actor, namespace, dev, snapshots, sources, "dry")
+            sample = transport.totals()
+            report = {
+                "model": MODEL,
+                "rate_card": RATE_CARD,
+                "cap_usd": CAP_MICRODOLLARS / 1e6,
+                "dry_run": sample,
+                "dry_run_rows": dry,
+            }
+            from .eval_report import write_json
+
+            output.mkdir(parents=True, exist_ok=True)
+            write_json(output / "live-dry-run.json", report)
+            if sample["cost_usd"] <= 0 or transport.uncertain or any("error" in row for row in dry):
+                return {
+                    **report,
+                    "status": "skipped",
+                    "reason": "Dry run failed or usage was uncertain",
+                }
+            per_question = sample["cost_usd"] / len(dev)
+            remaining = report["cap_usd"] - float(transport.spent / 1_000_000)
+            full_projection = len(rows) * per_question
+            selected = (
+                rows
+                if full_projection < remaining
+                else stratified(rows, int(remaining * 0.95 / per_question))
+            )
+            report["projected_full_cost_usd"] = full_projection + sample["cost_usd"]
+            report["selected_questions"] = len(selected)
+            records = await live_rows(
+                app, actor, namespace, selected, snapshots, sources, "final", transport
+            )
+            totals = transport.totals(sample["calls"])
+            measured = summarize_live(records)
+            return {
+                **report,
+                **measured,
+                "paid_test_usage": totals,
+                "total_paid_usage": transport.totals(),
+                "usage_uncertain": transport.uncertain,
+            }

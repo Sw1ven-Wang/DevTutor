@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+import os
 
 from careerforge.config import Settings
 from careerforge.errors import DomainError
@@ -201,9 +202,17 @@ async def main(args):
     settings = Settings.from_env()
     with workspace(settings) as context:
         result = offline(*context, dataset, rows, snapshots, alternates)
-    from .eval_live_citations import live
+    from .eval_live_citations import budgeted_live
 
-    live_result = await live(settings, dataset, rows, snapshots, args.split)
+    if args.live_openai:
+        if args.split != "test":
+            raise ValueError("Budgeted OpenAI evaluation needs the test split for the final pass")
+        live_result = await budgeted_live(
+            settings, dataset, rows, snapshots, os.getenv("OPENAI_API_KEY"), args.output
+        )
+    else:
+        live_result = {"status": "skipped", "reason": "Budgeted live mode was not requested"}
+
     write_result(
         args.output,
         "citations",
@@ -220,4 +229,5 @@ async def main(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     add_arguments(parser)
+    parser.add_argument("--live-openai", action="store_true")
     asyncio.run(main(parser.parse_args()))

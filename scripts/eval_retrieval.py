@@ -160,12 +160,15 @@ async def evaluate(app, actor, namespace, rows, sources, per_repo, statuses, rep
             for pid in publications
         }
     funding = app.runtime.create_funding(actor, namespace, 1000)
-    if statuses["vector"] is None:
+    if any(
+        arm in statuses and statuses[arm] is None
+        for arm in ("vector", "hybrid_rrf", "hybrid_rerank")
+    ):
         try:
             await embed_corpus(app, actor, namespace, funding, per_repo)
         except DomainError as error:
             for arm in ("vector", "hybrid_rrf", "hybrid_rerank"):
-                if statuses[arm] is None:
+                if arm in statuses and statuses[arm] is None:
                     statuses[arm] = f"Production indexing failed ({error.code})"
     arms = {}
     for arm, reason in statuses.items():
@@ -282,7 +285,14 @@ async def main(args):
             app, actor, namespace, dataset["repositories"], snapshots
         )
         arms = await evaluate(
-            app, actor, namespace, rows, sources, per_repo, statuses, dataset["repositories"]
+            app,
+            actor,
+            namespace,
+            rows,
+            sources,
+            per_repo,
+            {arm: statuses[arm] for arm in args.arms},
+            dataset["repositories"],
         )
         with app.db.read() as db:
             parsers = {
@@ -314,4 +324,5 @@ async def main(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     add_arguments(parser)
+    parser.add_argument("--arms", nargs="+", choices=ARMS, default=ARMS)
     asyncio.run(main(parser.parse_args()))
