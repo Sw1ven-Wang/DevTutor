@@ -36,3 +36,23 @@ async def test_validation_snapshot_memoizes_a_closure_but_revalidates_between_sc
             assert error.value.code == "EVIDENCE_UNAVAILABLE"
     finally:
         event.remove(app.db.engine, "before_cursor_execute", observe)
+
+
+@pytest.mark.asyncio
+async def test_validated_object_remains_in_the_snapshot_identity_map(env):
+    from conftest import publish_fixture
+
+    from careerforge.models import ObjectRow
+
+    app, actor = env["app"], env["actor"]
+    _, publication, _ = await publish_fixture(env)
+    with app.db.read() as db, publication_validation_snapshot(db):
+        check_closure(db, actor, [publication])
+        version = next(
+            row
+            for row in db.identity_map.values()
+            if isinstance(row, ObjectRow) and row.kind == "knowledge_unit_version"
+        )
+        assert version.state == "active"
+    with app.db.read() as db:
+        assert not db.identity_map

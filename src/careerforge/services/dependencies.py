@@ -382,7 +382,12 @@ def publication_validation_snapshot(db: Session) -> Iterator[None]:
     driver = connection.connection.driver_connection
     if driver is None or not driver.in_transaction:
         connection.exec_driver_sql("BEGIN")
-    db.info["publication_validation"] = {"privacy": {}, "closures": {}, "identities": {}}
+    db.info["publication_validation"] = {
+        "privacy": {},
+        "closures": {},
+        "identities": {},
+        "objects": {},
+    }
     try:
         yield
     finally:
@@ -442,6 +447,7 @@ def _check_closure(db: Session, actor: str, roots: list[str]) -> ClosureSummary:
     private_source_content = public_source_content = False
     # One cached owner, not an unbounded set of all reachable namespaces.
     previous_owner: str | None = None
+    snapshot = db.info.get("publication_validation")
     for row, permitted, owner_id, namespace_kind in db.execute(
         query.execution_options(yield_per=128, populate_existing=True)
     ):
@@ -459,6 +465,11 @@ def _check_closure(db: Session, actor: str, roots: list[str]) -> ClosureSummary:
             raise DomainError("EVIDENCE_UNAVAILABLE", "证据已暂停或撤销。", 409)
         if row.content_hash != fingerprint(row.payload):
             raise DomainError("ARTIFACT_HASH", "资料完整性校验失败。", 409)
+        # SQLAlchemy weakly holds clean loaded objects. Keep a bounded number
+        # alive during this read snapshot for subsequent checked object access.
+        # require_object still runs its ACL, state and payload checks.
+        if snapshot is not None and len(snapshot["objects"]) < 4096:
+            snapshot["objects"][row.id] = row
         digest.update(canonical([row.id, row.revision, row.content_hash]).encode())
         count += 1
     return ClosureSummary(
