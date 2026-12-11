@@ -1,0 +1,408 @@
+{
+  "dataset_sha256": "47be235fb58826dfea7d470a9fa78f32e271d46af7ebf55f4e51740de53aad45",
+  "split": "dev",
+  "questions_per_task": {
+    "teach_concept": 1,
+    "explain_project_architecture": 1,
+    "compare_projects": 1
+  },
+  "ablation": "Same reviewed publications, reranker and permissions with or without the upstream ordering hint.",
+  "arms": {
+    "without_upstream_order": {
+      "rows": [
+        {
+          "id": "hooks-07",
+          "task": "teach_concept",
+          "latency_ms": 9582.766613923013,
+          "ranked": [
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 129,
+                "last_line": 144
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 113,
+                "last_line": 127
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/_in_process.py",
+                "first_line": 65,
+                "last_line": 80
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/_in_process.py",
+                "first_line": 209,
+                "last_line": 224
+              }
+            ]
+          ],
+          "gold": [
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_impl.py",
+              "first_line": 133,
+              "last_line": 133,
+              "anchor": "os.path.commonpath([norm_source, norm_requested]) != norm_source",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            }
+          ],
+          "scores": {
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_10": 1.0
+          }
+        },
+        {
+          "id": "hooks-12",
+          "task": "explain_project_architecture",
+          "latency_ms": 10220.062744105235,
+          "ranked": [
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "tests/samples/pkg_nested_intree/backend/intree_backend.py",
+                "first_line": 1,
+                "last_line": 3
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 433,
+                "last_line": 439
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "tests/test_inplace_hooks.py",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "tests/test_call_hooks.py",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ]
+          ],
+          "gold": [
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_impl.py",
+              "first_line": 408,
+              "last_line": 408,
+              "anchor": "write_json(hook_input, pjoin(td, \"input.json\"), indent=2)",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            }
+          ],
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        },
+        {
+          "id": "hooks+its-01",
+          "task": "compare_projects",
+          "latency_ms": 18594.4359540008,
+          "ranked": [
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/exc.py",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 81,
+                "last_line": 83
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "docs/conf.py",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "tests/test_hook_fallbacks.py",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ]
+          ],
+          "gold": [
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_in_process/_in_process.py",
+              "first_line": 376,
+              "last_line": 376,
+              "anchor": "hook_input = read_json(pjoin(control_dir, \"input.json\"))",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            },
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/url_safe.py",
+              "first_line": 37,
+              "last_line": 37,
+              "anchor": "json = base64_decode(payload)",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            }
+          ],
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        }
+      ],
+      "metrics": {
+        "n": 3,
+        "recall_at_5": 0.3333333333333333,
+        "recall_at_10": 0.3333333333333333,
+        "mrr": 0.3333333333333333,
+        "ndcg_at_10": 0.3333333333333333,
+        "p50_ms": 10220.062744105235,
+        "p95_ms": 17756.998633011244
+      }
+    },
+    "with_upstream_order": {
+      "rows": [
+        {
+          "id": "hooks-07",
+          "task": "teach_concept",
+          "latency_ms": 10829.936921829358,
+          "ranked": [
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 113,
+                "last_line": 127
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 129,
+                "last_line": 144
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "tests/test_inplace_hooks.py",
+                "first_line": 81,
+                "last_line": 96
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "tests/samples/pkg_nested_intree/backend/intree_backend.py",
+                "first_line": 1,
+                "last_line": 3
+              }
+            ]
+          ],
+          "gold": [
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_impl.py",
+              "first_line": 133,
+              "last_line": 133,
+              "anchor": "os.path.commonpath([norm_source, norm_requested]) != norm_source",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            }
+          ],
+          "scores": {
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_10": 0.6309297535714575
+          }
+        },
+        {
+          "id": "hooks-12",
+          "task": "explain_project_architecture",
+          "latency_ms": 9939.596512820572,
+          "ranked": [
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/_in_process.py",
+                "first_line": 353,
+                "last_line": 368
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/__init__.py",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 305,
+                "last_line": 319
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 433,
+                "last_line": 439
+              }
+            ]
+          ],
+          "gold": [
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_impl.py",
+              "first_line": 408,
+              "last_line": 408,
+              "anchor": "write_json(hook_input, pjoin(td, \"input.json\"), indent=2)",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            }
+          ],
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        },
+        {
+          "id": "hooks+its-01",
+          "task": "compare_projects",
+          "latency_ms": 17949.87551495433,
+          "ranked": [
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 33,
+                "last_line": 48
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 49,
+                "last_line": 64
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 257,
+                "last_line": 272
+              }
+            ]
+          ],
+          "gold": [
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_in_process/_in_process.py",
+              "first_line": 376,
+              "last_line": 376,
+              "anchor": "hook_input = read_json(pjoin(control_dir, \"input.json\"))",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            },
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/url_safe.py",
+              "first_line": 37,
+              "last_line": 37,
+              "anchor": "json = base64_decode(payload)",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            }
+          ],
+          "scores": {
+            "recall_at_5": 0.5,
+            "recall_at_10": 0.5,
+            "mrr": 1.0,
+            "ndcg_at_10": 0.6131471927654584
+          }
+        }
+      ],
+      "metrics": {
+        "n": 3,
+        "recall_at_5": 0.5,
+        "recall_at_10": 0.5,
+        "mrr": 0.5,
+        "ndcg_at_10": 0.4146923154456386,
+        "p50_ms": 10829.936921829358,
+        "p95_ms": 17237.88165564183
+      }
+    }
+  }
+}
