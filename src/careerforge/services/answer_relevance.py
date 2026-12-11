@@ -20,6 +20,7 @@ from ..contracts_streaming_ext import (
     ReviewedStepOutput,
     WorkedExampleOutput,
 )
+from ..db import Database
 from ..errors import DomainError
 from ..models import AgentRun
 from ..util import fingerprint
@@ -203,6 +204,8 @@ def scoped_continuation_question(question: str, focus: dict, units: list[dict]) 
 
 
 class RelevantAnswerMixin:
+    db: Database
+
     def _operational_gap(self, reason):
         authorization = reason == "answer_verification_not_authorized"
         return {
@@ -370,6 +373,16 @@ class RelevantAnswerMixin:
             check_closure(db, actor, dependencies)
         return checked
 
+    def _citation_review_enabled(self, run: tuple[str, int, str] | None) -> bool:
+        if run is None:
+            return False
+        with self.db.read() as db:
+            active = db.get(AgentRun, run[0])
+            return (
+                active is not None
+                and active.input_manifest.get(CITATION_REVIEW_KEY) == CITATION_REVIEW_CONTRACT
+            )
+
     async def _guard_relevant_block(
         self, actor, question, block, candidates, skill, run, stage_key, *, scope_focus=None
     ):
@@ -400,14 +413,7 @@ class RelevantAnswerMixin:
         scope_valid = block.publication_ids == exact.publication_ids
         conditions_valid = set(block.conditions) == set(fact["conditions"])
         is_gap = block.kind == "evidence_gap"
-        strict = False
-        if run:
-            with self.db.read() as db:
-                active = db.get(AgentRun, run[0])
-                strict = (
-                    active is not None
-                    and active.input_manifest.get(CITATION_REVIEW_KEY) == CITATION_REVIEW_CONTRACT
-                )
+        strict = self._citation_review_enabled(run)
         valid = (
             scope_valid
             and conditions_valid

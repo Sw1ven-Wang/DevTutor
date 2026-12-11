@@ -345,9 +345,8 @@ async def test_full_request_idempotency_and_budget_and_negative_verdict(env):
     result = await app.answers._guard_relevant_block(
         actor, value.question, proposed, [unit], {"explanation_order": "code_first"}, run, "check"
     )
-    assert (
-        result["blocked_reason"] == "ANSWER_UNSUPPORTED" and result["checked"] == "exact_fallback"
-    )
+    assert result["blocked_reason"] == "ANSWER_UNSUPPORTED"
+    assert result["kind"] == "evidence_gap" and result["citations"] == []
 
 
 @pytest.mark.asyncio

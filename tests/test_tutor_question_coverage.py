@@ -136,7 +136,8 @@ async def test_partial_fact_requires_independent_relevance_and_preserves_legacy_
     value, _ = pack("p")
     value["facts"] = value["facts"][:1]
 
-    async def check(*args):
+    async def check(*args, strict=False):
+        assert not strict
         return RelevantSemanticCheck(
             evidence_relevant=relevant,
             supported=True,
@@ -149,6 +150,7 @@ async def test_partial_fact_requires_independent_relevance_and_preserves_legacy_
     service = SimpleNamespace(
         _fresh_unit=lambda actor, unit, fid: unit,
         _check_relevance=check,
+        _citation_review_enabled=lambda _run: False,
         action=lambda action, details: {"kind": "evidence_gap", "details": details},
     )
     block = AnswerPart(

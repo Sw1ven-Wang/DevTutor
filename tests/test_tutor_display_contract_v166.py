@@ -243,7 +243,11 @@ class GuardProbe(RelevantAnswerMixin):
     def _fresh_unit(self, actor, unit, fact_id):
         return deepcopy(unit)
 
-    async def _check_relevance(self, actor, question, draft, unit, run, stage_key):
+    def _citation_review_enabled(self, _run):
+        return False
+
+    async def _check_relevance(self, actor, question, draft, unit, run, stage_key, *, strict=False):
+        assert not strict
         self.proposed.append(draft)
         return RelevantSemanticCheck(
             evidence_relevant=True,
