@@ -95,7 +95,14 @@ careerforge desk
 ```bash
 python -m pip install -c deploy/constraints/constraints-langgraph-python312-linux.txt '.[dev,production,workflows]' pytest-cov build
 npm ci --prefix deploy/coding-agent --ignore-scripts --no-audit --no-fund
-python scripts/run_tests.py --coverage --workers 4
+mkdir -p validation/local
+results_dir=$(mktemp -d validation/local/offline.XXXXXX)
+(
+  set -e
+  for shard in 1 2 3 4; do
+    python scripts/run_tests.py --coverage --shard "$shard" 4 --workers 4 --timeout 7200 --output-dir "$results_dir/$shard"
+  done
+)
 ```
 
 上面的依赖锁针对 Linux / Python 3.12。CI 也在 Python 3.13 上验证兼容性。离线运行排除真实基础设施、付费模型和 Docker 沙箱标记。评估复现与制品校验见[评估文档](docs/evaluation.md)及[部署文档](docs/deployment.md)。
