@@ -1,0 +1,302 @@
+{
+  "retrieval": {
+    "dataset_sha256": "47be235fb58826dfea7d470a9fa78f32e271d46af7ebf55f4e51740de53aad45",
+    "split": "test",
+    "questions": 116,
+    "indexed_publications": {
+      "hooks": 121,
+      "its": 116,
+      "color": 99,
+      "colorable": 86
+    },
+    "indexed_symbols_by_parser": {
+      "hooks": {
+        "python-ast": 116
+      },
+      "its": {
+        "python-ast": 144
+      },
+      "color": {
+        "tree-sitter:tree_sitter_go:0.25.0": 107
+      },
+      "colorable": {
+        "tree-sitter:tree_sitter_go:0.25.0": 47
+      }
+    },
+    "embedding_model": null,
+    "rerank_model": null,
+    "arms": {
+      "lexical": {
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 116,
+            "recall_at_5": 0.38362068965517243,
+            "recall_at_10": 0.492816091954023,
+            "mrr": 0.36626762098080007,
+            "ndcg_at_10": 0.3316402425431564,
+            "p50_ms": 861.6210729815066,
+            "p95_ms": 1134.1446557780728
+          },
+          "compare_projects": {
+            "n": 20,
+            "recall_at_5": 0.19166666666666665,
+            "recall_at_10": 0.19166666666666665,
+            "mrr": 0.28033224668285645,
+            "ndcg_at_10": 0.15655012859106224,
+            "p50_ms": 1002.8492595301941,
+            "p95_ms": 1230.9065704233944
+          },
+          "explain_implementation": {
+            "n": 24,
+            "recall_at_5": 0.2777777777777778,
+            "recall_at_10": 0.375,
+            "mrr": 0.3670943973775361,
+            "ndcg_at_10": 0.24640743736834791,
+            "p50_ms": 831.9738981081173,
+            "p95_ms": 909.1950343106873
+          },
+          "explain_project_architecture": {
+            "n": 24,
+            "recall_at_5": 0.3541666666666667,
+            "recall_at_10": 0.5347222222222222,
+            "mrr": 0.40603830399210283,
+            "ndcg_at_10": 0.38213313442128827,
+            "p50_ms": 847.1567064989358,
+            "p95_ms": 943.2656561722979
+          },
+          "locate_symbol": {
+            "n": 24,
+            "recall_at_5": 0.625,
+            "recall_at_10": 0.75,
+            "mrr": 0.42531861040319685,
+            "ndcg_at_10": 0.4984293288789152,
+            "p50_ms": 853.5476415418088,
+            "p95_ms": 950.4543710034341
+          },
+          "teach_concept": {
+            "n": 24,
+            "recall_at_5": 0.4375,
+            "recall_at_10": 0.5625,
+            "mrr": 0.3382319840653174,
+            "ndcg_at_10": 0.3454994977974859,
+            "p50_ms": 853.0726894969121,
+            "p95_ms": 994.9797578738071
+          }
+        }
+      },
+      "symbol": {
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 116,
+            "recall_at_5": 0.4698275862068966,
+            "recall_at_10": 0.5488505747126436,
+            "mrr": 0.4452232469587279,
+            "ndcg_at_10": 0.39641968233781594,
+            "p50_ms": 223.7390869995579,
+            "p95_ms": 281.0110696591437
+          },
+          "compare_projects": {
+            "n": 20,
+            "recall_at_5": 0.125,
+            "recall_at_10": 0.125,
+            "mrr": 0.11801282051282051,
+            "ndcg_at_10": 0.08348285907287173,
+            "p50_ms": 226.86433244962245,
+            "p95_ms": 234.74427780602127
+          },
+          "explain_implementation": {
+            "n": 24,
+            "recall_at_5": 0.5416666666666666,
+            "recall_at_10": 0.673611111111111,
+            "mrr": 0.5407407407407407,
+            "ndcg_at_10": 0.3812067504000597,
+            "p50_ms": 222.1223689848557,
+            "p95_ms": 278.0823630513624
+          },
+          "explain_project_architecture": {
+            "n": 24,
+            "recall_at_5": 0.2708333333333333,
+            "recall_at_10": 0.3541666666666667,
+            "mrr": 0.3117167919799499,
+            "ndcg_at_10": 0.2662538383756675,
+            "p50_ms": 231.64821544196457,
+            "p95_ms": 281.7947318777442
+          },
+          "locate_symbol": {
+            "n": 24,
+            "recall_at_5": 0.7916666666666666,
+            "recall_at_10": 0.875,
+            "mrr": 0.7390572390572391,
+            "ndcg_at_10": 0.7643060053244792,
+            "p50_ms": 218.89106801245362,
+            "p95_ms": 223.8260727142915
+          },
+          "teach_concept": {
+            "n": 24,
+            "recall_at_5": 0.5625,
+            "recall_at_10": 0.6458333333333334,
+            "mrr": 0.46205357142857145,
+            "ndcg_at_10": 0.4346928213051776,
+            "p50_ms": 224.43295258563012,
+            "p95_ms": 370.69068877026456
+          }
+        }
+      },
+      "vector": {
+        "status": "skipped",
+        "reason": "No configured EMBEDDING_BASE_URL, EMBEDDING_API_KEY and EMBEDDING_MODEL",
+        "metrics": {}
+      },
+      "product_offline": {
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 116,
+            "recall_at_5": 0.32471264367816094,
+            "recall_at_10": 0.32471264367816094,
+            "mrr": 0.28735632183908044,
+            "ndcg_at_10": 0.25804490892056575,
+            "p50_ms": 10551.55309138354,
+            "p95_ms": 24270.18274727743
+          },
+          "compare_projects": {
+            "n": 20,
+            "recall_at_5": 0.10833333333333334,
+            "recall_at_10": 0.10833333333333334,
+            "mrr": 0.10833333333333334,
+            "ndcg_at_10": 0.07960819109658653,
+            "p50_ms": 22770.399595377967,
+            "p95_ms": 29130.237345851492
+          },
+          "explain_implementation": {
+            "n": 24,
+            "recall_at_5": 0.2708333333333333,
+            "recall_at_10": 0.2708333333333333,
+            "mrr": 0.2951388888888889,
+            "ndcg_at_10": 0.18317864718296525,
+            "p50_ms": 12770.177559461445,
+            "p95_ms": 16601.11954662716
+          },
+          "explain_project_architecture": {
+            "n": 24,
+            "recall_at_5": 0.3333333333333333,
+            "recall_at_10": 0.3333333333333333,
+            "mrr": 0.2951388888888889,
+            "ndcg_at_10": 0.2883766277573709,
+            "p50_ms": 8814.445144846104,
+            "p95_ms": 14643.456376006363
+          },
+          "locate_symbol": {
+            "n": 24,
+            "recall_at_5": 0.3333333333333333,
+            "recall_at_10": 0.3333333333333333,
+            "mrr": 0.2916666666666667,
+            "ndcg_at_10": 0.30257747946428815,
+            "p50_ms": 7702.0371980033815,
+            "p95_ms": 10557.616841758136
+          },
+          "teach_concept": {
+            "n": 24,
+            "recall_at_5": 0.5416666666666666,
+            "recall_at_10": 0.5416666666666666,
+            "mrr": 0.4166666666666667,
+            "ndcg_at_10": 0.4067441461309548,
+            "p50_ms": 10397.890399559401,
+            "p95_ms": 14896.513375418726
+          }
+        }
+      },
+      "hybrid_rrf": {
+        "status": "skipped",
+        "reason": "No configured EMBEDDING_BASE_URL, EMBEDDING_API_KEY and EMBEDDING_MODEL",
+        "metrics": {}
+      },
+      "hybrid_rerank": {
+        "status": "skipped",
+        "reason": "No configured EMBEDDING_BASE_URL, EMBEDDING_API_KEY and EMBEDDING_MODEL; No configured RERANK_URL, RERANK_API_KEY and RERANK_MODEL",
+        "metrics": {}
+      }
+    }
+  },
+  "citations": {
+    "dataset_sha256": "47be235fb58826dfea7d470a9fa78f32e271d46af7ebf55f4e51740de53aad45",
+    "split": "test",
+    "questions": 116,
+    "offline": {
+      "metrics": {
+        "overall": {
+          "tp": 1065,
+          "fp": 0,
+          "fn": 213,
+          "tn": 213,
+          "precision": 1.0,
+          "recall": 0.8333333333333334,
+          "false_rejection_rate": 0.0
+        },
+        "wrong_file": {
+          "tp": 213,
+          "fp": 0,
+          "fn": 0,
+          "tn": 213,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "shifted_range": {
+          "tp": 213,
+          "fp": 0,
+          "fn": 0,
+          "tn": 213,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "out_of_range": {
+          "tp": 213,
+          "fp": 0,
+          "fn": 0,
+          "tn": 213,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "absent_quote": {
+          "tp": 213,
+          "fp": 0,
+          "fn": 0,
+          "tn": 213,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "unrelated_lines": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 213,
+          "tn": 213,
+          "precision": null,
+          "recall": 0.0,
+          "false_rejection_rate": 0.0
+        },
+        "different_commit": {
+          "tp": 213,
+          "fp": 0,
+          "fn": 0,
+          "tn": 213,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        }
+      }
+    },
+    "live": {
+      "status": "skipped",
+      "reason": "Tutor and checker require OPENAI_BASE_URL, OPENAI_API_KEY and MODEL_NAME or configured role model names"
+    }
+  }
+}

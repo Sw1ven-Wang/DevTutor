@@ -1,0 +1,302 @@
+{
+  "retrieval": {
+    "dataset_sha256": "47be235fb58826dfea7d470a9fa78f32e271d46af7ebf55f4e51740de53aad45",
+    "split": "dev",
+    "questions": 47,
+    "indexed_publications": {
+      "hooks": 121,
+      "its": 116,
+      "color": 99,
+      "colorable": 86
+    },
+    "indexed_symbols_by_parser": {
+      "hooks": {
+        "python-ast": 116
+      },
+      "its": {
+        "python-ast": 144
+      },
+      "color": {
+        "tree-sitter:tree_sitter_go:0.25.0": 107
+      },
+      "colorable": {
+        "tree-sitter:tree_sitter_go:0.25.0": 47
+      }
+    },
+    "embedding_model": null,
+    "rerank_model": null,
+    "arms": {
+      "lexical": {
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 47,
+            "recall_at_5": 0.4148936170212766,
+            "recall_at_10": 0.5531914893617021,
+            "mrr": 0.36746869651878517,
+            "ndcg_at_10": 0.3462287265221677,
+            "p50_ms": 844.0343020483851,
+            "p95_ms": 1091.9150040717795
+          },
+          "compare_projects": {
+            "n": 3,
+            "recall_at_5": 0.1111111111111111,
+            "recall_at_10": 0.1111111111111111,
+            "mrr": 0.3427655159403886,
+            "ndcg_at_10": 0.15642624200758548,
+            "p50_ms": 1144.3547308444977,
+            "p95_ms": 1159.554562694393
+          },
+          "explain_implementation": {
+            "n": 11,
+            "recall_at_5": 0.10606060606060606,
+            "recall_at_10": 0.24242424242424243,
+            "mrr": 0.17596099576508892,
+            "ndcg_at_10": 0.12430639671040523,
+            "p50_ms": 829.4993150047958,
+            "p95_ms": 885.6764435768127
+          },
+          "explain_project_architecture": {
+            "n": 11,
+            "recall_at_5": 0.4090909090909091,
+            "recall_at_10": 0.6818181818181818,
+            "mrr": 0.31657579708427164,
+            "ndcg_at_10": 0.3030709181193876,
+            "p50_ms": 819.0193697810173,
+            "p95_ms": 961.5626995218918
+          },
+          "locate_symbol": {
+            "n": 11,
+            "recall_at_5": 0.5454545454545454,
+            "recall_at_10": 0.7272727272727273,
+            "mrr": 0.45330321852060984,
+            "ndcg_at_10": 0.5069448479705361,
+            "p50_ms": 875.1223511062562,
+            "p95_ms": 1084.1390400892124
+          },
+          "teach_concept": {
+            "n": 11,
+            "recall_at_5": 0.6818181818181818,
+            "recall_at_10": 0.6818181818181818,
+            "mrr": 0.5307720057720058,
+            "ndcg_at_10": 0.5023570572468642,
+            "p50_ms": 844.0343020483851,
+            "p95_ms": 885.6672570109367
+          }
+        }
+      },
+      "symbol": {
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 47,
+            "recall_at_5": 0.5035460992907801,
+            "recall_at_10": 0.6471631205673759,
+            "mrr": 0.4658739388022703,
+            "ndcg_at_10": 0.42612011831510765,
+            "p50_ms": 214.33905488811433,
+            "p95_ms": 228.91652877442542
+          },
+          "compare_projects": {
+            "n": 3,
+            "recall_at_5": 0.16666666666666666,
+            "recall_at_10": 0.16666666666666666,
+            "mrr": 0.3333333333333333,
+            "ndcg_at_10": 0.20438239758848611,
+            "p50_ms": 217.80206402763724,
+            "p95_ms": 219.10815313458443
+          },
+          "explain_implementation": {
+            "n": 11,
+            "recall_at_5": 0.28787878787878785,
+            "recall_at_10": 0.5833333333333334,
+            "mrr": 0.35200691121743755,
+            "ndcg_at_10": 0.30195373998611513,
+            "p50_ms": 214.71713203936815,
+            "p95_ms": 243.6543885851279
+          },
+          "explain_project_architecture": {
+            "n": 11,
+            "recall_at_5": 0.36363636363636365,
+            "recall_at_10": 0.5,
+            "mrr": 0.42045454545454547,
+            "ndcg_at_10": 0.3284679266150417,
+            "p50_ms": 213.55347195640206,
+            "p95_ms": 245.97930710297078
+          },
+          "locate_symbol": {
+            "n": 11,
+            "recall_at_5": 0.8181818181818182,
+            "recall_at_10": 0.8181818181818182,
+            "mrr": 0.7645687645687645,
+            "ndcg_at_10": 0.7727272727272727,
+            "p50_ms": 214.4223831128329,
+            "p95_ms": 219.46555108297616
+          },
+          "teach_concept": {
+            "n": 11,
+            "recall_at_5": 0.6363636363636364,
+            "recall_at_10": 0.8181818181818182,
+            "mrr": 0.36261297182349816,
+            "ndcg_at_10": 0.36180545776653417,
+            "p50_ms": 213.40324799530208,
+            "p95_ms": 226.4711195603013
+          }
+        }
+      },
+      "vector": {
+        "status": "skipped",
+        "reason": "No configured EMBEDDING_BASE_URL, EMBEDDING_API_KEY and EMBEDDING_MODEL",
+        "metrics": {}
+      },
+      "product_offline": {
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 47,
+            "recall_at_5": 0.3617021276595745,
+            "recall_at_10": 0.3617021276595745,
+            "mrr": 0.2641843971631206,
+            "ndcg_at_10": 0.23416641964318488,
+            "p50_ms": 7637.17845804058,
+            "p95_ms": 11603.689663950354
+          },
+          "compare_projects": {
+            "n": 3,
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0,
+            "p50_ms": 14919.534516055137,
+            "p95_ms": 16243.792428891174
+          },
+          "explain_implementation": {
+            "n": 11,
+            "recall_at_5": 0.3181818181818182,
+            "recall_at_10": 0.3181818181818182,
+            "mrr": 0.29545454545454547,
+            "ndcg_at_10": 0.1975253634714871,
+            "p50_ms": 7883.960623061284,
+            "p95_ms": 8996.76747911144
+          },
+          "explain_project_architecture": {
+            "n": 11,
+            "recall_at_5": 0.4090909090909091,
+            "recall_at_10": 0.4090909090909091,
+            "mrr": 0.25757575757575757,
+            "ndcg_at_10": 0.20251024205087545,
+            "p50_ms": 7590.828124899417,
+            "p95_ms": 8204.778888029978
+          },
+          "locate_symbol": {
+            "n": 11,
+            "recall_at_5": 0.2727272727272727,
+            "recall_at_10": 0.2727272727272727,
+            "mrr": 0.20454545454545456,
+            "ndcg_at_10": 0.22097059618849027,
+            "p50_ms": 7297.743348870426,
+            "p95_ms": 7819.538652081974
+          },
+          "teach_concept": {
+            "n": 11,
+            "recall_at_5": 0.5454545454545454,
+            "recall_at_10": 0.5454545454545454,
+            "mrr": 0.3712121212121212,
+            "ndcg_at_10": 0.37952304585548263,
+            "p50_ms": 7627.421856857836,
+            "p95_ms": 11539.051860570908
+          }
+        }
+      },
+      "hybrid_rrf": {
+        "status": "skipped",
+        "reason": "No configured EMBEDDING_BASE_URL, EMBEDDING_API_KEY and EMBEDDING_MODEL",
+        "metrics": {}
+      },
+      "hybrid_rerank": {
+        "status": "skipped",
+        "reason": "No configured EMBEDDING_BASE_URL, EMBEDDING_API_KEY and EMBEDDING_MODEL; No configured RERANK_URL, RERANK_API_KEY and RERANK_MODEL",
+        "metrics": {}
+      }
+    }
+  },
+  "citations": {
+    "dataset_sha256": "47be235fb58826dfea7d470a9fa78f32e271d46af7ebf55f4e51740de53aad45",
+    "split": "dev",
+    "questions": 47,
+    "offline": {
+      "metrics": {
+        "overall": {
+          "tp": 420,
+          "fp": 0,
+          "fn": 84,
+          "tn": 84,
+          "precision": 1.0,
+          "recall": 0.8333333333333334,
+          "false_rejection_rate": 0.0
+        },
+        "wrong_file": {
+          "tp": 84,
+          "fp": 0,
+          "fn": 0,
+          "tn": 84,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "shifted_range": {
+          "tp": 84,
+          "fp": 0,
+          "fn": 0,
+          "tn": 84,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "out_of_range": {
+          "tp": 84,
+          "fp": 0,
+          "fn": 0,
+          "tn": 84,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "absent_quote": {
+          "tp": 84,
+          "fp": 0,
+          "fn": 0,
+          "tn": 84,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "unrelated_lines": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 84,
+          "tn": 84,
+          "precision": null,
+          "recall": 0.0,
+          "false_rejection_rate": 0.0
+        },
+        "different_commit": {
+          "tp": 84,
+          "fp": 0,
+          "fn": 0,
+          "tn": 84,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        }
+      }
+    },
+    "live": {
+      "status": "skipped",
+      "reason": "Live evaluation is restricted to the test split"
+    }
+  }
+}
