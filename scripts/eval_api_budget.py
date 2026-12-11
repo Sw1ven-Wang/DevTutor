@@ -16,7 +16,14 @@ CAP_MICRODOLLARS = 4_000_000
 
 
 class BudgetTransport(httpx.AsyncBaseTransport):
-    def __init__(self, transport=None, *, ledger=None, cap_microdollars=CAP_MICRODOLLARS):
+    def __init__(
+        self,
+        transport=None,
+        *,
+        ledger=None,
+        cap_microdollars=CAP_MICRODOLLARS,
+        completed_dry_run=None,
+    ):
         self.transport = transport or httpx.AsyncHTTPTransport(retries=0)
         self.spent = Decimal(0)
         if not 0 < cap_microdollars <= CAP_MICRODOLLARS:
@@ -25,8 +32,49 @@ class BudgetTransport(httpx.AsyncBaseTransport):
         self.uncertain = False
         self.calls = []
         self.ledger = ledger
-        if ledger is not None:
+        if completed_dry_run is not None:
+            if ledger is None:
+                raise ValueError("A resumed evaluation requires the original journal")
+            self.restore_dry_run(completed_dry_run)
+        elif ledger is not None:
             ledger.touch(exist_ok=False)
+
+    def restore_dry_run(self, dry_usage):
+        events = [json.loads(line) for line in self.ledger.read_text().splitlines()]
+        opening = events[0]
+        if (
+            opening.get("event") != "opening_budget"
+            or opening.get("cap_microdollars") != self.cap_microdollars
+            or opening.get("known_prior_usd") != 0
+            or opening.get("unreconciled_holdback_usd") != 0
+        ):
+            raise ValueError("The original budget or reserves differ")
+        reservation = None
+        for event in events[1:]:
+            kind = event["event"]
+            ordinal = len(self.calls) + 1
+            if kind == "request_reserved" and reservation is None and event["call"] == ordinal:
+                reservation = event["microdollars"]
+            elif kind == "usage" and reservation is not None and event["call"] == ordinal:
+                keys = ("input_tokens", "cached_input_tokens", "output_tokens")
+                receipt = {key: event[key] for key in keys}
+                inputs, cached, outputs = receipt.values()
+                charge = inputs - cached + Decimal("0.05") * cached + 5 * outputs
+                if (
+                    any(type(value) is not int for value in receipt.values())
+                    or not 0 <= cached <= inputs
+                    or outputs < 0
+                    or charge > reservation
+                    or self.spent + reservation > self.cap_microdollars
+                ):
+                    raise ValueError("Invalid provider usage or reservation in the journal")
+                self.spent += charge
+                self.calls.append(receipt)
+                reservation = None
+            elif kind != "question_settled" or event["phase"] != "dry" or reservation is not None:
+                raise ValueError("The journal contains unexpected or held-out usage")
+        if reservation is not None or self.totals() != dry_usage:
+            raise ValueError("The dry-run usage cannot be reconciled with the original journal")
 
     def record(self, event):
         if self.ledger is not None:

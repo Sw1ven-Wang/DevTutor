@@ -45,3 +45,43 @@ async def test_paid_budget_is_checked_before_dispatch_and_uses_provider_usage(tm
     events = [json.loads(line) for line in ledger.read_text().splitlines()]
     assert [event["event"] for event in events] == ["request_reserved", "usage"]
     assert events[1]["output_tokens"] == 10
+
+
+def test_resume_debits_prior_dry_usage_and_rejects_uncertain_or_held_out_work(tmp_path):
+    ledger = tmp_path / "usage.jsonl"
+    events = [
+        {
+            "event": "opening_budget",
+            "cap_microdollars": 3_000_000,
+            "known_prior_usd": 0,
+            "unreconciled_holdback_usd": 0,
+        },
+        {"event": "request_reserved", "call": 1, "microdollars": 5_000},
+        {
+            "event": "usage",
+            "call": 1,
+            "input_tokens": 100,
+            "cached_input_tokens": 20,
+            "output_tokens": 10,
+        },
+        {"event": "question_settled", "phase": "dry", "question": {"id": "dev"}},
+    ]
+    receipt = {
+        "input_tokens": 100,
+        "cached_input_tokens": 20,
+        "output_tokens": 10,
+        "calls": 1,
+        "cost_usd": 0.000131,
+    }
+
+    def restore(current):
+        ledger.write_text("\n".join(json.dumps(event) for event in current) + "\n")
+        return BudgetTransport(ledger=ledger, cap_microdollars=3_000_000, completed_dry_run=receipt)
+
+    assert restore(events).spent == 131
+    with pytest.raises(ValueError, match="cannot be reconciled"):
+        restore([*events, {"event": "request_reserved", "call": 2, "microdollars": 5_000}])
+    with pytest.raises(ValueError, match="unexpected or held-out"):
+        restore(
+            [*events, {"event": "question_settled", "phase": "final", "question": {"id": "test"}}]
+        )

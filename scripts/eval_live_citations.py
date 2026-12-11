@@ -217,6 +217,7 @@ async def budgeted_live(
     unreconciled=False,
     strict_review=False,
     dry_only=False,
+    resume_dry_run=None,
     cap_microdollars=CAP_MICRODOLLARS,
 ):
     """Use the same funded Tutor and checker path with a hard transport budget."""
@@ -237,6 +238,8 @@ async def budgeted_live(
 
     if strict_review and (cap_microdollars > 3_000_000 or unreconciled or prior):
         raise ValueError("The strict-review run has its own journal and a USD 3 cap")
+    if resume_dry_run and not strict_review:
+        raise ValueError("Only an interrupted strict-review dry run can resume here")
     if not provider_key:
         return {"status": "skipped", "reason": "OPENAI_API_KEY missing"}
     headers = {"Authorization": f"Bearer {provider_key}"}
@@ -282,17 +285,23 @@ async def budgeted_live(
         raise ValueError("Prior usage leaves no budget for live evaluation")
     output.mkdir(parents=True, exist_ok=True)
     transport = BudgetTransport(
-        ledger=output / "live-usage.jsonl", cap_microdollars=cap_microdollars
+        ledger=output / "live-usage.jsonl",
+        cap_microdollars=cap_microdollars,
+        completed_dry_run=resume_dry_run["dry_run"] if resume_dry_run else None,
     )
-    transport.spent = (known_prior + holdback) * 1_000_000
-    transport.record(
-        {
-            "event": "opening_budget",
-            "cap_microdollars": cap_microdollars,
-            "known_prior_usd": float(known_prior),
-            "unreconciled_holdback_usd": float(holdback),
-        }
-    )
+    if resume_dry_run:
+        transport.record({"event": "dev_calibration_resumed", "prior_calls": len(transport.calls)})
+    else:
+        transport.spent = (known_prior + holdback) * 1_000_000
+        transport.record(
+            {
+                "event": "opening_budget",
+                "cap_microdollars": cap_microdollars,
+                "known_prior_usd": float(known_prior),
+                "unreconciled_holdback_usd": float(holdback),
+            }
+        )
+    starting_calls = len(transport.calls)
     async with httpx.AsyncClient(transport=transport, trust_env=False) as client:
         provider = OpenAICompatibleProvider(settings, client=client)
         with workspace(settings, provider=provider) as (app, actor, namespace):
@@ -322,14 +331,15 @@ async def budgeted_live(
                     transport,
                     strict_review=strict_review,
                 )
-                sample = transport.totals()
-                dry_calls = sample["calls"]
+                sample = transport.totals(starting_calls)
+                dry_calls = len(transport.calls)
             report = {
                 "model": MODEL,
                 "rate_card": RATE_CARD,
                 "cap_usd": cap_microdollars / 1e6,
                 "citation_review_contract": CITATION_REVIEW_CONTRACT if strict_review else None,
                 "dry_run": sample,
+                "prior_calibration_usage": resume_dry_run["dry_run"] if resume_dry_run else None,
                 "dry_run_rows": dry,
                 "prior_provider_usage": prior_usage,
                 "earlier_provider_usage": earlier_usage,
