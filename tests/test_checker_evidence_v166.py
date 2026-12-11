@@ -692,7 +692,7 @@ async def test_citation_review_admits_the_checked_draft_or_a_citation_free_gap(e
         structured=outcome, synthetic=True
     )
     draft = draft.model_copy(
-        update={"text": "A proposed code explanation.", "transformation": "paraphrase"}
+        update={"text": "The function always returns the value.", "transformation": "paraphrase"}
     )
     result = await app.answers._guard_relevant_block(
         actor, "value", draft, [unit], {"explanation_order": "code_first"}, run, "check"

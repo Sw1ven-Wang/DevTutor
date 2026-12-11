@@ -46,7 +46,8 @@ CITATION_REVIEW_RULES = (
     "For the draft-citation-support-v1 contract, assess the actual proposed block "
     "against the question and the complete cited source lines. Set evidence_relevant "
     "only if the proposed block makes a useful statement that directly answers some "
-    "part of this question. Merely copying a relevant-looking source excerpt is "
+    "part of this question. A stated boundary or a useful partial explanation can "
+    "qualify even if the block does not answer every aspect. Merely copying a relevant-looking source excerpt is "
     "insufficient. For supported, independently assess every cited range and each "
     "material assertion: each range must contribute to supporting the statement in "
     "its declared role, and the ranges together must establish the statement with "
@@ -399,12 +400,26 @@ class RelevantAnswerMixin:
         scope_valid = block.publication_ids == exact.publication_ids
         conditions_valid = set(block.conditions) == set(fact["conditions"])
         is_gap = block.kind == "evidence_gap"
+        strict = False
+        if run:
+            with self.db.read() as db:
+                active = db.get(AgentRun, run[0])
+                strict = (
+                    active is not None
+                    and active.input_manifest.get(CITATION_REVIEW_KEY) == CITATION_REVIEW_CONTRACT
+                )
         valid = (
             scope_valid
             and conditions_valid
             and block.kind == exact.kind
             and (block.transformation != "exact" or block.text == fact["text"])
-            and (block.text == fact["text"] or not _HIGH_RISK.search(block.text + fact["text"]))
+            # The citation-aware checker sees the exact source and must approve
+            # conditions and quantifiers. The historical checker keeps its precheck.
+            and (
+                strict
+                or block.text == fact["text"]
+                or not _HIGH_RISK.search(block.text + fact["text"])
+            )
         )
         proposed = block if valid else exact
         blocked_reason = (
@@ -419,14 +434,7 @@ class RelevantAnswerMixin:
             else None
         )
         checked = None
-        strict = False
         if run:
-            with self.db.read() as db:
-                active = db.get(AgentRun, run[0])
-                strict = (
-                    active is not None
-                    and active.input_manifest.get(CITATION_REVIEW_KEY) == CITATION_REVIEW_CONTRACT
-                )
             if strict and (is_gap or not valid):
                 return {
                     **self.action("gap", ["no_relevant_reviewed_evidence"]),
