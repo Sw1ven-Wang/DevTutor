@@ -15,6 +15,9 @@ FILES = {
 }
 
 
+_CITATION_SCHEMAS = {"CitationClaimReview", "CitationVerdictBatch"}
+
+
 class FixtureModel:
     synthetic = True
     supports_embeddings = False
@@ -28,10 +31,7 @@ class FixtureModel:
 
     @staticmethod
     def _citation_verdicts(request, response):
-        if (request.get("schema") or {}).get("title") not in {
-            "CitationClaimReview",
-            "CitationVerdictBatch",
-        }:
+        if (request.get("schema") or {}).get("title") not in _CITATION_SCHEMAS:
             return response
         legacy = response.structured or {}
         if "verdicts" in legacy or "supported" not in legacy:
@@ -329,7 +329,7 @@ class FixtureModel:
             }
             if (
                 "evidence_relevant" in request.get("schema", {}).get("properties", {})
-                or request["schema"]["title"] == "CitationClaimReview"
+                or request["schema"]["title"] in _CITATION_SCHEMAS
             ):
                 exact = c["proposed_block"]["text"] == c["facts"][0]["text"]
                 value.update(
