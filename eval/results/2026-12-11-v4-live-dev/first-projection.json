@@ -1,0 +1,781 @@
+{
+  "model": "gpt-6.1-terra",
+  "rate_card": "https://openai.com/index/introducing-gpt-6-1-terra/",
+  "cap_usd": 2.5,
+  "citation_review_contract": "per-citation-claim-v1",
+  "dry_run": {
+    "input_tokens": 82101,
+    "cached_input_tokens": 0,
+    "output_tokens": 3808,
+    "calls": 42,
+    "cost_usd": 0.101141
+  },
+  "prior_calibration_usage": null,
+  "dry_run_rows": [
+    {
+      "id": "color-07",
+      "before": [
+        {
+          "claim": "`NoColor` is a global option affecting all colors; the source also points to individual `DisableColor()` methods for more control over each color block.",
+          "citation": {
+            "citation_id": "eval0000000000000000000000000951",
+            "source_id": "eval0000000000000000000000000003",
+            "repository": "fatih/color",
+            "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+            "path": "color.go",
+            "start_line": 17,
+            "end_line": 32,
+            "quote": "\t// false or true based on the stdout's file descriptor referring to a terminal\n\t// or not. It's also set to true if the NO_COLOR environment variable is\n\t// set (regardless of its value). This is a global option and affects all\n\t// colors. For more control over each color block use the methods\n\t// DisableColor() individually.\n\tNoColor = noColorIsSet() || os.Getenv(\"TERM\") == \"dumb\" || !stdoutIsTerminal()\n\n\t// Output defines the standard output of the print functions. By default,\n\t// stdOut() is used.\n\tOutput = stdOut()\n\n\t// Error defines the standard error of the print functions. By default,\n\t// stdErr() is used.\n\tError = stdErr()\n\n\t// colorsCache is used to reduce the count of created Color objects and",
+            "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+            "quote_hash": "cbd375b1d8b3367a0bb9cbe509ccccab4daad4e354d57ef5ad333b6d42f0a942",
+            "read_id": "576dc2ac-b5b5-4d0c-a8a7-c771a2c83de7"
+          },
+          "error": null
+        },
+        {
+          "claim": "文档展示了两种控制方式：将包级变量 `color.NoColor` 设为 `true`，以及对单个 `Color` 调用 `c.DisableColor()`；也可通过设置 `NO_COLOR` 环境变量禁用颜色。",
+          "citation": {
+            "citation_id": "eval0000000000000000000000000d0d",
+            "source_id": "eval0000000000000000000000000003",
+            "repository": "fatih/color",
+            "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+            "path": "doc.go",
+            "start_line": 113,
+            "end_line": 128,
+            "quote": "\n\tvar flagNoColor = flag.Bool(\"no-color\", false, \"Disable color output\")\n\n\tif *flagNoColor {\n\t\tcolor.NoColor = true // disables colorized output\n\t}\n\nYou can also disable the color by setting the NO_COLOR environment variable to any value.\n\nIt also has support for single color definitions (local). You can\ndisable/enable color output on the fly:\n\n\tc := color.New(color.FgCyan)\n\tc.Println(\"Prints cyan text\")\n\n\tc.DisableColor()",
+            "file_hash": "41bad19e3e9f753e0a35ff80e9b59455eeef15c3dd0478c157f5a0bd4c15f7eb",
+            "quote_hash": "58fa212c241ef5068f91297d180f9d8308010a52817f45777977e307cb04d1b7",
+            "read_id": "bc1a0bf7-e8e4-4994-bf6f-091cdb216221"
+          },
+          "error": null
+        }
+      ],
+      "after": [
+        {
+          "claim": "`NoColor` is a global option affecting all colors; the source also points to individual `DisableColor()` methods for more control over each color block.",
+          "citation": {
+            "citation_id": "eval0000000000000000000000000951",
+            "source_id": "eval0000000000000000000000000003",
+            "repository": "fatih/color",
+            "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+            "path": "color.go",
+            "start_line": 17,
+            "end_line": 32,
+            "quote": "\t// false or true based on the stdout's file descriptor referring to a terminal\n\t// or not. It's also set to true if the NO_COLOR environment variable is\n\t// set (regardless of its value). This is a global option and affects all\n\t// colors. For more control over each color block use the methods\n\t// DisableColor() individually.\n\tNoColor = noColorIsSet() || os.Getenv(\"TERM\") == \"dumb\" || !stdoutIsTerminal()\n\n\t// Output defines the standard output of the print functions. By default,\n\t// stdOut() is used.\n\tOutput = stdOut()\n\n\t// Error defines the standard error of the print functions. By default,\n\t// stdErr() is used.\n\tError = stdErr()\n\n\t// colorsCache is used to reduce the count of created Color objects and",
+            "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+            "quote_hash": "cbd375b1d8b3367a0bb9cbe509ccccab4daad4e354d57ef5ad333b6d42f0a942",
+            "read_id": "576dc2ac-b5b5-4d0c-a8a7-c771a2c83de7"
+          },
+          "error": null
+        },
+        {
+          "claim": "文档展示了两种控制方式：将包级变量 `color.NoColor` 设为 `true`，以及对单个 `Color` 调用 `c.DisableColor()`；也可通过设置 `NO_COLOR` 环境变量禁用颜色。",
+          "citation": {
+            "citation_id": "eval0000000000000000000000000d0d",
+            "source_id": "eval0000000000000000000000000003",
+            "repository": "fatih/color",
+            "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+            "path": "doc.go",
+            "start_line": 113,
+            "end_line": 128,
+            "quote": "\n\tvar flagNoColor = flag.Bool(\"no-color\", false, \"Disable color output\")\n\n\tif *flagNoColor {\n\t\tcolor.NoColor = true // disables colorized output\n\t}\n\nYou can also disable the color by setting the NO_COLOR environment variable to any value.\n\nIt also has support for single color definitions (local). You can\ndisable/enable color output on the fly:\n\n\tc := color.New(color.FgCyan)\n\tc.Println(\"Prints cyan text\")\n\n\tc.DisableColor()",
+            "file_hash": "41bad19e3e9f753e0a35ff80e9b59455eeef15c3dd0478c157f5a0bd4c15f7eb",
+            "quote_hash": "58fa212c241ef5068f91297d180f9d8308010a52817f45777977e307cb04d1b7",
+            "read_id": "bc1a0bf7-e8e4-4994-bf6f-091cdb216221"
+          },
+          "error": null
+        }
+      ],
+      "checker_verdicts": [
+        {
+          "draft_ordinal": 0,
+          "draft_claim": "`NoColor` is a global option affecting all colors; the source also points to individual `DisableColor()` methods for more control over each color block.",
+          "citation_id": "eval0000000000000000000000000951",
+          "verdict": {
+            "citation_id": "eval0000000000000000000000000951",
+            "supported_claims": [
+              0
+            ],
+            "reason": "The excerpt identifies NoColor as a global option affecting all colors and points to individual DisableColor() methods for greater control."
+          },
+          "disposition": "independent_verdict"
+        },
+        {
+          "draft_ordinal": 1,
+          "draft_claim": "文档展示了两种控制方式：将包级变量 `color.NoColor` 设为 `true`，以及对单个 `Color` 调用 `c.DisableColor()`；也可通过设置 `NO_COLOR` 环境变量禁用颜色。",
+          "citation_id": "eval0000000000000000000000000d0d",
+          "verdict": {
+            "citation_id": "eval0000000000000000000000000d0d",
+            "supported_claims": [
+              0
+            ],
+            "reason": "摘录展示了包级变量、单个颜色实例的 DisableColor 方法及 NO_COLOR 环境变量；但未说明覆盖优先级。"
+          },
+          "disposition": "independent_verdict"
+        }
+      ]
+    },
+    {
+      "id": "color-12",
+      "before": [],
+      "after": [],
+      "checker_verdicts": []
+    },
+    {
+      "id": "color-16",
+      "before": [
+        {
+          "claim": "The generic `stdOut()` writer returns `io.Discard` when `os.Stdout` is nil; otherwise, it returns `colorable.NewColorableStdout()`.",
+          "citation": {
+            "citation_id": "eval000000000000000000000000095d",
+            "source_id": "eval0000000000000000000000000003",
+            "repository": "fatih/color",
+            "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+            "path": "color.go",
+            "start_line": 49,
+            "end_line": 64,
+            "quote": "\treturn isatty.IsTerminal(os.Stdout.Fd()) || isatty.IsCygwinTerminal(os.Stdout.Fd())\n}\n\n// stdOut returns a writer for color output.\n// Returns io.Discard if os.Stdout is nil (e.g., when running as a Windows service).\nfunc stdOut() io.Writer {\n\tif os.Stdout == nil {\n\t\treturn io.Discard\n\t}\n\treturn colorable.NewColorableStdout()\n}\n\n// stdErr returns a writer for color error output.\n// Returns io.Discard if os.Stderr is nil (e.g., when running as a Windows service).\nfunc stdErr() io.Writer {\n\tif os.Stderr == nil {",
+            "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+            "quote_hash": "bee17ec793de17109b7c51655990055f2ace892cc5ec2d62a59d5e3157c44ff4",
+            "read_id": "d7a34e2c-183f-4090-a73a-9317d152961c"
+          },
+          "error": null
+        },
+        {
+          "claim": "在 Windows 控制台初始化中，如果 `os.Stdout == nil`，`init` 会立即返回，跳过后续设置。",
+          "citation": {
+            "citation_id": "eval0000000000000000000000000caf",
+            "source_id": "eval0000000000000000000000000003",
+            "repository": "fatih/color",
+            "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+            "path": "color_windows.go",
+            "start_line": 1,
+            "end_line": 16,
+            "quote": "package color\n\nimport (\n\t\"os\"\n\n\t\"golang.org/x/sys/windows\"\n)\n\nfunc init() {\n\t// Opt-in for ansi color support for current process.\n\t// https://learn.microsoft.com/en-us/windows/console/console-virtual-terminal-sequences#output-sequences\n\tif os.Stdout == nil {\n\t\treturn\n\t}\n\tvar outMode uint32\n\tout := windows.Handle(os.Stdout.Fd())",
+            "file_hash": "b3db081adcfb638a441873f5da8d5e27af515a81807fbcc300fc5d5463b1ebb9",
+            "quote_hash": "d0c3184e90252be63fdf77c24a550196500eb3f6d55c7655b599855cceb1115a",
+            "read_id": "76e78513-eb50-44f2-925f-2b9fc2b14306"
+          },
+          "error": null
+        }
+      ],
+      "after": [
+        {
+          "claim": "The generic `stdOut()` writer returns `io.Discard` when `os.Stdout` is nil; otherwise, it returns `colorable.NewColorableStdout()`.",
+          "citation": {
+            "citation_id": "eval000000000000000000000000095d",
+            "source_id": "eval0000000000000000000000000003",
+            "repository": "fatih/color",
+            "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+            "path": "color.go",
+            "start_line": 49,
+            "end_line": 64,
+            "quote": "\treturn isatty.IsTerminal(os.Stdout.Fd()) || isatty.IsCygwinTerminal(os.Stdout.Fd())\n}\n\n// stdOut returns a writer for color output.\n// Returns io.Discard if os.Stdout is nil (e.g., when running as a Windows service).\nfunc stdOut() io.Writer {\n\tif os.Stdout == nil {\n\t\treturn io.Discard\n\t}\n\treturn colorable.NewColorableStdout()\n}\n\n// stdErr returns a writer for color error output.\n// Returns io.Discard if os.Stderr is nil (e.g., when running as a Windows service).\nfunc stdErr() io.Writer {\n\tif os.Stderr == nil {",
+            "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+            "quote_hash": "bee17ec793de17109b7c51655990055f2ace892cc5ec2d62a59d5e3157c44ff4",
+            "read_id": "d7a34e2c-183f-4090-a73a-9317d152961c"
+          },
+          "error": null
+        }
+      ],
+      "checker_verdicts": [
+        {
+          "draft_ordinal": 0,
+          "draft_claim": "The generic `stdOut()` writer returns `io.Discard` when `os.Stdout` is nil; otherwise, it returns `colorable.NewColorableStdout()`.",
+          "citation_id": "eval000000000000000000000000095d",
+          "verdict": {
+            "citation_id": "eval000000000000000000000000095d",
+            "supported_claims": [
+              0
+            ],
+            "reason": "The stdOut function explicitly returns io.Discard for nil os.Stdout and colorable.NewColorableStdout() otherwise."
+          },
+          "disposition": "independent_verdict"
+        },
+        {
+          "draft_ordinal": 1,
+          "draft_claim": "在 Windows 控制台初始化中，如果 `os.Stdout == nil`，`init` 会立即返回，跳过后续设置。",
+          "citation_id": "eval0000000000000000000000000caf",
+          "verdict": null,
+          "disposition": "discarded_before_checker"
+        }
+      ]
+    },
+    {
+      "id": "hooks+its-01",
+      "before": [],
+      "after": [],
+      "checker_verdicts": []
+    },
+    {
+      "id": "hooks-07",
+      "before": [
+        {
+          "claim": "The code normalizes the source and requested paths with `os.path.normcase`, then checks that `os.path.commonpath([norm_source, norm_requested]) == norm_source`. If not, it raises `ValueError(\"paths must be inside source tree\")`.",
+          "citation": {
+            "citation_id": "eval00000000000000000000000000b1",
+            "source_id": "eval0000000000000000000000000001",
+            "repository": "pypa/pyproject-hooks",
+            "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+            "path": "src/pyproject_hooks/_impl.py",
+            "start_line": 129,
+            "end_line": 144,
+            "quote": "    abs_source = os.path.abspath(source_tree)\n    abs_requested = os.path.normpath(os.path.join(abs_source, requested))\n    norm_source = os.path.normcase(abs_source)\n    norm_requested = os.path.normcase(abs_requested)\n    if os.path.commonpath([norm_source, norm_requested]) != norm_source:\n        raise ValueError(\"paths must be inside source tree\")\n\n    return abs_requested\n\n\nclass BuildBackendHookCaller:\n    \"\"\"A wrapper to call the build backend hooks for a source directory.\"\"\"\n\n    def __init__(\n        self,\n        source_dir: str,",
+            "file_hash": "4949c4c0dff363f15d508f79a45a27d96695e859cc78e5578e8731be42da6c73",
+            "quote_hash": "7ea9ab70cfe33d5427b64c1556797ef65b83c142c4650e193d2dcc29feffa600",
+            "read_id": "729fb63d-90dc-4e69-8bd0-f7a83bddffe3"
+          },
+          "error": null
+        }
+      ],
+      "after": [
+        {
+          "claim": "The code normalizes the source and requested paths with `os.path.normcase`, then checks that `os.path.commonpath([norm_source, norm_requested]) == norm_source`.",
+          "citation": {
+            "citation_id": "eval00000000000000000000000000b1",
+            "source_id": "eval0000000000000000000000000001",
+            "repository": "pypa/pyproject-hooks",
+            "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+            "path": "src/pyproject_hooks/_impl.py",
+            "start_line": 129,
+            "end_line": 144,
+            "quote": "    abs_source = os.path.abspath(source_tree)\n    abs_requested = os.path.normpath(os.path.join(abs_source, requested))\n    norm_source = os.path.normcase(abs_source)\n    norm_requested = os.path.normcase(abs_requested)\n    if os.path.commonpath([norm_source, norm_requested]) != norm_source:\n        raise ValueError(\"paths must be inside source tree\")\n\n    return abs_requested\n\n\nclass BuildBackendHookCaller:\n    \"\"\"A wrapper to call the build backend hooks for a source directory.\"\"\"\n\n    def __init__(\n        self,\n        source_dir: str,",
+            "file_hash": "4949c4c0dff363f15d508f79a45a27d96695e859cc78e5578e8731be42da6c73",
+            "quote_hash": "7ea9ab70cfe33d5427b64c1556797ef65b83c142c4650e193d2dcc29feffa600",
+            "read_id": "729fb63d-90dc-4e69-8bd0-f7a83bddffe3"
+          },
+          "error": null
+        }
+      ],
+      "checker_verdicts": [
+        {
+          "draft_ordinal": 0,
+          "draft_claim": "The code normalizes the source and requested paths with `os.path.normcase`, then checks that `os.path.commonpath([norm_source, norm_requested]) == norm_source`. If not, it raises `ValueError(\"paths must be inside source tree\")`.",
+          "citation_id": "eval00000000000000000000000000b1",
+          "verdict": {
+            "citation_id": "eval00000000000000000000000000b1",
+            "supported_claims": [
+              0
+            ],
+            "reason": "The excerpt establishes the normalization and common-path comparison. Claim 1 depends on the preceding claim for what 'If not' means, so it does not stand alone."
+          },
+          "disposition": "independent_verdict"
+        }
+      ]
+    },
+    {
+      "id": "hooks-12",
+      "before": [],
+      "after": [],
+      "checker_verdicts": []
+    },
+    {
+      "id": "color-19",
+      "before": [
+        {
+          "claim": "在 Windows 的 `init()` 中，代码先检查 `os.Stdout`：若为 `nil` 就直接返回；否则将其文件描述符转换为 Windows 句柄，并声明用于保存输出模式的 `outMode`。",
+          "citation": {
+            "citation_id": "eval0000000000000000000000000caf",
+            "source_id": "eval0000000000000000000000000003",
+            "repository": "fatih/color",
+            "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+            "path": "color_windows.go",
+            "start_line": 1,
+            "end_line": 16,
+            "quote": "package color\n\nimport (\n\t\"os\"\n\n\t\"golang.org/x/sys/windows\"\n)\n\nfunc init() {\n\t// Opt-in for ansi color support for current process.\n\t// https://learn.microsoft.com/en-us/windows/console/console-virtual-terminal-sequences#output-sequences\n\tif os.Stdout == nil {\n\t\treturn\n\t}\n\tvar outMode uint32\n\tout := windows.Handle(os.Stdout.Fd())",
+            "file_hash": "b3db081adcfb638a441873f5da8d5e27af515a81807fbcc300fc5d5463b1ebb9",
+            "quote_hash": "d0c3184e90252be63fdf77c24a550196500eb3f6d55c7655b599855cceb1115a",
+            "read_id": "76e78513-eb50-44f2-925f-2b9fc2b14306"
+          },
+          "error": null
+        },
+        {
+          "claim": "The Windows code reads the output console mode with `GetConsoleMode`; if that fails, it returns. Otherwise, it adds `ENABLE_PROCESSED_OUTPUT` and `ENABLE_VIRTUAL_TERMINAL_PROCESSING`, then calls `SetConsoleMode` with the updated mode, ignoring any error from that call.",
+          "citation": {
+            "citation_id": "eval0000000000000000000000000cb5",
+            "source_id": "eval0000000000000000000000000003",
+            "repository": "fatih/color",
+            "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+            "path": "color_windows.go",
+            "start_line": 17,
+            "end_line": 22,
+            "quote": "\tif err := windows.GetConsoleMode(out, &outMode); err != nil {\n\t\treturn\n\t}\n\toutMode |= windows.ENABLE_PROCESSED_OUTPUT | windows.ENABLE_VIRTUAL_TERMINAL_PROCESSING\n\t_ = windows.SetConsoleMode(out, outMode)\n}",
+            "file_hash": "b3db081adcfb638a441873f5da8d5e27af515a81807fbcc300fc5d5463b1ebb9",
+            "quote_hash": "2b002c27df70f76706f8c96c0c4a28d8376ecd60b234e36e02af8f8a5a7db5b2",
+            "read_id": "659efedc-d501-4247-bf5f-f933c8d60b14"
+          },
+          "error": null
+        }
+      ],
+      "after": [
+        {
+          "claim": "在 Windows 的 `init()` 中，代码先检查 `os.Stdout`：若为 `nil` 就直接返回；否则将其文件描述符转换为 Windows 句柄，并声明用于保存输出模式的 `outMode`。",
+          "citation": {
+            "citation_id": "eval0000000000000000000000000caf",
+            "source_id": "eval0000000000000000000000000003",
+            "repository": "fatih/color",
+            "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+            "path": "color_windows.go",
+            "start_line": 1,
+            "end_line": 16,
+            "quote": "package color\n\nimport (\n\t\"os\"\n\n\t\"golang.org/x/sys/windows\"\n)\n\nfunc init() {\n\t// Opt-in for ansi color support for current process.\n\t// https://learn.microsoft.com/en-us/windows/console/console-virtual-terminal-sequences#output-sequences\n\tif os.Stdout == nil {\n\t\treturn\n\t}\n\tvar outMode uint32\n\tout := windows.Handle(os.Stdout.Fd())",
+            "file_hash": "b3db081adcfb638a441873f5da8d5e27af515a81807fbcc300fc5d5463b1ebb9",
+            "quote_hash": "d0c3184e90252be63fdf77c24a550196500eb3f6d55c7655b599855cceb1115a",
+            "read_id": "76e78513-eb50-44f2-925f-2b9fc2b14306"
+          },
+          "error": null
+        },
+        {
+          "claim": "The Windows code reads the output console mode with `GetConsoleMode`; if that fails, it returns.",
+          "citation": {
+            "citation_id": "eval0000000000000000000000000cb5",
+            "source_id": "eval0000000000000000000000000003",
+            "repository": "fatih/color",
+            "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+            "path": "color_windows.go",
+            "start_line": 17,
+            "end_line": 22,
+            "quote": "\tif err := windows.GetConsoleMode(out, &outMode); err != nil {\n\t\treturn\n\t}\n\toutMode |= windows.ENABLE_PROCESSED_OUTPUT | windows.ENABLE_VIRTUAL_TERMINAL_PROCESSING\n\t_ = windows.SetConsoleMode(out, outMode)\n}",
+            "file_hash": "b3db081adcfb638a441873f5da8d5e27af515a81807fbcc300fc5d5463b1ebb9",
+            "quote_hash": "2b002c27df70f76706f8c96c0c4a28d8376ecd60b234e36e02af8f8a5a7db5b2",
+            "read_id": "659efedc-d501-4247-bf5f-f933c8d60b14"
+          },
+          "error": null
+        }
+      ],
+      "checker_verdicts": [
+        {
+          "draft_ordinal": 0,
+          "draft_claim": "在 Windows 的 `init()` 中，代码先检查 `os.Stdout`：若为 `nil` 就直接返回；否则将其文件描述符转换为 Windows 句柄，并声明用于保存输出模式的 `outMode`。",
+          "citation_id": "eval0000000000000000000000000caf",
+          "verdict": {
+            "citation_id": "eval0000000000000000000000000caf",
+            "supported_claims": [
+              0
+            ],
+            "reason": "代码展示了 nil 检查、提前返回、outMode 声明以及将标准输出文件描述符转换为 Windows 句柄。"
+          },
+          "disposition": "independent_verdict"
+        },
+        {
+          "draft_ordinal": 1,
+          "draft_claim": "The Windows code reads the output console mode with `GetConsoleMode`; if that fails, it returns. Otherwise, it adds `ENABLE_PROCESSED_OUTPUT` and `ENABLE_VIRTUAL_TERMINAL_PROCESSING`, then calls `SetConsoleMode` with the updated mode, ignoring any error from that call.",
+          "citation_id": "eval0000000000000000000000000cb5",
+          "verdict": {
+            "citation_id": "eval0000000000000000000000000cb5",
+            "supported_claims": [
+              0
+            ],
+            "reason": "The excerpt shows GetConsoleMode and the return on failure. The second claim’s “Otherwise” depends on the preceding claim for its condition."
+          },
+          "disposition": "independent_verdict"
+        }
+      ]
+    },
+    {
+      "id": "v2-x-04",
+      "before": [
+        {
+          "claim": "在 `go-colorable` 的 `TestNonColorable` 中，写入 `\\x1b[0mhello\\x1b[2J` 后，测试期望缓冲区只包含 `hello`；单独写入不完整的 `\\x1b[` 时，期望缓冲区为空。",
+          "citation": {
+            "citation_id": "eval0000000000000000000000000d73",
+            "source_id": "eval0000000000000000000000000004",
+            "repository": "mattn/go-colorable",
+            "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+            "path": "colorable_test.go",
+            "start_line": 33,
+            "end_line": 48,
+            "quote": "func TestNonColorable(t *testing.T) {\n\tvar buf bytes.Buffer\n\twant := \"hello\"\n\tNewNonColorable(&buf).Write([]byte(\"\\x1b[0m\" + want + \"\\x1b[2J\"))\n\tgot := buf.String()\n\tif got != \"hello\" {\n\t\tt.Fatalf(\"want %q but %q\", want, got)\n\t}\n\n\tbuf.Reset()\n\tNewNonColorable(&buf).Write([]byte(\"\\x1b[\"))\n\tgot = buf.String()\n\tif got != \"\" {\n\t\tt.Fatalf(\"want %q but %q\", \"\", got)\n\t}\n}",
+            "file_hash": "4645f5d900217c73eeb659641f34949be44ae17c2e36544c4622bfb4538d6cba",
+            "quote_hash": "78d99ef424f6401aa60d3d023c3dc043c1a448d2139ce21f2304223aaf4ee649",
+            "read_id": "58f1d2a0-1fa7-45ff-a110-d157b9fc9760"
+          },
+          "error": null
+        },
+        {
+          "claim": "`NonColorable` 包装一个 `io.Writer`；源码注释说明它会移除转义序列。`NewNonColorable(w)` 返回以 `w` 为底层输出的包装器。",
+          "citation": {
+            "citation_id": "eval0000000000000000000000001055",
+            "source_id": "eval0000000000000000000000000004",
+            "repository": "mattn/go-colorable",
+            "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+            "path": "noncolorable.go",
+            "start_line": 1,
+            "end_line": 16,
+            "quote": "package colorable\n\nimport (\n\t\"bytes\"\n\t\"io\"\n)\n\n// NonColorable holds writer but removes escape sequence.\ntype NonColorable struct {\n\tout io.Writer\n}\n\n// NewNonColorable returns new instance of Writer which removes escape sequence from Writer.\nfunc NewNonColorable(w io.Writer) io.Writer {\n\treturn &NonColorable{out: w}\n}",
+            "file_hash": "23b80cf82c8156ea4c6f46f4fcdf50d5ccf7feb80ceaea93ffc97e1da27a5a9d",
+            "quote_hash": "e235f4b0e83fc74a9dd261fb52ac1342237773c5318ae4673c17acded6c367a2",
+            "read_id": "0daac2f1-fdae-4982-86c5-e1d8d839a3bb"
+          },
+          "error": null
+        }
+      ],
+      "after": [
+        {
+          "claim": "在 `go-colorable` 的 `TestNonColorable` 中，写入 `\\x1b[0mhello\\x1b[2J` 后，测试期望缓冲区只包含 `hello`；单独写入不完整的 `\\x1b[` 时，期望缓冲区为空。",
+          "citation": {
+            "citation_id": "eval0000000000000000000000000d73",
+            "source_id": "eval0000000000000000000000000004",
+            "repository": "mattn/go-colorable",
+            "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+            "path": "colorable_test.go",
+            "start_line": 33,
+            "end_line": 48,
+            "quote": "func TestNonColorable(t *testing.T) {\n\tvar buf bytes.Buffer\n\twant := \"hello\"\n\tNewNonColorable(&buf).Write([]byte(\"\\x1b[0m\" + want + \"\\x1b[2J\"))\n\tgot := buf.String()\n\tif got != \"hello\" {\n\t\tt.Fatalf(\"want %q but %q\", want, got)\n\t}\n\n\tbuf.Reset()\n\tNewNonColorable(&buf).Write([]byte(\"\\x1b[\"))\n\tgot = buf.String()\n\tif got != \"\" {\n\t\tt.Fatalf(\"want %q but %q\", \"\", got)\n\t}\n}",
+            "file_hash": "4645f5d900217c73eeb659641f34949be44ae17c2e36544c4622bfb4538d6cba",
+            "quote_hash": "78d99ef424f6401aa60d3d023c3dc043c1a448d2139ce21f2304223aaf4ee649",
+            "read_id": "58f1d2a0-1fa7-45ff-a110-d157b9fc9760"
+          },
+          "error": null
+        },
+        {
+          "claim": "`NonColorable` 包装一个 `io.Writer`；源码注释说明它会移除转义序列。`NewNonColorable(w)` 返回以 `w` 为底层输出的包装器。",
+          "citation": {
+            "citation_id": "eval0000000000000000000000001055",
+            "source_id": "eval0000000000000000000000000004",
+            "repository": "mattn/go-colorable",
+            "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+            "path": "noncolorable.go",
+            "start_line": 1,
+            "end_line": 16,
+            "quote": "package colorable\n\nimport (\n\t\"bytes\"\n\t\"io\"\n)\n\n// NonColorable holds writer but removes escape sequence.\ntype NonColorable struct {\n\tout io.Writer\n}\n\n// NewNonColorable returns new instance of Writer which removes escape sequence from Writer.\nfunc NewNonColorable(w io.Writer) io.Writer {\n\treturn &NonColorable{out: w}\n}",
+            "file_hash": "23b80cf82c8156ea4c6f46f4fcdf50d5ccf7feb80ceaea93ffc97e1da27a5a9d",
+            "quote_hash": "e235f4b0e83fc74a9dd261fb52ac1342237773c5318ae4673c17acded6c367a2",
+            "read_id": "0daac2f1-fdae-4982-86c5-e1d8d839a3bb"
+          },
+          "error": null
+        }
+      ],
+      "checker_verdicts": [
+        {
+          "draft_ordinal": 0,
+          "draft_claim": "在 `go-colorable` 的 `TestNonColorable` 中，写入 `\\x1b[0mhello\\x1b[2J` 后，测试期望缓冲区只包含 `hello`；单独写入不完整的 `\\x1b[` 时，期望缓冲区为空。",
+          "citation_id": "eval0000000000000000000000000d73",
+          "verdict": {
+            "citation_id": "eval0000000000000000000000000d73",
+            "supported_claims": [
+              0
+            ],
+            "reason": "测试代码直接验证了两种输入分别产生“hello”和空缓冲区。"
+          },
+          "disposition": "independent_verdict"
+        },
+        {
+          "draft_ordinal": 1,
+          "draft_claim": "`NonColorable` 包装一个 `io.Writer`；源码注释说明它会移除转义序列。`NewNonColorable(w)` 返回以 `w` 为底层输出的包装器。",
+          "citation_id": "eval0000000000000000000000001055",
+          "verdict": {
+            "citation_id": "eval0000000000000000000000001055",
+            "supported_claims": [
+              0,
+              1
+            ],
+            "reason": "源码声明 NonColorable 持有 io.Writer，并注明移除转义序列；构造函数返回以 w 设置 out 的实例。"
+          },
+          "disposition": "independent_verdict"
+        }
+      ]
+    },
+    {
+      "id": "its-07",
+      "before": [
+        {
+          "claim": "`=` padding bytes are added back to make the length a multiple of four before URL-safe Base64 decoding: `string += b\"=\" * (-len(string) % 4)` (`src/itsdangerous/encoding.py:33–36`).",
+          "citation": {
+            "citation_id": "eval0000000000000000000000000527",
+            "source_id": "eval0000000000000000000000000002",
+            "repository": "pallets/itsdangerous",
+            "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+            "path": "src/itsdangerous/encoding.py",
+            "start_line": 33,
+            "end_line": 46,
+            "quote": "    string += b\"=\" * (-len(string) % 4)\n\n    try:\n        return base64.urlsafe_b64decode(string)\n    except (TypeError, ValueError) as e:\n        raise BadData(\"Invalid base64-encoded data\") from e\n\n\n# The alphabet used by base64.urlsafe_*\n_base64_alphabet = f\"{string.ascii_letters}{string.digits}-_=\".encode(\"ascii\")\n\n_int64_struct = struct.Struct(\">Q\")\n_int_to_bytes = _int64_struct.pack\n_bytes_to_int = t.cast(\"t.Callable[[bytes], tuple[int]]\", _int64_struct.unpack)",
+            "file_hash": "c304f3e6aff7ccb71a01dba793afef4a84adc06a9859edf4ed997f53ceda4453",
+            "quote_hash": "4d68eb39ea9f025fa2ef7482ff79de27f2fc5fa0e917df8a133d54a775af39f3",
+            "read_id": "e77c4748-fb90-4613-8413-a38e3f4a93af"
+          },
+          "error": null
+        }
+      ],
+      "after": [
+        {
+          "claim": "`=` padding bytes are added back to make the length a multiple of four before URL-safe Base64 decoding: `string += b\"=\" * (-len(string) % 4)` (`src/itsdangerous/encoding.py:33–36`).",
+          "citation": {
+            "citation_id": "eval0000000000000000000000000527",
+            "source_id": "eval0000000000000000000000000002",
+            "repository": "pallets/itsdangerous",
+            "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+            "path": "src/itsdangerous/encoding.py",
+            "start_line": 33,
+            "end_line": 46,
+            "quote": "    string += b\"=\" * (-len(string) % 4)\n\n    try:\n        return base64.urlsafe_b64decode(string)\n    except (TypeError, ValueError) as e:\n        raise BadData(\"Invalid base64-encoded data\") from e\n\n\n# The alphabet used by base64.urlsafe_*\n_base64_alphabet = f\"{string.ascii_letters}{string.digits}-_=\".encode(\"ascii\")\n\n_int64_struct = struct.Struct(\">Q\")\n_int_to_bytes = _int64_struct.pack\n_bytes_to_int = t.cast(\"t.Callable[[bytes], tuple[int]]\", _int64_struct.unpack)",
+            "file_hash": "c304f3e6aff7ccb71a01dba793afef4a84adc06a9859edf4ed997f53ceda4453",
+            "quote_hash": "4d68eb39ea9f025fa2ef7482ff79de27f2fc5fa0e917df8a133d54a775af39f3",
+            "read_id": "e77c4748-fb90-4613-8413-a38e3f4a93af"
+          },
+          "error": null
+        }
+      ],
+      "checker_verdicts": [
+        {
+          "draft_ordinal": 0,
+          "draft_claim": "`=` padding bytes are added back to make the length a multiple of four before URL-safe Base64 decoding: `string += b\"=\" * (-len(string) % 4)` (`src/itsdangerous/encoding.py:33–36`).",
+          "citation_id": "eval0000000000000000000000000527",
+          "verdict": {
+            "citation_id": "eval0000000000000000000000000527",
+            "supported_claims": [
+              0
+            ],
+            "reason": "The code appends enough `=` bytes to make the length a multiple of four, then calls `urlsafe_b64decode`."
+          },
+          "disposition": "independent_verdict"
+        }
+      ]
+    },
+    {
+      "id": "its-12",
+      "before": [
+        {
+          "claim": "The serializer protocol requires two operations: `loads(payload)`, which returns a deserialized value, and `dumps(obj)`, which returns the serialized value as `str` or `bytes`.",
+          "citation": {
+            "citation_id": "eval000000000000000000000000058b",
+            "source_id": "eval0000000000000000000000000002",
+            "repository": "pallets/itsdangerous",
+            "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+            "path": "src/itsdangerous/serializer.py",
+            "start_line": 17,
+            "end_line": 32,
+            "quote": "    # bound type, it falls back to a union if structural matching fails.\n    _TSerialized = te.TypeVar(\"_TSerialized\", bound=str | bytes, default=str | bytes)\nelse:\n    # Still available at runtime on Python < 3.13, but without the default.\n    _TSerialized = t.TypeVar(\"_TSerialized\", bound=str | bytes)\n\n\nclass _PDataSerializer(t.Protocol[_TSerialized]):\n    def loads(self, payload: _TSerialized, /) -> t.Any: ...\n    # A signature with additional arguments is not handled correctly by type\n    # checkers right now, so an overload is used below for serializers that\n    # don't match this strict protocol.\n    def dumps(self, obj: t.Any, /) -> _TSerialized: ...\n\n\n# Use TypeIs once it's available in typing_extensions or 3.13.",
+            "file_hash": "6d6f1687897c7e3ac6eeff5bfd6794df90e299feedcc6aae3faa0e53ffe925e8",
+            "quote_hash": "280da7ca7203db3916a158fda74c5a928f822c77b183152339a199a484de87ae",
+            "read_id": "697caef9-30c6-4612-a7d1-6dec84c33b6e"
+          },
+          "error": null
+        }
+      ],
+      "after": [
+        {
+          "claim": "The serializer protocol requires two operations: `loads(payload)`, which returns a deserialized value, and `dumps(obj)`, which returns the serialized value as `str` or `bytes`.",
+          "citation": {
+            "citation_id": "eval000000000000000000000000058b",
+            "source_id": "eval0000000000000000000000000002",
+            "repository": "pallets/itsdangerous",
+            "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+            "path": "src/itsdangerous/serializer.py",
+            "start_line": 17,
+            "end_line": 32,
+            "quote": "    # bound type, it falls back to a union if structural matching fails.\n    _TSerialized = te.TypeVar(\"_TSerialized\", bound=str | bytes, default=str | bytes)\nelse:\n    # Still available at runtime on Python < 3.13, but without the default.\n    _TSerialized = t.TypeVar(\"_TSerialized\", bound=str | bytes)\n\n\nclass _PDataSerializer(t.Protocol[_TSerialized]):\n    def loads(self, payload: _TSerialized, /) -> t.Any: ...\n    # A signature with additional arguments is not handled correctly by type\n    # checkers right now, so an overload is used below for serializers that\n    # don't match this strict protocol.\n    def dumps(self, obj: t.Any, /) -> _TSerialized: ...\n\n\n# Use TypeIs once it's available in typing_extensions or 3.13.",
+            "file_hash": "6d6f1687897c7e3ac6eeff5bfd6794df90e299feedcc6aae3faa0e53ffe925e8",
+            "quote_hash": "280da7ca7203db3916a158fda74c5a928f822c77b183152339a199a484de87ae",
+            "read_id": "697caef9-30c6-4612-a7d1-6dec84c33b6e"
+          },
+          "error": null
+        }
+      ],
+      "checker_verdicts": [
+        {
+          "draft_ordinal": 0,
+          "draft_claim": "The serializer protocol requires two operations: `loads(payload)`, which returns a deserialized value, and `dumps(obj)`, which returns the serialized value as `str` or `bytes`.",
+          "citation_id": "eval000000000000000000000000058b",
+          "verdict": {
+            "citation_id": "eval000000000000000000000000058b",
+            "supported_claims": [
+              0
+            ],
+            "reason": "The protocol declares loads and dumps, with dumps returning a type bounded by str or bytes."
+          },
+          "disposition": "independent_verdict"
+        }
+      ]
+    },
+    {
+      "id": "hooks-16",
+      "before": [
+        {
+          "claim": "The subprocess hook runner expects `hook_name` and `control_dir` as command-line arguments. It reads the hook keyword arguments from `control_dir/input.json` in the form `{\"kwargs\": {...}}`; its documented result is written to `control_dir/output.json` as `{\"return_val\": ...}`.",
+          "citation": {
+            "citation_id": "eval0000000000000000000000000199",
+            "source_id": "eval0000000000000000000000000001",
+            "repository": "pypa/pyproject-hooks",
+            "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+            "path": "src/pyproject_hooks/_in_process/_in_process.py",
+            "start_line": 1,
+            "end_line": 16,
+            "quote": "\"\"\"This is invoked in a subprocess to call the build backend hooks.\n\nIt expects:\n- Command line args: hook_name, control_dir\n- Environment variables:\n      _PYPROJECT_HOOKS_BUILD_BACKEND=entry.point:spec\n      _PYPROJECT_HOOKS_BACKEND_PATH_JSON=paths (JSON encoded)\n- control_dir/input.json:\n  - {\"kwargs\": {...}}\n\nResults:\n- control_dir/output.json\n  - {\"return_val\": ...}\n\"\"\"\nimport json\nimport os",
+            "file_hash": "e74d67a39a68a301ddec69516ec217081ccb4d00673c41f3e56ac6ca5d11065f",
+            "quote_hash": "a5152b910bc2cbd8a1182d5215ebb4e8b9eb78a7c0337953f634000e0a94657e",
+            "read_id": "80ff7e29-201b-46fc-915a-a9b73bb6c66b"
+          },
+          "error": null
+        }
+      ],
+      "after": [
+        {
+          "claim": "The subprocess hook runner expects `hook_name` and `control_dir` as command-line arguments. It reads the hook keyword arguments from `control_dir/input.json` in the form `{\"kwargs\": {...}}`; its documented result is written to `control_dir/output.json` as `{\"return_val\": ...}`.",
+          "citation": {
+            "citation_id": "eval0000000000000000000000000199",
+            "source_id": "eval0000000000000000000000000001",
+            "repository": "pypa/pyproject-hooks",
+            "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+            "path": "src/pyproject_hooks/_in_process/_in_process.py",
+            "start_line": 1,
+            "end_line": 16,
+            "quote": "\"\"\"This is invoked in a subprocess to call the build backend hooks.\n\nIt expects:\n- Command line args: hook_name, control_dir\n- Environment variables:\n      _PYPROJECT_HOOKS_BUILD_BACKEND=entry.point:spec\n      _PYPROJECT_HOOKS_BACKEND_PATH_JSON=paths (JSON encoded)\n- control_dir/input.json:\n  - {\"kwargs\": {...}}\n\nResults:\n- control_dir/output.json\n  - {\"return_val\": ...}\n\"\"\"\nimport json\nimport os",
+            "file_hash": "e74d67a39a68a301ddec69516ec217081ccb4d00673c41f3e56ac6ca5d11065f",
+            "quote_hash": "a5152b910bc2cbd8a1182d5215ebb4e8b9eb78a7c0337953f634000e0a94657e",
+            "read_id": "80ff7e29-201b-46fc-915a-a9b73bb6c66b"
+          },
+          "error": null
+        }
+      ],
+      "checker_verdicts": [
+        {
+          "draft_ordinal": 0,
+          "draft_claim": "The subprocess hook runner expects `hook_name` and `control_dir` as command-line arguments. It reads the hook keyword arguments from `control_dir/input.json` in the form `{\"kwargs\": {...}}`; its documented result is written to `control_dir/output.json` as `{\"return_val\": ...}`.",
+          "citation_id": "eval0000000000000000000000000199",
+          "verdict": {
+            "citation_id": "eval0000000000000000000000000199",
+            "supported_claims": [
+              0,
+              1
+            ],
+            "reason": "The subprocess runner’s documented interface specifies both command-line arguments and the input and output JSON formats."
+          },
+          "disposition": "independent_verdict"
+        }
+      ]
+    },
+    {
+      "id": "v2-x-13",
+      "before": [],
+      "after": [],
+      "checker_verdicts": []
+    }
+  ],
+  "prior_provider_usage": {},
+  "earlier_provider_usage": {},
+  "known_prior_cost_usd": 0.0,
+  "unreconciled_spend_holdback_usd": 0.0,
+  "unscored_locate_ids": [
+    "hooks-02",
+    "hooks-03",
+    "hooks-04",
+    "its-02",
+    "its-03",
+    "its-04",
+    "color-02",
+    "color-03",
+    "color-04",
+    "v2-l-02",
+    "v2-l-03",
+    "v2-l-05",
+    "v2-l-06",
+    "v2-l-07",
+    "v2-l-09",
+    "v2-l-10",
+    "v2-l-11",
+    "v2-l-12",
+    "v2-l-13",
+    "v2-l-15",
+    "v2-l-16",
+    "v2-l-17",
+    "v2-l-19",
+    "v2-l-20"
+  ],
+  "projected_full_cost_usd": 0.8765553333333332,
+  "selected_questions": 92,
+  "selected_question_ids": [
+    "hooks-06",
+    "hooks-08",
+    "hooks-09",
+    "hooks-10",
+    "hooks-11",
+    "hooks-13",
+    "hooks-14",
+    "hooks-15",
+    "hooks-17",
+    "hooks-18",
+    "hooks-20",
+    "its-06",
+    "its-08",
+    "its-09",
+    "its-10",
+    "its-11",
+    "its-13",
+    "its-14",
+    "its-15",
+    "its-17",
+    "its-18",
+    "its-20",
+    "color-06",
+    "color-08",
+    "color-09",
+    "color-10",
+    "color-11",
+    "color-13",
+    "color-14",
+    "color-15",
+    "color-17",
+    "color-18",
+    "color-20",
+    "its+color-01",
+    "hooks+color-01",
+    "v2-c-02",
+    "v2-c-03",
+    "v2-c-04",
+    "v2-c-06",
+    "v2-c-07",
+    "v2-c-09",
+    "v2-c-11",
+    "v2-c-12",
+    "v2-c-14",
+    "v2-c-15",
+    "v2-c-17",
+    "v2-c-19",
+    "v2-a-02",
+    "v2-a-03",
+    "v2-a-05",
+    "v2-a-06",
+    "v2-a-08",
+    "v2-a-09",
+    "v2-a-11",
+    "v2-a-12",
+    "v2-a-13",
+    "v2-a-15",
+    "v2-a-16",
+    "v2-a-19",
+    "v2-f-01",
+    "v2-f-03",
+    "v2-f-04",
+    "v2-f-06",
+    "v2-f-07",
+    "v2-f-08",
+    "v2-f-09",
+    "v2-f-11",
+    "v2-f-12",
+    "v2-f-13",
+    "v2-f-14",
+    "v2-f-16",
+    "v2-f-17",
+    "v2-f-18",
+    "v2-f-20",
+    "v2-x-01",
+    "v2-x-02",
+    "v2-x-03",
+    "v2-x-05",
+    "v2-x-06",
+    "v2-x-07",
+    "v2-x-08",
+    "v2-x-09",
+    "v2-x-10",
+    "v2-x-11",
+    "v2-x-12",
+    "v2-x-14",
+    "v2-x-15",
+    "v2-x-16",
+    "v2-x-17",
+    "v2-x-18",
+    "v2-x-19",
+    "v2-x-20"
+  ]
+}

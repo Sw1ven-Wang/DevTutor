@@ -20,7 +20,7 @@ def values(series, key):
     )
 
 
-def comparison(directories):
+def comparison(directories, names=("v2 baseline", "round 2", "round 3")):
     summaries = [read(directory, "summary") for directory in directories]
     for key in ("retrieval", "citations"):
         for summary in summaries[1:]:
@@ -55,7 +55,7 @@ def comparison(directories):
         if live["status"] == "measured":
             scored = {row["id"] for row in live["rows"] if "error" not in row}
             common = scored if common is None else common & scored
-    for name, live in zip(("v2 baseline", "round 2", "round 3"), all_live, strict=True):
+    for name, live in zip(names, all_live, strict=True):
         if live["status"] != "measured":
             live_rows.append([name, "all", "—", "—", "—", "—", "—"])
             continue
@@ -67,7 +67,7 @@ def comparison(directories):
             common_rows.append(live_counts(name, task, matched))
 
     depths = []
-    for name, directory in zip(("v2 baseline", "round 2", "round 3"), directories, strict=True):
+    for name, directory in zip(names, directories, strict=True):
         counts = selection_counts(directory)
         depths.append(
             [
@@ -80,7 +80,7 @@ def comparison(directories):
         )
     return "\n\n".join(
         [
-            "## v2 baseline → round 2 → round 3",
+            "## " + " → ".join(names),
             result_table(
                 [
                     "Arm",
