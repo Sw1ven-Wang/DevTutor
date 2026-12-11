@@ -154,3 +154,22 @@ All seven arms completed on 116 questions. The [three-round comparison](results/
 | Vector Recall@5 | 57.47% | 57.47% | 57.47% |
 
 The offline product met both latency targets. The funded hybrid arms remained above both targets. Exact LOCATE reached 100.00% Recall@5 on 24 questions in the offline product. Hybrid comparison Recall@5 fell from 22.50% to 13.33% without reranking and from 21.67% to 16.67% with reranking. The hybrid-rerank arm remained 0.14 percentage points below vector-only overall. Vector-only returns a ranked candidate list, while product arms retain the fixed evidence byte limit.
+
+## Round 4
+
+The checker now reviews each authorized citation against numbered, verbatim fragments of the draft. It can retain a supported partial explanation while dropping an unrelated citation or an unsupported sentence. It emits a citation-free gap when the checker approves no fragment. The model cannot supply replacement phrasing or an outside citation ID. The server accepts only pre-enumerated draft fragments, so there is no unverified rewrite path. Citation scopes appear next to source links when a citation supports only part of the block.
+
+Live grading uses the original draft and its complete references before review. After review it judges the fragment actually assigned to each citation. Retention matches occurrences by pinned locator and quote hash and credits an originally supported citation only when its retained claim also passes independent grading. Raw live rows include the per-citation checker response, its reason and the draft ordinal. A structural rejection can have no checker verdict. The decision is categorical, so there is no threshold curve.
+
+The comparison path already grouped projects, but bounded allocation consumed the global fused publication order. A source could use the entire context before the other side reached the allocator. It now interleaves the ranked per-source lists before byte allocation, preserving order within a source. On the three frozen dev comparisons, both arms went from two queries with both sides represented to three. Reranked Recall@5 rose from 16.67% to 33.33%. RRF Recall@5 fell from 33.33% to 16.67%. Balanced source coverage and exact gold-span recall can move in different directions. [Baseline trace](results/2026-12-11-v4-dev-compare-baseline/summary.md) · [Updated trace](results/2026-12-11-v4-dev-compare/summary.md)
+
+### Human review pack
+
+The [review instructions and numbered source excerpts](review/human-review-sample.md) accompany an [annotation CSV](review/human-review-sample.csv). The sample has six questions per task and nine incidences per repository, counting both repositories in comparison questions. It was generated from pinned Git blobs with seed 20261211. No human judgments have been applied.
+
+```bash
+python -m scripts.eval_human_review
+python -m scripts.eval_human_review --apply completed-review.csv --output-dataset eval/datasets/public-source-v2-reviewed.json
+```
+
+The importer checks the sample IDs and immutable fields, writes reviewer agreement and missing-evidence judgments to provenance, and preserves all question labels. It writes a distinct dataset so the frozen benchmark digest stays available. The agreement measures one reviewer against the original labels.

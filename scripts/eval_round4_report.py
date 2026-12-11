@@ -64,6 +64,49 @@ def headline(directories):
     )
 
 
+def live_retention_table(directories):
+    tasks = {
+        row["id"]: row["task"]
+        for row in read(directories[-1], "retrieval")["arms"]["product_offline"]["rows"]
+    }
+    table = []
+    for name, path in zip(NAMES, directories, strict=True):
+        live = read(path, "citations")["live"]
+        if live["status"] != "measured":
+            table.append([name, "overall", "—", "—", "—", "—"])
+            continue
+        for task in ("overall", *sorted(set(tasks.values()))):
+            records = [
+                row
+                for row in live["rows"]
+                if "error" not in row and (task == "overall" or tasks[row["id"]] == task)
+            ]
+            final = [citation for row in records for citation in row["after"]]
+            errors = sum(citation["error"] is not None for citation in final)
+            kept, supported = retention({"status": "measured", "rows": records})
+            table.append(
+                [
+                    name,
+                    task,
+                    len(records),
+                    f"{errors}/{len(final)} ({percentage(errors / len(final))})" if final else "—",
+                    f"{kept}/{supported} ({percentage(kept / supported)})" if supported else "—",
+                    sum(bool(row["after"]) for row in records),
+                ]
+            )
+    return result_table(
+        [
+            "Round",
+            "Task",
+            "Graded questions",
+            "Reviewed error",
+            "Supported retained",
+            "Cited questions",
+        ],
+        table,
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runs", type=Path, nargs=4, required=True)
@@ -83,6 +126,8 @@ def main():
         + result
         + "\n"
         + comparison(args.runs, NAMES)
+        + "\n\n## Citation retention by task\n\n"
+        + live_retention_table(args.runs)
         + "\n"
     )
     if args.readme:
