@@ -16,9 +16,12 @@ CAP_MICRODOLLARS = 4_000_000
 
 
 class BudgetTransport(httpx.AsyncBaseTransport):
-    def __init__(self, transport=None, *, ledger=None):
+    def __init__(self, transport=None, *, ledger=None, cap_microdollars=CAP_MICRODOLLARS):
         self.transport = transport or httpx.AsyncHTTPTransport(retries=0)
         self.spent = Decimal(0)
+        if not 0 < cap_microdollars <= CAP_MICRODOLLARS:
+            raise ValueError("Invalid paid evaluation cap")
+        self.cap_microdollars = cap_microdollars
         self.uncertain = False
         self.calls = []
         self.ledger = ledger
@@ -44,7 +47,11 @@ class BudgetTransport(httpx.AsyncBaseTransport):
         # for API framing, and charge at the highest configured output allowance.
         input_limit = len(request.content) + 4096
         reservation = input_limit + 5 * body["max_completion_tokens"]
-        if self.uncertain or input_limit > 272000 or self.spent + reservation > CAP_MICRODOLLARS:
+        if (
+            self.uncertain
+            or input_limit > 272000
+            or self.spent + reservation > self.cap_microdollars
+        ):
             raise DomainError("EVAL_API_BUDGET", "The next request exceeds the evaluation budget.")
         self.uncertain = True
         sequence = len(self.calls) + 1

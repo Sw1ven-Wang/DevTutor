@@ -8,9 +8,7 @@ from scripts.eval_api_budget import BASE_URL, MODEL, BudgetTransport
 
 
 @pytest.mark.asyncio
-async def test_paid_budget_is_checked_before_dispatch_and_uses_provider_usage(
-    monkeypatch, tmp_path
-):
+async def test_paid_budget_is_checked_before_dispatch_and_uses_provider_usage(tmp_path):
     sent = []
 
     def reply(request):
@@ -27,7 +25,10 @@ async def test_paid_budget_is_checked_before_dispatch_and_uses_provider_usage(
         )
 
     ledger = tmp_path / "usage.jsonl"
-    transport = BudgetTransport(httpx.MockTransport(reply), ledger=ledger)
+    reservation = len(b'{"model":"gpt-6.1-terra","max_completion_tokens":10}') + 4096 + 50
+    transport = BudgetTransport(
+        httpx.MockTransport(reply), ledger=ledger, cap_microdollars=reservation
+    )
     async with httpx.AsyncClient(transport=transport) as client:
         kwargs = {"json": {"model": MODEL, "max_completion_tokens": 10}}
         await client.post(BASE_URL + "/chat/completions", **kwargs)
@@ -38,7 +39,6 @@ async def test_paid_budget_is_checked_before_dispatch_and_uses_provider_usage(
             "calls": 1,
             "cost_usd": 0.000131,
         }
-        monkeypatch.setattr("scripts.eval_api_budget.CAP_MICRODOLLARS", 132)
         with pytest.raises(DomainError, match="exceeds the evaluation budget"):
             await client.post(BASE_URL + "/chat/completions", **kwargs)
     assert len(sent) == 1
