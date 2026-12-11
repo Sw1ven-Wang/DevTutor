@@ -88,7 +88,7 @@ def corruption_cases(span, correct, files, alternate_files, alternate_commit, qu
     return {"control": correct, **{key: {**correct, **change} for key, change in changes.items()}}
 
 
-def verify(app, actor, namespace, expected_source, cited_source, value):
+def verify(app, actor, namespace, expected_source, cited_source, value, claim):
     try:
         read = app.sources.read_span(
             actor,
@@ -111,9 +111,13 @@ def verify(app, actor, namespace, expected_source, cited_source, value):
                 ROLE,
                 SESSION,
                 None,
+                claim=claim,
             )
             if diagnostics["match_count"] != 1:
                 return diagnostics["code"]
+            warning = diagnostics.get("relevance_warning")
+            if warning:
+                return warning
             evidence = SourceService.evidence_from_read(
                 db,
                 actor,
@@ -163,6 +167,7 @@ def offline(app, actor, namespace, dataset, rows, snapshots, alternates):
                     sources[repo],
                     old_sources[repo] if kind == "different_commit" else sources[repo],
                     value,
+                    excerpt,
                 )
                 records.append(
                     {

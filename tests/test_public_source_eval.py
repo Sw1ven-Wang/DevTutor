@@ -180,3 +180,41 @@ async def test_offline_fusion_uses_product_channels_without_model_calls():
         assert result["plan"]["allowed_channels"] == ["postgres_fts", "ast_symbol"]
         assert result["plan"]["rerank"] == "disabled"
         assert result["knowledge_units"][0]["citations"][0]["path"] == "example.py"
+
+
+async def test_quote_relevance_warning_is_advisory_and_keeps_exact_controls():
+    from careerforge.contracts import ImportSourceInput
+    from careerforge.services.sources import SourceService
+
+    with workspace(Settings()) as (app, actor, namespace):
+        source = app.sources.import_source(
+            actor,
+            ImportSourceInput(
+                namespace_id=namespace,
+                repository_key="fixture/relevance",
+                license_id="MIT",
+                commit_sha="a" * 40,
+                files={"math.py": "count = accumulator + delta\n"},
+            ),
+        )
+        read = app.sources.read_span(actor, source, "math.py", 1, 1, "analysis", "unit")
+        with app.db.read() as db:
+            for claim, warning in (
+                ("Uses a color formatter", "CITATION_LEXICAL_NEEDS_REVIEW"),
+                ("Update the accumulator", None),
+                ("count = accumulator + delta", None),
+                ("计算数量", None),
+            ):
+                found = SourceService.inspect_quote_from_read(
+                    db,
+                    actor,
+                    source,
+                    read["read_id"],
+                    "count = accumulator + delta",
+                    "analysis",
+                    "unit",
+                    None,
+                    claim=claim,
+                )
+                assert found["match_count"] == 1
+                assert found.get("relevance_warning") == warning

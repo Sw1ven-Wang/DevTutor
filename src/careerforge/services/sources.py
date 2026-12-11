@@ -34,6 +34,40 @@ QUOTE_OFFSET_CONTRACT = (
 )
 
 
+_CITATION_COMMON_TERMS = frozenset(
+    (
+        "a an and are as at be by can class code def do else end err error false fn for from func "
+        "has have if import in int is it len let list map method new nil none not of on or out "
+        "package pass print raise range return self static str string struct switch text that the "
+        "then this to true try type use used value var void when which while will with"
+    ).split()
+)
+
+
+def citation_relevance(claim: str, excerpt: str) -> str | None:
+    """An advisory flag for disjoint English/local identifiers, never a semantic verdict."""
+    if claim.strip() == excerpt.strip():
+        return None
+    claim_terms = _citation_terms(claim)
+    source_terms = _citation_terms(excerpt)
+    if claim_terms and source_terms and claim_terms.isdisjoint(source_terms):
+        return "CITATION_LEXICAL_NEEDS_REVIEW"
+    return None
+
+
+def _citation_terms(text: str) -> set[str]:
+    # Cross-language prose needs semantic review without an English no-overlap warning.
+    if re.search(r"[^\W\d_]", text, re.UNICODE) and any(
+        char.isalpha() and not char.isascii() for char in text
+    ):
+        return set()
+    return {
+        word
+        for word in tokens(text.replace("_", " "))
+        if len(word) >= 3 and word.isalpha() and word not in _CITATION_COMMON_TERMS
+    }
+
+
 def quote_occurrences(text: str, quote: str) -> list[int]:
     """Exact Unicode offsets, including overlaps; never select a preferred match.
 
@@ -767,6 +801,7 @@ class SourceService:
         run_id: str,
         *,
         report_missing: bool = False,
+        claim: str | None = None,
     ) -> dict[str, Any]:
         """No-write diagnostics over this role's existing authorized receipt only.
 
@@ -792,7 +827,8 @@ class SourceService:
         if not positions and not report_missing:
             raise DomainError("QUOTE_NOT_FOUND", "引用不在本次已读原文中。", 422)
         if len(positions) == 1:
-            return {"match_count": 1}
+            warning = citation_relevance(claim, quote) if claim is not None else None
+            return {"match_count": 1, **({"relevance_warning": warning} if warning else {})}
         if len(positions) > QUOTE_MAX_CANDIDATES:
             raise DomainError(
                 "QUOTE_FEEDBACK_LIMIT", "完整引用候选超过256个上限，未截断或自动选择。", 422

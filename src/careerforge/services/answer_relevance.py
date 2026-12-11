@@ -36,6 +36,7 @@ from .policies import render_teaching_skill
 from .question_coverage import QUESTION_COVERAGE_CONTRACT
 from .runtime import active_funding, leased
 from .session_tutor import SESSION_TUTOR_KEY, SESSION_TUTOR_RULES, session_model_context
+from .sources import citation_relevance
 
 ANSWER_CONTRACT = "atomic-answer-1.6.1"
 TUTOR_DISPLAY_CONTRACT = "reviewed-citation-tutor-display-1.6.6-v2-visible-evidence"
@@ -269,6 +270,16 @@ class RelevantAnswerMixin:
             context["reviewed_evidence"], dependencies = reviewed
             check_context_budget(context)
             stage_key += ":" + context["reviewed_evidence"]["contract"]
+        flagged = [
+            citation["citation_id"]
+            for citation in unit["citations"]
+            if citation_relevance(draft.text, citation["quote"])
+        ]
+        if flagged:
+            context["citation_lexical_review"] = {
+                "citation_ids": flagged,
+                "meaning": "No shared meaningful identifiers or terms. Advisory only; independently assess semantics.",
+            }
         call_classes, call_dependencies = self.gateway.policy_egress_inputs(
             run[0],
             "answer_checker",
