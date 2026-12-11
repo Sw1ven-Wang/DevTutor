@@ -346,3 +346,17 @@ async def test_locate_promotes_only_explicit_symbol_citations(env, monkeypatch, 
     assert result["symbols"][0]["symbol"] == "echo"
     selected = [unit["publication_id"] for unit in result["knowledge_units"]]
     assert selected == ([publication] if identifier == "echo" else [])
+
+
+def test_semantic_reranking_keeps_the_fused_prior_and_preserves_offline_policy():
+    from careerforge.services.retrieval import fusion_recipe, reranked_order
+
+    weights, prior = fusion_recipe({}, semantic=True)
+    assert weights == {"lexical_weight": 0.25, "topic_weight": 0.05, "vector_weight": 3.0}
+    assert fusion_recipe({"vector_weight": 2.0}, semantic=True)[0]["vector_weight"] == 6.0
+    initial = ["a", "b", "c", "d"]
+    proposed = ["c", "b", "a"]
+    assert reranked_order(initial, proposed, prior) == initial
+    offline_weights, offline_prior = fusion_recipe({}, semantic=False)
+    assert set(offline_weights.values()) == {1.0}
+    assert reranked_order(initial, proposed, offline_prior) == ["c", "b", "a", "d"]

@@ -138,6 +138,25 @@ def rrf(rankings: list[list[str]], weights: list[float] | None = None, k: int = 
     return sorted(scores, key=lambda x: (-scores[x], x))
 
 
+def fusion_recipe(recipe: dict[str, Any], semantic: bool) -> tuple[dict[str, float], float | None]:
+    weights = {"lexical_weight": 1.0, "topic_weight": 1.0, "vector_weight": 1.0}
+    if semantic:
+        # With vector evidence available, lexical and topic matches contribute
+        # without allowing broad topic defaults to dominate the shortlist.
+        weights = {"lexical_weight": 0.25, "topic_weight": 0.05, "vector_weight": 3.0}
+    prior = recipe.get("rerank_prior_weight", 2.0 if semantic else None)
+    return (
+        {key: weight * float(recipe.get(key, 1.0)) for key, weight in weights.items()},
+        float(prior) if prior is not None else None,
+    )
+
+
+def reranked_order(ranked: list[str], chosen: list[str], prior: float | None) -> list[str]:
+    if prior is None or not chosen:
+        return chosen + [identity for identity in ranked if identity not in chosen]
+    return rrf([ranked, chosen], [prior, 1.0])
+
+
 def choose_plan(
     spec: RetrievalTaskSpec,
     recipe: dict[str, Any] | None = None,
@@ -1098,6 +1117,11 @@ class RetrievalService:
             recipe_version,
         )
         offline_rrf = (recipe or {}).get("offline_rrf") is True
+        weights, rerank_prior = fusion_recipe(
+            recipe or {},
+            "pgvector" in plan.allowed_channels
+            and retrieval_context_contract == RETRIEVAL_CONTEXT_CONTRACT,
+        )
         use_symbols = spec.task_type in {TaskType.LOCATE, TaskType.VERIFY} or offline_rrf
         # Soft hints can still rank eligible candidates. They must not add an
         # earlier subject's aliases to a new question and crowd its evidence out
@@ -1129,7 +1153,11 @@ class RetrievalService:
                 "plan": plan.model_dump(mode="json"),
                 "embedding": self.gateway.provider.profile_version,
                 **(
-                    {"bounded_rank_order": "fused-v1"}
+                    {
+                        "bounded_rank_order": "fused-v2",
+                        "fusion_weights": weights,
+                        "rerank_prior": rerank_prior,
+                    }
                     if plan.fusion == "rrf" or plan.rerank == "enabled"
                     else {}
                 ),
@@ -1289,7 +1317,7 @@ class RetrievalService:
             ):
                 if channel in plan.allowed_channels:
                     channel_rankings.append(values)
-                    channel_weights.append(float((recipe or {}).get(weight_key, 1.0)))
+                    channel_weights.append(weights[weight_key])
                     rankings_trace[channel] = values
             if "pgvector" in plan.allowed_channels and eligible:
                 if run is None:
@@ -1319,7 +1347,7 @@ class RetrievalService:
                         s, eligible, parsed.vectors[0], self.gateway.provider.profile_version
                     )
                 channel_rankings.append(vector_ranking)
-                channel_weights.append(float((recipe or {}).get("vector_weight", 1.0)))
+                channel_weights.append(weights["vector_weight"])
                 rankings_trace["pgvector"] = vector_ranking
             if use_symbols:
                 # Exact symbols are a separate direct lookup channel; a no-hit cannot invent a function.
@@ -1388,7 +1416,7 @@ class RetrievalService:
                 ):
                     raise DomainError("RERANK_CONTRACT", "重排结果索引无效。", 422)
                 chosen = [short[r.index] for r in sorted(scores, key=lambda x: -x.score)]
-                ranked = chosen + [p for p in ranked if p not in chosen]
+                ranked = reranked_order(ranked, chosen, rerank_prior)
             grouped: dict[str, list[str]] = defaultdict(list)
             for p in ranked:
                 group = packs[p]["source_id"]
