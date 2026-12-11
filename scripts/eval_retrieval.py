@@ -23,7 +23,14 @@ from careerforge.util import tokens
 from .eval_dataset import CACHE, DATASET, EVAL, load_dataset
 from .eval_report import write_result
 from .eval_scoring import ranked_scores, retrieval_summary
-from .eval_workspace import begin, finish, lease, publication_corpus, workspace
+from .eval_workspace import (
+    begin,
+    finish,
+    lease,
+    publication_corpus,
+    scoped_publication_citations,
+    workspace,
+)
 
 ARMS = ("lexical", "symbol", "vector", "product_offline", "hybrid_rrf", "hybrid_rerank")
 
@@ -140,7 +147,7 @@ async def evaluate(app, actor, namespace, rows, sources, per_repo, statuses, rep
     with app.db.read() as db:
         # Resolve immutable, authorized benchmark publications once outside the timer.
         citation_index = {
-            pid: app.knowledge.publication_pack(db, actor, pid)["citations"]
+            pid: scoped_publication_citations(app, actor, db, pid)
             for publications in per_repo.values()
             for pid in publications
         }
@@ -262,7 +269,7 @@ async def main(args):
             )
         )
     with workspace(settings) as (app, actor, namespace):
-        sources, per_repo = publication_corpus(
+        sources, per_repo = await publication_corpus(
             app, actor, namespace, dataset["repositories"], snapshots
         )
         arms = await evaluate(

@@ -7,16 +7,35 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from sqlalchemy import select
-
+from careerforge.adapters.model import ModelGateway
 from careerforge.application import Application
-from careerforge.contracts import AnalysisOutput, CoverageOutput, ImportSourceInput, ReviewOutput
-from careerforge.models import Claim, TopicLink
+from careerforge.contracts import AnalysisOutput, ImportSourceInput, ModelOutput
+from careerforge.contracts_scoped_review_v166 import (
+    REVIEW_READ_COMPLETION,
+    SCOPED_REVIEW_VERSION,
+    ScopedCoverageOutput,
+    ScopedReviewOutput,
+)
+from careerforge.models import UnitVersion
+from careerforge.services.consumer_context import CONSUMER_CONTEXT_CONTRACT, standalone_fact_ids
 from careerforge.services.sources import READ_MAX_CHARACTERS
+from careerforge.util import fingerprint
 
 WORKER = "public-source-eval"
 PUBLICATION_BATCH = 5
 CHUNK_LINES = 16
+
+
+class ExactExcerptFixture:
+    """Deterministic review receipts for verbatim one-fact fixtures, only."""
+
+    profile_version = "public-source-excerpt-fixture-v1"
+    synthetic = True
+
+    async def complete(self, request):
+        if request["role"] not in {"reviewer", "coverage"}:
+            raise AssertionError("Unexpected fixture role")
+        return ModelOutput(synthetic=True, structured=request["context"]["fixture_output"])
 
 
 @contextmanager
@@ -93,8 +112,9 @@ def source_chunks(files, language):
             yield path, offset + 1, offset + len(block), quote
 
 
-def materialize_batch(app, actor, namespace, funding, source, language, chunks, key):
-    parent = begin(app, actor, namespace, funding, "knowledge_build", {}, 2, key)
+async def materialize_batch(app, gateway, actor, namespace, funding, source, language, chunks, key):
+    review_calls = 2 * len(chunks)
+    parent = begin(app, actor, namespace, funding, "knowledge_build", {}, review_calls + 1, key)
     analysis = lease(
         app,
         app.runtime.create_child(
@@ -135,43 +155,105 @@ def materialize_batch(app, actor, namespace, funding, source, language, chunks, 
             *parent,
             "review",
             "review",
-            {"unit_version_ids": versions},
-            1,
+            {
+                "unit_version_ids": versions,
+                "knowledge_review_contract_version": SCOPED_REVIEW_VERSION,
+                "review_read_completion": REVIEW_READ_COMPLETION,
+                "model_profile": gateway.provider.profile_version,
+            },
+            review_calls,
         ),
     )
     reviews = []
     for version, (path, start, end, quote) in zip(versions, chunks, strict=True):
-        read = app.sources.read_span(actor, source, path, start, end, "reviewer", key, reviewer[0])
-        with app.db.read() as db:
-            claim = db.scalar(select(Claim).where(Claim.unit_version_id == version))
-            links = list(
-                db.scalars(select(TopicLink.id).where(TopicLink.unit_version_id == version))
-            )
-        review = ReviewOutput.model_validate(
-            {
-                "claim_decisions": [
-                    {
-                        "claim_id": claim.id,
-                        "outcome": "supported_within_scope",
-                        "independent_reads": [{"read_id": read["read_id"], "quote": quote}],
-                        "boundary": "Synthetic publication fixture containing verbatim source bytes.",
-                    }
-                ],
-                "accepted_topic_link_ids": links,
-                "accepted_facet_ids": [],
-                "blocking_issues": [],
-                "decision": "accept_scoped",
-            }
+        session = "reviewer:" + version
+        read = app.sources.read_span(
+            actor, source, path, start, end, "reviewer", session, reviewer[0]
         )
-        coverage = CoverageOutput(
-            all_facts_bound=True,
-            conditions_preserved=True,
-            uncovered_elements=[],
-            unsupported_titles=[],
-            rationale_codes=[],
+        if read["content"].rstrip("\n") != quote:
+            raise ValueError(f"Fixture excerpt differs from independent read: {path}:{start}")
+        bundle = {"role": "reviewer", "session_key": session, "reads": [read]}
+        app.runtime.save_stage(*reviewer, "independent:" + version, bundle)
+        with app.db.read() as db:
+            subject = app.knowledge._scope_subject_in(db, actor, db.get(UnitVersion, version))
+        (element,) = subject["elements"]
+        claim_id = element["claim_id"]
+        identity = {key: subject[key] for key in ("unit_version_id", "content_hash", "render_hash")}
+        review_reply = await gateway.call(
+            *reviewer,
+            "review.final:" + version,
+            "reviewer",
+            "Synthetic exact excerpt fixture.",
+            {
+                "fixture_output": {
+                    "claim_decisions": [
+                        {
+                            "claim_id": claim_id,
+                            "outcome": "supported_within_scope",
+                            "independent_reads": [{"read_id": read["read_id"], "quote": quote}],
+                            "boundary": "Synthetic publication fixture containing verbatim source bytes.",
+                        }
+                    ],
+                    "accepted_topic_link_ids": subject["topic_link_ids"],
+                    "accepted_facet_ids": [],
+                    "blocking_issues": [],
+                    "decision": "accept_scoped",
+                    "scope_review": {
+                        **identity,
+                        "standalone_claim_ids": [claim_id],
+                        "issue_scopes": [],
+                        "global_blocking_issues": [],
+                    },
+                }
+            },
+            ScopedReviewOutput,
+            data_classes=["private_source"],
+            access_dependencies=[version],
+        )
+        review = ScopedReviewOutput.model_validate(review_reply.structured)
+        coverage_reply = await gateway.call(
+            *reviewer,
+            "coverage:" + version,
+            "coverage",
+            "Synthetic exact excerpt fixture.",
+            {
+                "fixture_output": {
+                    "all_facts_bound": True,
+                    "conditions_preserved": True,
+                    "uncovered_elements": [],
+                    "unsupported_titles": [],
+                    "rationale_codes": [],
+                    "scope_audit": {
+                        **identity,
+                        "reviewer_output_hash": fingerprint(review.model_dump(mode="json")),
+                        "elements": [
+                            {
+                                **{
+                                    k: element[k]
+                                    for k in ("element_id", "claim_id", "fact_atom_id")
+                                },
+                                "fact_bound": True,
+                                "conditions_preserved": True,
+                                "standalone": True,
+                                "reason": "Fixture fact is the verbatim source excerpt.",
+                            }
+                        ],
+                        "global_blocking_issues": [],
+                    },
+                }
+            },
+            ScopedCoverageOutput,
+            data_classes=["private_source"],
+            access_dependencies=[version],
         )
         review_id = app.knowledge.save_review(
-            actor, *reviewer, version, key, {"reads": [read]}, review, coverage
+            actor,
+            *reviewer,
+            version,
+            session,
+            bundle,
+            review,
+            ScopedCoverageOutput.model_validate(coverage_reply.structured),
         )
         reviews.append(review_id)
     finish(app, reviewer)
@@ -186,7 +268,7 @@ def materialize_batch(app, actor, namespace, funding, source, language, chunks, 
     return publications
 
 
-def publication_corpus(app, actor, namespace, repositories, snapshots):
+async def publication_corpus(app, actor, namespace, repositories, snapshots):
     # Ranking uses publication/fact IDs to break ties. Fix fixture IDs only while
     # materializing the input; everything downstream uses the unmodified ranker.
     sequence = count(1)
@@ -198,16 +280,18 @@ def publication_corpus(app, actor, namespace, repositories, snapshots):
         patch("careerforge.services.dependencies.uid", fixture_id),
         patch("careerforge.services.knowledge.uid", fixture_id),
     ):
+        gateway = ModelGateway(app.runtime, ExactExcerptFixture(), app.settings)
         sources = import_snapshots(app, actor, namespace, repositories, snapshots)
-        funding = app.runtime.create_funding(actor, namespace, 2)
+        funding = app.runtime.create_funding(actor, namespace, 10000)
         per_repo = {}
         for name, repo in repositories.items():
             chunks = list(source_chunks(snapshots[name], repo["language"]))
             publications = []
             for pos in range(0, len(chunks), PUBLICATION_BATCH):
                 publications.extend(
-                    materialize_batch(
+                    await materialize_batch(
                         app,
+                        gateway,
                         actor,
                         namespace,
                         funding,
@@ -219,3 +303,12 @@ def publication_corpus(app, actor, namespace, repositories, snapshots):
                 )
             per_repo[name] = publications
     return sources, per_repo
+
+
+def scoped_publication_citations(app, actor, db, publication):
+    pack = app.knowledge.publication_pack(
+        db, actor, publication, consumer_context_contract=CONSUMER_CONTEXT_CONTRACT
+    )
+    if len(standalone_fact_ids(pack)) != 1:
+        raise RuntimeError(f"Fixture has no eligible standalone fact: {publication}")
+    return pack["citations"]

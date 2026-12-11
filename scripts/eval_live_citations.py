@@ -114,7 +114,9 @@ async def live(settings, dataset, rows, snapshots, split):
         }
     records = []
     with workspace(settings) as (app, actor, namespace):
-        sources, _ = publication_corpus(app, actor, namespace, dataset["repositories"], snapshots)
+        sources, _ = await publication_corpus(
+            app, actor, namespace, dataset["repositories"], snapshots
+        )
         funding = app.runtime.create_funding(actor, namespace, 70 * len(rows))
         for row in rows:
             run = begin(app, actor, namespace, funding, "research", {}, 8, f"live-{row['id']}")

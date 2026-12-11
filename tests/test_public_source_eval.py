@@ -3,8 +3,11 @@ import subprocess
 
 import pytest
 
+from careerforge.config import Settings
 from scripts.eval_dataset import snapshot_cache, snapshot_files, validate_anchor
+from scripts.eval_retrieval import make_spec
 from scripts.eval_scoring import detection_summary, overlaps, ranked_scores
+from scripts.eval_workspace import publication_corpus, workspace
 
 
 def span(first, last, *, path="example.py", repo="r", commit="a"):
@@ -120,3 +123,33 @@ def test_validator_reads_pinned_git_blob_despite_dirty_checkout(tmp_path):
     with snapshot_cache(repo, tmp_path / "cache") as directory:
         files = snapshot_files(directory, commit)
     assert validate_anchor(files, {**span(2, 2), "anchor": "expected"}) == "expected\r\n"
+
+
+async def test_source_fixture_is_eligible_for_current_product_selector():
+    repository = {
+        "repository_key": "fixture/r",
+        "commit": "a" * 40,
+        "license": "MIT",
+        "language": "python",
+    }
+    with workspace(Settings()) as (app, actor, namespace):
+        sources, publications = await publication_corpus(
+            app,
+            actor,
+            namespace,
+            {"r": repository},
+            {"r": {"example.py": "def greeting():\n    return 'hello'\n"}},
+        )
+        spec = make_spec(
+            {
+                "question": "What does greeting return?",
+                "task_type": "teach_concept",
+                "repos": ["r"],
+            },
+            sources,
+            "public-eval-test",
+        )
+        result = await app.retrieval.retrieve(actor, spec)
+        (unit,) = result["knowledge_units"]
+        assert unit["publication_id"] == publications["r"][0]
+        assert unit["synthetic"] and unit["citations"][0]["commit"] == repository["commit"]
