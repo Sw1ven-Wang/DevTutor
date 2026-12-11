@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import time
 from copy import deepcopy
 from typing import Any, Protocol
@@ -27,7 +28,7 @@ from ..services.runtime import (
     lock_run,
 )
 from ..util import canonical, fingerprint, uid
-from . import responses
+from . import local_retrieval, responses
 from .request_contract import (
     CONTEXT_ONCE_CONTRACT,
     LEGACY_REQUEST_CONTRACT,
@@ -83,6 +84,16 @@ class OpenAICompatibleProvider:
                 "rerank_model": s.rerank_model,
                 "embedding_base_url": s.embedding_base_url,
                 "rerank_url": s.rerank_url,
+                **(
+                    {
+                        "local_models": [
+                            local_retrieval.EMBEDDING_REVISION,
+                            local_retrieval.RERANK_REVISION,
+                        ]
+                    }
+                    if s.local_retrieval_models
+                    else {}
+                ),
             }
         )
         if s.model_reasoning_effort:
@@ -99,6 +110,27 @@ class OpenAICompatibleProvider:
 
     def validate_config(self, role: str) -> None:
         s = self.settings
+        if s.local_retrieval_models and role in {"embedding", "reranker"}:
+            from importlib.util import find_spec
+
+            if find_spec("fastembed") is None:
+                raise DomainError("MODEL_NOT_CONFIGURED", "Install the local-models extra.", 503)
+            expected = (
+                local_retrieval.EMBEDDING_MODEL
+                if role == "embedding"
+                else local_retrieval.RERANK_MODEL
+            )
+            actual = s.embedding_model if role == "embedding" else s.rerank_model
+            if actual != expected or (
+                role == "embedding"
+                and s.embedding_dimensions != local_retrieval.EMBEDDING_DIMENSIONS
+            ):
+                raise DomainError(
+                    "MODEL_NOT_CONFIGURED",
+                    "Use the pinned local retrieval model configuration.",
+                    503,
+                )
+            return
         if role == "embedding":
             valid = bool(s.embedding_base_url and s.embedding_api_key and s.embedding_model)
             endpoint = s.embedding_base_url
@@ -360,6 +392,24 @@ class OpenAICompatibleProvider:
     async def _retrieval_call(self, request: dict[str, Any]) -> ModelOutput:
         s, context = self.settings, request["context"]
         embedding = request["role"] == "embedding"
+        if s.local_retrieval_models:
+            payload: dict[str, Any]
+            try:
+                if embedding:
+                    vectors = await asyncio.to_thread(local_retrieval.embed, context["texts"])
+                    payload = {"vectors": vectors, "model": s.embedding_model}
+                else:
+                    scores = await asyncio.to_thread(
+                        local_retrieval.rerank, context["query"], context["documents"]
+                    )
+                    payload = {
+                        "scores": [{"index": i, "score": score} for i, score in enumerate(scores)]
+                    }
+            except (ImportError, OSError, RuntimeError, ValueError) as exc:
+                raise DomainError(
+                    "LOCAL_RETRIEVAL_MODEL", "Local retrieval inference failed.", 503
+                ) from exc
+            return ModelOutput(structured=payload, synthetic=False)
         url = s.embedding_base_url.rstrip("/") + "/embeddings" if embedding else s.rerank_url
         key = s.embedding_api_key if embedding else s.rerank_api_key
         model = s.embedding_model if embedding else s.rerank_model

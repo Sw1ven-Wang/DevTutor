@@ -25,6 +25,7 @@ class Settings:
     rerank_api_key: str = ""
     rerank_model: str = ""
     github_token: str = ""
+    local_retrieval_models: bool = False
     model_request_contract: str = "legacy-v1"
     max_output_tokens: int = 8192
     model_timeout: int = 120
@@ -47,7 +48,11 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> "Settings":
+        from .adapters.local_retrieval import EMBEDDING_DIMENSIONS, EMBEDDING_MODEL, RERANK_MODEL
+
+        local_models = os.getenv("CAREERFORGE_LOCAL_RETRIEVAL_MODELS") == "1"
         return cls(
+            local_retrieval_models=local_models,
             workflow_engine=os.getenv("CAREERFORGE_WORKFLOW_ENGINE", "legacy"),
             session_graph_version=os.getenv(
                 "CAREERFORGE_SESSION_GRAPH_VERSION", "knowledge-session-v1"
@@ -68,11 +73,13 @@ class Settings:
             structured_output=os.getenv("CAREERFORGE_STRUCTURED_OUTPUT", "auto"),
             embedding_base_url=os.getenv("EMBEDDING_BASE_URL", ""),
             embedding_api_key=os.getenv("EMBEDDING_API_KEY", ""),
-            embedding_model=os.getenv("EMBEDDING_MODEL", ""),
-            embedding_dimensions=int(os.getenv("EMBEDDING_DIMENSIONS", "384")),
+            embedding_model=EMBEDDING_MODEL if local_models else os.getenv("EMBEDDING_MODEL", ""),
+            embedding_dimensions=EMBEDDING_DIMENSIONS
+            if local_models
+            else int(os.getenv("EMBEDDING_DIMENSIONS", "384")),
             rerank_url=os.getenv("RERANK_URL", ""),
             rerank_api_key=os.getenv("RERANK_API_KEY", ""),
-            rerank_model=os.getenv("RERANK_MODEL", ""),
+            rerank_model=RERANK_MODEL if local_models else os.getenv("RERANK_MODEL", ""),
             github_token=os.getenv("GITHUB_TOKEN", ""),
             max_output_tokens=int(os.getenv("CAREERFORGE_MAX_OUTPUT_TOKENS", "8192")),
             model_timeout=int(os.getenv("CAREERFORGE_MODEL_TIMEOUT", "120")),
