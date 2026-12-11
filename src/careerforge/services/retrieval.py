@@ -126,6 +126,9 @@ def cosine(left: list[float], right: list[float]) -> float:
     )
 
 
+SYMBOL_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*")
+
+
 def rrf(rankings: list[list[str]], weights: list[float] | None = None, k: int = 60) -> list[str]:
     scores: dict[str, float] = defaultdict(float)
     weights = weights or [1.0] * len(rankings)
@@ -727,9 +730,7 @@ class RetrievalService:
             # Tokenization intentionally splits CamelCase and dots for lexical
             # search. Use the original *user* query for symbol identity instead;
             # neither a rewritten query nor prior source text is new intent.
-            identifiers = set(
-                re.findall(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*", exact_query)
-            )
+            identifiers = set(SYMBOL_NAME.findall(exact_query))
 
             def path_mentioned(path: str) -> bool:
                 return bool(
@@ -1609,7 +1610,23 @@ class RetrievalService:
                 in {LEGACY_FACT_RETRIEVAL_CONTEXT_CONTRACT, RETRIEVAL_CONTEXT_CONTRACT}
                 and spec.task_type != TaskType.LOCATE
             )
-            for publication_id in [] if bounded else cached["ids"]:
+            publication_ids = [] if bounded else cached["ids"]
+            if (
+                spec.task_type == TaskType.LOCATE
+                and not offline_rrf
+                and retrieval_context_contract == RETRIEVAL_CONTEXT_CONTRACT
+            ):
+                requested_symbols = set(SYMBOL_NAME.findall(spec.user_question))
+                explicit = [
+                    symbol
+                    for symbol in symbols
+                    if qualified is not None or symbol["symbol"] in requested_symbols
+                ]
+                symbol_publications = [
+                    pid for symbol in explicit for pid in self._symbol_units(current, [symbol])
+                ]
+                publication_ids = [*symbol_publications, *publication_ids]
+            for publication_id in publication_ids:
                 if (
                     not isinstance(publication_id, str)
                     or publication_id in seen

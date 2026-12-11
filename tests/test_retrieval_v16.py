@@ -329,3 +329,20 @@ async def test_funded_replay_prefix_isolates_both_model_steps_and_cache(env):
     names = _stage_names(env, run[0])
     assert any(k.startswith("base:query.rewrite:") for k in names)
     assert any(k.startswith("candidate:query.rewrite:") for k in names)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("identifier", ["echo", "ech"])
+async def test_locate_promotes_only_explicit_symbol_citations(env, monkeypatch, identifier):
+    source, publication, _ = await publish_fixture(env)
+    app, actor = env["app"], env["actor"]
+    actual = app.cache.singleflight
+
+    async def omit_ranked_ids(*args, **kwargs):
+        return {**await actual(*args, **kwargs), "ids": []}
+
+    monkeypatch.setattr(app.cache, "singleflight", omit_ranked_ids)
+    result = await app.retrieval.retrieve(actor, task(identifier, source))
+    assert result["symbols"][0]["symbol"] == "echo"
+    selected = [unit["publication_id"] for unit in result["knowledge_units"]]
+    assert selected == ([publication] if identifier == "echo" else [])
