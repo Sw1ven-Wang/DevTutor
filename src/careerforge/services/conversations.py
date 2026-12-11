@@ -49,8 +49,8 @@ from .answers import stream_event
 from .explicit_source_paths import (
     LOCATE_PATH_GUARD,
     SOURCE_PATH_CONTRACT,
-    navigation_path_request,
     requested_source_path,
+    resolve_navigation_target,
     resolve_source_path,
     source_path_gap,
 )
@@ -895,16 +895,18 @@ class ConversationService:
                 )
         # Routing may propose an action, but cannot discard or manufacture the
         # user's explicit navigation target. Recompute on durable resume too.
-        path_request = (
-            None
-            if session_snapshot is not None
-            else navigation_path_request(
-                question,
-                contract=focus.get("source_path_contract"),
-                guard=focus.get("source_path_guard"),
-                locate=intent.interpreted_intent == TaskType.LOCATE,
-            )
-        )
+        path_request = None
+        if session_snapshot is None:
+            with self.db.read() as db:
+                path_request, _ = resolve_navigation_target(
+                    db,
+                    actor,
+                    intent.project_source_ids,
+                    question,
+                    contract=focus.get("source_path_contract"),
+                    guard=focus.get("source_path_guard"),
+                    locate=intent.interpreted_intent == TaskType.LOCATE,
+                )
         path_conflict = bool(
             path_request
             and (
@@ -1415,7 +1417,16 @@ class ConversationService:
         with self.db.read() as db:
             turn = db.get(Turn, turn_id)
             if turn.focus.get("source_path_contract") == SOURCE_PATH_CONTRACT:
-                request = navigation_path_request(
+                from .dependencies import require_object
+
+                selection = require_object(
+                    db, actor, evidence["retrieval_manifest_id"], "selection_manifest"
+                )
+                source_scope = selection.payload.get("task_spec", {}).get("project_source_ids", [])
+                request, qualified = resolve_navigation_target(
+                    db,
+                    actor,
+                    source_scope,
                     turn.question,
                     contract=turn.focus.get("source_path_contract"),
                     guard=turn.focus.get("source_path_guard"),
@@ -1429,11 +1440,6 @@ class ConversationService:
                         "reason": request["reason"],
                     }
                 elif request:
-                    from .dependencies import require_object
-
-                    selection = require_object(
-                        db, actor, evidence["retrieval_manifest_id"], "selection_manifest"
-                    )
                     payload = selection.payload
                     task = payload.get("task_spec", {})
                     if (
@@ -1456,6 +1462,17 @@ class ConversationService:
                         for symbol in evidence["symbols"]
                     ):
                         raise DomainError("SOURCE_PATH_CONFLICT", "源码定位结果越出明确路径范围。")
+                if qualified is not None and any(
+                    (symbol["source_id"], symbol["path"], symbol["start_line"], symbol["end_line"])
+                    != (
+                        qualified.source_id,
+                        qualified.path,
+                        qualified.start_line,
+                        qualified.end_line,
+                    )
+                    for symbol in evidence["symbols"]
+                ):
+                    raise DomainError("SOURCE_PATH_CONFLICT", "Qualified symbol scope changed.")
         if path_resolution and path_resolution["status"] != "available":
             gap = source_path_gap(path_resolution, guard=turn.focus.get("source_path_guard"))
             if path_resolution["status"] == "missing_from_selected_snapshot":

@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import select
 from test_source_navigation_v163 import import_navigation_source, submit_navigation
 
-from careerforge.contracts import ModelOutput
+from careerforge.contracts import ImportSourceInput, ModelOutput, RetrievalTaskSpec
 from careerforge.models import SourceRead, Turn
 
 CASES = [
@@ -345,6 +345,12 @@ async def test_original_ambiguous_inputs_clarify_new_but_replay_legacy_unchanged
             row.focus = {
                 key: value for key, value in row.focus.items() if key != "source_path_guard"
             }
+    else:
+        from careerforge.services.explicit_source_paths import LEGACY_LOCATE_PATH_GUARD
+
+        with app.db.transaction() as db:
+            row = db.get(Turn, turn["turn_id"])
+            row.focus = {**row.focus, "source_path_guard": LEGACY_LOCATE_PATH_GUARD}
     await app.conversations.process(turn["turn_id"])
     saved = deepcopy(blocks(env, turn))
     assert saved
@@ -382,3 +388,46 @@ async def test_explicit_symbol_and_repository_context_remain_real_navigation(env
     assert observed and all(block["kind"] == "raw_source_observation" for block in observed)
     assert any(block["navigation"]["symbol"] == "Target.run" for block in observed)
     assert not env["model"].calls
+
+
+@pytest.mark.asyncio
+async def test_unambiguous_qualified_python_method_uses_current_source_index(env):
+    app = env["app"]
+    source = import_navigation_source(env)
+    turn = submit_navigation(env, source, "Locate Target.run")
+    await app.conversations.process(turn["turn_id"])
+    observed = blocks(env, turn)
+    assert observed and all(block["kind"] == "raw_source_observation" for block in observed)
+    assert {block["navigation"]["symbol"] for block in observed} == {"Target.run"}
+
+
+@pytest.mark.asyncio
+async def test_go_qualified_method_does_not_match_a_different_receiver(env):
+    pytest.importorskip("tree_sitter_go")
+    app, actor = env["app"], env["actor"]
+    source = app.sources.import_source(
+        actor,
+        ImportSourceInput(
+            namespace_id=env["ns"],
+            repository_key="fixtures/qualified-go",
+            commit_sha="d" * 40,
+            license_id="MIT",
+            files={
+                "format.go": "package color\ntype Color int\ntype Other int\n"
+                "func (c Color) Print() {}\nfunc (o Other) Print() {}\n"
+            },
+        ),
+    )
+    result = await app.retrieval.retrieve(
+        actor,
+        RetrievalTaskSpec(
+            turn_id="go-method",
+            task_type="locate_symbol",
+            user_question="Locate Color.Print",
+            project_source_ids=[source],
+            focus_revision=1,
+        ),
+    )
+    assert [(symbol["symbol"], symbol["start_line"]) for symbol in result["symbols"]] == [
+        ("Print", 4)
+    ]

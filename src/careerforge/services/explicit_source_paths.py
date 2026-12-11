@@ -11,14 +11,17 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..errors import DomainError
+from ..models import CodeSymbol
 from ..util import safe_path
 from .sources import SourceService
 
 SOURCE_PATH_CONTRACT = "explicit-source-path-1.6.5"
-LOCATE_PATH_GUARD = "locate-path-guard-1.6.5.2"
+LEGACY_LOCATE_PATH_GUARD = "locate-path-guard-1.6.5.2"
+LOCATE_PATH_GUARD = "locate-path-guard-1.6.5.3"
 
 _QUOTED = re.compile(
     r'```[\s\S]*?```|`[^`\n]*`|"[^"\n]*"|(?<!\w)\'[^\'\n]*\'(?!\w)|'
@@ -214,6 +217,7 @@ def navigation_path_request(
     contract: str | None,
     guard: str | None,
     locate: bool,
+    include_qualified_candidate: bool = False,
 ) -> dict[str, str] | None:
     """Keep unsupported path syntax from becoming an unrestricted LOCATE.
 
@@ -224,7 +228,11 @@ def navigation_path_request(
     """
     if contract is None:
         return None
-    if contract != SOURCE_PATH_CONTRACT or guard not in {None, LOCATE_PATH_GUARD}:
+    if contract != SOURCE_PATH_CONTRACT or guard not in {
+        None,
+        LEGACY_LOCATE_PATH_GUARD,
+        LOCATE_PATH_GUARD,
+    }:
         raise DomainError("SOURCE_PATH_CONTRACT", "未知的源码路径合同版本。", 422)
     request = requested_source_path(question)
     if request is not None or guard is None or not locate:
@@ -285,8 +293,74 @@ def navigation_path_request(
                 # A bare dotted token may be a file OR a qualified symbol.
                 # No extension/case list or source availability guesses its
                 # type; unsupported attachment can only ask for clarification.
-                return {"status": "ambiguous", "reason": "requested_source_target_ambiguous"}
+                return {
+                    "status": "ambiguous",
+                    "reason": "requested_source_target_ambiguous",
+                    **(
+                        {"qualified_candidate": value}
+                        if include_qualified_candidate and guard == LOCATE_PATH_GUARD
+                        else {}
+                    ),
+                }
     return None
+
+
+def resolve_navigation_target(
+    db: Session,
+    actor: str,
+    source_ids: list[str],
+    question: str,
+    *,
+    contract: str | None,
+    guard: str | None,
+    locate: bool,
+) -> tuple[dict[str, str] | None, CodeSymbol | None]:
+    request = navigation_path_request(
+        question,
+        contract=contract,
+        guard=guard,
+        locate=locate,
+        include_qualified_candidate=True,
+    )
+    candidate = request.pop("qualified_candidate", "") if request else ""
+    if not re.fullmatch(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+", candidate):
+        return request, None
+    identifiers = re.findall(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+", question)
+    if len(set(name for name in identifiers if "." in name)) != 1:
+        return request, None
+    sources = {sid: SourceService.get(db, actor, sid) for sid in source_ids}
+    if any(
+        candidate == path.rsplit("/", 1)[-1] for source in sources.values() for path in source.files
+    ):
+        return request, None
+    owner, leaf = candidate.rsplit(".", 1)
+    rows = db.scalars(
+        select(CodeSymbol).where(
+            CodeSymbol.source_id.in_(sources),
+            CodeSymbol.name.in_([candidate, leaf]),
+        )
+    )
+    matches = []
+    for row in rows:
+        if row.name == candidate:
+            matches.append(row)
+        elif row.kind == "method_declaration" and row.path.endswith(".go"):
+            # Stored Go symbols use bare method names. Recover their receiver
+            # from the pinned declaration rather than guessing from the leaf.
+            lines = sources[row.source_id].files[row.path].splitlines()
+            declaration = " ".join(
+                lines[row.start_line - 1 : min(row.end_line, row.start_line + 15)]
+            )
+            if re.match(
+                r"\s*func\s*\(\s*\w+\s+\*?"
+                + re.escape(owner)
+                + r"(?:\s*\[[^\]]+\])?\s*\)\s*"
+                + re.escape(leaf)
+                + r"\s*\(",
+                declaration,
+            ):
+                matches.append(row)
+    return (None, matches[0]) if len(matches) == 1 else (request, None)
 
 
 def resolve_source_path(

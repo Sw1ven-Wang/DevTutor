@@ -27,7 +27,7 @@ from .consumer_context import (
 from .dependencies import check_closure, depend, register, require_object
 from .explicit_source_paths import (
     SOURCE_PATH_CONTRACT,
-    navigation_path_request,
+    resolve_navigation_target,
     resolve_source_path,
 )
 from .ordinary_checker import has_ordinary_turn_authority_in, validate_ordinary_turn_in
@@ -564,7 +564,10 @@ class AnswerService(AnswerCompletionMixin, RelevantAnswerMixin):
                         bound.add(fid)
             if bound != ids:
                 raise DomainError("ANSWER_FACT", "回答事实不属于本轮固定发布。")
-        request = navigation_path_request(
+        request, qualified = resolve_navigation_target(
+            db,
+            actor,
+            turn.focus.get("project_source_ids", []),
             turn.question,
             contract=turn.focus.get("source_path_contract"),
             guard=turn.focus.get("source_path_guard"),
@@ -617,6 +620,20 @@ class AnswerService(AnswerCompletionMixin, RelevantAnswerMixin):
         if request and (request["status"] != "exact" or read.path != request["path"]):
             raise DomainError("ANSWER_SOURCE_PATH", "源码观察越出本轮明确路径范围。")
         navigation = content.get("navigation")
+        if qualified is not None and (
+            not isinstance(navigation, dict)
+            or any(
+                navigation.get(key) != value
+                for key, value in {
+                    "source_id": qualified.source_id,
+                    "path": qualified.path,
+                    "symbol": qualified.name,
+                    "start_line": qualified.start_line,
+                    "end_line": qualified.end_line,
+                }.items()
+            )
+        ):
+            raise DomainError("ANSWER_SOURCE_PATH", "Qualified symbol does not match the read.")
         if (
             read.principal_id != actor
             or read.session_key != turn.id

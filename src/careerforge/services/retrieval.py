@@ -36,7 +36,7 @@ from .dependencies import check_closure, depend, register
 from .explicit_source_paths import (
     LOCATE_PATH_GUARD,
     SOURCE_PATH_CONTRACT,
-    navigation_path_request,
+    resolve_navigation_target,
     resolve_source_path,
 )
 from .knowledge import KnowledgeService
@@ -642,6 +642,7 @@ class RetrievalService:
         local_navigation: dict[str, Any] | None = None,
         navigation_contract: str | None = SOURCE_NAVIGATION_CONTRACT,
         path_resolution: dict[str, str] | None = None,
+        qualified: CodeSymbol | None = None,
     ) -> list[SymbolMatch]:
         if path_resolution and path_resolution["status"] != "available":
             return []
@@ -666,6 +667,15 @@ class RetrievalService:
                 else None
             ),
         )
+        if qualified is not None:
+            symbols = [
+                symbol
+                for symbol in symbols
+                if (symbol["source_id"], symbol["path"], symbol["start_line"], symbol["end_line"])
+                == (qualified.source_id, qualified.path, qualified.start_line, qualified.end_line)
+            ]
+            if not symbols:
+                return []
         hint = self._local_navigation(s, actor, spec, local_navigation)
         # An explicit symbol match always wins over a continuation hint.
         if (
@@ -1002,12 +1012,6 @@ class RetrievalService:
             raise DomainError("NAVIGATION_CONTRACT", "未知的源码定位合同版本。", 422)
         if source_path_contract not in {None, SOURCE_PATH_CONTRACT}:
             raise DomainError("SOURCE_PATH_CONTRACT", "未知的源码路径合同版本。", 422)
-        path_request = navigation_path_request(
-            spec.user_question,
-            contract=source_path_contract,
-            guard=source_path_guard,
-            locate=spec.task_type == TaskType.LOCATE,
-        )
         context_options = (
             {"consumer_context_contract": CONSUMER_CONTEXT_CONTRACT}
             if retrieval_context_contract == RETRIEVAL_CONTEXT_CONTRACT
@@ -1028,6 +1032,15 @@ class RetrievalService:
             taxonomy = taxonomy_revision(s, actor)
             for identifier in spec.project_source_ids:
                 SourceService.get(s, actor, identifier)
+            path_request, qualified = resolve_navigation_target(
+                s,
+                actor,
+                spec.project_source_ids,
+                spec.user_question,
+                contract=source_path_contract,
+                guard=source_path_guard,
+                locate=spec.task_type == TaskType.LOCATE,
+            )
             path_resolution = resolve_source_path(s, actor, spec.project_source_ids, path_request)
             if path_request and spec.task_type != TaskType.LOCATE:
                 path_resolution = {
@@ -1209,6 +1222,7 @@ class RetrievalService:
                         navigation,
                         navigation_contract,
                         path_resolution,
+                        qualified,
                     )
             if eligible and not lexical and not initial_symbols:
                 followup_calls = (
@@ -1290,6 +1304,7 @@ class RetrievalService:
                         navigation,
                         navigation_contract,
                         path_resolution,
+                        qualified,
                     )
                 # Exact symbol hits can rank only approved units citing that same frozen span.
                 symbol_units = self._symbol_units(packs, matched_symbols)
@@ -1398,6 +1413,18 @@ class RetrievalService:
             # Cache/ANN/FTS results are untrusted projections; permission and closure are checked again.
             if authorization_revision(s, actor) != auth or taxonomy_revision(s, actor) != taxonomy:
                 raise DomainError("RETRIEVAL_CHANGED", "检索过程中权限或知识状态发生变化，请重试。")
+            if qualified is not None:
+                _, fresh_qualified = resolve_navigation_target(
+                    s,
+                    actor,
+                    spec.project_source_ids,
+                    spec.user_question,
+                    contract=source_path_contract,
+                    guard=source_path_guard,
+                    locate=True,
+                )
+                if fresh_qualified is None or fresh_qualified.id != qualified.id:
+                    raise DomainError("RETRIEVAL_CHANGED", "Qualified symbol scope changed.")
             if path_request:
                 fresh_resolution = resolve_source_path(
                     s, actor, spec.project_source_ids, path_request
@@ -1506,6 +1533,7 @@ class RetrievalService:
                     navigation,
                     navigation_contract,
                     path_resolution,
+                    qualified,
                 )
                 if spec.task_type == TaskType.LOCATE:
                     symbols = matched_symbols
