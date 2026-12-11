@@ -1,0 +1,2877 @@
+[
+  {
+    "id": "hooks-01",
+    "task": "locate_symbol",
+    "wall_seconds_with_profiler": 3.6088327320758253,
+    "top_cumulative": [
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 945,
+        "function": "retrieve",
+        "calls": 1,
+        "cumulative_seconds": 3.608759243,
+        "self_seconds": 0.000288761
+      },
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 991,
+        "function": "_retrieve",
+        "calls": 1,
+        "cumulative_seconds": 3.608246126,
+        "self_seconds": 0.00046894000000000005
+      },
+      {
+        "file": "careerforge/adapters/cache.py",
+        "line": 76,
+        "function": "singleflight",
+        "calls": 1,
+        "cumulative_seconds": 2.7165049320000003,
+        "self_seconds": 0.00011064600000000001
+      },
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 1173,
+        "function": "load",
+        "calls": 1,
+        "cumulative_seconds": 2.713443589,
+        "self_seconds": 0.005552391
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 2010,
+        "function": "publication_pack",
+        "calls": 121,
+        "cumulative_seconds": 2.016238914,
+        "self_seconds": 0.015384091
+      },
+      {
+        "file": "sqlalchemy/orm/session.py",
+        "line": 3821,
+        "function": "get",
+        "calls": 10558,
+        "cumulative_seconds": 1.6958784230000001,
+        "self_seconds": 0.009509526
+      },
+      {
+        "file": "sqlalchemy/orm/session.py",
+        "line": 3996,
+        "function": "_get_impl",
+        "calls": 10558,
+        "cumulative_seconds": 1.6863688970000001,
+        "self_seconds": 0.085127242
+      },
+      {
+        "file": "sqlalchemy/orm/session.py",
+        "line": 2283,
+        "function": "_execute_internal",
+        "calls": 11797,
+        "cumulative_seconds": 1.6042076680000001,
+        "self_seconds": 0.052648435
+      },
+      {
+        "file": "sqlalchemy/orm/loading.py",
+        "line": 535,
+        "function": "_load_on_pk_identity",
+        "calls": 8985,
+        "cumulative_seconds": 1.448754155,
+        "self_seconds": 0.048000726
+      },
+      {
+        "file": "sqlalchemy/orm/context.py",
+        "line": 312,
+        "function": "orm_execute_statement",
+        "calls": 11795,
+        "cumulative_seconds": 1.3388303480000001,
+        "self_seconds": 0.010803276
+      },
+      {
+        "file": "sqlalchemy/orm/session.py",
+        "line": 2488,
+        "function": "execute",
+        "calls": 9886,
+        "cumulative_seconds": 1.334130991,
+        "self_seconds": 0.005974514
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 392,
+        "function": "check_closure",
+        "calls": 994,
+        "cumulative_seconds": 1.115382907,
+        "self_seconds": 0.005269388000000001
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 407,
+        "function": "_check_closure",
+        "calls": 631,
+        "cumulative_seconds": 1.108506886,
+        "self_seconds": 0.03427433
+      },
+      {
+        "file": "sqlalchemy/engine/base.py",
+        "line": 1450,
+        "function": "execute",
+        "calls": 11802,
+        "cumulative_seconds": 0.958344913,
+        "self_seconds": 0.008840825
+      },
+      {
+        "file": "sqlalchemy/sql/elements.py",
+        "line": 525,
+        "function": "_execute_on_connection",
+        "calls": 11802,
+        "cumulative_seconds": 0.9495040880000001,
+        "self_seconds": 0.00742222
+      },
+      {
+        "file": "sqlalchemy/engine/base.py",
+        "line": 1664,
+        "function": "_execute_clauseelement",
+        "calls": 11802,
+        "cumulative_seconds": 0.942081868,
+        "self_seconds": 0.051457051000000004
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 251,
+        "function": "require_object",
+        "calls": 4112,
+        "cumulative_seconds": 0.9080845550000001,
+        "self_seconds": 0.011971575
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1934,
+        "function": "_consumer_context_in",
+        "calls": 121,
+        "cumulative_seconds": 0.88251643,
+        "self_seconds": 0.005193119
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 105,
+        "function": "visible_topics",
+        "calls": 4,
+        "cumulative_seconds": 0.7894380870000001,
+        "self_seconds": 0.0021587290000000003
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 76,
+        "function": "require_topic",
+        "calls": 264,
+        "cumulative_seconds": 0.7767426980000001,
+        "self_seconds": 0.004777347
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1840,
+        "function": "selected_publications",
+        "calls": 1,
+        "cumulative_seconds": 0.670351071,
+        "self_seconds": 0.006546827000000001
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 402,
+        "function": "_scope_subject_in",
+        "calls": 121,
+        "cumulative_seconds": 0.541831155,
+        "self_seconds": 0.009986985
+      },
+      {
+        "file": "sqlalchemy/engine/base.py",
+        "line": 1813,
+        "function": "_execute_context",
+        "calls": 11805,
+        "cumulative_seconds": 0.501718375,
+        "self_seconds": 0.033131967000000005
+      },
+      {
+        "file": "sqlalchemy/orm/loading.py",
+        "line": 214,
+        "function": "chunks",
+        "calls": 23590,
+        "cumulative_seconds": 0.436952508,
+        "self_seconds": 0.037204095
+      },
+      {
+        "file": "careerforge/services/sources.py",
+        "line": 236,
+        "function": "get",
+        "calls": 972,
+        "cumulative_seconds": 0.42168268400000003,
+        "self_seconds": 0.020331671000000003
+      },
+      {
+        "file": "sqlalchemy/sql/elements.py",
+        "line": 695,
+        "function": "_compile_w_cache",
+        "calls": 11802,
+        "cumulative_seconds": 0.379264804,
+        "self_seconds": 0.021307694000000002
+      },
+      {
+        "file": "sqlalchemy/engine/result.py",
+        "line": 1413,
+        "function": "one",
+        "calls": 8985,
+        "cumulative_seconds": 0.374477221,
+        "self_seconds": 0.019641036
+      },
+      {
+        "file": "sqlalchemy/orm/context.py",
+        "line": 601,
+        "function": "orm_setup_cursor_result",
+        "calls": 11795,
+        "cumulative_seconds": 0.371459943,
+        "self_seconds": 0.022609408
+      },
+      {
+        "file": "sqlalchemy/engine/result.py",
+        "line": 1879,
+        "function": "_fetchone_impl",
+        "calls": 18763,
+        "cumulative_seconds": 0.345238003,
+        "self_seconds": 0.010100704
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1202,
+        "function": "_topic_link_view",
+        "calls": 121,
+        "cumulative_seconds": 0.333481686,
+        "self_seconds": 0.003840032
+      },
+      {
+        "file": "sqlalchemy/engine/result.py",
+        "line": 1277,
+        "function": "_fetchone_impl",
+        "calls": 17706,
+        "cumulative_seconds": 0.325981222,
+        "self_seconds": 0.005850668000000001
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1346,
+        "function": "evidence_dict",
+        "calls": 363,
+        "cumulative_seconds": 0.317462964,
+        "self_seconds": 0.006143487
+      },
+      {
+        "file": "sqlalchemy/orm/loading.py",
+        "line": 80,
+        "function": "instances",
+        "calls": 11795,
+        "cumulative_seconds": 0.31577955300000005,
+        "self_seconds": 0.125443632
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.next>",
+        "calls": 31009,
+        "cumulative_seconds": 0.308791757,
+        "self_seconds": 0.012286175000000002
+      },
+      {
+        "file": "sqlalchemy/orm/attributes.py",
+        "line": 456,
+        "function": "operate",
+        "calls": 9858,
+        "cumulative_seconds": 0.308589967,
+        "self_seconds": 0.005213199
+      }
+    ],
+    "project_hotspots": [
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 945,
+        "function": "retrieve",
+        "calls": 1,
+        "cumulative_seconds": 3.608759243,
+        "self_seconds": 0.000288761
+      },
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 991,
+        "function": "_retrieve",
+        "calls": 1,
+        "cumulative_seconds": 3.608246126,
+        "self_seconds": 0.00046894000000000005
+      },
+      {
+        "file": "careerforge/adapters/cache.py",
+        "line": 76,
+        "function": "singleflight",
+        "calls": 1,
+        "cumulative_seconds": 2.7165049320000003,
+        "self_seconds": 0.00011064600000000001
+      },
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 1173,
+        "function": "load",
+        "calls": 1,
+        "cumulative_seconds": 2.713443589,
+        "self_seconds": 0.005552391
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 2010,
+        "function": "publication_pack",
+        "calls": 121,
+        "cumulative_seconds": 2.016238914,
+        "self_seconds": 0.015384091
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 392,
+        "function": "check_closure",
+        "calls": 994,
+        "cumulative_seconds": 1.115382907,
+        "self_seconds": 0.005269388000000001
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 407,
+        "function": "_check_closure",
+        "calls": 631,
+        "cumulative_seconds": 1.108506886,
+        "self_seconds": 0.03427433
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 251,
+        "function": "require_object",
+        "calls": 4112,
+        "cumulative_seconds": 0.9080845550000001,
+        "self_seconds": 0.011971575
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1934,
+        "function": "_consumer_context_in",
+        "calls": 121,
+        "cumulative_seconds": 0.88251643,
+        "self_seconds": 0.005193119
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 105,
+        "function": "visible_topics",
+        "calls": 4,
+        "cumulative_seconds": 0.7894380870000001,
+        "self_seconds": 0.0021587290000000003
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 76,
+        "function": "require_topic",
+        "calls": 264,
+        "cumulative_seconds": 0.7767426980000001,
+        "self_seconds": 0.004777347
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1840,
+        "function": "selected_publications",
+        "calls": 1,
+        "cumulative_seconds": 0.670351071,
+        "self_seconds": 0.006546827000000001
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 402,
+        "function": "_scope_subject_in",
+        "calls": 121,
+        "cumulative_seconds": 0.541831155,
+        "self_seconds": 0.009986985
+      },
+      {
+        "file": "careerforge/services/sources.py",
+        "line": 236,
+        "function": "get",
+        "calls": 972,
+        "cumulative_seconds": 0.42168268400000003,
+        "self_seconds": 0.020331671000000003
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1202,
+        "function": "_topic_link_view",
+        "calls": 121,
+        "cumulative_seconds": 0.333481686,
+        "self_seconds": 0.003840032
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1346,
+        "function": "evidence_dict",
+        "calls": 363,
+        "cumulative_seconds": 0.317462964,
+        "self_seconds": 0.006143487
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 192,
+        "function": "resolve_topics",
+        "calls": 1,
+        "cumulative_seconds": 0.24244105400000002,
+        "self_seconds": 0.00024440400000000004
+      },
+      {
+        "file": "careerforge/services/sources.py",
+        "line": 277,
+        "function": "validated_read",
+        "calls": 484,
+        "cumulative_seconds": 0.226641374,
+        "self_seconds": 0.004939055
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 271,
+        "function": "_reachable",
+        "calls": 635,
+        "cumulative_seconds": 0.191488297,
+        "self_seconds": 0.006303294
+      },
+      {
+        "file": "careerforge/services/security.py",
+        "line": 55,
+        "function": "namespace_access",
+        "calls": 4145,
+        "cumulative_seconds": 0.181856288,
+        "self_seconds": 0.017392376
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 205,
+        "function": "expand_query",
+        "calls": 1,
+        "cumulative_seconds": 0.181185977,
+        "self_seconds": 6.0684000000000004e-05
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 650,
+        "function": "_scoped_receipts_in",
+        "calls": 121,
+        "cumulative_seconds": 0.17409696300000002,
+        "self_seconds": 0.008085192
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 293,
+        "function": "_validated_version",
+        "calls": 121,
+        "cumulative_seconds": 0.162909083,
+        "self_seconds": 0.002245841
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 346,
+        "function": "validated_review",
+        "calls": 121,
+        "cumulative_seconds": 0.159768036,
+        "self_seconds": 0.001815575
+      },
+      {
+        "file": "careerforge/util.py",
+        "line": 30,
+        "function": "fingerprint",
+        "calls": 8904,
+        "cumulative_seconds": 0.129750992,
+        "self_seconds": 0.005337586
+      },
+      {
+        "file": "careerforge/services/security.py",
+        "line": 41,
+        "function": "principal",
+        "calls": 4800,
+        "cumulative_seconds": 0.107414624,
+        "self_seconds": 0.005098659
+      },
+      {
+        "file": "careerforge/util.py",
+        "line": 22,
+        "function": "canonical",
+        "calls": 11272,
+        "cumulative_seconds": 0.107331696,
+        "self_seconds": 0.0062857550000000005
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 603,
+        "function": "_scoped_bundle_in",
+        "calls": 121,
+        "cumulative_seconds": 0.09724349700000001,
+        "self_seconds": 0.00238213
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 67,
+        "function": "_required_record",
+        "calls": 363,
+        "cumulative_seconds": 0.07888455200000001,
+        "self_seconds": 0.000353216
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 178,
+        "function": "term_matches",
+        "calls": 277,
+        "cumulative_seconds": 0.043371567,
+        "self_seconds": 0.00040931100000000004
+      },
+      {
+        "file": "careerforge/util.py",
+        "line": 26,
+        "function": "digest",
+        "calls": 10711,
+        "cumulative_seconds": 0.032381935,
+        "self_seconds": 0.010781240000000001
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 299,
+        "function": "depend",
+        "calls": 4,
+        "cumulative_seconds": 0.028861134,
+        "self_seconds": 0.000109513
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 200,
+        "function": "<genexpr>",
+        "calls": 277,
+        "cumulative_seconds": 0.028066282,
+        "self_seconds": 8.8758e-05
+      },
+      {
+        "file": "careerforge/services/privacy.py",
+        "line": 14,
+        "function": "assert_personal_access",
+        "calls": 3869,
+        "cumulative_seconds": 0.023164179,
+        "self_seconds": 0.004537370000000001
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 508,
+        "function": "_review_partition",
+        "calls": 121,
+        "cumulative_seconds": 0.021533752,
+        "self_seconds": 0.0005672110000000001
+      }
+    ],
+    "selected": [
+      "eval0000000000000000000000000095",
+      "eval0000000000000000000000000097",
+      "eval0000000000000000000000000099",
+      "eval00000000000000000000000000c9"
+    ]
+  },
+  {
+    "id": "hooks-07",
+    "task": "teach_concept",
+    "wall_seconds_with_profiler": 4.773694969015196,
+    "top_cumulative": [
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 945,
+        "function": "retrieve",
+        "calls": 1,
+        "cumulative_seconds": 4.773608001,
+        "self_seconds": 0.000299263
+      },
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 991,
+        "function": "_retrieve",
+        "calls": 1,
+        "cumulative_seconds": 4.773114989000001,
+        "self_seconds": 0.0010394500000000001
+      },
+      {
+        "file": "careerforge/adapters/cache.py",
+        "line": 76,
+        "function": "singleflight",
+        "calls": 1,
+        "cumulative_seconds": 3.2872647460000004,
+        "self_seconds": 0.000112535
+      },
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 1173,
+        "function": "load",
+        "calls": 1,
+        "cumulative_seconds": 3.2837556460000004,
+        "self_seconds": 0.006406048
+      },
+      {
+        "file": "sqlalchemy/orm/session.py",
+        "line": 3821,
+        "function": "get",
+        "calls": 11998,
+        "cumulative_seconds": 2.408589752,
+        "self_seconds": 0.012616229000000001
+      },
+      {
+        "file": "sqlalchemy/orm/session.py",
+        "line": 3996,
+        "function": "_get_impl",
+        "calls": 11998,
+        "cumulative_seconds": 2.3959735230000003,
+        "self_seconds": 0.119124695
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 2010,
+        "function": "publication_pack",
+        "calls": 121,
+        "cumulative_seconds": 2.219954966,
+        "self_seconds": 0.017243243000000002
+      },
+      {
+        "file": "sqlalchemy/orm/session.py",
+        "line": 2283,
+        "function": "_execute_internal",
+        "calls": 13594,
+        "cumulative_seconds": 2.146093721,
+        "self_seconds": 0.070195597
+      },
+      {
+        "file": "sqlalchemy/orm/loading.py",
+        "line": 535,
+        "function": "_load_on_pk_identity",
+        "calls": 10425,
+        "cumulative_seconds": 2.067947508,
+        "self_seconds": 0.06881844100000001
+      },
+      {
+        "file": "sqlalchemy/orm/session.py",
+        "line": 2488,
+        "function": "execute",
+        "calls": 11326,
+        "cumulative_seconds": 1.81677244,
+        "self_seconds": 0.008343879
+      },
+      {
+        "file": "sqlalchemy/orm/context.py",
+        "line": 312,
+        "function": "orm_execute_statement",
+        "calls": 13592,
+        "cumulative_seconds": 1.78379086,
+        "self_seconds": 0.015464084000000001
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 392,
+        "function": "check_closure",
+        "calls": 994,
+        "cumulative_seconds": 1.414320956,
+        "self_seconds": 0.006619682
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 407,
+        "function": "_check_closure",
+        "calls": 631,
+        "cumulative_seconds": 1.405803106,
+        "self_seconds": 0.046064560000000004
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 251,
+        "function": "require_object",
+        "calls": 4472,
+        "cumulative_seconds": 1.395856779,
+        "self_seconds": 0.015981667
+      },
+      {
+        "file": "sqlalchemy/engine/base.py",
+        "line": 1450,
+        "function": "execute",
+        "calls": 13599,
+        "cumulative_seconds": 1.308995334,
+        "self_seconds": 0.012391847000000001
+      },
+      {
+        "file": "sqlalchemy/sql/elements.py",
+        "line": 525,
+        "function": "_execute_on_connection",
+        "calls": 13599,
+        "cumulative_seconds": 1.296603487,
+        "self_seconds": 0.010419072000000001
+      },
+      {
+        "file": "sqlalchemy/engine/base.py",
+        "line": 1664,
+        "function": "_execute_clauseelement",
+        "calls": 13599,
+        "cumulative_seconds": 1.2861844150000001,
+        "self_seconds": 0.073513859
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1840,
+        "function": "selected_publications",
+        "calls": 1,
+        "cumulative_seconds": 1.0428744030000001,
+        "self_seconds": 0.010793009000000001
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 105,
+        "function": "visible_topics",
+        "calls": 4,
+        "cumulative_seconds": 1.0100601770000002,
+        "self_seconds": 0.0035632130000000004
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 76,
+        "function": "require_topic",
+        "calls": 264,
+        "cumulative_seconds": 0.996195943,
+        "self_seconds": 0.00682096
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1934,
+        "function": "_consumer_context_in",
+        "calls": 121,
+        "cumulative_seconds": 0.9711255280000001,
+        "self_seconds": 0.00539521
+      },
+      {
+        "file": "sqlalchemy/engine/base.py",
+        "line": 1813,
+        "function": "_execute_context",
+        "calls": 13602,
+        "cumulative_seconds": 0.706383831,
+        "self_seconds": 0.045624462000000005
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1346,
+        "function": "evidence_dict",
+        "calls": 484,
+        "cumulative_seconds": 0.650285591,
+        "self_seconds": 0.009276799
+      },
+      {
+        "file": "careerforge/services/sources.py",
+        "line": 236,
+        "function": "get",
+        "calls": 1090,
+        "cumulative_seconds": 0.6442393940000001,
+        "self_seconds": 0.027127151000000002
+      },
+      {
+        "file": "sqlalchemy/orm/loading.py",
+        "line": 214,
+        "function": "chunks",
+        "calls": 27184,
+        "cumulative_seconds": 0.607600515,
+        "self_seconds": 0.053308716000000006
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 402,
+        "function": "_scope_subject_in",
+        "calls": 121,
+        "cumulative_seconds": 0.602227927,
+        "self_seconds": 0.010433967
+      },
+      {
+        "file": "sqlalchemy/engine/result.py",
+        "line": 1413,
+        "function": "one",
+        "calls": 10425,
+        "cumulative_seconds": 0.534232734,
+        "self_seconds": 0.028702896000000002
+      },
+      {
+        "file": "sqlalchemy/sql/elements.py",
+        "line": 695,
+        "function": "_compile_w_cache",
+        "calls": 13599,
+        "cumulative_seconds": 0.49286544800000004,
+        "self_seconds": 0.029963655000000002
+      },
+      {
+        "file": "sqlalchemy/engine/result.py",
+        "line": 1879,
+        "function": "_fetchone_impl",
+        "calls": 22003,
+        "cumulative_seconds": 0.49131591100000005,
+        "self_seconds": 0.013526585
+      },
+      {
+        "file": "sqlalchemy/engine/result.py",
+        "line": 1277,
+        "function": "_fetchone_impl",
+        "calls": 20586,
+        "cumulative_seconds": 0.462745738,
+        "self_seconds": 0.007834478
+      },
+      {
+        "file": "sqlalchemy/orm/context.py",
+        "line": 601,
+        "function": "orm_setup_cursor_result",
+        "calls": 13592,
+        "cumulative_seconds": 0.46055507900000003,
+        "self_seconds": 0.042550665
+      },
+      {
+        "file": "sqlalchemy/engine/base.py",
+        "line": 1872,
+        "function": "_exec_single_context",
+        "calls": 13602,
+        "cumulative_seconds": 0.440084835,
+        "self_seconds": 0.036159904
+      },
+      {
+        "file": "careerforge/services/security.py",
+        "line": 55,
+        "function": "namespace_access",
+        "calls": 4505,
+        "cumulative_seconds": 0.43488031600000004,
+        "self_seconds": 0.024637156
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.next>",
+        "calls": 35964,
+        "cumulative_seconds": 0.434189182,
+        "self_seconds": 0.017005482000000002
+      },
+      {
+        "file": "careerforge/services/sources.py",
+        "line": 277,
+        "function": "validated_read",
+        "calls": 605,
+        "cumulative_seconds": 0.431602401,
+        "self_seconds": 0.006238846
+      }
+    ],
+    "project_hotspots": [
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 945,
+        "function": "retrieve",
+        "calls": 1,
+        "cumulative_seconds": 4.773608001,
+        "self_seconds": 0.000299263
+      },
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 991,
+        "function": "_retrieve",
+        "calls": 1,
+        "cumulative_seconds": 4.773114989000001,
+        "self_seconds": 0.0010394500000000001
+      },
+      {
+        "file": "careerforge/adapters/cache.py",
+        "line": 76,
+        "function": "singleflight",
+        "calls": 1,
+        "cumulative_seconds": 3.2872647460000004,
+        "self_seconds": 0.000112535
+      },
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 1173,
+        "function": "load",
+        "calls": 1,
+        "cumulative_seconds": 3.2837556460000004,
+        "self_seconds": 0.006406048
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 2010,
+        "function": "publication_pack",
+        "calls": 121,
+        "cumulative_seconds": 2.219954966,
+        "self_seconds": 0.017243243000000002
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 392,
+        "function": "check_closure",
+        "calls": 994,
+        "cumulative_seconds": 1.414320956,
+        "self_seconds": 0.006619682
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 407,
+        "function": "_check_closure",
+        "calls": 631,
+        "cumulative_seconds": 1.405803106,
+        "self_seconds": 0.046064560000000004
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 251,
+        "function": "require_object",
+        "calls": 4472,
+        "cumulative_seconds": 1.395856779,
+        "self_seconds": 0.015981667
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1840,
+        "function": "selected_publications",
+        "calls": 1,
+        "cumulative_seconds": 1.0428744030000001,
+        "self_seconds": 0.010793009000000001
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 105,
+        "function": "visible_topics",
+        "calls": 4,
+        "cumulative_seconds": 1.0100601770000002,
+        "self_seconds": 0.0035632130000000004
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 76,
+        "function": "require_topic",
+        "calls": 264,
+        "cumulative_seconds": 0.996195943,
+        "self_seconds": 0.00682096
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1934,
+        "function": "_consumer_context_in",
+        "calls": 121,
+        "cumulative_seconds": 0.9711255280000001,
+        "self_seconds": 0.00539521
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1346,
+        "function": "evidence_dict",
+        "calls": 484,
+        "cumulative_seconds": 0.650285591,
+        "self_seconds": 0.009276799
+      },
+      {
+        "file": "careerforge/services/sources.py",
+        "line": 236,
+        "function": "get",
+        "calls": 1090,
+        "cumulative_seconds": 0.6442393940000001,
+        "self_seconds": 0.027127151000000002
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 402,
+        "function": "_scope_subject_in",
+        "calls": 121,
+        "cumulative_seconds": 0.602227927,
+        "self_seconds": 0.010433967
+      },
+      {
+        "file": "careerforge/services/security.py",
+        "line": 55,
+        "function": "namespace_access",
+        "calls": 4505,
+        "cumulative_seconds": 0.43488031600000004,
+        "self_seconds": 0.024637156
+      },
+      {
+        "file": "careerforge/services/sources.py",
+        "line": 277,
+        "function": "validated_read",
+        "calls": 605,
+        "cumulative_seconds": 0.431602401,
+        "self_seconds": 0.006238846
+      },
+      {
+        "file": "careerforge/services/bounded_evidence.py",
+        "line": 45,
+        "function": "fact_support",
+        "calls": 121,
+        "cumulative_seconds": 0.39391203300000005,
+        "self_seconds": 0.002015004
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1202,
+        "function": "_topic_link_view",
+        "calls": 121,
+        "cumulative_seconds": 0.366884315,
+        "self_seconds": 0.0040899740000000006
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 205,
+        "function": "expand_query",
+        "calls": 1,
+        "cumulative_seconds": 0.294387615,
+        "self_seconds": 0.000169075
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 271,
+        "function": "_reachable",
+        "calls": 635,
+        "cumulative_seconds": 0.245739374,
+        "self_seconds": 0.008492385
+      },
+      {
+        "file": "careerforge/services/security.py",
+        "line": 41,
+        "function": "principal",
+        "calls": 5160,
+        "cumulative_seconds": 0.19758283100000001,
+        "self_seconds": 0.006767823
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 192,
+        "function": "resolve_topics",
+        "calls": 1,
+        "cumulative_seconds": 0.197410684,
+        "self_seconds": 0.00019348300000000002
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 650,
+        "function": "_scoped_receipts_in",
+        "calls": 121,
+        "cumulative_seconds": 0.190606561,
+        "self_seconds": 0.008652243
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 293,
+        "function": "_validated_version",
+        "calls": 121,
+        "cumulative_seconds": 0.17963335200000002,
+        "self_seconds": 0.0022609450000000003
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 346,
+        "function": "validated_review",
+        "calls": 121,
+        "cumulative_seconds": 0.17766794600000002,
+        "self_seconds": 0.001931891
+      },
+      {
+        "file": "careerforge/util.py",
+        "line": 30,
+        "function": "fingerprint",
+        "calls": 9388,
+        "cumulative_seconds": 0.165456601,
+        "self_seconds": 0.006650981
+      },
+      {
+        "file": "careerforge/util.py",
+        "line": 22,
+        "function": "canonical",
+        "calls": 12360,
+        "cumulative_seconds": 0.144862038,
+        "self_seconds": 0.009073172000000001
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 603,
+        "function": "_scoped_bundle_in",
+        "calls": 121,
+        "cumulative_seconds": 0.10411011,
+        "self_seconds": 0.002488384
+      },
+      {
+        "file": "careerforge/services/privacy.py",
+        "line": 14,
+        "function": "assert_personal_access",
+        "calls": 4229,
+        "cumulative_seconds": 0.10277259200000001,
+        "self_seconds": 0.007901104
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 67,
+        "function": "_required_record",
+        "calls": 363,
+        "cumulative_seconds": 0.084714806,
+        "self_seconds": 0.000395648
+      },
+      {
+        "file": "careerforge/util.py",
+        "line": 26,
+        "function": "digest",
+        "calls": 11416,
+        "cumulative_seconds": 0.042272395000000004,
+        "self_seconds": 0.013227458000000001
+      },
+      {
+        "file": "careerforge/services/bounded_evidence.py",
+        "line": 261,
+        "function": "select_bounded_facts",
+        "calls": 1,
+        "cumulative_seconds": 0.026675574,
+        "self_seconds": 0.00047546400000000004
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 299,
+        "function": "depend",
+        "calls": 4,
+        "cumulative_seconds": 0.026668792,
+        "self_seconds": 9.927800000000001e-05
+      },
+      {
+        "file": "careerforge/services/retrieval_relevance.py",
+        "line": 24,
+        "function": "_terms",
+        "calls": 365,
+        "cumulative_seconds": 0.024570582,
+        "self_seconds": 0.0014626790000000001
+      }
+    ],
+    "selected": [
+      "eval00000000000000000000000000c9",
+      "eval00000000000000000000000000c7",
+      "eval00000000000000000000000001c5",
+      "eval0000000000000000000000000227"
+    ]
+  },
+  {
+    "id": "hooks-12",
+    "task": "explain_project_architecture",
+    "wall_seconds_with_profiler": 4.163617429090664,
+    "top_cumulative": [
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 945,
+        "function": "retrieve",
+        "calls": 1,
+        "cumulative_seconds": 4.1635308680000005,
+        "self_seconds": 0.000355602
+      },
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 991,
+        "function": "_retrieve",
+        "calls": 1,
+        "cumulative_seconds": 4.162967012,
+        "self_seconds": 0.0010011220000000001
+      },
+      {
+        "file": "careerforge/adapters/cache.py",
+        "line": 76,
+        "function": "singleflight",
+        "calls": 1,
+        "cumulative_seconds": 2.744792222,
+        "self_seconds": 0.00010397100000000001
+      },
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 1173,
+        "function": "load",
+        "calls": 1,
+        "cumulative_seconds": 2.741405239,
+        "self_seconds": 0.005975942000000001
+      },
+      {
+        "file": "sqlalchemy/orm/session.py",
+        "line": 3821,
+        "function": "get",
+        "calls": 11998,
+        "cumulative_seconds": 2.138788362,
+        "self_seconds": 0.011707916
+      },
+      {
+        "file": "sqlalchemy/orm/session.py",
+        "line": 3996,
+        "function": "_get_impl",
+        "calls": 11998,
+        "cumulative_seconds": 2.1270804460000003,
+        "self_seconds": 0.105001937
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 2010,
+        "function": "publication_pack",
+        "calls": 121,
+        "cumulative_seconds": 2.0498112,
+        "self_seconds": 0.015967045000000003
+      },
+      {
+        "file": "sqlalchemy/orm/session.py",
+        "line": 2283,
+        "function": "_execute_internal",
+        "calls": 13594,
+        "cumulative_seconds": 1.8393744390000002,
+        "self_seconds": 0.06464879800000001
+      },
+      {
+        "file": "sqlalchemy/orm/loading.py",
+        "line": 535,
+        "function": "_load_on_pk_identity",
+        "calls": 10425,
+        "cumulative_seconds": 1.83792281,
+        "self_seconds": 0.057743027
+      },
+      {
+        "file": "sqlalchemy/orm/session.py",
+        "line": 2488,
+        "function": "execute",
+        "calls": 11326,
+        "cumulative_seconds": 1.5135334950000001,
+        "self_seconds": 0.007210897000000001
+      },
+      {
+        "file": "sqlalchemy/orm/context.py",
+        "line": 312,
+        "function": "orm_execute_statement",
+        "calls": 13592,
+        "cumulative_seconds": 1.510483647,
+        "self_seconds": 0.013304334000000001
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 251,
+        "function": "require_object",
+        "calls": 4472,
+        "cumulative_seconds": 1.342070071,
+        "self_seconds": 0.014398146
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 392,
+        "function": "check_closure",
+        "calls": 994,
+        "cumulative_seconds": 1.147056343,
+        "self_seconds": 0.005653367
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 407,
+        "function": "_check_closure",
+        "calls": 631,
+        "cumulative_seconds": 1.139748785,
+        "self_seconds": 0.035239939000000005
+      },
+      {
+        "file": "sqlalchemy/engine/base.py",
+        "line": 1450,
+        "function": "execute",
+        "calls": 13599,
+        "cumulative_seconds": 1.105838538,
+        "self_seconds": 0.010679908
+      },
+      {
+        "file": "sqlalchemy/sql/elements.py",
+        "line": 525,
+        "function": "_execute_on_connection",
+        "calls": 13599,
+        "cumulative_seconds": 1.09515863,
+        "self_seconds": 0.008753633
+      },
+      {
+        "file": "sqlalchemy/engine/base.py",
+        "line": 1664,
+        "function": "_execute_clauseelement",
+        "calls": 13599,
+        "cumulative_seconds": 1.086404997,
+        "self_seconds": 0.063008152
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1934,
+        "function": "_consumer_context_in",
+        "calls": 121,
+        "cumulative_seconds": 0.8973363480000001,
+        "self_seconds": 0.005074797000000001
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 105,
+        "function": "visible_topics",
+        "calls": 4,
+        "cumulative_seconds": 0.8210254370000001,
+        "self_seconds": 0.0025198900000000003
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 76,
+        "function": "require_topic",
+        "calls": 264,
+        "cumulative_seconds": 0.809236311,
+        "self_seconds": 0.005049075
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1346,
+        "function": "evidence_dict",
+        "calls": 484,
+        "cumulative_seconds": 0.7037803890000001,
+        "self_seconds": 0.009088904
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1840,
+        "function": "selected_publications",
+        "calls": 1,
+        "cumulative_seconds": 0.671777244,
+        "self_seconds": 0.006625049
+      },
+      {
+        "file": "careerforge/services/sources.py",
+        "line": 236,
+        "function": "get",
+        "calls": 1090,
+        "cumulative_seconds": 0.619255748,
+        "self_seconds": 0.02485793
+      },
+      {
+        "file": "sqlalchemy/engine/base.py",
+        "line": 1813,
+        "function": "_execute_context",
+        "calls": 13602,
+        "cumulative_seconds": 0.5881151400000001,
+        "self_seconds": 0.040417807
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 402,
+        "function": "_scope_subject_in",
+        "calls": 121,
+        "cumulative_seconds": 0.5533900970000001,
+        "self_seconds": 0.010001103
+      },
+      {
+        "file": "sqlalchemy/orm/loading.py",
+        "line": 214,
+        "function": "chunks",
+        "calls": 27184,
+        "cumulative_seconds": 0.527141929,
+        "self_seconds": 0.045310170000000004
+      },
+      {
+        "file": "sqlalchemy/engine/result.py",
+        "line": 1413,
+        "function": "one",
+        "calls": 10425,
+        "cumulative_seconds": 0.527128622,
+        "self_seconds": 0.024505505
+      },
+      {
+        "file": "careerforge/services/bounded_evidence.py",
+        "line": 45,
+        "function": "fact_support",
+        "calls": 121,
+        "cumulative_seconds": 0.517824992,
+        "self_seconds": 0.002817149
+      },
+      {
+        "file": "careerforge/services/security.py",
+        "line": 55,
+        "function": "namespace_access",
+        "calls": 4505,
+        "cumulative_seconds": 0.49968097600000005,
+        "self_seconds": 0.021552959
+      },
+      {
+        "file": "careerforge/services/sources.py",
+        "line": 277,
+        "function": "validated_read",
+        "calls": 605,
+        "cumulative_seconds": 0.45793875100000003,
+        "self_seconds": 0.00625633
+      },
+      {
+        "file": "sqlalchemy/engine/result.py",
+        "line": 1879,
+        "function": "_fetchone_impl",
+        "calls": 22003,
+        "cumulative_seconds": 0.44595655900000003,
+        "self_seconds": 0.012810353
+      },
+      {
+        "file": "sqlalchemy/sql/elements.py",
+        "line": 695,
+        "function": "_compile_w_cache",
+        "calls": 13599,
+        "cumulative_seconds": 0.42348915600000003,
+        "self_seconds": 0.026130283
+      },
+      {
+        "file": "sqlalchemy/engine/result.py",
+        "line": 1277,
+        "function": "_fetchone_impl",
+        "calls": 20586,
+        "cumulative_seconds": 0.41735411800000005,
+        "self_seconds": 0.007212386
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.next>",
+        "calls": 35964,
+        "cumulative_seconds": 0.39670345,
+        "self_seconds": 0.01517825
+      },
+      {
+        "file": "sqlalchemy/orm/context.py",
+        "line": 601,
+        "function": "orm_setup_cursor_result",
+        "calls": 13592,
+        "cumulative_seconds": 0.39238694100000004,
+        "self_seconds": 0.027600677
+      }
+    ],
+    "project_hotspots": [
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 945,
+        "function": "retrieve",
+        "calls": 1,
+        "cumulative_seconds": 4.1635308680000005,
+        "self_seconds": 0.000355602
+      },
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 991,
+        "function": "_retrieve",
+        "calls": 1,
+        "cumulative_seconds": 4.162967012,
+        "self_seconds": 0.0010011220000000001
+      },
+      {
+        "file": "careerforge/adapters/cache.py",
+        "line": 76,
+        "function": "singleflight",
+        "calls": 1,
+        "cumulative_seconds": 2.744792222,
+        "self_seconds": 0.00010397100000000001
+      },
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 1173,
+        "function": "load",
+        "calls": 1,
+        "cumulative_seconds": 2.741405239,
+        "self_seconds": 0.005975942000000001
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 2010,
+        "function": "publication_pack",
+        "calls": 121,
+        "cumulative_seconds": 2.0498112,
+        "self_seconds": 0.015967045000000003
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 251,
+        "function": "require_object",
+        "calls": 4472,
+        "cumulative_seconds": 1.342070071,
+        "self_seconds": 0.014398146
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 392,
+        "function": "check_closure",
+        "calls": 994,
+        "cumulative_seconds": 1.147056343,
+        "self_seconds": 0.005653367
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 407,
+        "function": "_check_closure",
+        "calls": 631,
+        "cumulative_seconds": 1.139748785,
+        "self_seconds": 0.035239939000000005
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1934,
+        "function": "_consumer_context_in",
+        "calls": 121,
+        "cumulative_seconds": 0.8973363480000001,
+        "self_seconds": 0.005074797000000001
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 105,
+        "function": "visible_topics",
+        "calls": 4,
+        "cumulative_seconds": 0.8210254370000001,
+        "self_seconds": 0.0025198900000000003
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 76,
+        "function": "require_topic",
+        "calls": 264,
+        "cumulative_seconds": 0.809236311,
+        "self_seconds": 0.005049075
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1346,
+        "function": "evidence_dict",
+        "calls": 484,
+        "cumulative_seconds": 0.7037803890000001,
+        "self_seconds": 0.009088904
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1840,
+        "function": "selected_publications",
+        "calls": 1,
+        "cumulative_seconds": 0.671777244,
+        "self_seconds": 0.006625049
+      },
+      {
+        "file": "careerforge/services/sources.py",
+        "line": 236,
+        "function": "get",
+        "calls": 1090,
+        "cumulative_seconds": 0.619255748,
+        "self_seconds": 0.02485793
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 402,
+        "function": "_scope_subject_in",
+        "calls": 121,
+        "cumulative_seconds": 0.5533900970000001,
+        "self_seconds": 0.010001103
+      },
+      {
+        "file": "careerforge/services/bounded_evidence.py",
+        "line": 45,
+        "function": "fact_support",
+        "calls": 121,
+        "cumulative_seconds": 0.517824992,
+        "self_seconds": 0.002817149
+      },
+      {
+        "file": "careerforge/services/security.py",
+        "line": 55,
+        "function": "namespace_access",
+        "calls": 4505,
+        "cumulative_seconds": 0.49968097600000005,
+        "self_seconds": 0.021552959
+      },
+      {
+        "file": "careerforge/services/sources.py",
+        "line": 277,
+        "function": "validated_read",
+        "calls": 605,
+        "cumulative_seconds": 0.45793875100000003,
+        "self_seconds": 0.00625633
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1202,
+        "function": "_topic_link_view",
+        "calls": 121,
+        "cumulative_seconds": 0.339387217,
+        "self_seconds": 0.0038552860000000003
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 192,
+        "function": "resolve_topics",
+        "calls": 1,
+        "cumulative_seconds": 0.24472583900000003,
+        "self_seconds": 0.00016756800000000002
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 271,
+        "function": "_reachable",
+        "calls": 635,
+        "cumulative_seconds": 0.193972417,
+        "self_seconds": 0.006311314
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 205,
+        "function": "expand_query",
+        "calls": 1,
+        "cumulative_seconds": 0.189585936,
+        "self_seconds": 8.303100000000001e-05
+      },
+      {
+        "file": "careerforge/services/security.py",
+        "line": 41,
+        "function": "principal",
+        "calls": 5160,
+        "cumulative_seconds": 0.185596052,
+        "self_seconds": 0.006102099000000001
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 650,
+        "function": "_scoped_receipts_in",
+        "calls": 121,
+        "cumulative_seconds": 0.176356805,
+        "self_seconds": 0.008271963
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 293,
+        "function": "_validated_version",
+        "calls": 121,
+        "cumulative_seconds": 0.16881753600000002,
+        "self_seconds": 0.002203394
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 346,
+        "function": "validated_review",
+        "calls": 121,
+        "cumulative_seconds": 0.15991481200000002,
+        "self_seconds": 0.001811054
+      },
+      {
+        "file": "careerforge/util.py",
+        "line": 30,
+        "function": "fingerprint",
+        "calls": 9388,
+        "cumulative_seconds": 0.14426955400000002,
+        "self_seconds": 0.005886688
+      },
+      {
+        "file": "careerforge/services/privacy.py",
+        "line": 14,
+        "function": "assert_personal_access",
+        "calls": 4229,
+        "cumulative_seconds": 0.12765299400000002,
+        "self_seconds": 0.007804365000000001
+      },
+      {
+        "file": "careerforge/util.py",
+        "line": 22,
+        "function": "canonical",
+        "calls": 12284,
+        "cumulative_seconds": 0.125552163,
+        "self_seconds": 0.007038936000000001
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 603,
+        "function": "_scoped_bundle_in",
+        "calls": 121,
+        "cumulative_seconds": 0.098813414,
+        "self_seconds": 0.002339566
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 67,
+        "function": "_required_record",
+        "calls": 363,
+        "cumulative_seconds": 0.07894799000000001,
+        "self_seconds": 0.00038998600000000004
+      },
+      {
+        "file": "careerforge/util.py",
+        "line": 26,
+        "function": "digest",
+        "calls": 11416,
+        "cumulative_seconds": 0.036936739,
+        "self_seconds": 0.012176047
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 299,
+        "function": "depend",
+        "calls": 4,
+        "cumulative_seconds": 0.026083762,
+        "self_seconds": 9.901400000000001e-05
+      },
+      {
+        "file": "careerforge/services/retrieval_relevance.py",
+        "line": 24,
+        "function": "_terms",
+        "calls": 365,
+        "cumulative_seconds": 0.024685020000000002,
+        "self_seconds": 0.0014880960000000002
+      },
+      {
+        "file": "careerforge/services/bounded_evidence.py",
+        "line": 261,
+        "function": "select_bounded_facts",
+        "calls": 1,
+        "cumulative_seconds": 0.024240042,
+        "self_seconds": 0.00035674400000000004
+      }
+    ],
+    "selected": [
+      "eval000000000000000000000000037f",
+      "eval000000000000000000000000018f",
+      "eval000000000000000000000000047f",
+      "eval0000000000000000000000000387"
+    ]
+  },
+  {
+    "id": "hooks-16",
+    "task": "explain_implementation",
+    "wall_seconds_with_profiler": 4.037936611101031,
+    "top_cumulative": [
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 945,
+        "function": "retrieve",
+        "calls": 1,
+        "cumulative_seconds": 4.037842765000001,
+        "self_seconds": 0.0005464280000000001
+      },
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 991,
+        "function": "_retrieve",
+        "calls": 1,
+        "cumulative_seconds": 4.0370621,
+        "self_seconds": 0.001025422
+      },
+      {
+        "file": "careerforge/adapters/cache.py",
+        "line": 76,
+        "function": "singleflight",
+        "calls": 1,
+        "cumulative_seconds": 2.785187908,
+        "self_seconds": 0.000103707
+      },
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 1173,
+        "function": "load",
+        "calls": 1,
+        "cumulative_seconds": 2.7817449570000004,
+        "self_seconds": 0.006070202
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 2010,
+        "function": "publication_pack",
+        "calls": 121,
+        "cumulative_seconds": 2.051987119,
+        "self_seconds": 0.015830747000000003
+      },
+      {
+        "file": "sqlalchemy/orm/session.py",
+        "line": 3821,
+        "function": "get",
+        "calls": 11998,
+        "cumulative_seconds": 2.036509197,
+        "self_seconds": 0.011238607000000001
+      },
+      {
+        "file": "sqlalchemy/orm/session.py",
+        "line": 3996,
+        "function": "_get_impl",
+        "calls": 11998,
+        "cumulative_seconds": 2.0252705900000003,
+        "self_seconds": 0.102148309
+      },
+      {
+        "file": "sqlalchemy/orm/session.py",
+        "line": 2283,
+        "function": "_execute_internal",
+        "calls": 13594,
+        "cumulative_seconds": 1.8022561860000001,
+        "self_seconds": 0.063817151
+      },
+      {
+        "file": "sqlalchemy/orm/loading.py",
+        "line": 535,
+        "function": "_load_on_pk_identity",
+        "calls": 10425,
+        "cumulative_seconds": 1.7447353840000002,
+        "self_seconds": 0.058942903000000005
+      },
+      {
+        "file": "sqlalchemy/orm/session.py",
+        "line": 2488,
+        "function": "execute",
+        "calls": 11326,
+        "cumulative_seconds": 1.4921318080000001,
+        "self_seconds": 0.006850854000000001
+      },
+      {
+        "file": "sqlalchemy/orm/context.py",
+        "line": 312,
+        "function": "orm_execute_statement",
+        "calls": 13592,
+        "cumulative_seconds": 1.47634204,
+        "self_seconds": 0.012973792000000001
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 251,
+        "function": "require_object",
+        "calls": 4472,
+        "cumulative_seconds": 1.206733053,
+        "self_seconds": 0.013776806
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 392,
+        "function": "check_closure",
+        "calls": 994,
+        "cumulative_seconds": 1.1093970290000001,
+        "self_seconds": 0.005715099
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 407,
+        "function": "_check_closure",
+        "calls": 631,
+        "cumulative_seconds": 1.102003227,
+        "self_seconds": 0.036332695000000005
+      },
+      {
+        "file": "sqlalchemy/engine/base.py",
+        "line": 1450,
+        "function": "execute",
+        "calls": 13599,
+        "cumulative_seconds": 1.0776995900000002,
+        "self_seconds": 0.010391832
+      },
+      {
+        "file": "sqlalchemy/sql/elements.py",
+        "line": 525,
+        "function": "_execute_on_connection",
+        "calls": 13599,
+        "cumulative_seconds": 1.067307758,
+        "self_seconds": 0.008486945000000001
+      },
+      {
+        "file": "sqlalchemy/engine/base.py",
+        "line": 1664,
+        "function": "_execute_clauseelement",
+        "calls": 13599,
+        "cumulative_seconds": 1.058820813,
+        "self_seconds": 0.061273591
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1934,
+        "function": "_consumer_context_in",
+        "calls": 121,
+        "cumulative_seconds": 0.8907936830000001,
+        "self_seconds": 0.005171402
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 105,
+        "function": "visible_topics",
+        "calls": 4,
+        "cumulative_seconds": 0.7778219670000001,
+        "self_seconds": 0.002541733
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 76,
+        "function": "require_topic",
+        "calls": 264,
+        "cumulative_seconds": 0.766072677,
+        "self_seconds": 0.0050656320000000005
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1840,
+        "function": "selected_publications",
+        "calls": 1,
+        "cumulative_seconds": 0.709449498,
+        "self_seconds": 0.007101934000000001
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1346,
+        "function": "evidence_dict",
+        "calls": 484,
+        "cumulative_seconds": 0.613165717,
+        "self_seconds": 0.007892395
+      },
+      {
+        "file": "sqlalchemy/engine/base.py",
+        "line": 1813,
+        "function": "_execute_context",
+        "calls": 13602,
+        "cumulative_seconds": 0.574772634,
+        "self_seconds": 0.039855907
+      },
+      {
+        "file": "careerforge/services/sources.py",
+        "line": 236,
+        "function": "get",
+        "calls": 1090,
+        "cumulative_seconds": 0.5732247260000001,
+        "self_seconds": 0.023682955000000002
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 402,
+        "function": "_scope_subject_in",
+        "calls": 121,
+        "cumulative_seconds": 0.54721394,
+        "self_seconds": 0.009879355000000001
+      },
+      {
+        "file": "sqlalchemy/orm/loading.py",
+        "line": 214,
+        "function": "chunks",
+        "calls": 27184,
+        "cumulative_seconds": 0.514405381,
+        "self_seconds": 0.045617379
+      },
+      {
+        "file": "sqlalchemy/engine/result.py",
+        "line": 1413,
+        "function": "one",
+        "calls": 10425,
+        "cumulative_seconds": 0.46211663500000005,
+        "self_seconds": 0.022920018
+      },
+      {
+        "file": "sqlalchemy/engine/result.py",
+        "line": 1879,
+        "function": "_fetchone_impl",
+        "calls": 22003,
+        "cumulative_seconds": 0.43033754900000004,
+        "self_seconds": 0.012037853000000001
+      },
+      {
+        "file": "sqlalchemy/sql/elements.py",
+        "line": 695,
+        "function": "_compile_w_cache",
+        "calls": 13599,
+        "cumulative_seconds": 0.411296834,
+        "self_seconds": 0.025653734
+      },
+      {
+        "file": "sqlalchemy/engine/result.py",
+        "line": 1277,
+        "function": "_fetchone_impl",
+        "calls": 20586,
+        "cumulative_seconds": 0.40380638100000005,
+        "self_seconds": 0.007035606000000001
+      },
+      {
+        "file": "careerforge/services/sources.py",
+        "line": 277,
+        "function": "validated_read",
+        "calls": 605,
+        "cumulative_seconds": 0.402196245,
+        "self_seconds": 0.006123947
+      },
+      {
+        "file": "careerforge/services/bounded_evidence.py",
+        "line": 45,
+        "function": "fact_support",
+        "calls": 121,
+        "cumulative_seconds": 0.391103274,
+        "self_seconds": 0.0020597650000000003
+      },
+      {
+        "file": "sqlalchemy/orm/context.py",
+        "line": 601,
+        "function": "orm_setup_cursor_result",
+        "calls": 13592,
+        "cumulative_seconds": 0.386777586,
+        "self_seconds": 0.027122159000000003
+      },
+      {
+        "file": "careerforge/services/security.py",
+        "line": 55,
+        "function": "namespace_access",
+        "calls": 4505,
+        "cumulative_seconds": 0.386579544,
+        "self_seconds": 0.020324392
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.next>",
+        "calls": 35963,
+        "cumulative_seconds": 0.38320710700000005,
+        "self_seconds": 0.014107796
+      }
+    ],
+    "project_hotspots": [
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 945,
+        "function": "retrieve",
+        "calls": 1,
+        "cumulative_seconds": 4.037842765000001,
+        "self_seconds": 0.0005464280000000001
+      },
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 991,
+        "function": "_retrieve",
+        "calls": 1,
+        "cumulative_seconds": 4.0370621,
+        "self_seconds": 0.001025422
+      },
+      {
+        "file": "careerforge/adapters/cache.py",
+        "line": 76,
+        "function": "singleflight",
+        "calls": 1,
+        "cumulative_seconds": 2.785187908,
+        "self_seconds": 0.000103707
+      },
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 1173,
+        "function": "load",
+        "calls": 1,
+        "cumulative_seconds": 2.7817449570000004,
+        "self_seconds": 0.006070202
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 2010,
+        "function": "publication_pack",
+        "calls": 121,
+        "cumulative_seconds": 2.051987119,
+        "self_seconds": 0.015830747000000003
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 251,
+        "function": "require_object",
+        "calls": 4472,
+        "cumulative_seconds": 1.206733053,
+        "self_seconds": 0.013776806
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 392,
+        "function": "check_closure",
+        "calls": 994,
+        "cumulative_seconds": 1.1093970290000001,
+        "self_seconds": 0.005715099
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 407,
+        "function": "_check_closure",
+        "calls": 631,
+        "cumulative_seconds": 1.102003227,
+        "self_seconds": 0.036332695000000005
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1934,
+        "function": "_consumer_context_in",
+        "calls": 121,
+        "cumulative_seconds": 0.8907936830000001,
+        "self_seconds": 0.005171402
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 105,
+        "function": "visible_topics",
+        "calls": 4,
+        "cumulative_seconds": 0.7778219670000001,
+        "self_seconds": 0.002541733
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 76,
+        "function": "require_topic",
+        "calls": 264,
+        "cumulative_seconds": 0.766072677,
+        "self_seconds": 0.0050656320000000005
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1840,
+        "function": "selected_publications",
+        "calls": 1,
+        "cumulative_seconds": 0.709449498,
+        "self_seconds": 0.007101934000000001
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1346,
+        "function": "evidence_dict",
+        "calls": 484,
+        "cumulative_seconds": 0.613165717,
+        "self_seconds": 0.007892395
+      },
+      {
+        "file": "careerforge/services/sources.py",
+        "line": 236,
+        "function": "get",
+        "calls": 1090,
+        "cumulative_seconds": 0.5732247260000001,
+        "self_seconds": 0.023682955000000002
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 402,
+        "function": "_scope_subject_in",
+        "calls": 121,
+        "cumulative_seconds": 0.54721394,
+        "self_seconds": 0.009879355000000001
+      },
+      {
+        "file": "careerforge/services/sources.py",
+        "line": 277,
+        "function": "validated_read",
+        "calls": 605,
+        "cumulative_seconds": 0.402196245,
+        "self_seconds": 0.006123947
+      },
+      {
+        "file": "careerforge/services/bounded_evidence.py",
+        "line": 45,
+        "function": "fact_support",
+        "calls": 121,
+        "cumulative_seconds": 0.391103274,
+        "self_seconds": 0.0020597650000000003
+      },
+      {
+        "file": "careerforge/services/security.py",
+        "line": 55,
+        "function": "namespace_access",
+        "calls": 4505,
+        "cumulative_seconds": 0.386579544,
+        "self_seconds": 0.020324392
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1202,
+        "function": "_topic_link_view",
+        "calls": 121,
+        "cumulative_seconds": 0.34149761900000003,
+        "self_seconds": 0.0038874580000000003
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 271,
+        "function": "_reachable",
+        "calls": 635,
+        "cumulative_seconds": 0.197524,
+        "self_seconds": 0.006648197000000001
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 205,
+        "function": "expand_query",
+        "calls": 1,
+        "cumulative_seconds": 0.19671653,
+        "self_seconds": 0.000106661
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 192,
+        "function": "resolve_topics",
+        "calls": 1,
+        "cumulative_seconds": 0.19284375,
+        "self_seconds": 0.000196517
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 650,
+        "function": "_scoped_receipts_in",
+        "calls": 121,
+        "cumulative_seconds": 0.17720266,
+        "self_seconds": 0.008319698
+      },
+      {
+        "file": "careerforge/services/security.py",
+        "line": 41,
+        "function": "principal",
+        "calls": 5160,
+        "cumulative_seconds": 0.168975873,
+        "self_seconds": 0.005719704
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 293,
+        "function": "_validated_version",
+        "calls": 121,
+        "cumulative_seconds": 0.16876079400000002,
+        "self_seconds": 0.0021627210000000003
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 346,
+        "function": "validated_review",
+        "calls": 121,
+        "cumulative_seconds": 0.165412059,
+        "self_seconds": 0.001769919
+      },
+      {
+        "file": "careerforge/util.py",
+        "line": 30,
+        "function": "fingerprint",
+        "calls": 9388,
+        "cumulative_seconds": 0.14204470700000002,
+        "self_seconds": 0.005648381
+      },
+      {
+        "file": "careerforge/util.py",
+        "line": 22,
+        "function": "canonical",
+        "calls": 12392,
+        "cumulative_seconds": 0.125919677,
+        "self_seconds": 0.007021248000000001
+      },
+      {
+        "file": "careerforge/services/privacy.py",
+        "line": 14,
+        "function": "assert_personal_access",
+        "calls": 4229,
+        "cumulative_seconds": 0.100192263,
+        "self_seconds": 0.007096331000000001
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 603,
+        "function": "_scoped_bundle_in",
+        "calls": 121,
+        "cumulative_seconds": 0.09825006800000001,
+        "self_seconds": 0.002396458
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 67,
+        "function": "_required_record",
+        "calls": 363,
+        "cumulative_seconds": 0.078795183,
+        "self_seconds": 0.00039605300000000005
+      },
+      {
+        "file": "careerforge/util.py",
+        "line": 26,
+        "function": "digest",
+        "calls": 11416,
+        "cumulative_seconds": 0.036072195,
+        "self_seconds": 0.011705747
+      },
+      {
+        "file": "careerforge/services/bounded_evidence.py",
+        "line": 261,
+        "function": "select_bounded_facts",
+        "calls": 1,
+        "cumulative_seconds": 0.027399100000000003,
+        "self_seconds": 0.000512691
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 299,
+        "function": "depend",
+        "calls": 4,
+        "cumulative_seconds": 0.026441140000000002,
+        "self_seconds": 9.9463e-05
+      },
+      {
+        "file": "careerforge/services/retrieval_relevance.py",
+        "line": 24,
+        "function": "_terms",
+        "calls": 365,
+        "cumulative_seconds": 0.024620022000000002,
+        "self_seconds": 0.001511701
+      }
+    ],
+    "selected": [
+      "eval00000000000000000000000001bd",
+      "eval0000000000000000000000000447",
+      "eval000000000000000000000000047d",
+      "eval0000000000000000000000000385"
+    ]
+  },
+  {
+    "id": "hooks+its-01",
+    "task": "compare_projects",
+    "wall_seconds_with_profiler": 6.9892388170119375,
+    "top_cumulative": [
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 945,
+        "function": "retrieve",
+        "calls": 1,
+        "cumulative_seconds": 6.9891334160000005,
+        "self_seconds": 0.001229754
+      },
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 991,
+        "function": "_retrieve",
+        "calls": 1,
+        "cumulative_seconds": 6.987604554000001,
+        "self_seconds": 0.0015968970000000001
+      },
+      {
+        "file": "careerforge/adapters/cache.py",
+        "line": 76,
+        "function": "singleflight",
+        "calls": 1,
+        "cumulative_seconds": 5.291810779,
+        "self_seconds": 0.00014159800000000002
+      },
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 1173,
+        "function": "load",
+        "calls": 1,
+        "cumulative_seconds": 5.288495352,
+        "self_seconds": 0.012728587000000001
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 2010,
+        "function": "publication_pack",
+        "calls": 237,
+        "cumulative_seconds": 4.193195044,
+        "self_seconds": 0.033559014000000005
+      },
+      {
+        "file": "sqlalchemy/orm/session.py",
+        "line": 3821,
+        "function": "get",
+        "calls": 19078,
+        "cumulative_seconds": 3.4124990860000004,
+        "self_seconds": 0.0182912
+      },
+      {
+        "file": "sqlalchemy/orm/session.py",
+        "line": 3996,
+        "function": "_get_impl",
+        "calls": 19078,
+        "cumulative_seconds": 3.3942078860000002,
+        "self_seconds": 0.164094086
+      },
+      {
+        "file": "sqlalchemy/orm/session.py",
+        "line": 2283,
+        "function": "_execute_internal",
+        "calls": 22182,
+        "cumulative_seconds": 3.0375801090000003,
+        "self_seconds": 0.101959956
+      },
+      {
+        "file": "sqlalchemy/orm/loading.py",
+        "line": 535,
+        "function": "_load_on_pk_identity",
+        "calls": 16576,
+        "cumulative_seconds": 2.941477207,
+        "self_seconds": 0.09291864700000001
+      },
+      {
+        "file": "sqlalchemy/orm/context.py",
+        "line": 312,
+        "function": "orm_execute_statement",
+        "calls": 22180,
+        "cumulative_seconds": 2.5101218750000003,
+        "self_seconds": 0.020918602
+      },
+      {
+        "file": "sqlalchemy/orm/session.py",
+        "line": 2488,
+        "function": "execute",
+        "calls": 17825,
+        "cumulative_seconds": 2.439845989,
+        "self_seconds": 0.011071704
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 251,
+        "function": "require_object",
+        "calls": 7837,
+        "cumulative_seconds": 2.073070732,
+        "self_seconds": 0.024107382
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 392,
+        "function": "check_closure",
+        "calls": 1690,
+        "cumulative_seconds": 1.8238248060000002,
+        "self_seconds": 0.009731157
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 407,
+        "function": "_check_closure",
+        "calls": 979,
+        "cumulative_seconds": 1.811348908,
+        "self_seconds": 0.061666877
+      },
+      {
+        "file": "sqlalchemy/engine/base.py",
+        "line": 1450,
+        "function": "execute",
+        "calls": 22187,
+        "cumulative_seconds": 1.7983376190000002,
+        "self_seconds": 0.016779288
+      },
+      {
+        "file": "sqlalchemy/sql/elements.py",
+        "line": 525,
+        "function": "_execute_on_connection",
+        "calls": 22187,
+        "cumulative_seconds": 1.781558331,
+        "self_seconds": 0.013992228
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1934,
+        "function": "_consumer_context_in",
+        "calls": 237,
+        "cumulative_seconds": 1.7745862360000002,
+        "self_seconds": 0.010873957
+      },
+      {
+        "file": "sqlalchemy/engine/base.py",
+        "line": 1664,
+        "function": "_execute_clauseelement",
+        "calls": 22187,
+        "cumulative_seconds": 1.767566103,
+        "self_seconds": 0.099552415
+      },
+      {
+        "file": "careerforge/services/sources.py",
+        "line": 236,
+        "function": "get",
+        "calls": 2135,
+        "cumulative_seconds": 1.26706888,
+        "self_seconds": 0.06810603700000001
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1346,
+        "function": "evidence_dict",
+        "calls": 948,
+        "cumulative_seconds": 1.2128726810000001,
+        "self_seconds": 0.01592681
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 402,
+        "function": "_scope_subject_in",
+        "calls": 237,
+        "cumulative_seconds": 1.096122453,
+        "self_seconds": 0.020440326
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1840,
+        "function": "selected_publications",
+        "calls": 1,
+        "cumulative_seconds": 1.055158521,
+        "self_seconds": 0.008706721
+      },
+      {
+        "file": "sqlalchemy/orm/loading.py",
+        "line": 214,
+        "function": "chunks",
+        "calls": 44360,
+        "cumulative_seconds": 0.984837621,
+        "self_seconds": 0.07297404
+      },
+      {
+        "file": "sqlalchemy/engine/base.py",
+        "line": 1813,
+        "function": "_execute_context",
+        "calls": 22190,
+        "cumulative_seconds": 0.9782538810000001,
+        "self_seconds": 0.06158733
+      },
+      {
+        "file": "sqlalchemy/engine/result.py",
+        "line": 1413,
+        "function": "one",
+        "calls": 16576,
+        "cumulative_seconds": 0.876730714,
+        "self_seconds": 0.036726199
+      },
+      {
+        "file": "sqlalchemy/engine/result.py",
+        "line": 1879,
+        "function": "_fetchone_impl",
+        "calls": 35350,
+        "cumulative_seconds": 0.832441634,
+        "self_seconds": 0.019647081
+      },
+      {
+        "file": "careerforge/services/sources.py",
+        "line": 277,
+        "function": "validated_read",
+        "calls": 1185,
+        "cumulative_seconds": 0.820596265,
+        "self_seconds": 0.012504626000000001
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 105,
+        "function": "visible_topics",
+        "calls": 4,
+        "cumulative_seconds": 0.792939389,
+        "self_seconds": 0.002464291
+      },
+      {
+        "file": "sqlalchemy/engine/result.py",
+        "line": 1277,
+        "function": "_fetchone_impl",
+        "calls": 32888,
+        "cumulative_seconds": 0.7844892870000001,
+        "self_seconds": 0.011338241
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 76,
+        "function": "require_topic",
+        "calls": 264,
+        "cumulative_seconds": 0.7801049360000001,
+        "self_seconds": 0.0051916060000000005
+      },
+      {
+        "file": "careerforge/services/bounded_evidence.py",
+        "line": 45,
+        "function": "fact_support",
+        "calls": 237,
+        "cumulative_seconds": 0.777521848,
+        "self_seconds": 0.0040502640000000005
+      },
+      {
+        "file": "~",
+        "line": 0,
+        "function": "<built-in method builtins.next>",
+        "calls": 57899,
+        "cumulative_seconds": 0.7528924570000001,
+        "self_seconds": 0.023548113000000002
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1202,
+        "function": "_topic_link_view",
+        "calls": 237,
+        "cumulative_seconds": 0.737919329,
+        "self_seconds": 0.007990761
+      },
+      {
+        "file": "sqlalchemy/orm/context.py",
+        "line": 601,
+        "function": "orm_setup_cursor_result",
+        "calls": 22180,
+        "cumulative_seconds": 0.6921584550000001,
+        "self_seconds": 0.044418805000000006
+      },
+      {
+        "file": "sqlalchemy/sql/elements.py",
+        "line": 695,
+        "function": "_compile_w_cache",
+        "calls": 22187,
+        "cumulative_seconds": 0.671233831,
+        "self_seconds": 0.041300213
+      }
+    ],
+    "project_hotspots": [
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 945,
+        "function": "retrieve",
+        "calls": 1,
+        "cumulative_seconds": 6.9891334160000005,
+        "self_seconds": 0.001229754
+      },
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 991,
+        "function": "_retrieve",
+        "calls": 1,
+        "cumulative_seconds": 6.987604554000001,
+        "self_seconds": 0.0015968970000000001
+      },
+      {
+        "file": "careerforge/adapters/cache.py",
+        "line": 76,
+        "function": "singleflight",
+        "calls": 1,
+        "cumulative_seconds": 5.291810779,
+        "self_seconds": 0.00014159800000000002
+      },
+      {
+        "file": "careerforge/services/retrieval.py",
+        "line": 1173,
+        "function": "load",
+        "calls": 1,
+        "cumulative_seconds": 5.288495352,
+        "self_seconds": 0.012728587000000001
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 2010,
+        "function": "publication_pack",
+        "calls": 237,
+        "cumulative_seconds": 4.193195044,
+        "self_seconds": 0.033559014000000005
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 251,
+        "function": "require_object",
+        "calls": 7837,
+        "cumulative_seconds": 2.073070732,
+        "self_seconds": 0.024107382
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 392,
+        "function": "check_closure",
+        "calls": 1690,
+        "cumulative_seconds": 1.8238248060000002,
+        "self_seconds": 0.009731157
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 407,
+        "function": "_check_closure",
+        "calls": 979,
+        "cumulative_seconds": 1.811348908,
+        "self_seconds": 0.061666877
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1934,
+        "function": "_consumer_context_in",
+        "calls": 237,
+        "cumulative_seconds": 1.7745862360000002,
+        "self_seconds": 0.010873957
+      },
+      {
+        "file": "careerforge/services/sources.py",
+        "line": 236,
+        "function": "get",
+        "calls": 2135,
+        "cumulative_seconds": 1.26706888,
+        "self_seconds": 0.06810603700000001
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1346,
+        "function": "evidence_dict",
+        "calls": 948,
+        "cumulative_seconds": 1.2128726810000001,
+        "self_seconds": 0.01592681
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 402,
+        "function": "_scope_subject_in",
+        "calls": 237,
+        "cumulative_seconds": 1.096122453,
+        "self_seconds": 0.020440326
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1840,
+        "function": "selected_publications",
+        "calls": 1,
+        "cumulative_seconds": 1.055158521,
+        "self_seconds": 0.008706721
+      },
+      {
+        "file": "careerforge/services/sources.py",
+        "line": 277,
+        "function": "validated_read",
+        "calls": 1185,
+        "cumulative_seconds": 0.820596265,
+        "self_seconds": 0.012504626000000001
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 105,
+        "function": "visible_topics",
+        "calls": 4,
+        "cumulative_seconds": 0.792939389,
+        "self_seconds": 0.002464291
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 76,
+        "function": "require_topic",
+        "calls": 264,
+        "cumulative_seconds": 0.7801049360000001,
+        "self_seconds": 0.0051916060000000005
+      },
+      {
+        "file": "careerforge/services/bounded_evidence.py",
+        "line": 45,
+        "function": "fact_support",
+        "calls": 237,
+        "cumulative_seconds": 0.777521848,
+        "self_seconds": 0.0040502640000000005
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 1202,
+        "function": "_topic_link_view",
+        "calls": 237,
+        "cumulative_seconds": 0.737919329,
+        "self_seconds": 0.007990761
+      },
+      {
+        "file": "careerforge/services/security.py",
+        "line": 55,
+        "function": "namespace_access",
+        "calls": 7870,
+        "cumulative_seconds": 0.601915866,
+        "self_seconds": 0.035763688
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 293,
+        "function": "_validated_version",
+        "calls": 237,
+        "cumulative_seconds": 0.36749895400000004,
+        "self_seconds": 0.004505945
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 650,
+        "function": "_scoped_receipts_in",
+        "calls": 237,
+        "cumulative_seconds": 0.345471786,
+        "self_seconds": 0.016294991
+      },
+      {
+        "file": "careerforge/services/dependencies.py",
+        "line": 271,
+        "function": "_reachable",
+        "calls": 983,
+        "cumulative_seconds": 0.31958989600000004,
+        "self_seconds": 0.010905372
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 346,
+        "function": "validated_review",
+        "calls": 237,
+        "cumulative_seconds": 0.31552984300000003,
+        "self_seconds": 0.0036705210000000004
+      },
+      {
+        "file": "careerforge/util.py",
+        "line": 30,
+        "function": "fingerprint",
+        "calls": 17165,
+        "cumulative_seconds": 0.255905979,
+        "self_seconds": 0.010326572000000001
+      },
+      {
+        "file": "careerforge/services/security.py",
+        "line": 41,
+        "function": "principal",
+        "calls": 8873,
+        "cumulative_seconds": 0.232544671,
+        "self_seconds": 0.009705116
+      },
+      {
+        "file": "careerforge/util.py",
+        "line": 22,
+        "function": "canonical",
+        "calls": 22671,
+        "cumulative_seconds": 0.225774985,
+        "self_seconds": 0.012590762
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 192,
+        "function": "resolve_topics",
+        "calls": 1,
+        "cumulative_seconds": 0.212557559,
+        "self_seconds": 0.00019286500000000002
+      },
+      {
+        "file": "careerforge/services/taxonomy.py",
+        "line": 205,
+        "function": "expand_query",
+        "calls": 1,
+        "cumulative_seconds": 0.200478064,
+        "self_seconds": 8.2347e-05
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 603,
+        "function": "_scoped_bundle_in",
+        "calls": 237,
+        "cumulative_seconds": 0.195845713,
+        "self_seconds": 0.004845211
+      },
+      {
+        "file": "careerforge/services/privacy.py",
+        "line": 14,
+        "function": "assert_personal_access",
+        "calls": 7826,
+        "cumulative_seconds": 0.18101061200000002,
+        "self_seconds": 0.013481916
+      },
+      {
+        "file": "careerforge/services/knowledge.py",
+        "line": 67,
+        "function": "_required_record",
+        "calls": 711,
+        "cumulative_seconds": 0.155997077,
+        "self_seconds": 0.0007741040000000001
+      },
+      {
+        "file": "careerforge/util.py",
+        "line": 26,
+        "function": "digest",
+        "calls": 21083,
+        "cumulative_seconds": 0.066226056,
+        "self_seconds": 0.021579717
+      },
+      {
+        "file": "careerforge/services/retrieval_relevance.py",
+        "line": 24,
+        "function": "_terms",
+        "calls": 713,
+        "cumulative_seconds": 0.051805362,
+        "self_seconds": 0.002990973
+      },
+      {
+        "file": "careerforge/services/bounded_evidence.py",
+        "line": 261,
+        "function": "select_bounded_facts",
+        "calls": 1,
+        "cumulative_seconds": 0.051619765000000005,
+        "self_seconds": 0.000780926
+      },
+      {
+        "file": "careerforge/util.py",
+        "line": 101,
+        "function": "tokens",
+        "calls": 715,
+        "cumulative_seconds": 0.047727286,
+        "self_seconds": 0.008798495
+      }
+    ],
+    "selected": [
+      "eval000000000000000000000000054f",
+      "eval000000000000000000000000080b",
+      "eval00000000000000000000000004e7",
+      "eval0000000000000000000000000449"
+    ]
+  }
+]

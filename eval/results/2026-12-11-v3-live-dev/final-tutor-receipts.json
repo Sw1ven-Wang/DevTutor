@@ -1,0 +1,156 @@
+[
+  {
+    "question_id": "color-07",
+    "step": "eval-citation.v2.block:0",
+    "role": "tutor",
+    "structured": {
+      "blocks": [
+        {
+          "kind": "repository_fact",
+          "text": "`NoColor` 是影响所有颜色的全局选项；源码注释指出，可对各个颜色块分别使用 `DisableColor()` 进行更细粒度的控制。",
+          "fact_atom_ids": [
+            "eval000000000000000000000000094e"
+          ],
+          "publication_ids": [
+            "eval0000000000000000000000000971"
+          ],
+          "conditions": [],
+          "transformation": "paraphrase",
+          "style": "paragraph"
+        }
+      ],
+      "complete": false
+    }
+  },
+  {
+    "question_id": "color-07",
+    "step": "eval-citation.v2.check:0:draft-citation-support-v1",
+    "role": "answer_checker",
+    "structured": {
+      "supported": true,
+      "conditions_preserved": true,
+      "quantifiers_preserved": true,
+      "no_new_project_facts": true,
+      "reasons": [
+        "The cited comment supports the statements about the global option and individual DisableColor() controls.",
+        "The block does not address whether an individual Color override takes priority over the package setting."
+      ],
+      "evidence_relevant": false
+    }
+  },
+  {
+    "question_id": "color-12",
+    "step": "eval-citation.v2.block:0",
+    "role": "tutor",
+    "structured": {
+      "blocks": [
+        {
+          "kind": "evidence_gap",
+          "text": "The reviewed evidence does not identify the fields that store the SGR attributes or the local disable override.",
+          "fact_atom_ids": [],
+          "publication_ids": [],
+          "conditions": [],
+          "transformation": "paraphrase",
+          "style": "paragraph"
+        }
+      ],
+      "complete": true
+    }
+  },
+  {
+    "question_id": "color-16",
+    "step": "eval-citation.v2.block:0",
+    "role": "tutor",
+    "structured": {
+      "blocks": [
+        {
+          "kind": "repository_fact",
+          "text": "The generic `stdOut()` writer returns `io.Discard` when `os.Stdout` is nil; otherwise, it returns `colorable.NewColorableStdout()`.",
+          "fact_atom_ids": [
+            "eval000000000000000000000000095a"
+          ],
+          "publication_ids": [
+            "eval0000000000000000000000000975"
+          ],
+          "conditions": [],
+          "transformation": "paraphrase",
+          "style": "paragraph"
+        }
+      ],
+      "complete": false
+    }
+  },
+  {
+    "question_id": "color-16",
+    "step": "eval-citation.v2.check:0:draft-citation-support-v1",
+    "role": "answer_checker",
+    "structured": {
+      "supported": true,
+      "conditions_preserved": true,
+      "quantifiers_preserved": true,
+      "no_new_project_facts": true,
+      "reasons": [
+        "The cited code supports both branches of the stdOut() behavior.",
+        "The block directly answers the generic-writer part of the question, though it does not address Windows console setup."
+      ],
+      "evidence_relevant": true
+    }
+  },
+  {
+    "question_id": "color-16",
+    "step": "eval-citation.v2.block:1",
+    "role": "tutor",
+    "structured": {
+      "blocks": [
+        {
+          "kind": "repository_fact",
+          "text": "In the Windows console setup, `init` returns immediately if `os.Stdout` is nil. Otherwise, it obtains a Windows handle from `os.Stdout.Fd()`.",
+          "fact_atom_ids": [
+            "eval0000000000000000000000000cac"
+          ],
+          "publication_ids": [
+            "eval0000000000000000000000000cc7"
+          ],
+          "conditions": [],
+          "transformation": "paraphrase",
+          "style": "paragraph"
+        }
+      ],
+      "complete": true
+    }
+  },
+  {
+    "question_id": "color-16",
+    "step": "eval-citation.v2.check:1:draft-citation-support-v1",
+    "role": "answer_checker",
+    "structured": {
+      "supported": true,
+      "conditions_preserved": true,
+      "quantifiers_preserved": true,
+      "no_new_project_facts": true,
+      "reasons": [
+        "The cited lines show that Windows initialization returns if stdout is nil and otherwise converts its file descriptor to a Windows handle. This directly answers the Windows portion of the question."
+      ],
+      "evidence_relevant": true
+    }
+  },
+  {
+    "question_id": "hooks+its-01",
+    "step": "eval-citation.v2.block:0",
+    "role": "tutor",
+    "structured": {
+      "blocks": [
+        {
+          "kind": "evidence_gap",
+          "text": "The available evidence does not identify where either project decodes the requested data, so their decoding locations cannot be compared.",
+          "fact_atom_ids": [],
+          "publication_ids": [],
+          "conditions": [],
+          "transformation": "paraphrase",
+          "style": "paragraph"
+        }
+      ],
+      "complete": true
+    }
+  }
+]

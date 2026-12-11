@@ -116,7 +116,7 @@ def live_table(rows):
     )
 
 
-def profile_comparison(paths, output):
+def profile_rows(paths):
     rounds = {path.parent.name: json.loads(path.read_text()) for path in paths}
     selected = None
     rows = []
@@ -161,6 +161,12 @@ def profile_comparison(paths, output):
                     ],
                 ]
             )
+    return rows, selected
+
+
+def profile_comparison(paths, output, later_paths):
+    rows, selected = profile_rows(paths)
+    later, selected_after_rank_change = profile_rows(later_paths) if later_paths else ([], None)
     result = "Ordered publication IDs matched after every pure performance change on each of the five profiled dev queries.\n\n"
     result += result_table(
         [
@@ -174,10 +180,95 @@ def profile_comparison(paths, output):
             "Closure s",
             "Taxonomy s",
         ],
-        rows,
+        [*rows, *later],
     )
     (output / "profile-comparison.md").write_text(result + "\n")
-    write_json(output / "profile-comparison.json", {"matched_ordered_publications": selected})
+    write_json(
+        output / "profile-comparison.json",
+        {
+            "matched_ordered_publications": selected,
+            "matched_ordered_publications_after_symbol_order_change": selected_after_rank_change,
+        },
+    )
+
+
+def development(directories, locate_directory, output):
+    baseline, survivor, weighted, blended = [
+        read(directory, "retrieval") for directory in directories
+    ]
+    for run in (survivor, weighted, blended):
+        require_same_run(baseline, run)
+    original = baseline["arms"]["product_offline"]
+    faster = survivor["arms"]["product_offline"]
+
+    def ranks(arm):
+        return {row["id"]: row["ranked"] for row in arm["rows"]}
+
+    if ranks(original) != ranks(faster):
+        raise ValueError(
+            "The complete offline development rank lists diverged during performance work"
+        )
+    retrieval = [
+        run["arms"]["hybrid_rerank"]["metrics"] for run in (baseline, survivor, weighted, blended)
+    ]
+    rows = [
+        [
+            task,
+            retrieval[0][task]["n"],
+            *[number(run[task]["recall_at_5"]) for run in retrieval],
+            *[
+                number(baseline["arms"][arm]["metrics"][task]["recall_at_5"])
+                for arm in ("lexical", "symbol", "vector")
+            ],
+        ]
+        for task in retrieval[0]
+    ]
+    locate = read(locate_directory, "retrieval")["arms"]["product_offline"]["metrics"][
+        "locate_symbol"
+    ]
+    original_locate = original["metrics"]["locate_symbol"]
+    original_time, faster_time = [arm["metrics"]["overall"] for arm in (original, faster)]
+    sections = [
+        "# Frozen development results",
+        result_table(
+            [
+                "Task",
+                "N",
+                "Original hybrid",
+                "Vector candidates kept",
+                "Weighted hybrid",
+                "Blended rerank and exact LOCATE",
+                "Lexical",
+                "Symbol",
+                "Vector",
+            ],
+            rows,
+        ),
+        "The complete ordered offline evidence lists matched on all "
+        f"{len(original['rows'])} development questions before exact LOCATE ordering.",
+        result_table(
+            ["Measured dev arm", "Before", "After"],
+            [
+                [
+                    "Offline p50 (ms)",
+                    number(original_time["p50_ms"]),
+                    number(faster_time["p50_ms"]),
+                ],
+                [
+                    "Offline p95 (ms)",
+                    number(original_time["p95_ms"]),
+                    number(faster_time["p95_ms"]),
+                ],
+                [
+                    "Exact LOCATE Recall@5",
+                    number(original_locate["recall_at_5"]),
+                    number(locate["recall_at_5"]),
+                ],
+            ],
+        ),
+        "Each variant used independent cold queries on the same indexed fixture. Concurrent machine load differed.",
+    ]
+    (output / "dev-comparison.md").write_text("\n\n".join(sections) + "\n")
 
 
 def main():
@@ -187,11 +278,16 @@ def main():
     parser.add_argument("--final", type=Path, required=True)
     parser.add_argument("--retrieval", type=Path, required=True)
     parser.add_argument("--profiles", nargs="+", type=Path, required=True)
+    parser.add_argument("--post-ranking-profiles", nargs="+", type=Path)
+    parser.add_argument("--dev", nargs=4, type=Path)
+    parser.add_argument("--dev-locate", type=Path)
     args = parser.parse_args()
     retrieval = read(args.retrieval, "retrieval")
     require_same_run(read(args.final, "citations"), retrieval)
     write_result(args.final, "retrieval", retrieval)
-    profile_comparison(args.profiles, args.final)
+    profile_comparison(args.profiles, args.final, args.post_ranking_profiles)
+    if args.dev and args.dev_locate:
+        development(args.dev, args.dev_locate, args.final)
     report = render(read(args.final, "summary"))
     report += "\n" + comparison([args.baseline, args.round2, args.final]) + "\n"
     (args.final / "summary.md").write_text(report)

@@ -79,13 +79,15 @@ async def profile(app, actor, namespace, sources, questions):
 
 async def main(args):
     dataset, snapshots, _, digest = load_dataset(args.dataset, args.cache)
-    if args.weights and args.split != "dev":
+    if (args.weights or args.rerank_prior_weight is not None) and args.split != "dev":
         raise ValueError("Channel weighting experiments are restricted to dev")
     overrides = (
         dict(zip(("lexical_weight", "topic_weight", "vector_weight"), args.weights, strict=True))
         if args.weights
         else {}
     )
+    if args.rerank_prior_weight is not None:
+        overrides["rerank_prior_weight"] = args.rerank_prior_weight
     settings = Settings.from_env()
     if not settings.local_retrieval_models:
         raise ValueError("The frozen evaluation fixture requires the pinned local models")
@@ -175,6 +177,13 @@ if __name__ == "__main__":
     parser.add_argument("--split", choices=("dev", "test"), default="dev")
     parser.add_argument("--profile", action="store_true")
     parser.add_argument("--task", help="Evaluate a single task on dev")
-    parser.add_argument("--weights", type=float, nargs=3, metavar=("LEXICAL", "TOPIC", "VECTOR"))
+    parser.add_argument(
+        "--weights",
+        type=float,
+        nargs=3,
+        metavar=("LEXICAL", "TOPIC", "VECTOR"),
+        help="Dev-only multipliers on the current fusion recipe",
+    )
     parser.add_argument("--arms", nargs="+", choices=ARMS, default=[])
+    parser.add_argument("--rerank-prior-weight", type=float)
     asyncio.run(main(parser.parse_args()))

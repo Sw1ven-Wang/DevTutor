@@ -1,0 +1,4359 @@
+{
+  "dataset_sha256": "47be235fb58826dfea7d470a9fa78f32e271d46af7ebf55f4e51740de53aad45",
+  "split": "dev",
+  "questions": 47,
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "rerank_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+  "indexed_publications": {
+    "hooks": 121,
+    "its": 116,
+    "color": 99,
+    "colorable": 86
+  },
+  "arms": {
+    "hybrid_rerank": {
+      "status": "measured",
+      "reason": null,
+      "metrics": {
+        "overall": {
+          "n": 47,
+          "recall_at_5": 0.50177304964539,
+          "recall_at_10": 0.50177304964539,
+          "mrr": 0.425531914893617,
+          "ndcg_at_10": 0.3546794944494285,
+          "p50_ms": 8559.593482175842,
+          "p95_ms": 14246.250105230138
+        },
+        "compare_projects": {
+          "n": 3,
+          "recall_at_5": 0.3333333333333333,
+          "recall_at_10": 0.3333333333333333,
+          "mrr": 0.4166666666666667,
+          "ndcg_at_10": 0.2924051051126831,
+          "p50_ms": 13870.110020972788,
+          "p95_ms": 14040.223376080394
+        },
+        "explain_implementation": {
+          "n": 11,
+          "recall_at_5": 0.4621212121212121,
+          "recall_at_10": 0.4621212121212121,
+          "mrr": 0.5303030303030303,
+          "ndcg_at_10": 0.34231591064007916,
+          "p50_ms": 5838.545226026326,
+          "p95_ms": 10750.620780629106
+        },
+        "explain_project_architecture": {
+          "n": 11,
+          "recall_at_5": 0.5,
+          "recall_at_10": 0.5,
+          "mrr": 0.3484848484848485,
+          "ndcg_at_10": 0.2688631387445329,
+          "p50_ms": 9264.21847101301,
+          "p95_ms": 14875.662420527078
+        },
+        "locate_symbol": {
+          "n": 11,
+          "recall_at_5": 0.45454545454545453,
+          "recall_at_10": 0.45454545454545453,
+          "mrr": 0.38636363636363635,
+          "ndcg_at_10": 0.4027887780066721,
+          "p50_ms": 6148.2404849957675,
+          "p95_ms": 10814.845209009945
+        },
+        "teach_concept": {
+          "n": 11,
+          "recall_at_5": 0.6363636363636364,
+          "recall_at_10": 0.6363636363636364,
+          "mrr": 0.4393939393939394,
+          "ndcg_at_10": 0.4217340747709968,
+          "p50_ms": 11644.200525945053,
+          "p95_ms": 18108.419901924208
+        }
+      },
+      "rows": [
+        {
+          "id": "hooks-01",
+          "task": "locate_symbol",
+          "gold": [
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_impl.py",
+              "first_line": 139,
+              "last_line": 139,
+              "anchor": "class BuildBackendHookCaller",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 33,
+                "last_line": 48
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 49,
+                "last_line": 64
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 65,
+                "last_line": 80
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 129,
+                "last_line": 144
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "channel_order": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "query_variants": [
+              "Where is BuildBackendHookCaller declared?"
+            ],
+            "fusion": "none",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 6654.528208076954,
+          "scores": {
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 0.25,
+            "ndcg_at_10": 0.43067655807339306
+          }
+        },
+        {
+          "id": "hooks-05",
+          "task": "locate_symbol",
+          "gold": [
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_in_process/_in_process.py",
+              "first_line": 86,
+              "last_line": 86,
+              "anchor": "class _BackendPathFinder",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/__init__.py",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/__init__.py",
+                "first_line": 17,
+                "last_line": 21
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/_in_process.py",
+                "first_line": 49,
+                "last_line": 63
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/_in_process.py",
+                "first_line": 65,
+                "last_line": 80
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "channel_order": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "query_variants": [
+              "Where is the _BackendPathFinder import finder defined?"
+            ],
+            "fusion": "none",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 6801.298605045304,
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        },
+        {
+          "id": "hooks-07",
+          "task": "teach_concept",
+          "gold": [
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_impl.py",
+              "first_line": 133,
+              "last_line": 133,
+              "anchor": "os.path.commonpath([norm_source, norm_requested]) != norm_source",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 113,
+                "last_line": 127
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 129,
+                "last_line": 144
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "tests/test_inplace_hooks.py",
+                "first_line": 33,
+                "last_line": 48
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "tests/test_inplace_hooks.py",
+                "first_line": 49,
+                "last_line": 62
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "What containment check keeps a normalized backend path inside the source tree?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 10313.505383906886,
+          "scores": {
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_10": 0.6309297535714575
+          }
+        },
+        {
+          "id": "hooks-12",
+          "task": "explain_project_architecture",
+          "gold": [
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_impl.py",
+              "first_line": 408,
+              "last_line": 408,
+              "anchor": "write_json(hook_input, pjoin(td, \"input.json\"), indent=2)",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/_in_process.py",
+                "first_line": 353,
+                "last_line": 368
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 353,
+                "last_line": 368
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/_in_process.py",
+                "first_line": 401,
+                "last_line": 406
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 273,
+                "last_line": 288
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "What data is put into the control directory before execution?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 13757.235310971737,
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        },
+        {
+          "id": "hooks-16",
+          "task": "explain_implementation",
+          "gold": [
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_impl.py",
+              "first_line": 408,
+              "last_line": 408,
+              "anchor": "write_json(hook_input, pjoin(td, \"input.json\"), indent=2)",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            },
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_in_process/_in_process.py",
+              "first_line": 381,
+              "last_line": 381,
+              "anchor": "hook(**hook_input[\"kwargs\"])",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 401,
+                "last_line": 416
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "tests/test_call_hooks.py",
+                "first_line": 177,
+                "last_line": 192
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 33,
+                "last_line": 48
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "tests/test_call_hooks.py",
+                "first_line": 193,
+                "last_line": 207
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "Trace the hook arguments from the caller's temporary JSON file to the point of backend dispatch.",
+              "工具调用",
+              "tool calling",
+              "function calling",
+              "函数调用",
+              "tool registry",
+              "注册",
+              "dispatch"
+            ],
+            "fusion": "rrf",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 11066.634331131354,
+          "scores": {
+            "recall_at_5": 0.5,
+            "recall_at_10": 0.5,
+            "mrr": 1.0,
+            "ndcg_at_10": 0.6131471927654584
+          }
+        },
+        {
+          "id": "hooks-19",
+          "task": "explain_implementation",
+          "gold": [
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_in_process/_in_process.py",
+              "first_line": 241,
+              "last_line": 241,
+              "anchor": "with open(os.path.join(metadata_directory, WHEEL_BUILT_MARKER), \"wb\"):",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            },
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_in_process/_in_process.py",
+              "first_line": 274,
+              "last_line": 274,
+              "anchor": "def build_wheel(wheel_directory, config_settings, metadata_directory=None):",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 257,
+                "last_line": 272
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/_in_process.py",
+                "first_line": 273,
+                "last_line": 288
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/_in_process.py",
+                "first_line": 289,
+                "last_line": 304
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "tests/samples/buildsys_pkgs/buildsys.py",
+                "first_line": 1,
+                "last_line": 14
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "How is a wheel left by the metadata fallback reused by a later build_wheel call?"
+            ],
+            "fusion": "rrf",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 10434.607230126858,
+          "scores": {
+            "recall_at_5": 0.5,
+            "recall_at_10": 0.5,
+            "mrr": 0.5,
+            "ndcg_at_10": 0.38685280723454163
+          }
+        },
+        {
+          "id": "its-01",
+          "task": "locate_symbol",
+          "gold": [
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/url_safe.py",
+              "first_line": 79,
+              "last_line": 79,
+              "anchor": "class URLSafeTimedSerializer",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 33,
+                "last_line": 47
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 49,
+                "last_line": 64
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "channel_order": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "query_variants": [
+              "Where is URLSafeTimedSerializer declared?"
+            ],
+            "fusion": "none",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 10679.292093962431,
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        },
+        {
+          "id": "its-05",
+          "task": "locate_symbol",
+          "gold": [
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/serializer.py",
+              "first_line": 287,
+              "last_line": 287,
+              "anchor": "def iter_unsigners(self",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 33,
+                "last_line": 47
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 49,
+                "last_line": 64
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "channel_order": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "query_variants": [
+              "Where does Serializer define iter_unsigners?"
+            ],
+            "fusion": "none",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 10950.39832405746,
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        },
+        {
+          "id": "its-07",
+          "task": "teach_concept",
+          "gold": [
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/encoding.py",
+              "first_line": 33,
+              "last_line": 33,
+              "anchor": "string += b\"=\" * (-len(string) % 4)",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/encoding.py",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 49,
+                "last_line": 64
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 33,
+                "last_line": 48
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "What gets added back to the encoded value before URL-safe Base64 decoding?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 23237.78578802012,
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        },
+        {
+          "id": "its-12",
+          "task": "explain_project_architecture",
+          "gold": [
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/serializer.py",
+              "first_line": 25,
+              "last_line": 25,
+              "anchor": "def loads(self, payload: _TSerialized, /)",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            },
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/serializer.py",
+              "first_line": 29,
+              "last_line": 29,
+              "anchor": "def dumps(self, obj: t.Any, /)",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 33,
+                "last_line": 47
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 81,
+                "last_line": 95
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 353,
+                "last_line": 368
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "Which two operations does the serializer protocol require?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 15424.87820214592,
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        },
+        {
+          "id": "its-16",
+          "task": "explain_implementation",
+          "gold": [
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/url_safe.py",
+              "first_line": 32,
+              "last_line": 32,
+              "anchor": "if payload.startswith(b\".\"):",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            },
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/url_safe.py",
+              "first_line": 37,
+              "last_line": 37,
+              "anchor": "json = base64_decode(payload)",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            },
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/url_safe.py",
+              "first_line": 46,
+              "last_line": 46,
+              "anchor": "json = zlib.decompress(json)",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            },
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/encoding.py",
+              "first_line": 36,
+              "last_line": 36,
+              "anchor": "return base64.urlsafe_b64decode(string)",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 49,
+                "last_line": 64
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 65,
+                "last_line": 80
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/encoding.py",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "How does a compressed URL-safe payload go from the leading marker through decoding and decompression?"
+            ],
+            "fusion": "rrf",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 8008.535678032786,
+          "scores": {
+            "recall_at_5": 0.25,
+            "recall_at_10": 0.25,
+            "mrr": 0.5,
+            "ndcg_at_10": 0.24630238874073
+          }
+        },
+        {
+          "id": "its-19",
+          "task": "explain_implementation",
+          "gold": [
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/serializer.py",
+              "first_line": 339,
+              "last_line": 339,
+              "anchor": "return self.load_payload(signer.unsign(s))",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            },
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/signer.py",
+              "first_line": 244,
+              "last_line": 244,
+              "anchor": "def unsign(self, signed_value:",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 369,
+                "last_line": 384
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "tests/test_itsdangerous/test_serializer.py",
+                "first_line": 65,
+                "last_line": 80
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 241,
+                "last_line": 256
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/_json.py",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "What crosses from the signing layer to payload deserialization during loads?"
+            ],
+            "fusion": "rrf",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 8447.409945074469,
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        },
+        {
+          "id": "color-01",
+          "task": "locate_symbol",
+          "gold": [
+            {
+              "repo": "color",
+              "path": "color.go",
+              "first_line": 192,
+              "last_line": 192,
+              "anchor": "func BgRGB",
+              "commit": "820c6ebc21b06a3a5328297d556a87f91556e577"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 177,
+                "last_line": 192
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 193,
+                "last_line": 208
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color_test.go",
+                "first_line": 641,
+                "last_line": 656
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color_test.go",
+                "first_line": 657,
+                "last_line": 664
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "channel_order": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "query_variants": [
+              "Where is BgRGB implemented?"
+            ],
+            "fusion": "none",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 6148.2404849957675,
+          "scores": {
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_10": 1.0
+          }
+        },
+        {
+          "id": "color-05",
+          "task": "locate_symbol",
+          "gold": [
+            {
+              "repo": "color",
+              "path": "color_windows.go",
+              "first_line": 9,
+              "last_line": 9,
+              "anchor": "func init()",
+              "commit": "820c6ebc21b06a3a5328297d556a87f91556e577"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 433,
+                "last_line": 447
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 33,
+                "last_line": 48
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 241,
+                "last_line": 256
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 273,
+                "last_line": 288
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "channel_order": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "query_variants": [
+              "Where is the Windows console initialization function?"
+            ],
+            "fusion": "none",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 6169.270539889112,
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        },
+        {
+          "id": "color-07",
+          "task": "teach_concept",
+          "gold": [
+            {
+              "repo": "color",
+              "path": "color.go",
+              "first_line": 513,
+              "last_line": 513,
+              "anchor": "if c.noColor != nil {",
+              "commit": "820c6ebc21b06a3a5328297d556a87f91556e577"
+            },
+            {
+              "repo": "color",
+              "path": "color.go",
+              "first_line": 514,
+              "last_line": 514,
+              "anchor": "return *c.noColor",
+              "commit": "820c6ebc21b06a3a5328297d556a87f91556e577"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "doc.go",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "doc.go",
+                "first_line": 81,
+                "last_line": 95
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "doc.go",
+                "first_line": 129,
+                "last_line": 134
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "Does an individual Color's override take priority over the package setting?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 12979.054015828297,
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        },
+        {
+          "id": "color-12",
+          "task": "explain_project_architecture",
+          "gold": [
+            {
+              "repo": "color",
+              "path": "color.go",
+              "first_line": 72,
+              "last_line": 72,
+              "anchor": "params  []Attribute",
+              "commit": "820c6ebc21b06a3a5328297d556a87f91556e577"
+            },
+            {
+              "repo": "color",
+              "path": "color.go",
+              "first_line": 73,
+              "last_line": 73,
+              "anchor": "noColor *bool",
+              "commit": "820c6ebc21b06a3a5328297d556a87f91556e577"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 193,
+                "last_line": 208
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 209,
+                "last_line": 223
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 65,
+                "last_line": 79
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 273,
+                "last_line": 288
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "Which fields hold the SGR attributes and the local disable override?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 14326.446638908237,
+          "scores": {
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 0.3333333333333333,
+            "ndcg_at_10": 0.3065735963827292
+          }
+        },
+        {
+          "id": "color-16",
+          "task": "explain_implementation",
+          "gold": [
+            {
+              "repo": "color",
+              "path": "color.go",
+              "first_line": 54,
+              "last_line": 54,
+              "anchor": "func stdOut() io.Writer {",
+              "commit": "820c6ebc21b06a3a5328297d556a87f91556e577"
+            },
+            {
+              "repo": "color",
+              "path": "color.go",
+              "first_line": 56,
+              "last_line": 56,
+              "anchor": "return io.Discard",
+              "commit": "820c6ebc21b06a3a5328297d556a87f91556e577"
+            },
+            {
+              "repo": "color",
+              "path": "color_windows.go",
+              "first_line": 12,
+              "last_line": 12,
+              "anchor": "if os.Stdout == nil {",
+              "commit": "820c6ebc21b06a3a5328297d556a87f91556e577"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 49,
+                "last_line": 64
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color_windows.go",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 273,
+                "last_line": 288
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "How do the generic output writer and the Windows console setup handle a missing stdout?"
+            ],
+            "fusion": "rrf",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 5838.545226026326,
+          "scores": {
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_10": 0.7039180890341347
+          }
+        },
+        {
+          "id": "color-19",
+          "task": "explain_implementation",
+          "gold": [
+            {
+              "repo": "color",
+              "path": "color_windows.go",
+              "first_line": 17,
+              "last_line": 17,
+              "anchor": "if err := windows.GetConsoleMode(out, &outMode)",
+              "commit": "820c6ebc21b06a3a5328297d556a87f91556e577"
+            },
+            {
+              "repo": "color",
+              "path": "color_windows.go",
+              "first_line": 20,
+              "last_line": 20,
+              "anchor": "outMode |= windows.ENABLE_PROCESSED_OUTPUT | windows.ENABLE_VIRTUAL_TERMINAL_PROCESSING",
+              "commit": "820c6ebc21b06a3a5328297d556a87f91556e577"
+            },
+            {
+              "repo": "color",
+              "path": "color_windows.go",
+              "first_line": 21,
+              "last_line": 21,
+              "anchor": "_ = windows.SetConsoleMode(out, outMode)",
+              "commit": "820c6ebc21b06a3a5328297d556a87f91556e577"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color_windows.go",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 273,
+                "last_line": 288
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color_windows.go",
+                "first_line": 17,
+                "last_line": 22
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 49,
+                "last_line": 64
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "Trace how the Windows initialization code enables ANSI processing on a console."
+            ],
+            "fusion": "rrf",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 5698.061648989096,
+          "scores": {
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 0.3333333333333333,
+            "ndcg_at_10": 0.23463936301137822
+          }
+        },
+        {
+          "id": "hooks+its-01",
+          "task": "compare_projects",
+          "gold": [
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_in_process/_in_process.py",
+              "first_line": 376,
+              "last_line": 376,
+              "anchor": "hook_input = read_json(pjoin(control_dir, \"input.json\"))",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            },
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/url_safe.py",
+              "first_line": 37,
+              "last_line": 37,
+              "anchor": "json = base64_decode(payload)",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 33,
+                "last_line": 48
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 49,
+                "last_line": 64
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 257,
+                "last_line": 272
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "Compare where pyproject-hooks decodes incoming hook data and ItsDangerous decodes a URL-safe payload."
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": true,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 13870.110020972788,
+          "scores": {
+            "recall_at_5": 0.5,
+            "recall_at_10": 0.5,
+            "mrr": 1.0,
+            "ndcg_at_10": 0.6131471927654584
+          }
+        },
+        {
+          "id": "v2-l-01",
+          "task": "locate_symbol",
+          "gold": [
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/serializer.py",
+              "first_line": 271,
+              "last_line": 271,
+              "anchor": "def dump_payload(",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 257,
+                "last_line": 272
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 273,
+                "last_line": 288
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 305,
+                "last_line": 320
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/__init__.py",
+                "first_line": 17,
+                "last_line": 17
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "channel_order": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "query_variants": [
+              "Find Serializer.dump_payload."
+            ],
+            "fusion": "none",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 5922.672610031441,
+          "scores": {
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_10": 1.0
+          }
+        },
+        {
+          "id": "v2-l-04",
+          "task": "locate_symbol",
+          "gold": [
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/serializer.py",
+              "first_line": 278,
+              "last_line": 278,
+              "anchor": "def make_signer(",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 33,
+                "last_line": 47
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 49,
+                "last_line": 64
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "channel_order": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "query_variants": [
+              "Show the implementation of method Serializer.make_signer."
+            ],
+            "fusion": "none",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 4919.4870898500085,
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        },
+        {
+          "id": "v2-l-08",
+          "task": "locate_symbol",
+          "gold": [
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_in_process/_in_process.py",
+              "first_line": 221,
+              "last_line": 221,
+              "anchor": "def _dist_info_files(",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/_in_process.py",
+                "first_line": 209,
+                "last_line": 224
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/_in_process.py",
+                "first_line": 225,
+                "last_line": 239
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/_in_process.py",
+                "first_line": 129,
+                "last_line": 144
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/_in_process.py",
+                "first_line": 145,
+                "last_line": 160
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "channel_order": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "query_variants": [
+              "Where is _dist_info_files defined?"
+            ],
+            "fusion": "none",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 4505.955667002127,
+          "scores": {
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_10": 1.0
+          }
+        },
+        {
+          "id": "v2-l-14",
+          "task": "locate_symbol",
+          "gold": [
+            {
+              "repo": "color",
+              "path": "color.go",
+              "first_line": 288,
+              "last_line": 288,
+              "anchor": "func (c *Color) Fprint(",
+              "commit": "820c6ebc21b06a3a5328297d556a87f91556e577"
+            }
+          ],
+          "ranked": [],
+          "plan": {
+            "allowed_channels": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "channel_order": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "query_variants": [
+              "Find Color.Fprint in fatih/color."
+            ],
+            "fusion": "none",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 4475.724569987506,
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        },
+        {
+          "id": "v2-l-18",
+          "task": "locate_symbol",
+          "gold": [
+            {
+              "repo": "colorable",
+              "path": "colorable_windows.go",
+              "first_line": 438,
+              "last_line": 438,
+              "anchor": "func (w *writer) Write(",
+              "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_windows.go",
+                "first_line": 433,
+                "last_line": 448
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_windows.go",
+                "first_line": 449,
+                "last_line": 464
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_windows.go",
+                "first_line": 465,
+                "last_line": 479
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_windows.go",
+                "first_line": 481,
+                "last_line": 496
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "channel_order": [
+              "ast_symbol",
+              "postgres_fts",
+              "source_read"
+            ],
+            "query_variants": [
+              "Find writer.Write in the Windows colorable adapter."
+            ],
+            "fusion": "none",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 5385.639853077009,
+          "scores": {
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_10": 1.0
+          }
+        },
+        {
+          "id": "v2-c-01",
+          "task": "teach_concept",
+          "gold": [
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/_json.py",
+              "first_line": 16,
+              "last_line": 16,
+              "anchor": "kwargs.setdefault(\"ensure_ascii\", False)",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            },
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/_json.py",
+              "first_line": 17,
+              "last_line": 17,
+              "anchor": "kwargs.setdefault(\"separators\", (\",\", \":\"))",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/_json.py",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 81,
+                "last_line": 95
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/_json.py",
+                "first_line": 17,
+                "last_line": 18
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "What defaults make compact JSON smaller while retaining non-ASCII characters?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 11644.200525945053,
+          "scores": {
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_10": 0.8772153153380493
+          }
+        },
+        {
+          "id": "v2-c-05",
+          "task": "teach_concept",
+          "gold": [
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/serializer.py",
+              "first_line": 243,
+              "last_line": 243,
+              "anchor": "def load_payload(",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            },
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/serializer.py",
+              "first_line": 252,
+              "last_line": 252,
+              "anchor": "if serializer is None:",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 257,
+                "last_line": 272
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 353,
+                "last_line": 368
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 49,
+                "last_line": 64
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "Which argument lets a caller supply a serializer for decoding one payload independently of the default?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 9724.836873821914,
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        },
+        {
+          "id": "v2-c-08",
+          "task": "teach_concept",
+          "gold": [
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_in_process/_in_process.py",
+              "first_line": 230,
+              "last_line": 230,
+              "anchor": "raise Exception(\"No .dist-info folder found in wheel\")",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/_in_process.py",
+                "first_line": 225,
+                "last_line": 239
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 241,
+                "last_line": 256
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "tests/samples/buildsys_pkgs/buildsys.py",
+                "first_line": 33,
+                "last_line": 47
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 321,
+                "last_line": 336
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "What happens if a wheel archive contains no dist-info entries?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 8559.593482175842,
+          "scores": {
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_10": 1.0
+          }
+        },
+        {
+          "id": "v2-c-10",
+          "task": "teach_concept",
+          "gold": [
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_in_process/_in_process.py",
+              "first_line": 361,
+              "last_line": 361,
+              "anchor": "sys.exit(\"Needs args: hook_name, control_dir\")",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/_in_process.py",
+                "first_line": 49,
+                "last_line": 63
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/_in_process.py",
+                "first_line": 385,
+                "last_line": 400
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 49,
+                "last_line": 64
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/_in_process.py",
+                "first_line": 145,
+                "last_line": 160
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "How does the hook script reject an invocation missing its two required arguments?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 10117.890767985955,
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        },
+        {
+          "id": "v2-c-13",
+          "task": "teach_concept",
+          "gold": [
+            {
+              "repo": "color",
+              "path": "color.go",
+              "first_line": 254,
+              "last_line": 254,
+              "anchor": "func (c *Color) setWriter(",
+              "commit": "820c6ebc21b06a3a5328297d556a87f91556e577"
+            },
+            {
+              "repo": "color",
+              "path": "color.go",
+              "first_line": 256,
+              "last_line": 256,
+              "anchor": "return 0, nil",
+              "commit": "820c6ebc21b06a3a5328297d556a87f91556e577"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 257,
+                "last_line": 271
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 241,
+                "last_line": 256
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 209,
+                "last_line": 223
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 273,
+                "last_line": 288
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "What happens when the Color writer is disabled and setWriter is asked to emit an escape?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 10274.218119913712,
+          "scores": {
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_10": 0.38685280723454163
+          }
+        },
+        {
+          "id": "v2-c-16",
+          "task": "teach_concept",
+          "gold": [
+            {
+              "repo": "colorable",
+              "path": "colorable_others.go",
+              "first_line": 19,
+              "last_line": 19,
+              "anchor": "return file",
+              "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "noncolorable.go",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_windows.go",
+                "first_line": 97,
+                "last_line": 112
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_others.go",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_windows.go",
+                "first_line": 113,
+                "last_line": 128
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "What does non-Windows NewColorable return for a valid file?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 12482.701301109046,
+          "scores": {
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 0.3333333333333333,
+            "ndcg_at_10": 0.5
+          }
+        },
+        {
+          "id": "v2-c-18",
+          "task": "teach_concept",
+          "gold": [
+            {
+              "repo": "colorable",
+              "path": "noncolorable.go",
+              "first_line": 29,
+              "last_line": 29,
+              "anchor": "if c1 != 0x1b {",
+              "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "noncolorable.go",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "noncolorable.go",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_windows.go",
+                "first_line": 97,
+                "last_line": 112
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "noncolorable.go",
+                "first_line": 33,
+                "last_line": 48
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "What starting escape byte does NonColorable.Write search for?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 12641.17415389046,
+          "scores": {
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_10": 0.6309297535714575
+          }
+        },
+        {
+          "id": "v2-c-20",
+          "task": "teach_concept",
+          "gold": [
+            {
+              "repo": "colorable",
+              "path": "colorable_windows.go",
+              "first_line": 1050,
+              "last_line": 1050,
+              "anchor": "return func() {",
+              "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a"
+            },
+            {
+              "repo": "colorable",
+              "path": "colorable_windows.go",
+              "first_line": 1051,
+              "last_line": 1051,
+              "anchor": "procSetConsoleMode.Call(h, uintptr(mode))",
+              "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_windows.go",
+                "first_line": 1041,
+                "last_line": 1056
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_windows.go",
+                "first_line": 113,
+                "last_line": 128
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_others.go",
+                "first_line": 33,
+                "last_line": 38
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_windows.go",
+                "first_line": 97,
+                "last_line": 112
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "How does a caller reverse a successful Windows console-mode change from EnableColorsStdout?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 12565.508930943906,
+          "scores": {
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_10": 0.6131471927654584
+          }
+        },
+        {
+          "id": "v2-a-01",
+          "task": "explain_project_architecture",
+          "gold": [
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/url_safe.py",
+              "first_line": 21,
+              "last_line": 21,
+              "anchor": "default_serializer: _PDataSerializer[str] = _CompactJSON",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            },
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/_json.py",
+              "first_line": 7,
+              "last_line": 7,
+              "anchor": "class _CompactJSON:",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 81,
+                "last_line": 95
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 49,
+                "last_line": 64
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 65,
+                "last_line": 80
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "Which utility keeps JSON object transformation separate from compression in the URL-safe serializers?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 11343.523821793497,
+          "scores": {
+            "recall_at_5": 0.5,
+            "recall_at_10": 0.5,
+            "mrr": 0.5,
+            "ndcg_at_10": 0.38685280723454163
+          }
+        },
+        {
+          "id": "v2-a-04",
+          "task": "explain_project_architecture",
+          "gold": [
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/signer.py",
+              "first_line": 15,
+              "last_line": 15,
+              "anchor": "class SigningAlgorithm:",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            },
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/signer.py",
+              "first_line": 171,
+              "last_line": 171,
+              "anchor": "algorithm = HMACAlgorithm(",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/signer.py",
+                "first_line": 97,
+                "last_line": 112
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 97,
+                "last_line": 112
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/signer.py",
+                "first_line": 113,
+                "last_line": 127
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/signer.py",
+                "first_line": 257,
+                "last_line": 266
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "Which type abstracts the signing algorithm and which member specifies the default implementation?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 9264.21847101301,
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        },
+        {
+          "id": "v2-a-07",
+          "task": "explain_project_architecture",
+          "gold": [
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_impl.py",
+              "first_line": 158,
+              "last_line": 158,
+              "anchor": "if runner is None:",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            },
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_impl.py",
+              "first_line": 166,
+              "last_line": 166,
+              "anchor": "self._subprocess_runner = runner",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 177,
+                "last_line": 192
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 81,
+                "last_line": 96
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 17,
+                "last_line": 31
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 193,
+                "last_line": 208
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "What component adapts the subprocess launcher to the hook caller, and how can clients supply their own runner?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 10146.238553104922,
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        },
+        {
+          "id": "v2-a-10",
+          "task": "explain_project_architecture",
+          "gold": [
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_in_process/_in_process.py",
+              "first_line": 105,
+              "last_line": 105,
+              "anchor": "PathFinder.find_spec(fullname, path=self.backend_path)",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/_in_process.py",
+                "first_line": 65,
+                "last_line": 80
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/_in_process.py",
+                "first_line": 81,
+                "last_line": 96
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "tests/samples/pkg_nested_intree/backend/intree_backend.py",
+                "first_line": 1,
+                "last_line": 3
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "tests/test_inplace_hooks.py",
+                "first_line": 81,
+                "last_line": 96
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "Which compiled locator is inserted when _BackendPathFinder searches the top-level backend module?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 8547.637773910537,
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        },
+        {
+          "id": "v2-a-14",
+          "task": "explain_project_architecture",
+          "gold": [
+            {
+              "repo": "color",
+              "path": "color_windows.go",
+              "first_line": 20,
+              "last_line": 20,
+              "anchor": "windows.ENABLE_VIRTUAL_TERMINAL_PROCESSING",
+              "commit": "820c6ebc21b06a3a5328297d556a87f91556e577"
+            },
+            {
+              "repo": "color",
+              "path": "color_windows.go",
+              "first_line": 21,
+              "last_line": 21,
+              "anchor": "windows.SetConsoleMode(out, outMode)",
+              "commit": "820c6ebc21b06a3a5328297d556a87f91556e577"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color_windows.go",
+                "first_line": 17,
+                "last_line": 22
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color_windows.go",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "doc.go",
+                "first_line": 81,
+                "last_line": 95
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "Where does the Windows-specific Go code enable terminal processing, and what bit indicates virtual-terminal output?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 6873.175134882331,
+          "scores": {
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_10": 0.6131471927654584
+          }
+        },
+        {
+          "id": "v2-a-17",
+          "task": "explain_project_architecture",
+          "gold": [
+            {
+              "repo": "colorable",
+              "path": "colorable_windows.go",
+              "first_line": 76,
+              "last_line": 76,
+              "anchor": "syscall.NewLazySystemDLL(\"kernel32.dll\")",
+              "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a"
+            },
+            {
+              "repo": "colorable",
+              "path": "colorable_windows.go",
+              "first_line": 78,
+              "last_line": 78,
+              "anchor": "kernel32.NewProc(\"SetConsoleTextAttribute\")",
+              "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_windows.go",
+                "first_line": 65,
+                "last_line": 80
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_windows.go",
+                "first_line": 113,
+                "last_line": 128
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_windows.go",
+                "first_line": 849,
+                "last_line": 864
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_windows.go",
+                "first_line": 881,
+                "last_line": 896
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "Which Windows DLL boundary handles console settings and visible text attributes in go-colorable?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 7817.451476119459,
+          "scores": {
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_10": 0.6131471927654584
+          }
+        },
+        {
+          "id": "v2-a-18",
+          "task": "explain_project_architecture",
+          "gold": [
+            {
+              "repo": "colorable",
+              "path": "noncolorable.go",
+              "first_line": 9,
+              "last_line": 9,
+              "anchor": "type NonColorable struct {",
+              "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a"
+            },
+            {
+              "repo": "colorable",
+              "path": "noncolorable.go",
+              "first_line": 10,
+              "last_line": 10,
+              "anchor": "out io.Writer",
+              "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "noncolorable.go",
+                "first_line": 49,
+                "last_line": 57
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "noncolorable.go",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "noncolorable.go",
+                "first_line": 33,
+                "last_line": 48
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "noncolorable.go",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_others.go",
+                "first_line": 33,
+                "last_line": 38
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "Which field in the NonColorable wrapper owns the underlying output stream?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 7103.985663037747,
+          "scores": {
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_10": 0.38685280723454163
+          }
+        },
+        {
+          "id": "v2-a-20",
+          "task": "explain_project_architecture",
+          "gold": [
+            {
+              "repo": "colorable",
+              "path": "colorable_others.go",
+              "first_line": 23,
+              "last_line": 23,
+              "anchor": "func NewColorableStdout() io.Writer",
+              "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a"
+            },
+            {
+              "repo": "colorable",
+              "path": "colorable_windows.go",
+              "first_line": 122,
+              "last_line": 122,
+              "anchor": "func NewColorableStdout() io.Writer",
+              "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "noncolorable.go",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_others.go",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_others.go",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_windows.go",
+                "first_line": 113,
+                "last_line": 128
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "Which Go interface abstracts the standard-output writer returned by the platform constructors?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 7223.887461936101,
+          "scores": {
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 0.5,
+            "ndcg_at_10": 0.6509209298071326
+          }
+        },
+        {
+          "id": "v2-f-02",
+          "task": "explain_implementation",
+          "gold": [
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/url_safe.py",
+              "first_line": 56,
+              "last_line": 56,
+              "anchor": "json = super().dump_payload(obj)",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            },
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/serializer.py",
+              "first_line": 276,
+              "last_line": 276,
+              "anchor": "self.serializer.dumps(obj, **self.serializer_kwargs)",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            },
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/_json.py",
+              "first_line": 17,
+              "last_line": 17,
+              "anchor": "kwargs.setdefault(\"separators\", (\",\", \":\"))",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/_json.py",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 65,
+                "last_line": 80
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "How does URLSafeSerializerMixin dump use compact JSON to avoid whitespace before the URL transform?"
+            ],
+            "fusion": "rrf",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 5916.304074926302,
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        },
+        {
+          "id": "v2-f-05",
+          "task": "explain_implementation",
+          "gold": [
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/url_safe.py",
+              "first_line": 46,
+              "last_line": 46,
+              "anchor": "json = zlib.decompress(json)",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            },
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/url_safe.py",
+              "first_line": 53,
+              "last_line": 53,
+              "anchor": "return super().load_payload(json",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            },
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/_json.py",
+              "first_line": 12,
+              "last_line": 12,
+              "anchor": "return _json.loads(payload)",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 49,
+                "last_line": 64
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 65,
+                "last_line": 80
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/_json.py",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "When loading a compressed value, trace decoded bytes to the JSON implementation used by the mixin."
+            ],
+            "fusion": "rrf",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 5403.003325918689,
+          "scores": {
+            "recall_at_5": 0.6666666666666666,
+            "recall_at_10": 0.6666666666666666,
+            "mrr": 1.0,
+            "ndcg_at_10": 0.6713860725233041
+          }
+        },
+        {
+          "id": "v2-f-10",
+          "task": "explain_implementation",
+          "gold": [
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_impl.py",
+              "first_line": 416,
+              "last_line": 416,
+              "anchor": "extra_environ=extra_environ,",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            },
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_impl.py",
+              "first_line": 89,
+              "last_line": 89,
+              "anchor": "env.update(extra_environ)",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            },
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_impl.py",
+              "first_line": 91,
+              "last_line": 91,
+              "anchor": "subprocess.run(cmd, cwd=cwd, env=env, check=True)",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 161,
+                "last_line": 176
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 81,
+                "last_line": 96
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 145,
+                "last_line": 159
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/__init__.py",
+                "first_line": 33,
+                "last_line": 33
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "How do backend-specific subprocess environment values travel through the default runner?"
+            ],
+            "fusion": "rrf",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 5404.236026108265,
+          "scores": {
+            "recall_at_5": 0.6666666666666666,
+            "recall_at_10": 0.6666666666666666,
+            "mrr": 0.5,
+            "ndcg_at_10": 0.2960819109658652
+          }
+        },
+        {
+          "id": "v2-f-15",
+          "task": "explain_implementation",
+          "gold": [
+            {
+              "repo": "color",
+              "path": "color.go",
+              "first_line": 362,
+              "last_line": 362,
+              "anchor": "return fmt.Fprintln(Output, c.wrap(sprintln(a...)))",
+              "commit": "820c6ebc21b06a3a5328297d556a87f91556e577"
+            },
+            {
+              "repo": "color",
+              "path": "color.go",
+              "first_line": 476,
+              "last_line": 476,
+              "anchor": "return c.format() + s + c.unformat()",
+              "commit": "820c6ebc21b06a3a5328297d556a87f91556e577"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 353,
+                "last_line": 368
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 369,
+                "last_line": 384
+              }
+            ],
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "How does Color.Println construct colored output before handing it to its destination?"
+            ],
+            "fusion": "rrf",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 5451.845250092447,
+          "scores": {
+            "recall_at_5": 0.5,
+            "recall_at_10": 0.5,
+            "mrr": 1.0,
+            "ndcg_at_10": 0.6131471927654584
+          }
+        },
+        {
+          "id": "v2-f-19",
+          "task": "explain_implementation",
+          "gold": [
+            {
+              "repo": "colorable",
+              "path": "noncolorable.go",
+              "first_line": 33,
+              "last_line": 33,
+              "anchor": "plaintext.WriteTo(w.out)",
+              "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a"
+            },
+            {
+              "repo": "colorable",
+              "path": "noncolorable.go",
+              "first_line": 37,
+              "last_line": 37,
+              "anchor": "c2, err := er.ReadByte()",
+              "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a"
+            },
+            {
+              "repo": "colorable",
+              "path": "noncolorable.go",
+              "first_line": 41,
+              "last_line": 41,
+              "anchor": "if c2 != 0x5b {",
+              "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "noncolorable.go",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "noncolorable.go",
+                "first_line": 17,
+                "last_line": 32
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_windows.go",
+                "first_line": 481,
+                "last_line": 496
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_windows.go",
+                "first_line": 433,
+                "last_line": 448
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_windows.go",
+                "first_line": 1057,
+                "last_line": 1059
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "Where is the discarded prefix skipped when NonColorable.Write encounters an ANSI control sequence after plain bytes?"
+            ],
+            "fusion": "rrf",
+            "rerank": "disabled",
+            "group_by_project": false,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 3488.0969889927655,
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        },
+        {
+          "id": "v2-x-04",
+          "task": "compare_projects",
+          "gold": [
+            {
+              "repo": "color",
+              "path": "color.go",
+              "first_line": 273,
+              "last_line": 273,
+              "anchor": "fmt.Fprintf(w, \"%s[%dm\", escape, Reset)",
+              "commit": "820c6ebc21b06a3a5328297d556a87f91556e577"
+            },
+            {
+              "repo": "colorable",
+              "path": "noncolorable.go",
+              "first_line": 41,
+              "last_line": 41,
+              "anchor": "if c2 != 0x5b {",
+              "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a"
+            },
+            {
+              "repo": "colorable",
+              "path": "noncolorable.go",
+              "first_line": 50,
+              "last_line": 50,
+              "anchor": "c == '@'",
+              "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "first_line": 113,
+                "last_line": 127
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "noncolorable.go",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_windows.go",
+                "first_line": 785,
+                "last_line": 800
+              }
+            ],
+            [
+              {
+                "repo": "colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_windows.go",
+                "first_line": 737,
+                "last_line": 752
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "Compare how fatih/color emits a reset and how the NonColorable implementation discards CSI sequences."
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": true,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 9630.039897980168,
+          "scores": {
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0
+          }
+        },
+        {
+          "id": "v2-x-13",
+          "task": "compare_projects",
+          "gold": [
+            {
+              "repo": "hooks",
+              "path": "src/pyproject_hooks/_impl.py",
+              "first_line": 31,
+              "last_line": 31,
+              "anchor": "json.dump(obj, f, **kwargs)",
+              "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+            },
+            {
+              "repo": "its",
+              "path": "src/itsdangerous/_json.py",
+              "first_line": 18,
+              "last_line": 18,
+              "anchor": "return _json.dumps(obj, **kwargs)",
+              "commit": "672971d66a2ef9f85151e53283113f33d642dabd"
+            }
+          ],
+          "ranked": [
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 81,
+                "last_line": 95
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/url_safe.py",
+                "first_line": 1,
+                "last_line": 16
+              }
+            ],
+            [
+              {
+                "repo": "its",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "first_line": 33,
+                "last_line": 47
+              }
+            ],
+            [
+              {
+                "repo": "hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "first_line": 17,
+                "last_line": 31
+              }
+            ]
+          ],
+          "plan": {
+            "allowed_channels": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "channel_order": [
+              "topic_relation",
+              "postgres_fts",
+              "pgvector",
+              "source_read"
+            ],
+            "query_variants": [
+              "What mechanism serializes structured data in pyproject-hooks and in the compact JSON helper of ItsDangerous?"
+            ],
+            "fusion": "rrf",
+            "rerank": "enabled",
+            "group_by_project": true,
+            "per_project_limit": 10,
+            "recipe_version": "builtin-1.5",
+            "stop_and_fallback_rules": [
+              "authority_before_return",
+              "no_evidence_is_not_absence",
+              "no_unfunded_model_call"
+            ]
+          },
+          "latency_ms": 14059.124859981239,
+          "scores": {
+            "recall_at_5": 0.5,
+            "recall_at_10": 0.5,
+            "mrr": 0.25,
+            "ndcg_at_10": 0.2640681225725909
+          }
+        }
+      ]
+    }
+  },
+  "dev_recipe_overrides": {
+    "lexical_weight": 1.0,
+    "topic_weight": 0.25,
+    "vector_weight": 3.0
+  }
+}

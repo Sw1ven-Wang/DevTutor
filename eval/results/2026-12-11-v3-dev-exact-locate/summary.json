@@ -1,0 +1,42 @@
+{
+  "retrieval": {
+    "dataset_sha256": "47be235fb58826dfea7d470a9fa78f32e271d46af7ebf55f4e51740de53aad45",
+    "split": "dev",
+    "questions": 11,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "rerank_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "indexed_publications": {
+      "hooks": 121,
+      "its": 116,
+      "color": 99,
+      "colorable": 86
+    },
+    "arms": {
+      "product_offline": {
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 11,
+            "recall_at_5": 0.7272727272727273,
+            "recall_at_10": 0.7272727272727273,
+            "mrr": 0.7272727272727273,
+            "ndcg_at_10": 0.7272727272727273,
+            "p50_ms": 4449.942458886653,
+            "p95_ms": 6114.918653969653
+          },
+          "locate_symbol": {
+            "n": 11,
+            "recall_at_5": 0.7272727272727273,
+            "recall_at_10": 0.7272727272727273,
+            "mrr": 0.7272727272727273,
+            "ndcg_at_10": 0.7272727272727273,
+            "p50_ms": 4449.942458886653,
+            "p95_ms": 6114.918653969653
+          }
+        }
+      }
+    },
+    "dev_recipe_overrides": {}
+  }
+}
