@@ -218,6 +218,9 @@ async def main(args):
             args.output,
             json.loads(args.prior_dry_run.read_text()) if args.prior_dry_run else None,
             unreconciled=args.unreconciled_test_attempt,
+            strict_review=args.strict_review,
+            dry_only=args.dry_only,
+            cap_microdollars=args.max_microdollars,
         )
     else:
         live_result = {"status": "skipped", "reason": "Budgeted live mode was not requested"}
@@ -241,4 +244,7 @@ if __name__ == "__main__":
     parser.add_argument("--live-openai", action="store_true")
     parser.add_argument("--prior-dry-run", type=Path)
     parser.add_argument("--unreconciled-test-attempt", action="store_true")
+    parser.add_argument("--strict-review", action="store_true")
+    parser.add_argument("--dry-only", action="store_true")
+    parser.add_argument("--max-microdollars", type=int, default=4_000_000)
     asyncio.run(main(parser.parse_args()))

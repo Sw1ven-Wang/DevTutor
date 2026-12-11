@@ -30,6 +30,7 @@ from careerforge.models import (
 )
 from careerforge.models_privacy_ext import PrivacyState
 from careerforge.services import checker_evidence
+from careerforge.services.answer_relevance import CITATION_REVIEW_CONTRACT, CITATION_REVIEW_KEY
 from careerforge.services.bounded_evidence import byte_size
 from careerforge.services.checker_evidence import (
     CHECKER_CONTEXT_MAX_BYTES,
@@ -231,7 +232,14 @@ def make_historical_unmarked_session(app, started):
         token.pop(SESSION_FUNDING_KEY)
         token["snapshot_hash"] = manifest.content_hash
         turn.focus = {**turn.focus, SESSION_TUTOR_KEY: token}
-        run.input_manifest = {**run.input_manifest, SESSION_TUTOR_KEY: token}
+        run.input_manifest = {
+            **{
+                key: value
+                for key, value in run.input_manifest.items()
+                if key != CITATION_REVIEW_KEY
+            },
+            SESSION_TUTOR_KEY: token,
+        }
         run.input_hash = fingerprint(run.input_manifest)
         receipt = db.scalar(
             select(Idempotency).where(
@@ -465,9 +473,10 @@ async def test_context_budget_and_changed_implementation_fail_before_dispatch(en
 
 
 @pytest.mark.asyncio
-async def test_new_evidence_never_overrides_a_negative_semantic_verdict(env):
+@pytest.mark.parametrize("legacy", [False, True])
+async def test_new_evidence_never_overrides_a_negative_semantic_verdict(env, legacy):
     app, actor = env["app"], env["actor"]
-    _, run, unit, draft = await ready_checker(env)
+    _, run, unit, draft = await ready_checker(env, legacy=legacy)
     result = native_first_block()["original_checker_output"]["structured"]
     env["model"].overrides["answer_checker"] = lambda _: ModelOutput(
         structured=result, synthetic=True
@@ -478,8 +487,12 @@ async def test_new_evidence_never_overrides_a_negative_semantic_verdict(env):
     block = await app.answers._guard_relevant_block(
         actor, "value", proposed, [unit], {"explanation_order": "code_first"}, run, "check"
     )
-    assert block["text"] == unit["facts"][0]["text"]
-    assert block["checked"] == "exact_fallback" and block["blocked_reason"] == "ANSWER_UNSUPPORTED"
+    assert block["blocked_reason"] == "ANSWER_UNSUPPORTED"
+    if legacy:
+        assert block["text"] == unit["facts"][0]["text"]
+        assert block["checked"] == "exact_fallback"
+    else:
+        assert block["kind"] == "evidence_gap" and block["citations"] == []
     assert result == native_first_block()["original_checker_output"]["structured"]
 
 
@@ -652,3 +665,44 @@ def test_display_rule_is_not_permission_or_executable_semantics():
     assert "不是保留许可" in CHECKER_EVIDENCE_RULES
     assert "词法上下文不明" in CHECKER_EVIDENCE_RULES
     assert "此显示变换允许保留" not in CHECKER_EVIDENCE_RULES
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("supported", [False, True])
+async def test_citation_review_admits_the_checked_draft_or_a_citation_free_gap(env, supported):
+    app, actor = env["app"], env["actor"]
+    _, run, unit, draft = await ready_checker(env, legacy=True)
+    with app.db.transaction() as db:
+        active = db.get(AgentRun, run[0])
+        active.input_manifest = {
+            **active.input_manifest,
+            CITATION_REVIEW_KEY: CITATION_REVIEW_CONTRACT,
+        }
+        active.input_hash = fingerprint(active.input_manifest)
+
+    outcome = {
+        **native_first_block()["original_checker_output"]["structured"],
+        "supported": supported,
+        "evidence_relevant": True,
+        "conditions_preserved": True,
+        "quantifiers_preserved": True,
+        "no_new_project_facts": True,
+    }
+    env["model"].overrides["answer_checker"] = lambda _: ModelOutput(
+        structured=outcome, synthetic=True
+    )
+    draft = draft.model_copy(
+        update={"text": "A proposed code explanation.", "transformation": "paraphrase"}
+    )
+    result = await app.answers._guard_relevant_block(
+        actor, "value", draft, [unit], {"explanation_order": "code_first"}, run, "check"
+    )
+    context = env["model"].calls[-1]["context"]
+    assert context[CITATION_REVIEW_KEY] == CITATION_REVIEW_CONTRACT
+    citation = context["cited_source_lines"][0]
+    assert citation == {key: unit["citations"][0][key] for key in citation}
+    assert "citation_ids" in context["citation_lexical_review"]
+    if supported:
+        assert result["text"] == draft.text and result["citations"] == unit["citations"]
+    else:
+        assert result["blocked_reason"] == "ANSWER_UNSUPPORTED" and result["citations"] == []

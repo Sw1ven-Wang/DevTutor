@@ -5,9 +5,14 @@ from sqlalchemy import select
 from careerforge.contracts import Contract
 from careerforge.errors import DomainError, LeaseLost
 from careerforge.models import ModelReceipt
-from careerforge.services.answer_relevance import ANSWER_CONTRACT
+from careerforge.services.answer_relevance import (
+    ANSWER_CONTRACT,
+    CITATION_REVIEW_CONTRACT,
+    CITATION_REVIEW_KEY,
+)
 from careerforge.services.policies import TeachingSkill
 
+from .eval_api_budget import CAP_MICRODOLLARS
 from .eval_retrieval import configured, make_spec
 from .eval_workspace import begin, publication_corpus, workspace
 
@@ -120,7 +125,9 @@ async def live(settings, dataset, rows, snapshots, split):
     return summarize_live(records)
 
 
-async def live_rows(app, actor, namespace, rows, snapshots, sources, phase, transport=None):
+async def live_rows(
+    app, actor, namespace, rows, snapshots, sources, phase, transport=None, *, strict_review=False
+):
     records = []
     if not rows:
         return records
@@ -129,7 +136,10 @@ async def live_rows(app, actor, namespace, rows, snapshots, sources, phase, tran
         if transport is not None and transport.uncertain:
             records.append({"id": row["id"], "error": "EVAL_API_UNCERTAIN"})
             continue
-        run = begin(app, actor, namespace, funding, "research", {}, 8, f"{phase}-live-{row['id']}")
+        manifest = {CITATION_REVIEW_KEY: CITATION_REVIEW_CONTRACT} if strict_review else {}
+        run = begin(
+            app, actor, namespace, funding, "research", manifest, 8, f"{phase}-live-{row['id']}"
+        )
         active = run
         try:
             with app.runtime.maintain_lease(*run):
@@ -196,7 +206,18 @@ def summarize_live(records):
 
 
 async def budgeted_live(
-    settings, dataset, rows, snapshots, provider_key, output, prior, *, unreconciled=False
+    settings,
+    dataset,
+    rows,
+    snapshots,
+    provider_key,
+    output,
+    prior,
+    *,
+    unreconciled=False,
+    strict_review=False,
+    dry_only=False,
+    cap_microdollars=CAP_MICRODOLLARS,
 ):
     """Use the same funded Tutor and checker path with a hard transport budget."""
     from dataclasses import replace
@@ -208,13 +229,14 @@ async def budgeted_live(
 
     from .eval_api_budget import (
         BASE_URL,
-        CAP_MICRODOLLARS,
         MODEL,
         RATE_CARD,
         BudgetTransport,
         stratified,
     )
 
+    if strict_review and (cap_microdollars > 3_000_000 or unreconciled or prior):
+        raise ValueError("The strict-review run has its own journal and a USD 3 cap")
     if not provider_key:
         return {"status": "skipped", "reason": "OPENAI_API_KEY missing"}
     headers = {"Authorization": f"Bearer {provider_key}"}
@@ -253,14 +275,20 @@ async def budgeted_live(
         # Reserve twice the observed cost per question for every eligible test
         # question, even though the interrupted attempt processed fewer.
         holdback = Decimal(str(prior_usage["cost_usd"])) * len(eligible_rows)
-    if not known_prior.is_finite() or not 0 <= known_prior + holdback < Decimal(4):
+    if (
+        not known_prior.is_finite()
+        or not 0 <= known_prior + holdback < Decimal(cap_microdollars) / 1_000_000
+    ):
         raise ValueError("Prior usage leaves no budget for live evaluation")
     output.mkdir(parents=True, exist_ok=True)
-    transport = BudgetTransport(ledger=output / "live-usage.jsonl")
+    transport = BudgetTransport(
+        ledger=output / "live-usage.jsonl", cap_microdollars=cap_microdollars
+    )
     transport.spent = (known_prior + holdback) * 1_000_000
     transport.record(
         {
             "event": "opening_budget",
+            "cap_microdollars": cap_microdollars,
             "known_prior_usd": float(known_prior),
             "unreconciled_holdback_usd": float(holdback),
         }
@@ -277,21 +305,30 @@ async def budgeted_live(
                     for row in dataset["questions"]
                     if row["split"] == "dev" and row["task_type"] != "locate_symbol"
                 ],
-                2,
+                4 if strict_review else 2,
             )
             if unreconciled:
                 dry, sample = prior["dry_run_rows"], prior_usage
                 dry_calls = 0
             else:
                 dry = await live_rows(
-                    app, actor, namespace, dev, snapshots, sources, "dry", transport
+                    app,
+                    actor,
+                    namespace,
+                    dev,
+                    snapshots,
+                    sources,
+                    "dry",
+                    transport,
+                    strict_review=strict_review,
                 )
                 sample = transport.totals()
                 dry_calls = sample["calls"]
             report = {
                 "model": MODEL,
                 "rate_card": RATE_CARD,
-                "cap_usd": CAP_MICRODOLLARS / 1e6,
+                "cap_usd": cap_microdollars / 1e6,
+                "citation_review_contract": CITATION_REVIEW_CONTRACT if strict_review else None,
                 "dry_run": sample,
                 "dry_run_rows": dry,
                 "prior_provider_usage": prior_usage,
@@ -322,8 +359,20 @@ async def budgeted_live(
             )
             report["projected_full_cost_usd"] = full_projection + float(transport.spent / 1_000_000)
             report["selected_questions"] = len(selected)
+            report["selected_question_ids"] = [row["id"] for row in selected]
+            write_json(output / "live-dry-run.json", report)
+            if dry_only:
+                return {**report, "status": "skipped", "reason": "Dev-only paid dry run"}
             records = await live_rows(
-                app, actor, namespace, selected, snapshots, sources, "final", transport
+                app,
+                actor,
+                namespace,
+                selected,
+                snapshots,
+                sources,
+                "final",
+                transport,
+                strict_review=strict_review,
             )
             totals = transport.totals(dry_calls)
             measured = summarize_live(records)
