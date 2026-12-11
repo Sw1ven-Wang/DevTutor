@@ -32,7 +32,7 @@ from ..models import (
 from ..util import canonical, fingerprint, tokens, uid
 from .bounded_evidence import fact_support, select_bounded_facts
 from .consumer_context import CONSUMER_CONTEXT_CONTRACT, standalone_fact_ids
-from .dependencies import check_closure, depend, register
+from .dependencies import check_closure, depend, publication_validation_snapshot, register
 from .explicit_source_paths import (
     LOCATE_PATH_GUARD,
     SOURCE_PATH_CONTRACT,
@@ -1181,7 +1181,7 @@ class RetrievalService:
                 "synthetic": False,
                 "trace_authority": "deterministic_aliases",
             }
-            with self.db.read() as s:
+            with self.db.read() as s, publication_validation_snapshot(s):
                 pubs = self.knowledge.selected_publications(
                     s, actor, spec.project_source_ids, spec.pinned_publication_ids
                 )
@@ -1456,12 +1456,15 @@ class RetrievalService:
             # Cache IDs are only ranking hints, not scope/selection authority. Rebuild
             # eligibility so an old/corrupt cache cannot widen project/topic/pin scope.
             current = {}
-            for publication in self.knowledge.selected_publications(
-                s, actor, spec.project_source_ids, spec.pinned_publication_ids
-            ):
-                pack = self.knowledge.publication_pack(s, actor, publication.id, **context_options)
-                if self._matches_spec(pack, spec) and matches_path(pack):
-                    current[publication.id] = pack
+            with publication_validation_snapshot(s):
+                for publication in self.knowledge.selected_publications(
+                    s, actor, spec.project_source_ids, spec.pinned_publication_ids
+                ):
+                    pack = self.knowledge.publication_pack(
+                        s, actor, publication.id, **context_options
+                    )
+                    if self._matches_spec(pack, spec) and matches_path(pack):
+                        current[publication.id] = pack
             trace: dict[str, list[str] | list[SymbolMatch]] = {
                 channel: [pid for pid in values if isinstance(pid, str) and pid in current]
                 for channel, values in cached.get("trace", {}).items()

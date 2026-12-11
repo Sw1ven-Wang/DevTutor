@@ -21,12 +21,18 @@ def assert_personal_access(
     other, and deletion cannot commit until an already-authorized transaction ends.
     Missing migration/bootstrap state is deliberately not silently accepted.
     """
-    state = db.scalar(
-        select(PrivacyState)
-        .where(PrivacyState.principal_id == actor)
-        .with_for_update(read=True)
-        .execution_options(populate_existing=True)
-    )
+    snapshot = db.info.get("publication_validation")
+    states = snapshot["privacy"] if snapshot is not None else {}
+    state = states.get(actor)
+    if state is None:
+        state = db.scalar(
+            select(PrivacyState)
+            .where(PrivacyState.principal_id == actor)
+            .with_for_update(read=True)
+            .execution_options(populate_existing=True)
+        )
+        if snapshot is not None and state is not None:
+            states[actor] = state
     if state is None:
         raise DomainError(
             "PRIVACY_STATE_MISSING", "个人数据控制状态缺失，请先完成数据库迁移。", 503

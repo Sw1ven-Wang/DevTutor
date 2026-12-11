@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from hashlib import sha256
 from typing import Any
@@ -370,7 +372,39 @@ class ClosureSummary:
         ]
 
 
+@contextmanager
+def publication_validation_snapshot(db: Session) -> Iterator[None]:
+    """Memoize repeated authority checks only inside a stable, read-only scan."""
+    if db.get_bind().dialect.name != "sqlite":
+        yield
+        return
+    connection = db.connection()
+    driver = connection.connection.driver_connection
+    if driver is None or not driver.in_transaction:
+        connection.exec_driver_sql("BEGIN")
+    db.info["publication_validation"] = {"privacy": {}, "closures": {}, "identities": {}}
+    try:
+        yield
+    finally:
+        db.info.pop("publication_validation")
+
+
 def check_closure(db: Session, actor: str, roots: list[str]) -> ClosureSummary:
+    snapshot = db.info.get("publication_validation")
+    if snapshot is None or len(roots) != 1:
+        return _check_closure(db, actor, roots)
+    cache = snapshot["closures"]
+    key = (actor, roots[0])
+    cached = cache.get(key)
+    if cached is not None:
+        return cached
+    checked = _check_closure(db, actor, roots)
+    if len(cache) < 1024:
+        cache[key] = checked
+    return checked
+
+
+def _check_closure(db: Session, actor: str, roots: list[str]) -> ClosureSummary:
     """Streaming authority barrier independent of asynchronous invalidation progress.
 
     Memory is bounded by 128 database rows plus at most 1024 requested roots, not

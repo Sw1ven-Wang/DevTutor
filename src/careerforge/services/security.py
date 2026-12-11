@@ -39,7 +39,14 @@ def authenticate(db: Session, token: str) -> Principal:
 
 
 def principal(db: Session, identifier: str) -> Principal:
-    row = db.get(Principal, identifier)
+    snapshot = db.info.get("publication_validation")
+    identities = snapshot["identities"] if snapshot is not None else {}
+    key = ("principal", identifier)
+    row = identities.get(key)
+    if row is None:
+        row = db.get(Principal, identifier)
+        if snapshot is not None and row is not None:
+            identities[key] = row
     if row is None or not row.active:
         raise DomainError("UNAUTHENTICATED", "身份不可用。", 401)
     return row
@@ -49,7 +56,14 @@ def namespace_access(db: Session, actor: str, ns_id: str, write: bool = False) -
     user = principal(db, actor)
     from .privacy import assert_personal_access
 
-    ns = db.get(Namespace, ns_id)
+    snapshot = db.info.get("publication_validation")
+    identities = snapshot["identities"] if snapshot is not None else {}
+    key = ("namespace", ns_id)
+    ns = identities.get(key)
+    if ns is None:
+        ns = db.get(Namespace, ns_id)
+        if snapshot is not None and ns is not None:
+            identities[key] = ns
     if ns is None:
         raise DomainError("NOT_FOUND", "资料不可访问。", 404)
     if ns.kind != "shared_public":
