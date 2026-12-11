@@ -1,0 +1,1859 @@
+{
+  "offline_sha256": "4d8bffc7d3bed9c1b23f8b8aa812d41916a3069a4e47b6537cded2a33cf438cf",
+  "review_contract": "citation-refresh-v1",
+  "cap_usd": 1.5,
+  "model": "gpt-6.1-terra",
+  "rate_card": "https://openai.com/index/introducing-gpt-6-1-terra/",
+  "dry_run": {
+    "input_tokens": 4806,
+    "cached_input_tokens": 0,
+    "output_tokens": 403,
+    "calls": 5,
+    "cost_usd": 0.006821
+  },
+  "dry_rows": [
+    {
+      "id": "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-l-14",
+      "repo": "color",
+      "old_commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "new_commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+      "citations": [
+        {
+          "path": "color.go",
+          "start_line": 288,
+          "end_line": 303,
+          "quote": "func (c *Color) Fprint(w io.Writer, a ...any) (n int, err error) {\n\tn, err = c.setWriter(w)\n\tif err != nil {\n\t\treturn n, err\n\t}\n\n\tnn, err := fmt.Fprint(w, a...)\n\tn += nn\n\tif err != nil {\n\t\treturn\n\t}\n\n\tnn, err = c.unsetWriter(w)\n\tn += nn\n\treturn n, err\n}\n",
+          "quote_hash": "4ddb13fd4f9f347da6de5c700c8503299d3add030bb97db2b2a8ae9399a96f6b",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "afdf6cfc-1fd4-49b7-84b9-3d79889293c5",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-0"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The displayed signature uses interface{}, while the cited source uses any; the code bytes do not match."
+        }
+      ]
+    },
+    {
+      "id": "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-f-19",
+      "repo": "colorable",
+      "old_commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "new_commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+      "citations": [
+        {
+          "path": "noncolorable.go",
+          "start_line": 19,
+          "end_line": 51,
+          "quote": "func (w *NonColorable) Write(data []byte) (n int, err error) {\n\tfor offset := 0; offset < len(data); {\n\t\tescape := bytes.IndexByte(data[offset:], 0x1b)\n\t\tif escape < 0 {\n\t\t\tw.out.Write(data[offset:])\n\t\t\tbreak\n\t\t}\n\t\tif escape > 0 {\n\t\t\tif n, err := w.out.Write(data[offset : offset+escape]); err != nil || n != escape {\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t\toffset += escape + 1\n\t\tif offset == len(data) {\n\t\t\tbreak\n\t\t}\n\t\tc2 := data[offset]\n\t\toffset++\n\t\tif c2 != 0x5b {\n\t\t\tcontinue\n\t\t}\n\n\t\tfor offset < len(data) {\n\t\t\tc := data[offset]\n\t\t\toffset++\n\t\t\tif ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') || c == '@' {\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t}\n\n\treturn len(data), nil\n}\n",
+          "quote_hash": "ea8b56eac0dbac00f8a63d1b5927fef2ecae83152ae0b79e13161a8030229f4a",
+          "file_hash": "0f6fdf938c5a2e83283c08a8b14fc6fb7bb3357358308310df7fd0b810e960c6",
+          "source_id": "7d649633-9ba5-4c18-b92f-8c70f9826fdf",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "noncolorable.go",
+          "start_line": 19,
+          "end_line": 51,
+          "quote": "func (w *NonColorable) Write(data []byte) (n int, err error) {\n\tfor offset := 0; offset < len(data); {\n\t\tescape := bytes.IndexByte(data[offset:], 0x1b)\n\t\tif escape < 0 {\n\t\t\tw.out.Write(data[offset:])\n\t\t\tbreak\n\t\t}\n\t\tif escape > 0 {\n\t\t\tif n, err := w.out.Write(data[offset : offset+escape]); err != nil || n != escape {\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t\toffset += escape + 1\n\t\tif offset == len(data) {\n\t\t\tbreak\n\t\t}\n\t\tc2 := data[offset]\n\t\toffset++\n\t\tif c2 != 0x5b {\n\t\t\tcontinue\n\t\t}\n\n\t\tfor offset < len(data) {\n\t\t\tc := data[offset]\n\t\t\toffset++\n\t\t\tif ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') || c == '@' {\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t}\n\n\treturn len(data), nil\n}\n",
+          "quote_hash": "ea8b56eac0dbac00f8a63d1b5927fef2ecae83152ae0b79e13161a8030229f4a",
+          "file_hash": "0f6fdf938c5a2e83283c08a8b14fc6fb7bb3357358308310df7fd0b810e960c6",
+          "source_id": "7d649633-9ba5-4c18-b92f-8c70f9826fdf",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-1"
+        },
+        {
+          "path": "noncolorable.go",
+          "start_line": 37,
+          "end_line": 37,
+          "quote": "\t\tif c2 != 0x5b {\n",
+          "quote_hash": "d0d7ea8319e6a4b025d70d2fab82021d0764f848b0ee92efe66b4afd9df26b6f",
+          "file_hash": "0f6fdf938c5a2e83283c08a8b14fc6fb7bb3357358308310df7fd0b810e960c6",
+          "source_id": "7d649633-9ba5-4c18-b92f-8c70f9826fdf",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-2"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [
+            2
+          ],
+          "reason": "The excerpt contains claim 2 exactly; it does not contain claims 0 or 1."
+        },
+        {
+          "citation_id": "span-1",
+          "supported_claims": [
+            2
+          ],
+          "reason": "The excerpt contains claim 2 exactly; it does not contain claims 0 or 1."
+        },
+        {
+          "citation_id": "span-2",
+          "supported_claims": [
+            2
+          ],
+          "reason": "The quoted line exactly matches claim 2."
+        }
+      ]
+    },
+    {
+      "id": "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-c-18",
+      "repo": "colorable",
+      "old_commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "new_commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+      "citations": [
+        {
+          "path": "noncolorable.go",
+          "start_line": 19,
+          "end_line": 51,
+          "quote": "func (w *NonColorable) Write(data []byte) (n int, err error) {\n\tfor offset := 0; offset < len(data); {\n\t\tescape := bytes.IndexByte(data[offset:], 0x1b)\n\t\tif escape < 0 {\n\t\t\tw.out.Write(data[offset:])\n\t\t\tbreak\n\t\t}\n\t\tif escape > 0 {\n\t\t\tif n, err := w.out.Write(data[offset : offset+escape]); err != nil || n != escape {\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t\toffset += escape + 1\n\t\tif offset == len(data) {\n\t\t\tbreak\n\t\t}\n\t\tc2 := data[offset]\n\t\toffset++\n\t\tif c2 != 0x5b {\n\t\t\tcontinue\n\t\t}\n\n\t\tfor offset < len(data) {\n\t\t\tc := data[offset]\n\t\t\toffset++\n\t\t\tif ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') || c == '@' {\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t}\n\n\treturn len(data), nil\n}\n",
+          "quote_hash": "ea8b56eac0dbac00f8a63d1b5927fef2ecae83152ae0b79e13161a8030229f4a",
+          "file_hash": "0f6fdf938c5a2e83283c08a8b14fc6fb7bb3357358308310df7fd0b810e960c6",
+          "source_id": "7d649633-9ba5-4c18-b92f-8c70f9826fdf",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-0"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The displayed code line does not appear in the excerpt; the excerpt instead searches for 0x1b using bytes.IndexByte."
+        }
+      ]
+    },
+    {
+      "id": "its:9554b32a684b94cecce8f86105a0858c89f745d9:its-07",
+      "repo": "its",
+      "old_commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+      "new_commit": "9554b32a684b94cecce8f86105a0858c89f745d9",
+      "citations": [
+        {
+          "path": "src/itsdangerous/encoding.py",
+          "start_line": 28,
+          "end_line": 38,
+          "quote": "def base64_decode(string: str | bytes) -> bytes:\n    \"\"\"Base64 decode a URL-safe string of bytes or ASCII text. The\n    result is bytes. Non-ASCII text is invalid and will raise\n    :exc:`.BadData`.\n    \"\"\"\n    try:\n        string = want_bytes(string, encoding=\"ascii\")\n        string += b\"=\" * (-len(string) % 4)\n        return base64.urlsafe_b64decode(string)\n    except (TypeError, ValueError, UnicodeError) as e:\n        raise BadData(\"Invalid base64-encoded data\") from e\n",
+          "quote_hash": "457d9fcf9108aaf871e042eec2824343c0b221baaa9ea84754078dc882afc7c0",
+          "file_hash": "06d6a23e7868b68843a5555928255cf3791476c849cff4f395f817aafc1eca4a",
+          "source_id": "0f7d56b0-7699-4120-81b1-73025236c26f",
+          "repository": "pallets/itsdangerous",
+          "commit": "9554b32a684b94cecce8f86105a0858c89f745d9",
+          "citation_id": "span-0"
+        }
+      ],
+      "status": "still_valid",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [
+            0
+          ],
+          "reason": "The cited excerpt contains the exact displayed line."
+        }
+      ]
+    },
+    {
+      "id": "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-c-20",
+      "repo": "colorable",
+      "old_commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "new_commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+      "citations": [
+        {
+          "path": "colorable_windows.go",
+          "start_line": 639,
+          "end_line": 639,
+          "quote": "\t\t\treturn func() {\n",
+          "quote_hash": "01270cf5a190be970d3f8eecdb9c6d923513a1d76f8b5e486c613f4b6687b9e4",
+          "file_hash": "1b6e986d1fc529179264a5ce4b1a50523286199f9d10d4da6a22010111f67d25",
+          "source_id": "7d649633-9ba5-4c18-b92f-8c70f9826fdf",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "colorable_windows.go",
+          "start_line": 631,
+          "end_line": 648,
+          "quote": "func EnableColorsStdout(enabled *bool) func() {\n\tvar mode uint32\n\th := os.Stdout.Fd()\n\tif r, _, _ := stdsyscall.SyscallN(procGetConsoleMode.Addr(), h, uintptr(unsafe.Pointer(&mode))); r != 0 {\n\t\tif r, _, _ = stdsyscall.SyscallN(procSetConsoleMode.Addr(), h, uintptr(mode|cENABLE_VIRTUAL_TERMINAL_PROCESSING)); r != 0 {\n\t\t\tif enabled != nil {\n\t\t\t\t*enabled = true\n\t\t\t}\n\t\t\treturn func() {\n\t\t\t\tstdsyscall.SyscallN(procSetConsoleMode.Addr(), h, uintptr(mode))\n\t\t\t}\n\t\t}\n\t}\n\tif enabled != nil {\n\t\t*enabled = true\n\t}\n\treturn func() {}\n}\n",
+          "quote_hash": "f842329e95d33ab95bac7986f6185d7aa83bc82262463f2f10fea55e99bbd4ec",
+          "file_hash": "1b6e986d1fc529179264a5ce4b1a50523286199f9d10d4da6a22010111f67d25",
+          "source_id": "7d649633-9ba5-4c18-b92f-8c70f9826fdf",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-1"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [
+            0
+          ],
+          "reason": "The excerpt exactly matches the displayed line."
+        },
+        {
+          "citation_id": "span-1",
+          "supported_claims": [
+            0
+          ],
+          "reason": "The excerpt contains the exact displayed line. It does not contain the displayed procSetConsoleMode.Call line."
+        }
+      ]
+    }
+  ],
+  "projected_affected_usd": 0.053203799999999996,
+  "projected_rebuild_usd": 1.3369159999999998,
+  "selected_ids": [
+    "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-x-10",
+    "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-f-11",
+    "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:color-11",
+    "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-l-15",
+    "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-x-03",
+    "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-f-17",
+    "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-l-17",
+    "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-c-17",
+    "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-compare-projects-03",
+    "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-explain-project-architecture-02",
+    "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-locate-symbol-02",
+    "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-teach-concept-05",
+    "its:974a575337fd10f03e812fd0586bcc32affd3805:its-18",
+    "its:974a575337fd10f03e812fd0586bcc32affd3805:its-08",
+    "termenv:33b642cf2d29c648e9e58c3ce7f5ab384c10d929:new-compare-projects-07",
+    "termenv:a506e013469650c595b57c4c9e7330597bd74ec2:new-explain-implementation-07",
+    "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:color-18",
+    "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-a-11",
+    "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:color-04",
+    "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-x-05",
+    "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-f-18",
+    "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-c-19",
+    "colorama:8cf8f6d688d369808c51e69cb0e5a1139ecc04b6:new-compare-projects-02",
+    "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-explain-project-architecture-04",
+    "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-locate-symbol-03",
+    "its:974a575337fd10f03e812fd0586bcc32affd3805:v2-c-03",
+    "termenv:db1394890273d0e9a275a3154114736f937f56f2:new-compare-projects-07",
+    "termenv:33b642cf2d29c648e9e58c3ce7f5ab384c10d929:new-explain-implementation-08",
+    "color:0de41bed8f352afc0d899687b998a860356ec18c:v2-f-14",
+    "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-l-12",
+    "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-x-06",
+    "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-f-20",
+    "colorama:43491734a4738adb13a060edf7424f222e5e6f0c:new-compare-projects-02",
+    "termenv:db1394890273d0e9a275a3154114736f937f56f2:new-explain-implementation-08",
+    "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:color-17",
+    "colorable:cd3a121223a9e1be23df0cdd872aa7901c96ba1f:v2-x-02",
+    "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-compare-projects-02",
+    "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-f-12",
+    "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-x-08"
+  ],
+  "status": "measured",
+  "eligible_units": 39,
+  "selected_units": 39,
+  "rows": [
+    {
+      "id": "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-x-10",
+      "repo": "color",
+      "old_commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "new_commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+      "citations": [
+        {
+          "path": "color.go",
+          "start_line": 321,
+          "end_line": 336,
+          "quote": "func (c *Color) Fprintf(w io.Writer, format string, a ...any) (n int, err error) {\n\tn, err = c.setWriter(w)\n\tif err != nil {\n\t\treturn n, err\n\t}\n\n\tnn, err := fmt.Fprintf(w, format, a...)\n\tn += nn\n\tif err != nil {\n\t\treturn\n\t}\n\n\tnn, err = c.unsetWriter(w)\n\tn += nn\n\treturn n, err\n}\n",
+          "quote_hash": "7b8a8a9d25f056935d0eb2670ffbde5c9368b57ddb3d266329ffcb6065114be0",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "b9d9299d-f42d-40b3-a0cc-f39a16bbdac3",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-0"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The displayed signature uses interface{}, while the source uses any; code must match byte-for-byte apart from a permitted indentation shift."
+        }
+      ]
+    },
+    {
+      "id": "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-f-11",
+      "repo": "color",
+      "old_commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "new_commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+      "citations": [
+        {
+          "path": "color.go",
+          "start_line": 376,
+          "end_line": 378,
+          "quote": "func (c *Color) Sprintf(format string, a ...any) string {\n\treturn c.wrap(fmt.Sprintf(format, a...))\n}\n",
+          "quote_hash": "175866002eccb3960972430aa4286e95d545e107a3239738ad85d945b6b3e646",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "b9d9299d-f42d-40b3-a0cc-f39a16bbdac3",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "color.go",
+          "start_line": 377,
+          "end_line": 377,
+          "quote": "\treturn c.wrap(fmt.Sprintf(format, a...))\n",
+          "quote_hash": "715015db9a8cd68d4833f52045bb4756e6fc20bdf3286be971c03ebc20dfcb33",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "b9d9299d-f42d-40b3-a0cc-f39a16bbdac3",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-1"
+        },
+        {
+          "path": "color.go",
+          "start_line": 476,
+          "end_line": 476,
+          "quote": "\treturn c.format() + s + c.unformat()\n",
+          "quote_hash": "c9eaf9e5feb3a72f1ae82ea33683d7ee1dec4ac6a193dee660b9a80d22717d92",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "b9d9299d-f42d-40b3-a0cc-f39a16bbdac3",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-2"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [
+            1
+          ],
+          "reason": "The return line matches exactly; the function signature uses any, not interface{}."
+        },
+        {
+          "citation_id": "span-1",
+          "supported_claims": [
+            1
+          ],
+          "reason": "The return line matches exactly."
+        },
+        {
+          "citation_id": "span-2",
+          "supported_claims": [
+            2
+          ],
+          "reason": "The return line matches exactly."
+        }
+      ]
+    },
+    {
+      "id": "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:color-11",
+      "repo": "color",
+      "old_commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "new_commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+      "citations": [
+        {
+          "path": "color.go",
+          "start_line": 596,
+          "end_line": 596,
+          "quote": "func Red(format string, a ...any) { colorPrint(format, FgRed, a...) }\n",
+          "quote_hash": "ad469583f1901c47978e6c7b92fb2167aaefa4ed1187889f3cc73d75039e6ac5",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "b9d9299d-f42d-40b3-a0cc-f39a16bbdac3",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "color.go",
+          "start_line": 567,
+          "end_line": 567,
+          "quote": "\tc := getCachedColor(p)\n",
+          "quote_hash": "1b602bfbfed760ee8868a40c4734ef51331632abb18e79fa07905293a24bdf36",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "b9d9299d-f42d-40b3-a0cc-f39a16bbdac3",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-1"
+        },
+        {
+          "path": "color.go",
+          "start_line": 560,
+          "end_line": 560,
+          "quote": "\t\tcolorsCache[p] = c\n",
+          "quote_hash": "ea7ddb014d1a6d14d071745c61a363b1fbf53c4604f38b32bd9e403a07e3df7c",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "b9d9299d-f42d-40b3-a0cc-f39a16bbdac3",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-2"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The displayed code uses interface{} rather than the excerpt’s any, so the bytes differ."
+        },
+        {
+          "citation_id": "span-1",
+          "supported_claims": [
+            1
+          ],
+          "reason": "The code matches the cited line exactly."
+        },
+        {
+          "citation_id": "span-2",
+          "supported_claims": [
+            2
+          ],
+          "reason": "The code matches the cited line exactly."
+        }
+      ]
+    },
+    {
+      "id": "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-l-15",
+      "repo": "color",
+      "old_commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "new_commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+      "citations": [
+        {
+          "path": "color.go",
+          "start_line": 382,
+          "end_line": 386,
+          "quote": "func (c *Color) FprintFunc() func(w io.Writer, a ...any) {\n\treturn func(w io.Writer, a ...any) {\n\t\tc.Fprint(w, a...)\n\t}\n}\n",
+          "quote_hash": "94195fa4edb7b86113fd15d0da1b08de5d35ac1ee709d1eb4032ab2595e8c13b",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "b9d9299d-f42d-40b3-a0cc-f39a16bbdac3",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-0"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The displayed signature uses interface{}, while the cited source uses any; the bytes do not match."
+        }
+      ]
+    },
+    {
+      "id": "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-x-03",
+      "repo": "colorable",
+      "old_commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "new_commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+      "citations": [
+        {
+          "path": "colorable_windows.go",
+          "start_line": 191,
+          "end_line": 628,
+          "quote": "func (w *writer) Write(data []byte) (n int, err error) {\n\tw.mutex.Lock()\n\tdefer w.mutex.Unlock()\n\n\tif w.rest.Len() == 0 && bytes.IndexByte(data, 0x1b) == -1 {\n\t\tw.out.Write(data)\n\t\treturn len(data), nil\n\t}\n\n\tvar csbi consoleScreenBufferInfo\n\thandle := w.handle\n\n\tinput := data\n\tif w.rest.Len() > 0 {\n\t\tw.rest.Write(data)\n\t\tinput = w.rest.Bytes()\n\t\tw.rest.Reset()\n\t}\n\ter := bytes.NewReader(input)\nloop:\n\tfor er.Len() > 0 {\n\t\tremaining := input[len(input)-er.Len():]\n\t\tescape := bytes.IndexByte(remaining, 0x1b)\n\t\tif escape < 0 {\n\t\t\tw.out.Write(remaining)\n\t\t\tbreak loop\n\t\t}\n\t\tif escape > 0 {\n\t\t\tif n, err := w.out.Write(remaining[:escape]); err != nil || n != escape {\n\t\t\t\tbreak loop\n\t\t\t}\n\t\t}\n\t\ter.Seek(int64(escape+1), io.SeekCurrent)\n\t\tc2, err := er.ReadByte()\n\t\tif err != nil {\n\t\t\tbreak loop\n\t\t}\n\n\t\tswitch c2 {\n\t\tcase '>':\n\t\t\tcontinue\n\t\tcase ']':\n\t\t\tif bytes.IndexByte(remaining[escape+2:], 0x07) == -1 {\n\t\t\t\tw.rest.Write(remaining[escape:])\n\t\t\t\tbreak loop\n\t\t\t}\n\t\t\tconsumed, err := doTitleSequence(remaining[escape+2:])\n\t\t\ter.Seek(int64(consumed), io.SeekCurrent)\n\t\t\tif err != nil {\n\t\t\t\tw.rest.Write(remaining[escape:])\n\t\t\t\tbreak loop\n\t\t\t}\n\t\t\tcontinue\n\t\t// https://github.com/mattn/go-colorable/issues/27\n\t\tcase '7':\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tw.oldpos = csbi.cursorPosition\n\t\t\tcontinue\n\t\tcase '8':\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), w.oldpos.param())\n\t\t\tcontinue\n\t\tcase 0x5b:\n\t\t\t// execute part after switch\n\t\tdefault:\n\t\t\tcontinue\n\t\t}\n\n\t\t// Keep complete sequences in the input slice. Only an unfinished\n\t\t// sequence needs to be copied and retained for the next Write.\n\t\tparams := remaining[escape+2:]\n\t\tvar buf []byte\n\t\tvar m byte\n\t\tfor i, c := range params {\n\t\t\tif ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') || c == '@' {\n\t\t\t\tm = c\n\t\t\t\tbuf = params[:i]\n\t\t\t\ter.Seek(int64(i+1), io.SeekCurrent)\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t\tif m == 0 {\n\t\t\tw.rest.Write(remaining[escape:])\n\t\t\tbreak loop\n\t\t}\n\n\t\tswitch m {\n\t\tcase 'A':\n\t\t\tn, err = atoiWithDefault(string(buf), 1)\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tcsbi.cursorPosition.y -= short(n)\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'B':\n\t\t\tn, err = atoiWithDefault(string(buf), 1)\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tcsbi.cursorPosition.y += short(n)\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'C':\n\t\t\tn, err = atoiWithDefault(string(buf), 1)\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tcsbi.cursorPosition.x += short(n)\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'D':\n\t\t\tn, err = atoiWithDefault(string(buf), 1)\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tcsbi.cursorPosition.x -= short(n)\n\t\t\tif csbi.cursorPosition.x < 0 {\n\t\t\t\tcsbi.cursorPosition.x = 0\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'E':\n\t\t\tn, err = atoiWithDefault(string(buf), 1)\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tcsbi.cursorPosition.x = 0\n\t\t\tcsbi.cursorPosition.y += short(n)\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'F':\n\t\t\tn, err = atoiWithDefault(string(buf), 1)\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tcsbi.cursorPosition.x = 0\n\t\t\tcsbi.cursorPosition.y -= short(n)\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'G':\n\t\t\tn, err = strconv.Atoi(string(buf))\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tif n < 1 {\n\t\t\t\tn = 1\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tcsbi.cursorPosition.x = short(n - 1)\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'H', 'f':\n\t\t\tif len(buf) > 0 {\n\t\t\t\tvar storage [8]string\n\t\t\t\ttoken := splitParameters(string(buf), storage[:])\n\t\t\t\tswitch len(token) {\n\t\t\t\tcase 1:\n\t\t\t\t\tn1, err := strconv.Atoi(token[0])\n\t\t\t\t\tif err != nil {\n\t\t\t\t\t\tcontinue\n\t\t\t\t\t}\n\t\t\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\t\t\tcsbi.cursorPosition.y = short(n1 - 1)\n\t\t\t\tcase 2:\n\t\t\t\t\t// Both coordinates are absolute; no console query is needed.\n\t\t\t\t\tn1, err := strconv.Atoi(token[0])\n\t\t\t\t\tif err != nil {\n\t\t\t\t\t\tcontinue\n\t\t\t\t\t}\n\t\t\t\t\tn2, err := strconv.Atoi(token[1])\n\t\t\t\t\tif err != nil {\n\t\t\t\t\t\tcontinue\n\t\t\t\t\t}\n\t\t\t\t\tcsbi.cursorPosition.x = short(n2 - 1)\n\t\t\t\t\tcsbi.cursorPosition.y = short(n1 - 1)\n\t\t\t\tdefault:\n\t\t\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\t\t}\n\t\t\t} else {\n\t\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\t\tcsbi.cursorPosition.y = 0\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'J':\n\t\t\tn := 0\n\t\t\tif len(buf) > 0 {\n\t\t\t\tn, err = strconv.Atoi(string(buf))\n\t\t\t\tif err != nil {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t}\n\t\t\tvar count, written dword\n\t\t\tvar cursor coord\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tswitch n {\n\t\t\tcase 0:\n\t\t\t\tcursor = coord{x: csbi.cursorPosition.x, y: csbi.cursorPosition.y}\n\t\t\t\tcount = dword(csbi.size.x) - dword(csbi.cursorPosition.x) + dword(csbi.size.y-csbi.cursorPosition.y)*dword(csbi.size.x)\n\t\t\tcase 1:\n\t\t\t\tcursor = coord{x: csbi.window.left, y: csbi.window.top}\n\t\t\t\tcount = dword(csbi.size.x) - dword(csbi.cursorPosition.x) + dword(csbi.window.top-csbi.cursorPosition.y)*dword(csbi.size.x)\n\t\t\tcase 2:\n\t\t\t\tcursor = coord{x: csbi.window.left, y: csbi.window.top}\n\t\t\t\tcount = dword(csbi.size.x) - dword(csbi.cursorPosition.x) + dword(csbi.size.y-csbi.cursorPosition.y)*dword(csbi.size.x)\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procFillConsoleOutputCharacter.Addr(), uintptr(handle), uintptr(' '), uintptr(count), cursor.param(), uintptr(unsafe.Pointer(&written)))\n\t\t\tstdsyscall.SyscallN(procFillConsoleOutputAttribute.Addr(), uintptr(handle), uintptr(csbi.attributes), uintptr(count), cursor.param(), uintptr(unsafe.Pointer(&written)))\n\t\tcase 'K':\n\t\t\tn := 0\n\t\t\tif len(buf) > 0 {\n\t\t\t\tn, err = strconv.Atoi(string(buf))\n\t\t\t\tif err != nil {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tvar cursor coord\n\t\t\tvar count, written dword\n\t\t\tswitch n {\n\t\t\tcase 0:\n\t\t\t\tcursor = coord{x: csbi.cursorPosition.x, y: csbi.cursorPosition.y}\n\t\t\t\tcount = dword(csbi.size.x - csbi.cursorPosition.x)\n\t\t\tcase 1:\n\t\t\t\tcursor = coord{x: csbi.window.left, y: csbi.cursorPosition.y}\n\t\t\t\tcount = dword(csbi.size.x - csbi.cursorPosition.x)\n\t\t\tcase 2:\n\t\t\t\tcursor = coord{x: csbi.window.left, y: csbi.cursorPosition.y}\n\t\t\t\tcount = dword(csbi.size.x)\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procFillConsoleOutputCharacter.Addr(), uintptr(handle), uintptr(' '), uintptr(count), cursor.param(), uintptr(unsafe.Pointer(&written)))\n\t\t\tstdsyscall.SyscallN(procFillConsoleOutputAttribute.Addr(), uintptr(handle), uintptr(csbi.attributes), uintptr(count), cursor.param(), uintptr(unsafe.Pointer(&written)))\n\t\tcase 'X':\n\t\t\tn := 0\n\t\t\tif len(buf) > 0 {\n\t\t\t\tn, err = strconv.Atoi(string(buf))\n\t\t\t\tif err != nil {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tvar cursor coord\n\t\t\tvar written dword\n\t\t\tcursor = coord{x: csbi.cursorPosition.x, y: csbi.cursorPosition.y}\n\t\t\tstdsyscall.SyscallN(procFillConsoleOutputCharacter.Addr(), uintptr(handle), uintptr(' '), uintptr(n), cursor.param(), uintptr(unsafe.Pointer(&written)))\n\t\t\tstdsyscall.SyscallN(procFillConsoleOutputAttribute.Addr(), uintptr(handle), uintptr(csbi.attributes), uintptr(n), cursor.param(), uintptr(unsafe.Pointer(&written)))\n\t\tcase 'm':\n\t\t\tattr := w.curattr\n\t\t\tcs := string(buf)\n\t\t\tif cs == \"\" {\n\t\t\t\tif w.curattr != w.oldattr {\n\t\t\t\t\tstdsyscall.SyscallN(procSetConsoleTextAttribute.Addr(), uintptr(handle), uintptr(w.oldattr))\n\t\t\t\t\tw.curattr = w.oldattr\n\t\t\t\t}\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tvar storage [8]string\n\t\t\ttoken := splitParameters(cs, storage[:])\n\t\t\tfor i := 0; i < len(token); i++ {\n\t\t\t\tns := token[i]\n\t\t\t\tif n, err = strconv.Atoi(ns); err == nil {\n\t\t\t\t\tswitch {\n\t\t\t\t\tcase n == 0 || n == 100:\n\t\t\t\t\t\tattr = w.oldattr\n\t\t\t\t\tcase n == 4:\n\t\t\t\t\t\tattr |= commonLvbUnderscore\n\t\t\t\t\tcase (1 <= n && n <= 3) || n == 5:\n\t\t\t\t\t\tattr |= foregroundIntensity\n\t\t\t\t\tcase n == 7 || n == 27:\n\t\t\t\t\t\tattr =\n\t\t\t\t\t\t\t(attr &^ (foregroundMask | backgroundMask)) |\n\t\t\t\t\t\t\t\t((attr & foregroundMask) << 4) |\n\t\t\t\t\t\t\t\t((attr & backgroundMask) >> 4)\n\t\t\t\t\tcase n == 22:\n\t\t\t\t\t\tattr &^= foregroundIntensity\n\t\t\t\t\tcase n == 24:\n\t\t\t\t\t\tattr &^= commonLvbUnderscore\n\t\t\t\t\tcase 30 <= n && n <= 37:\n\t\t\t\t\t\tattr &= backgroundMask\n\t\t\t\t\t\tif (n-30)&1 != 0 {\n\t\t\t\t\t\t\tattr |= foregroundRed\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-30)&2 != 0 {\n\t\t\t\t\t\t\tattr |= foregroundGreen\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-30)&4 != 0 {\n\t\t\t\t\t\t\tattr |= foregroundBlue\n\t\t\t\t\t\t}\n\t\t\t\t\tcase n == 38: // set foreground color.\n\t\t\t\t\t\tif i < len(token)-2 && (token[i+1] == \"5\" || token[i+1] == \"05\") {\n\t\t\t\t\t\t\tif n256, err := strconv.Atoi(token[i+2]); err == nil {\n\n\t\t\t\t\t\t\t\tattr &= backgroundMask\n\t\t\t\t\t\t\t\tattr |= n256foreAttr[n256%len(n256foreAttr)]\n\t\t\t\t\t\t\t\ti += 2\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t} else if len(token) == 5 && token[i+1] == \"2\" {\n\t\t\t\t\t\t\tvar r, g, b int\n\t\t\t\t\t\t\tr, _ = strconv.Atoi(token[i+2])\n\t\t\t\t\t\t\tg, _ = strconv.Atoi(token[i+3])\n\t\t\t\t\t\t\tb, _ = strconv.Atoi(token[i+4])\n\t\t\t\t\t\t\ti += 4\n\t\t\t\t\t\t\tif r > 127 {\n\t\t\t\t\t\t\t\tattr |= foregroundRed\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\tif g > 127 {\n\t\t\t\t\t\t\t\tattr |= foregroundGreen\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\tif b > 127 {\n\t\t\t\t\t\t\t\tattr |= foregroundBlue\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tattr = attr & (w.oldattr & backgroundMask)\n\t\t\t\t\t\t}\n\t\t\t\t\tcase n == 39: // reset foreground color.\n\t\t\t\t\t\tattr &= backgroundMask\n\t\t\t\t\t\tattr |= w.oldattr & foregroundMask\n\t\t\t\t\tcase 40 <= n && n <= 47:\n\t\t\t\t\t\tattr &= foregroundMask\n\t\t\t\t\t\tif (n-40)&1 != 0 {\n\t\t\t\t\t\t\tattr |= backgroundRed\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-40)&2 != 0 {\n\t\t\t\t\t\t\tattr |= backgroundGreen\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-40)&4 != 0 {\n\t\t\t\t\t\t\tattr |= backgroundBlue\n\t\t\t\t\t\t}\n\t\t\t\t\tcase n == 48: // set background color.\n\t\t\t\t\t\tif i < len(token)-2 && token[i+1] == \"5\" {\n\t\t\t\t\t\t\tif n256, err := strconv.Atoi(token[i+2]); err == nil {\n\n\t\t\t\t\t\t\t\tattr &= foregroundMask\n\t\t\t\t\t\t\t\tattr |= (n256foreAttr[n256%len(n256foreAttr)] << 4)\n\t\t\t\t\t\t\t\ti += 2\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t} else if len(token) == 5 && token[i+1] == \"2\" {\n\t\t\t\t\t\t\tvar r, g, b int\n\t\t\t\t\t\t\tr, _ = strconv.Atoi(token[i+2])\n\t\t\t\t\t\t\tg, _ = strconv.Atoi(token[i+3])\n\t\t\t\t\t\t\tb, _ = strconv.Atoi(token[i+4])\n\t\t\t\t\t\t\ti += 4\n\t\t\t\t\t\t\tif r > 127 {\n\t\t\t\t\t\t\t\tattr |= backgroundRed\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\tif g > 127 {\n\t\t\t\t\t\t\t\tattr |= backgroundGreen\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\tif b > 127 {\n\t\t\t\t\t\t\t\tattr |= backgroundBlue\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tattr = attr & (w.oldattr & foregroundMask)\n\t\t\t\t\t\t}\n\t\t\t\t\tcase n == 49: // reset foreground color.\n\t\t\t\t\t\tattr &= foregroundMask\n\t\t\t\t\t\tattr |= w.oldattr & backgroundMask\n\t\t\t\t\tcase 90 <= n && n <= 97:\n\t\t\t\t\t\tattr = (attr & backgroundMask)\n\t\t\t\t\t\tattr |= foregroundIntensity\n\t\t\t\t\t\tif (n-90)&1 != 0 {\n\t\t\t\t\t\t\tattr |= foregroundRed\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-90)&2 != 0 {\n\t\t\t\t\t\t\tattr |= foregroundGreen\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-90)&4 != 0 {\n\t\t\t\t\t\t\tattr |= foregroundBlue\n\t\t\t\t\t\t}\n\t\t\t\t\tcase 100 <= n && n <= 107:\n\t\t\t\t\t\tattr = (attr & foregroundMask)\n\t\t\t\t\t\tattr |= backgroundIntensity\n\t\t\t\t\t\tif (n-100)&1 != 0 {\n\t\t\t\t\t\t\tattr |= backgroundRed\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-100)&2 != 0 {\n\t\t\t\t\t\t\tattr |= backgroundGreen\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-100)&4 != 0 {\n\t\t\t\t\t\t\tattr |= backgroundBlue\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\tif attr != w.curattr {\n\t\t\t\tstdsyscall.SyscallN(procSetConsoleTextAttribute.Addr(), uintptr(handle), uintptr(attr))\n\t\t\t\tw.curattr = attr\n\t\t\t}\n\t\tcase 'h':\n\t\t\tvar ci consoleCursorInfo\n\t\t\tcs := string(buf)\n\t\t\tif cs == \"5>\" {\n\t\t\t\tstdsyscall.SyscallN(procGetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t\tci.visible = 0\n\t\t\t\tstdsyscall.SyscallN(procSetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t} else if cs == \"?25\" {\n\t\t\t\tstdsyscall.SyscallN(procGetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t\tci.visible = 1\n\t\t\t\tstdsyscall.SyscallN(procSetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t} else if cs == \"?1049\" {\n\t\t\t\tif w.althandle == 0 {\n\t\t\t\t\th, _, _ := stdsyscall.SyscallN(procCreateConsoleScreenBuffer.Addr(), uintptr(genericRead|genericWrite), 0, 0, uintptr(consoleTextmodeBuffer), 0, 0)\n\t\t\t\t\tw.althandle = syscall.Handle(h)\n\t\t\t\t\tif w.althandle != 0 {\n\t\t\t\t\t\thandle = w.althandle\n\t\t\t\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\t\t\t\tw.curattr = csbi.attributes\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\tcase 'l':\n\t\t\tvar ci consoleCursorInfo\n\t\t\tcs := string(buf)\n\t\t\tif cs == \"5>\" {\n\t\t\t\tstdsyscall.SyscallN(procGetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t\tci.visible = 1\n\t\t\t\tstdsyscall.SyscallN(procSetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t} else if cs == \"?25\" {\n\t\t\t\tstdsyscall.SyscallN(procGetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t\tci.visible = 0\n\t\t\t\tstdsyscall.SyscallN(procSetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t} else if cs == \"?1049\" {\n\t\t\t\tif w.althandle != 0 {\n\t\t\t\t\tsyscall.CloseHandle(w.althandle)\n\t\t\t\t\tw.althandle = 0\n\t\t\t\t\thandle = w.handle\n\t\t\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\t\t\tw.curattr = csbi.attributes\n\t\t\t\t}\n\t\t\t}\n\t\tcase 's':\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tw.oldpos = csbi.cursorPosition\n\t\tcase 'u':\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), w.oldpos.param())\n\t\t}\n\t}\n\n\treturn len(data), nil\n}\n",
+          "quote_hash": "8cf666408f26ca8fad5da4c6ec4ebe657b63e689d1b4c938b2c84ba08beff7f6",
+          "file_hash": "1b6e986d1fc529179264a5ce4b1a50523286199f9d10d4da6a22010111f67d25",
+          "source_id": "3fca8904-aee5-44c6-95be-e6829786a7eb",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-2"
+        }
+      ],
+      "status": "needs_revision",
+      "deterministic": true
+    },
+    {
+      "id": "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-f-17",
+      "repo": "colorable",
+      "old_commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "new_commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+      "citations": [
+        {
+          "path": "colorable_windows.go",
+          "start_line": 134,
+          "end_line": 134,
+          "quote": "\treturn NewColorable(os.Stderr)\n",
+          "quote_hash": "9b81e64d09fcae9329abbf085cbcb7123436c949ea4b54d3237455ef73f7a178",
+          "file_hash": "1b6e986d1fc529179264a5ce4b1a50523286199f9d10d4da6a22010111f67d25",
+          "source_id": "3fca8904-aee5-44c6-95be-e6829786a7eb",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "colorable_windows.go",
+          "start_line": 108,
+          "end_line": 125,
+          "quote": "func NewColorable(file *os.File) io.Writer {\n\tif file == nil {\n\t\tpanic(\"nil passed instead of *os.File to NewColorable()\")\n\t}\n\n\tfd := file.Fd()\n\tvar mode uint32\n\tif err := syscall.GetConsoleMode(syscall.Handle(fd), &mode); err == nil {\n\t\tif mode&cENABLE_VIRTUAL_TERMINAL_PROCESSING != 0 {\n\t\t\treturn file\n\t\t}\n\t\tvar csbi consoleScreenBufferInfo\n\t\thandle := syscall.Handle(fd)\n\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\treturn &writer{out: file, handle: handle, oldattr: csbi.attributes, curattr: csbi.attributes, oldpos: coord{0, 0}}\n\t}\n\treturn file\n}\n",
+          "quote_hash": "8c87451739d98f49851170ab51e56194b8fe515cd38f4818e6370975821c8ae3",
+          "file_hash": "1b6e986d1fc529179264a5ce4b1a50523286199f9d10d4da6a22010111f67d25",
+          "source_id": "3fca8904-aee5-44c6-95be-e6829786a7eb",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-1"
+        },
+        {
+          "path": "colorable_windows.go",
+          "start_line": 122,
+          "end_line": 122,
+          "quote": "\t\treturn &writer{out: file, handle: handle, oldattr: csbi.attributes, curattr: csbi.attributes, oldpos: coord{0, 0}}\n",
+          "quote_hash": "8262f08b7447c10abdb1db83da3c964733e6cc6e2dced24295be5a6f39dd99e5",
+          "file_hash": "1b6e986d1fc529179264a5ce4b1a50523286199f9d10d4da6a22010111f67d25",
+          "source_id": "3fca8904-aee5-44c6-95be-e6829786a7eb",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-2"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [
+            0
+          ],
+          "reason": "The displayed line matches exactly."
+        },
+        {
+          "citation_id": "span-1",
+          "supported_claims": [
+            2
+          ],
+          "reason": "The writer initialization matches exactly; the claimed console-mode conditional does not."
+        },
+        {
+          "citation_id": "span-2",
+          "supported_claims": [
+            2
+          ],
+          "reason": "The displayed writer initialization matches exactly."
+        }
+      ]
+    },
+    {
+      "id": "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-l-17",
+      "repo": "colorable",
+      "old_commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "new_commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+      "citations": [
+        {
+          "path": "colorable_windows.go",
+          "start_line": 138,
+          "end_line": 162,
+          "quote": "func doTitleSequence(data []byte) (int, error) {\n\tif len(data) == 0 {\n\t\treturn 0, io.EOF\n\t}\n\tif data[0] != '0' && data[0] != '2' {\n\t\treturn 1, nil\n\t}\n\tif len(data) < 2 {\n\t\treturn 1, io.EOF\n\t}\n\tif data[1] != ';' {\n\t\treturn 2, nil\n\t}\n\tend := bytes.IndexAny(data[2:], \"\\a\\n\")\n\tif end < 0 {\n\t\treturn len(data), io.EOF\n\t}\n\tif end > 0 {\n\t\ttitle, err := syscall.UTF16PtrFromString(string(data[2 : 2+end]))\n\t\tif err == nil {\n\t\t\tstdsyscall.SyscallN(procSetConsoleTitle.Addr(), uintptr(unsafe.Pointer(title)))\n\t\t}\n\t}\n\treturn end + 3, nil\n}\n",
+          "quote_hash": "febb44b4ee1bf926c7a666f0e75262ee950586c10f3a9992007ed44f6696ae81",
+          "file_hash": "1b6e986d1fc529179264a5ce4b1a50523286199f9d10d4da6a22010111f67d25",
+          "source_id": "3fca8904-aee5-44c6-95be-e6829786a7eb",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-0"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The displayed function signature differs from the cited source in both parameter and return types."
+        }
+      ]
+    },
+    {
+      "id": "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-c-17",
+      "repo": "colorable",
+      "old_commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "new_commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+      "citations": [
+        {
+          "path": "colorable_windows.go",
+          "start_line": 108,
+          "end_line": 125,
+          "quote": "func NewColorable(file *os.File) io.Writer {\n\tif file == nil {\n\t\tpanic(\"nil passed instead of *os.File to NewColorable()\")\n\t}\n\n\tfd := file.Fd()\n\tvar mode uint32\n\tif err := syscall.GetConsoleMode(syscall.Handle(fd), &mode); err == nil {\n\t\tif mode&cENABLE_VIRTUAL_TERMINAL_PROCESSING != 0 {\n\t\t\treturn file\n\t\t}\n\t\tvar csbi consoleScreenBufferInfo\n\t\thandle := syscall.Handle(fd)\n\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\treturn &writer{out: file, handle: handle, oldattr: csbi.attributes, curattr: csbi.attributes, oldpos: coord{0, 0}}\n\t}\n\treturn file\n}\n",
+          "quote_hash": "8c87451739d98f49851170ab51e56194b8fe515cd38f4818e6370975821c8ae3",
+          "file_hash": "1b6e986d1fc529179264a5ce4b1a50523286199f9d10d4da6a22010111f67d25",
+          "source_id": "3fca8904-aee5-44c6-95be-e6829786a7eb",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-0"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The displayed code does not match the excerpt: it uses a different console-mode call and combines the conditions into one expression."
+        }
+      ]
+    },
+    {
+      "id": "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-compare-projects-03",
+      "repo": "colorama",
+      "old_commit": "3de9f013df4b470069d03d250224062e8cf15c49",
+      "new_commit": "406153f134db6b5c5391f223be46f9e8a902e6b6",
+      "citations": [
+        {
+          "path": "colorama/ansi.py",
+          "start_line": 36,
+          "end_line": 46,
+          "quote": "class AnsiCursor:\n    def UP(self, n=1):\n        return CSI + str(n) + 'A'\n    def DOWN(self, n=1):\n        return CSI + str(n) + 'B'\n    def FORWARD(self, n=1):\n        return CSI + str(n) + 'C'\n    def BACK(self, n=1):\n        return CSI + str(n) + 'D'\n    def POS(self, x=1, y=1):\n        return CSI + str(y) + ';' + str(x) + 'H'\n",
+          "quote_hash": "e915b4ad7862bfdb26812acfb30c4be635624e18a15e7f4c9659d5025ba9e6f8",
+          "file_hash": "e5eb50c181d4a60eb7b436be08dcb7ed7b4640dffb0f9bc197bb05647d77effa",
+          "source_id": "34ec89b1-f1f5-4ac1-8eff-a5988e76a729",
+          "repository": "tartley/colorama",
+          "commit": "406153f134db6b5c5391f223be46f9e8a902e6b6",
+          "citation_id": "span-0"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The displayed class declaration includes `(object)`, which is absent from the cited source."
+        }
+      ]
+    },
+    {
+      "id": "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-explain-project-architecture-02",
+      "repo": "colorama",
+      "old_commit": "3de9f013df4b470069d03d250224062e8cf15c49",
+      "new_commit": "406153f134db6b5c5391f223be46f9e8a902e6b6",
+      "citations": [
+        {
+          "path": "colorama/ansitowin32.py",
+          "start_line": 16,
+          "end_line": 69,
+          "quote": "class StreamWrapper:\n    '''\n    Wraps a stream (such as stdout), acting as a transparent proxy for all\n    attribute access apart from method 'write()', which is delegated to our\n    Converter instance.\n    '''\n    def __init__(self, wrapped, converter):\n        # double-underscore everything to prevent clashes with names of\n        # attributes on the wrapped stream object.\n        self.__wrapped = wrapped\n        self.__convertor = converter\n\n    def __getattr__(self, name):\n        return getattr(self.__wrapped, name)\n\n    def __enter__(self, *args, **kwargs):\n        # special method lookup bypasses __getattr__/__getattribute__, see\n        # https://stackoverflow.com/questions/12632894/why-doesnt-getattr-work-with-exit\n        # thus, contextlib magic methods are not proxied via __getattr__\n        return self.__wrapped.__enter__(*args, **kwargs)\n\n    def __exit__(self, *args, **kwargs):\n        return self.__wrapped.__exit__(*args, **kwargs)\n\n    def __setstate__(self, state):\n        self.__dict__ = state\n\n    def __getstate__(self):\n        return self.__dict__\n\n    def write(self, text):\n        self.__convertor.write(text)\n\n    def isatty(self):\n        stream = self.__wrapped\n        if 'PYCHARM_HOSTED' in os.environ:\n            if stream is not None and (stream is sys.__stdout__ or stream is sys.__stderr__):\n                return True\n        try:\n            stream_isatty = stream.isatty\n        except AttributeError:\n            return False\n        else:\n            return stream_isatty()\n\n    @property\n    def closed(self):\n        stream = self.__wrapped\n        try:\n            return stream.closed\n        # AttributeError in the case that the stream doesn't support being closed\n        # ValueError for the case that the stream has already been detached when atexit runs\n        except (AttributeError, ValueError):\n            return True\n",
+          "quote_hash": "0ceb826791289baa4428f5c4ea5744dbe95eececaca5b63efbdc309263f7c365",
+          "file_hash": "a4db86d83aeaf3e920d5be2c0f0b4ce8cbb93fae523ce8f31e8e3781e98cc271",
+          "source_id": "34ec89b1-f1f5-4ac1-8eff-a5988e76a729",
+          "repository": "tartley/colorama",
+          "commit": "406153f134db6b5c5391f223be46f9e8a902e6b6",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "colorama/ansitowin32.py",
+          "start_line": 46,
+          "end_line": 47,
+          "quote": "    def write(self, text):\n        self.__convertor.write(text)\n",
+          "quote_hash": "134ef45079f4a5945726e2429e1267aa21824e0b87d885dc28f6cb9ab2fa929b",
+          "file_hash": "a4db86d83aeaf3e920d5be2c0f0b4ce8cbb93fae523ce8f31e8e3781e98cc271",
+          "source_id": "34ec89b1-f1f5-4ac1-8eff-a5988e76a729",
+          "repository": "tartley/colorama",
+          "commit": "406153f134db6b5c5391f223be46f9e8a902e6b6",
+          "citation_id": "span-1"
+        },
+        {
+          "path": "colorama/ansitowin32.py",
+          "start_line": 81,
+          "end_line": 89,
+          "quote": "    def __init__(self, wrapped, convert=None, strip=None, autoreset=False):\n        # The wrapped stream (normally sys.stdout or sys.stderr)\n        self.wrapped = wrapped\n\n        # should we reset colors to defaults after every .write()\n        self.autoreset = autoreset\n\n        # create the proxy wrapping our output stream\n        self.stream = StreamWrapper(wrapped, self)\n",
+          "quote_hash": "768f5f69b6317406ad02681f2c85423289a35079235127fd03667d7816ad1c31",
+          "file_hash": "a4db86d83aeaf3e920d5be2c0f0b4ce8cbb93fae523ce8f31e8e3781e98cc271",
+          "source_id": "34ec89b1-f1f5-4ac1-8eff-a5988e76a729",
+          "repository": "tartley/colorama",
+          "commit": "406153f134db6b5c5391f223be46f9e8a902e6b6",
+          "citation_id": "span-2"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [
+            1
+          ],
+          "reason": "The write method matches exactly. Claim 0 changes the class declaration from `class StreamWrapper:` to `class StreamWrapper(object):`."
+        },
+        {
+          "citation_id": "span-1",
+          "supported_claims": [
+            1
+          ],
+          "reason": "The displayed write method matches exactly."
+        },
+        {
+          "citation_id": "span-2",
+          "supported_claims": [
+            2
+          ],
+          "reason": "The displayed initializer matches exactly."
+        }
+      ]
+    },
+    {
+      "id": "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-locate-symbol-02",
+      "repo": "colorama",
+      "old_commit": "3de9f013df4b470069d03d250224062e8cf15c49",
+      "new_commit": "406153f134db6b5c5391f223be46f9e8a902e6b6",
+      "citations": [
+        {
+          "path": "colorama/ansitowin32.py",
+          "start_line": 72,
+          "end_line": 277,
+          "quote": "class AnsiToWin32:\n    '''\n    Implements a 'write()' method which, on Windows, will strip ANSI character\n    sequences from the text, and if outputting to a tty, will convert them into\n    win32 function calls.\n    '''\n    ANSI_CSI_RE = re.compile('\\001?\\033\\\\[((?:\\\\d|;)*)([a-zA-Z])\\002?')   # Control Sequence Introducer\n    ANSI_OSC_RE = re.compile('\\001?\\033\\\\]([^\\a]*)(\\a)\\002?')             # Operating System Command\n\n    def __init__(self, wrapped, convert=None, strip=None, autoreset=False):\n        # The wrapped stream (normally sys.stdout or sys.stderr)\n        self.wrapped = wrapped\n\n        # should we reset colors to defaults after every .write()\n        self.autoreset = autoreset\n\n        # create the proxy wrapping our output stream\n        self.stream = StreamWrapper(wrapped, self)\n\n        on_windows = os.name == 'nt'\n        # We test if the WinAPI works, because even if we are on Windows\n        # we may be using a terminal that doesn't support the WinAPI\n        # (e.g. Cygwin Terminal). In this case it's up to the terminal\n        # to support the ANSI codes.\n        conversion_supported = on_windows and winapi_test()\n        try:\n            fd = wrapped.fileno()\n        except Exception:\n            fd = -1\n        system_has_native_ansi = not on_windows or enable_vt_processing(fd)\n        have_tty = not self.stream.closed and self.stream.isatty()\n        need_conversion = conversion_supported and not system_has_native_ansi\n\n        # should we strip ANSI sequences from our output?\n        if strip is None:\n            strip = need_conversion or not have_tty\n        self.strip = strip\n\n        # should we should convert ANSI sequences into win32 calls?\n        if convert is None:\n            convert = need_conversion and have_tty\n        self.convert = convert\n\n        # dict of ansi codes to win32 functions and parameters\n        self.win32_calls = self.get_win32_calls()\n\n        # are we wrapping stderr?\n        self.on_stderr = self.wrapped is sys.stderr\n\n    def should_wrap(self):\n        '''\n        True if this class is actually needed. If false, then the output\n        stream will not be affected, nor will win32 calls be issued, so\n        wrapping stdout is not actually required. This will generally be\n        False on non-Windows platforms, unless optional functionality like\n        autoreset has been requested using kwargs to init()\n        '''\n        return self.convert or self.strip or self.autoreset\n\n    def get_win32_calls(self):\n        if self.convert and winterm:\n            return {\n                AnsiStyle.RESET_ALL: (winterm.reset_all, ),\n                AnsiStyle.BRIGHT: (winterm.style, WinStyle.BRIGHT),\n                AnsiStyle.DIM: (winterm.style, WinStyle.NORMAL),\n                AnsiStyle.NORMAL: (winterm.style, WinStyle.NORMAL),\n                AnsiFore.BLACK: (winterm.fore, WinColor.BLACK),\n                AnsiFore.RED: (winterm.fore, WinColor.RED),\n                AnsiFore.GREEN: (winterm.fore, WinColor.GREEN),\n                AnsiFore.YELLOW: (winterm.fore, WinColor.YELLOW),\n                AnsiFore.BLUE: (winterm.fore, WinColor.BLUE),\n                AnsiFore.MAGENTA: (winterm.fore, WinColor.MAGENTA),\n                AnsiFore.CYAN: (winterm.fore, WinColor.CYAN),\n                AnsiFore.WHITE: (winterm.fore, WinColor.GREY),\n                AnsiFore.RESET: (winterm.fore, ),\n                AnsiFore.LIGHTBLACK_EX: (winterm.fore, WinColor.BLACK, True),\n                AnsiFore.LIGHTRED_EX: (winterm.fore, WinColor.RED, True),\n                AnsiFore.LIGHTGREEN_EX: (winterm.fore, WinColor.GREEN, True),\n                AnsiFore.LIGHTYELLOW_EX: (winterm.fore, WinColor.YELLOW, True),\n                AnsiFore.LIGHTBLUE_EX: (winterm.fore, WinColor.BLUE, True),\n                AnsiFore.LIGHTMAGENTA_EX: (winterm.fore, WinColor.MAGENTA, True),\n                AnsiFore.LIGHTCYAN_EX: (winterm.fore, WinColor.CYAN, True),\n                AnsiFore.LIGHTWHITE_EX: (winterm.fore, WinColor.GREY, True),\n                AnsiBack.BLACK: (winterm.back, WinColor.BLACK),\n                AnsiBack.RED: (winterm.back, WinColor.RED),\n                AnsiBack.GREEN: (winterm.back, WinColor.GREEN),\n                AnsiBack.YELLOW: (winterm.back, WinColor.YELLOW),\n                AnsiBack.BLUE: (winterm.back, WinColor.BLUE),\n                AnsiBack.MAGENTA: (winterm.back, WinColor.MAGENTA),\n                AnsiBack.CYAN: (winterm.back, WinColor.CYAN),\n                AnsiBack.WHITE: (winterm.back, WinColor.GREY),\n                AnsiBack.RESET: (winterm.back, ),\n                AnsiBack.LIGHTBLACK_EX: (winterm.back, WinColor.BLACK, True),\n                AnsiBack.LIGHTRED_EX: (winterm.back, WinColor.RED, True),\n                AnsiBack.LIGHTGREEN_EX: (winterm.back, WinColor.GREEN, True),\n                AnsiBack.LIGHTYELLOW_EX: (winterm.back, WinColor.YELLOW, True),\n                AnsiBack.LIGHTBLUE_EX: (winterm.back, WinColor.BLUE, True),\n                AnsiBack.LIGHTMAGENTA_EX: (winterm.back, WinColor.MAGENTA, True),\n                AnsiBack.LIGHTCYAN_EX: (winterm.back, WinColor.CYAN, True),\n                AnsiBack.LIGHTWHITE_EX: (winterm.back, WinColor.GREY, True),\n            }\n        return dict()\n\n    def write(self, text):\n        if self.strip or self.convert:\n            self.write_and_convert(text)\n        else:\n            self.wrapped.write(text)\n            self.wrapped.flush()\n        if self.autoreset:\n            self.reset_all()\n\n\n    def reset_all(self):\n        if self.convert:\n            self.call_win32('m', (0,))\n        elif not self.strip and not self.stream.closed:\n            self.wrapped.write(Style.RESET_ALL)\n\n\n    def write_and_convert(self, text):\n        '''\n        Write the given text to our wrapped stream, stripping any ANSI\n        sequences from the text, and optionally converting them into win32\n        calls.\n        '''\n        cursor = 0\n        text = self.convert_osc(text)\n        for match in self.ANSI_CSI_RE.finditer(text):\n            start, end = match.span()\n            self.write_plain_text(text, cursor, start)\n            self.convert_ansi(*match.groups())\n            cursor = end\n        self.write_plain_text(text, cursor, len(text))\n\n\n    def write_plain_text(self, text, start, end):\n        if start < end:\n            self.wrapped.write(text[start:end])\n            self.wrapped.flush()\n\n\n    def convert_ansi(self, paramstring, command):\n        if self.convert:\n            params = self.extract_params(command, paramstring)\n            self.call_win32(command, params)\n\n\n    def extract_params(self, command, paramstring):\n        if command in 'Hf':\n            params = tuple(int(p) if len(p) != 0 else 1 for p in paramstring.split(';'))\n            while len(params) < 2:\n                # defaults:\n                params = params + (1,)\n        else:\n            params = tuple(int(p) for p in paramstring.split(';') if len(p) != 0)\n            if len(params) == 0:\n                # defaults:\n                if command in 'JKm':\n                    params = (0,)\n                elif command in 'ABCD':\n                    params = (1,)\n\n        return params\n\n\n    def call_win32(self, command, params):\n        if command == 'm':\n            for param in params:\n                if param in self.win32_calls:\n                    func_args = self.win32_calls[param]\n                    func = func_args[0]\n                    args = func_args[1:]\n                    kwargs = dict(on_stderr=self.on_stderr)\n                    func(*args, **kwargs)\n        elif command in 'J':\n            winterm.erase_screen(params[0], on_stderr=self.on_stderr)\n        elif command in 'K':\n            winterm.erase_line(params[0], on_stderr=self.on_stderr)\n        elif command in 'Hf':     # cursor position - absolute\n            winterm.set_cursor_position(params, on_stderr=self.on_stderr)\n        elif command in 'ABCD':   # cursor position - relative\n            n = params[0]\n            # A - up, B - down, C - forward, D - back\n            x, y = {'A': (0, -n), 'B': (0, n), 'C': (n, 0), 'D': (-n, 0)}[command]\n            winterm.cursor_adjust(x, y, on_stderr=self.on_stderr)\n\n\n    def convert_osc(self, text):\n        for match in self.ANSI_OSC_RE.finditer(text):\n            start, end = match.span()\n            text = text[:start] + text[end:]\n            paramstring, command = match.groups()\n            if command == BEL:\n                if paramstring.count(\";\") == 1:\n                    params = paramstring.split(\";\")\n                    # 0 - change title and icon (we will only change title)\n                    # 1 - change icon (we don't support this)\n                    # 2 - change title\n                    if params[0] in '02':\n                        winterm.set_title(params[1])\n        return text\n\n\n    def flush(self):\n        self.wrapped.flush()\n",
+          "quote_hash": "9d6ce3969970eee6d4229e3380f5302046d1c831f65e45c18dbf7652a7fd62b5",
+          "file_hash": "a4db86d83aeaf3e920d5be2c0f0b4ce8cbb93fae523ce8f31e8e3781e98cc271",
+          "source_id": "34ec89b1-f1f5-4ac1-8eff-a5988e76a729",
+          "repository": "tartley/colorama",
+          "commit": "406153f134db6b5c5391f223be46f9e8a902e6b6",
+          "citation_id": "span-0"
+        }
+      ],
+      "status": "needs_revision",
+      "deterministic": true
+    },
+    {
+      "id": "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-teach-concept-05",
+      "repo": "colorama",
+      "old_commit": "3de9f013df4b470069d03d250224062e8cf15c49",
+      "new_commit": "406153f134db6b5c5391f223be46f9e8a902e6b6",
+      "citations": [
+        {
+          "path": "colorama/winterm.py",
+          "start_line": 28,
+          "end_line": 175,
+          "quote": "class WinTerm:\n\n    def __init__(self):\n        self._default = win32.GetConsoleScreenBufferInfo(win32.STDOUT).wAttributes\n        self.set_attrs(self._default)\n        self._default_fore = self._fore\n        self._default_back = self._back\n        self._default_style = self._style\n        # In order to emulate LIGHT_EX in windows, we borrow the BRIGHT style.\n        # So that LIGHT_EX colors and BRIGHT style do not clobber each other,\n        # we track them separately, since LIGHT_EX is overwritten by Fore/Back\n        # and BRIGHT is overwritten by Style codes.\n        self._light = 0\n\n    def get_attrs(self):\n        return self._fore + self._back * 16 + (self._style | self._light)\n\n    def set_attrs(self, value):\n        self._fore = value & 7\n        self._back = (value >> 4) & 7\n        self._style = value & (WinStyle.BRIGHT | WinStyle.BRIGHT_BACKGROUND)\n\n    def reset_all(self, on_stderr=None):\n        self.set_attrs(self._default)\n        self.set_console(attrs=self._default)\n        self._light = 0\n\n    def fore(self, fore=None, light=False, on_stderr=False):\n        if fore is None:\n            fore = self._default_fore\n        self._fore = fore\n        # Emulate LIGHT_EX with BRIGHT Style\n        if light:\n            self._light |= WinStyle.BRIGHT\n        else:\n            self._light &= ~WinStyle.BRIGHT\n        self.set_console(on_stderr=on_stderr)\n\n    def back(self, back=None, light=False, on_stderr=False):\n        if back is None:\n            back = self._default_back\n        self._back = back\n        # Emulate LIGHT_EX with BRIGHT_BACKGROUND Style\n        if light:\n            self._light |= WinStyle.BRIGHT_BACKGROUND\n        else:\n            self._light &= ~WinStyle.BRIGHT_BACKGROUND\n        self.set_console(on_stderr=on_stderr)\n\n    def style(self, style=None, on_stderr=False):\n        if style is None:\n            style = self._default_style\n        self._style = style\n        self.set_console(on_stderr=on_stderr)\n\n    def set_console(self, attrs=None, on_stderr=False):\n        if attrs is None:\n            attrs = self.get_attrs()\n        handle = win32.STDOUT\n        if on_stderr:\n            handle = win32.STDERR\n        win32.SetConsoleTextAttribute(handle, attrs)\n\n    def get_position(self, handle):\n        position = win32.GetConsoleScreenBufferInfo(handle).dwCursorPosition\n        # Because Windows coordinates are 0-based,\n        # and win32.SetConsoleCursorPosition expects 1-based.\n        position.X += 1\n        position.Y += 1\n        return position\n\n    def set_cursor_position(self, position=None, on_stderr=False):\n        if position is None:\n            # I'm not currently tracking the position, so there is no default.\n            # position = self.get_position()\n            return\n        handle = win32.STDOUT\n        if on_stderr:\n            handle = win32.STDERR\n        win32.SetConsoleCursorPosition(handle, position)\n\n    def cursor_adjust(self, x, y, on_stderr=False):\n        handle = win32.STDOUT\n        if on_stderr:\n            handle = win32.STDERR\n        position = self.get_position(handle)\n        adjusted_position = (position.Y + y, position.X + x)\n        win32.SetConsoleCursorPosition(handle, adjusted_position, adjust=False)\n\n    def erase_screen(self, mode=0, on_stderr=False):\n        # 0 should clear from the cursor to the end of the screen.\n        # 1 should clear from the cursor to the beginning of the screen.\n        # 2 should clear the entire screen, and move cursor to (1,1)\n        handle = win32.STDOUT\n        if on_stderr:\n            handle = win32.STDERR\n        csbi = win32.GetConsoleScreenBufferInfo(handle)\n        # get the number of character cells in the current buffer\n        cells_in_screen = csbi.dwSize.X * csbi.dwSize.Y\n        # get number of character cells before current cursor position\n        cells_before_cursor = csbi.dwSize.X * csbi.dwCursorPosition.Y + csbi.dwCursorPosition.X\n        if mode == 0:\n            from_coord = csbi.dwCursorPosition\n            cells_to_erase = cells_in_screen - cells_before_cursor\n        elif mode == 1:\n            from_coord = win32.COORD(0, 0)\n            cells_to_erase = cells_before_cursor\n        elif mode == 2:\n            from_coord = win32.COORD(0, 0)\n            cells_to_erase = cells_in_screen\n        else:\n            # invalid mode\n            return\n        # fill the entire screen with blanks\n        win32.FillConsoleOutputCharacter(handle, ' ', cells_to_erase, from_coord)\n        # now set the buffer's attributes accordingly\n        win32.FillConsoleOutputAttribute(handle, self.get_attrs(), cells_to_erase, from_coord)\n        if mode == 2:\n            # put the cursor where needed\n            win32.SetConsoleCursorPosition(handle, (1, 1))\n\n    def erase_line(self, mode=0, on_stderr=False):\n        # 0 should clear from the cursor to the end of the line.\n        # 1 should clear from the cursor to the beginning of the line.\n        # 2 should clear the entire line.\n        handle = win32.STDOUT\n        if on_stderr:\n            handle = win32.STDERR\n        csbi = win32.GetConsoleScreenBufferInfo(handle)\n        if mode == 0:\n            from_coord = csbi.dwCursorPosition\n            cells_to_erase = csbi.dwSize.X - csbi.dwCursorPosition.X\n        elif mode == 1:\n            from_coord = win32.COORD(0, csbi.dwCursorPosition.Y)\n            cells_to_erase = csbi.dwCursorPosition.X\n        elif mode == 2:\n            from_coord = win32.COORD(0, csbi.dwCursorPosition.Y)\n            cells_to_erase = csbi.dwSize.X\n        else:\n            # invalid mode\n            return\n        # fill the entire screen with blanks\n        win32.FillConsoleOutputCharacter(handle, ' ', cells_to_erase, from_coord)\n        # now set the buffer's attributes accordingly\n        win32.FillConsoleOutputAttribute(handle, self.get_attrs(), cells_to_erase, from_coord)\n\n    def set_title(self, title):\n        win32.SetConsoleTitle(title)\n",
+          "quote_hash": "fa49ff78733f1cf5f76ba40625c17382d6f1cdf8fd04587c3d158da1597456a6",
+          "file_hash": "7dd28e56b8b05a8007cb48172b895aa2727670863731e152fffa74da6ddb055a",
+          "source_id": "34ec89b1-f1f5-4ac1-8eff-a5988e76a729",
+          "repository": "tartley/colorama",
+          "commit": "406153f134db6b5c5391f223be46f9e8a902e6b6",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "colorama/winterm.py",
+          "start_line": 50,
+          "end_line": 53,
+          "quote": "    def reset_all(self, on_stderr=None):\n        self.set_attrs(self._default)\n        self.set_console(attrs=self._default)\n        self._light = 0\n",
+          "quote_hash": "8e710bfe1a7e9dca6661422ee164ae6c91a480e7be44bc6706742577ca4d0249",
+          "file_hash": "7dd28e56b8b05a8007cb48172b895aa2727670863731e152fffa74da6ddb055a",
+          "source_id": "34ec89b1-f1f5-4ac1-8eff-a5988e76a729",
+          "repository": "tartley/colorama",
+          "commit": "406153f134db6b5c5391f223be46f9e8a902e6b6",
+          "citation_id": "span-1"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-1",
+          "supported_claims": [
+            1
+          ],
+          "reason": "The excerpt exactly matches claim 1. It does not show the constructor in claim 0."
+        }
+      ]
+    },
+    {
+      "id": "its:974a575337fd10f03e812fd0586bcc32affd3805:its-18",
+      "repo": "its",
+      "old_commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+      "new_commit": "974a575337fd10f03e812fd0586bcc32affd3805",
+      "citations": [
+        {
+          "path": "src/itsdangerous/timed.py",
+          "start_line": 166,
+          "end_line": 167,
+          "quote": "        value, ts_bytes = self._split_timestamp(result, sig_error)\n        ts_int = self._parse_timestamp(ts_bytes)\n",
+          "quote_hash": "0a1e19dd6e16afa528f4afa5fcdc9b19d4ebdcb615a4597c3eabe502c6671061",
+          "file_hash": "ecc5351db279a2abbd20281656ab8c4d294209f478e188f75b640ab8d26da95e",
+          "source_id": "6eaacb10-d009-44d0-9e1f-7f1eb96104a1",
+          "repository": "pallets/itsdangerous",
+          "commit": "974a575337fd10f03e812fd0586bcc32affd3805",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "src/itsdangerous/encoding.py",
+          "start_line": 54,
+          "end_line": 54,
+          "quote": "    return _bytes_to_int(bytestr.rjust(8, b\"\\x00\"))[0]\n",
+          "quote_hash": "1e60c069f1f57d51ec8f594750cf21d6f6ddd12b31da72e1a58a26d406a3a6ee",
+          "file_hash": "c304f3e6aff7ccb71a01dba793afef4a84adc06a9859edf4ed997f53ceda4453",
+          "source_id": "6eaacb10-d009-44d0-9e1f-7f1eb96104a1",
+          "repository": "pallets/itsdangerous",
+          "commit": "974a575337fd10f03e812fd0586bcc32affd3805",
+          "citation_id": "span-1"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The excerpt calls _parse_timestamp rather than showing the proposed bytes_to_int and base64_decode expression."
+        },
+        {
+          "citation_id": "span-1",
+          "supported_claims": [
+            1
+          ],
+          "reason": "The displayed return statement matches the cited source exactly."
+        }
+      ]
+    },
+    {
+      "id": "its:974a575337fd10f03e812fd0586bcc32affd3805:its-08",
+      "repo": "its",
+      "old_commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+      "new_commit": "974a575337fd10f03e812fd0586bcc32affd3805",
+      "citations": [
+        {
+          "path": "src/itsdangerous/timed.py",
+          "start_line": 178,
+          "end_line": 178,
+          "quote": "            self._check_max_age(value, ts_int, max_age)\n",
+          "quote_hash": "c25781d4c4af182e057798f1799d61bfe4dfc6cc5b703c3eeeaa0922763260d0",
+          "file_hash": "ecc5351db279a2abbd20281656ab8c4d294209f478e188f75b640ab8d26da95e",
+          "source_id": "6eaacb10-d009-44d0-9e1f-7f1eb96104a1",
+          "repository": "pallets/itsdangerous",
+          "commit": "974a575337fd10f03e812fd0586bcc32affd3805",
+          "citation_id": "span-0"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The cited line calls _check_max_age; it does not display or establish the claimed age < 0 conditional."
+        }
+      ]
+    },
+    {
+      "id": "termenv:33b642cf2d29c648e9e58c3ce7f5ab384c10d929:new-compare-projects-07",
+      "repo": "termenv",
+      "old_commit": "2e6fa35162bb1c735367736319813b2dc01a77a4",
+      "new_commit": "33b642cf2d29c648e9e58c3ce7f5ab384c10d929",
+      "citations": [],
+      "status": "invalid",
+      "deterministic": true
+    },
+    {
+      "id": "termenv:a506e013469650c595b57c4c9e7330597bd74ec2:new-explain-implementation-07",
+      "repo": "termenv",
+      "old_commit": "2e6fa35162bb1c735367736319813b2dc01a77a4",
+      "new_commit": "a506e013469650c595b57c4c9e7330597bd74ec2",
+      "citations": [
+        {
+          "path": "profile.go",
+          "start_line": 84,
+          "end_line": 109,
+          "quote": "func (p Profile) Color(s string) Color {\n\tif len(s) == 0 {\n\t\treturn nil\n\t}\n\n\tvar c Color\n\tif strings.HasPrefix(s, \"#\") {\n\t\tc = RGBColor(s)\n\t} else {\n\t\ti, err := strconv.Atoi(s)\n\t\tif err != nil {\n\t\t\treturn nil\n\t\t}\n\t\tif i < 0 || i > 255 { //nolint:mnd\n\t\t\treturn nil\n\t\t}\n\n\t\tif i < 16 { //nolint:mnd\n\t\t\tc = ANSIColor(i)\n\t\t} else {\n\t\t\tc = ANSI256Color(i)\n\t\t}\n\t}\n\n\treturn p.Convert(c)\n}\n",
+          "quote_hash": "fa4e12bdd94b493055dd76e99f534ecbfa553c6b4a04ae18deea67d52df5f581",
+          "file_hash": "a69a8236559ea9198f479b0551b68439801a7fe58ffc195c3c81258f8624dd27",
+          "source_id": "f588f856-4179-4ad3-92fe-049a91bd0916",
+          "repository": "muesli/termenv",
+          "commit": "a506e013469650c595b57c4c9e7330597bd74ec2",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "profile.go",
+          "start_line": 64,
+          "end_line": 76,
+          "quote": "\tcase RGBColor:\n\t\th, err := colorful.Hex(string(v))\n\t\tif err != nil {\n\t\t\treturn nil\n\t\t}\n\t\tif p != TrueColor {\n\t\t\tac := hexToANSI256Color(h)\n\t\t\tif p == ANSI {\n\t\t\t\treturn ansi256ToANSIColor(ac)\n\t\t\t}\n\t\t\treturn ac\n\t\t}\n\t\treturn v\n",
+          "quote_hash": "e8d22410d2f65ad40b2788a9a653104610b2cc66dd3266d3b10678beb55e98b2",
+          "file_hash": "a69a8236559ea9198f479b0551b68439801a7fe58ffc195c3c81258f8624dd27",
+          "source_id": "f588f856-4179-4ad3-92fe-049a91bd0916",
+          "repository": "muesli/termenv",
+          "commit": "a506e013469650c595b57c4c9e7330597bd74ec2",
+          "citation_id": "span-1"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "Claim 0 omits the source's 0–255 bounds check, so the displayed code does not match."
+        },
+        {
+          "citation_id": "span-1",
+          "supported_claims": [
+            1
+          ],
+          "reason": "Claim 1 matches the cited code excerpt."
+        }
+      ]
+    },
+    {
+      "id": "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:color-18",
+      "repo": "color",
+      "old_commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "new_commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+      "citations": [
+        {
+          "path": "color.go",
+          "start_line": 321,
+          "end_line": 336,
+          "quote": "func (c *Color) Fprintf(w io.Writer, format string, a ...any) (n int, err error) {\n\tn, err = c.setWriter(w)\n\tif err != nil {\n\t\treturn n, err\n\t}\n\n\tnn, err := fmt.Fprintf(w, format, a...)\n\tn += nn\n\tif err != nil {\n\t\treturn\n\t}\n\n\tnn, err = c.unsetWriter(w)\n\tn += nn\n\treturn n, err\n}\n",
+          "quote_hash": "7b8a8a9d25f056935d0eb2670ffbde5c9368b57ddb3d266329ffcb6065114be0",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "b9d9299d-f42d-40b3-a0cc-f39a16bbdac3",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "color.go",
+          "start_line": 273,
+          "end_line": 273,
+          "quote": "\treturn fmt.Fprintf(w, \"%s[%dm\", escape, Reset)\n",
+          "quote_hash": "51337198a1fc174ee55d9525a3753d596ae53f5befb5c4b2e477b5a3cc551ff2",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "b9d9299d-f42d-40b3-a0cc-f39a16bbdac3",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-1"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The displayed signature uses interface{}, but the excerpt uses any; the other line is absent."
+        },
+        {
+          "citation_id": "span-1",
+          "supported_claims": [
+            1
+          ],
+          "reason": "The displayed return line matches the excerpt exactly."
+        }
+      ]
+    },
+    {
+      "id": "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-a-11",
+      "repo": "color",
+      "old_commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "new_commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+      "citations": [
+        {
+          "path": "color.go",
+          "start_line": 382,
+          "end_line": 386,
+          "quote": "func (c *Color) FprintFunc() func(w io.Writer, a ...any) {\n\treturn func(w io.Writer, a ...any) {\n\t\tc.Fprint(w, a...)\n\t}\n}\n",
+          "quote_hash": "94195fa4edb7b86113fd15d0da1b08de5d35ac1ee709d1eb4032ab2595e8c13b",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "b9d9299d-f42d-40b3-a0cc-f39a16bbdac3",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "color.go",
+          "start_line": 384,
+          "end_line": 384,
+          "quote": "\t\tc.Fprint(w, a...)\n",
+          "quote_hash": "2669e6bacc1184850225cccfc1a8de7f75e8a7065cba52dca655f34ebd51422c",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "b9d9299d-f42d-40b3-a0cc-f39a16bbdac3",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-1"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [
+            1
+          ],
+          "reason": "The Fprint call matches exactly; the signature uses any, not interface{}."
+        },
+        {
+          "citation_id": "span-1",
+          "supported_claims": [
+            1
+          ],
+          "reason": "The cited line exactly matches the Fprint call."
+        }
+      ]
+    },
+    {
+      "id": "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:color-04",
+      "repo": "color",
+      "old_commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "new_commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+      "citations": [
+        {
+          "path": "color.go",
+          "start_line": 443,
+          "end_line": 447,
+          "quote": "func (c *Color) SprintfFunc() func(format string, a ...any) string {\n\treturn func(format string, a ...any) string {\n\t\treturn c.wrap(fmt.Sprintf(format, a...))\n\t}\n}\n",
+          "quote_hash": "d0b78528c4635e942c9b70187d2f6e28d3b999d9e1dc05864b8631201a9941f9",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "b9d9299d-f42d-40b3-a0cc-f39a16bbdac3",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-0"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The displayed signature uses interface{}, while the excerpt uses any; the code does not match byte-for-byte."
+        }
+      ]
+    },
+    {
+      "id": "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-x-05",
+      "repo": "colorable",
+      "old_commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "new_commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+      "citations": [
+        {
+          "path": "colorable_windows.go",
+          "start_line": 108,
+          "end_line": 125,
+          "quote": "func NewColorable(file *os.File) io.Writer {\n\tif file == nil {\n\t\tpanic(\"nil passed instead of *os.File to NewColorable()\")\n\t}\n\n\tfd := file.Fd()\n\tvar mode uint32\n\tif err := syscall.GetConsoleMode(syscall.Handle(fd), &mode); err == nil {\n\t\tif mode&cENABLE_VIRTUAL_TERMINAL_PROCESSING != 0 {\n\t\t\treturn file\n\t\t}\n\t\tvar csbi consoleScreenBufferInfo\n\t\thandle := syscall.Handle(fd)\n\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\treturn &writer{out: file, handle: handle, oldattr: csbi.attributes, curattr: csbi.attributes, oldpos: coord{0, 0}}\n\t}\n\treturn file\n}\n",
+          "quote_hash": "8c87451739d98f49851170ab51e56194b8fe515cd38f4818e6370975821c8ae3",
+          "file_hash": "1b6e986d1fc529179264a5ce4b1a50523286199f9d10d4da6a22010111f67d25",
+          "source_id": "3fca8904-aee5-44c6-95be-e6829786a7eb",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-1"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-1",
+          "supported_claims": [],
+          "reason": "The displayed code differs from the excerpt: it uses procGetConsoleMode.Call and a combined condition rather than syscall.GetConsoleMode and nested conditions."
+        }
+      ]
+    },
+    {
+      "id": "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-f-18",
+      "repo": "colorable",
+      "old_commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "new_commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+      "citations": [
+        {
+          "path": "colorable_windows.go",
+          "start_line": 138,
+          "end_line": 162,
+          "quote": "func doTitleSequence(data []byte) (int, error) {\n\tif len(data) == 0 {\n\t\treturn 0, io.EOF\n\t}\n\tif data[0] != '0' && data[0] != '2' {\n\t\treturn 1, nil\n\t}\n\tif len(data) < 2 {\n\t\treturn 1, io.EOF\n\t}\n\tif data[1] != ';' {\n\t\treturn 2, nil\n\t}\n\tend := bytes.IndexAny(data[2:], \"\\a\\n\")\n\tif end < 0 {\n\t\treturn len(data), io.EOF\n\t}\n\tif end > 0 {\n\t\ttitle, err := syscall.UTF16PtrFromString(string(data[2 : 2+end]))\n\t\tif err == nil {\n\t\t\tstdsyscall.SyscallN(procSetConsoleTitle.Addr(), uintptr(unsafe.Pointer(title)))\n\t\t}\n\t}\n\treturn end + 3, nil\n}\n",
+          "quote_hash": "febb44b4ee1bf926c7a666f0e75262ee950586c10f3a9992007ed44f6696ae81",
+          "file_hash": "1b6e986d1fc529179264a5ce4b1a50523286199f9d10d4da6a22010111f67d25",
+          "source_id": "3fca8904-aee5-44c6-95be-e6829786a7eb",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "colorable_windows.go",
+          "start_line": 138,
+          "end_line": 162,
+          "quote": "func doTitleSequence(data []byte) (int, error) {\n\tif len(data) == 0 {\n\t\treturn 0, io.EOF\n\t}\n\tif data[0] != '0' && data[0] != '2' {\n\t\treturn 1, nil\n\t}\n\tif len(data) < 2 {\n\t\treturn 1, io.EOF\n\t}\n\tif data[1] != ';' {\n\t\treturn 2, nil\n\t}\n\tend := bytes.IndexAny(data[2:], \"\\a\\n\")\n\tif end < 0 {\n\t\treturn len(data), io.EOF\n\t}\n\tif end > 0 {\n\t\ttitle, err := syscall.UTF16PtrFromString(string(data[2 : 2+end]))\n\t\tif err == nil {\n\t\t\tstdsyscall.SyscallN(procSetConsoleTitle.Addr(), uintptr(unsafe.Pointer(title)))\n\t\t}\n\t}\n\treturn end + 3, nil\n}\n",
+          "quote_hash": "febb44b4ee1bf926c7a666f0e75262ee950586c10f3a9992007ed44f6696ae81",
+          "file_hash": "1b6e986d1fc529179264a5ce4b1a50523286199f9d10d4da6a22010111f67d25",
+          "source_id": "3fca8904-aee5-44c6-95be-e6829786a7eb",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-1"
+        },
+        {
+          "path": "colorable_windows.go",
+          "start_line": 138,
+          "end_line": 162,
+          "quote": "func doTitleSequence(data []byte) (int, error) {\n\tif len(data) == 0 {\n\t\treturn 0, io.EOF\n\t}\n\tif data[0] != '0' && data[0] != '2' {\n\t\treturn 1, nil\n\t}\n\tif len(data) < 2 {\n\t\treturn 1, io.EOF\n\t}\n\tif data[1] != ';' {\n\t\treturn 2, nil\n\t}\n\tend := bytes.IndexAny(data[2:], \"\\a\\n\")\n\tif end < 0 {\n\t\treturn len(data), io.EOF\n\t}\n\tif end > 0 {\n\t\ttitle, err := syscall.UTF16PtrFromString(string(data[2 : 2+end]))\n\t\tif err == nil {\n\t\t\tstdsyscall.SyscallN(procSetConsoleTitle.Addr(), uintptr(unsafe.Pointer(title)))\n\t\t}\n\t}\n\treturn end + 3, nil\n}\n",
+          "quote_hash": "febb44b4ee1bf926c7a666f0e75262ee950586c10f3a9992007ed44f6696ae81",
+          "file_hash": "1b6e986d1fc529179264a5ce4b1a50523286199f9d10d4da6a22010111f67d25",
+          "source_id": "3fca8904-aee5-44c6-95be-e6829786a7eb",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-2"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The displayed function signature differs from the excerpt."
+        },
+        {
+          "citation_id": "span-1",
+          "supported_claims": [],
+          "reason": "The displayed assignment differs from the excerpt."
+        },
+        {
+          "citation_id": "span-2",
+          "supported_claims": [],
+          "reason": "The displayed call differs from the excerpt."
+        }
+      ]
+    },
+    {
+      "id": "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-c-19",
+      "repo": "colorable",
+      "old_commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "new_commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+      "citations": [
+        {
+          "path": "colorable_windows.go",
+          "start_line": 138,
+          "end_line": 162,
+          "quote": "func doTitleSequence(data []byte) (int, error) {\n\tif len(data) == 0 {\n\t\treturn 0, io.EOF\n\t}\n\tif data[0] != '0' && data[0] != '2' {\n\t\treturn 1, nil\n\t}\n\tif len(data) < 2 {\n\t\treturn 1, io.EOF\n\t}\n\tif data[1] != ';' {\n\t\treturn 2, nil\n\t}\n\tend := bytes.IndexAny(data[2:], \"\\a\\n\")\n\tif end < 0 {\n\t\treturn len(data), io.EOF\n\t}\n\tif end > 0 {\n\t\ttitle, err := syscall.UTF16PtrFromString(string(data[2 : 2+end]))\n\t\tif err == nil {\n\t\t\tstdsyscall.SyscallN(procSetConsoleTitle.Addr(), uintptr(unsafe.Pointer(title)))\n\t\t}\n\t}\n\treturn end + 3, nil\n}\n",
+          "quote_hash": "febb44b4ee1bf926c7a666f0e75262ee950586c10f3a9992007ed44f6696ae81",
+          "file_hash": "1b6e986d1fc529179264a5ce4b1a50523286199f9d10d4da6a22010111f67d25",
+          "source_id": "3fca8904-aee5-44c6-95be-e6829786a7eb",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-0"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The excerpt checks data[0], not c, so the displayed code does not match."
+        }
+      ]
+    },
+    {
+      "id": "colorama:8cf8f6d688d369808c51e69cb0e5a1139ecc04b6:new-compare-projects-02",
+      "repo": "colorama",
+      "old_commit": "3de9f013df4b470069d03d250224062e8cf15c49",
+      "new_commit": "8cf8f6d688d369808c51e69cb0e5a1139ecc04b6",
+      "citations": [
+        {
+          "path": "colorama/winterm.py",
+          "start_line": 178,
+          "end_line": 195,
+          "quote": "def enable_vt_processing(fd):\n    if win32.windll is None or not win32.winapi_test():\n        return False\n\n    try:\n        handle = get_osfhandle(fd)\n        mode = win32.GetConsoleMode(handle)\n        win32.SetConsoleMode(\n            handle,\n            mode | win32.ENABLE_VIRTUAL_TERMINAL_PROCESSING,\n        )\n\n        mode = win32.GetConsoleMode(handle)\n        if mode & win32.ENABLE_VIRTUAL_TERMINAL_PROCESSING:\n            return True\n    # Can get TypeError in testsuite where 'fd' is a Mock() and IOError in python2.7\n    except (IOError, OSError, TypeError):\n        return False\n",
+          "quote_hash": "98279972756e1db9b3a85325f3759fb56e441b2e4cce7cd257c9e8a8004b9dc4",
+          "file_hash": "b34713d23957689fbbb7adb18757f3a464a6749a7a69783eaca9bc85a3818e12",
+          "source_id": "0735ec6b-000a-437a-af2a-6b4525a69d5f",
+          "repository": "tartley/colorama",
+          "commit": "8cf8f6d688d369808c51e69cb0e5a1139ecc04b6",
+          "citation_id": "span-0"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The displayed code omits IOError from the exception tuple and changes the comment, so it is not byte-identical to the excerpt."
+        }
+      ]
+    },
+    {
+      "id": "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-explain-project-architecture-04",
+      "repo": "colorama",
+      "old_commit": "3de9f013df4b470069d03d250224062e8cf15c49",
+      "new_commit": "406153f134db6b5c5391f223be46f9e8a902e6b6",
+      "citations": [
+        {
+          "path": "colorama/ansi.py",
+          "start_line": 12,
+          "end_line": 22,
+          "quote": "def code_to_chars(code):\n    return CSI + str(code) + 'm'\n\ndef set_title(title):\n    return OSC + '2;' + title + BEL\n\ndef clear_screen(mode=2):\n    return CSI + str(mode) + 'J'\n\ndef clear_line(mode=2):\n    return CSI + str(mode) + 'K'\n",
+          "quote_hash": "98b63b836ccc6d30e53c08916125cd093acd8ab33f523dda2d95b40a7ce2464e",
+          "file_hash": "e5eb50c181d4a60eb7b436be08dcb7ed7b4640dffb0f9bc197bb05647d77effa",
+          "source_id": "34ec89b1-f1f5-4ac1-8eff-a5988e76a729",
+          "repository": "tartley/colorama",
+          "commit": "406153f134db6b5c5391f223be46f9e8a902e6b6",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "colorama/winterm.py",
+          "start_line": 28,
+          "end_line": 175,
+          "quote": "class WinTerm:\n\n    def __init__(self):\n        self._default = win32.GetConsoleScreenBufferInfo(win32.STDOUT).wAttributes\n        self.set_attrs(self._default)\n        self._default_fore = self._fore\n        self._default_back = self._back\n        self._default_style = self._style\n        # In order to emulate LIGHT_EX in windows, we borrow the BRIGHT style.\n        # So that LIGHT_EX colors and BRIGHT style do not clobber each other,\n        # we track them separately, since LIGHT_EX is overwritten by Fore/Back\n        # and BRIGHT is overwritten by Style codes.\n        self._light = 0\n\n    def get_attrs(self):\n        return self._fore + self._back * 16 + (self._style | self._light)\n\n    def set_attrs(self, value):\n        self._fore = value & 7\n        self._back = (value >> 4) & 7\n        self._style = value & (WinStyle.BRIGHT | WinStyle.BRIGHT_BACKGROUND)\n\n    def reset_all(self, on_stderr=None):\n        self.set_attrs(self._default)\n        self.set_console(attrs=self._default)\n        self._light = 0\n\n    def fore(self, fore=None, light=False, on_stderr=False):\n        if fore is None:\n            fore = self._default_fore\n        self._fore = fore\n        # Emulate LIGHT_EX with BRIGHT Style\n        if light:\n            self._light |= WinStyle.BRIGHT\n        else:\n            self._light &= ~WinStyle.BRIGHT\n        self.set_console(on_stderr=on_stderr)\n\n    def back(self, back=None, light=False, on_stderr=False):\n        if back is None:\n            back = self._default_back\n        self._back = back\n        # Emulate LIGHT_EX with BRIGHT_BACKGROUND Style\n        if light:\n            self._light |= WinStyle.BRIGHT_BACKGROUND\n        else:\n            self._light &= ~WinStyle.BRIGHT_BACKGROUND\n        self.set_console(on_stderr=on_stderr)\n\n    def style(self, style=None, on_stderr=False):\n        if style is None:\n            style = self._default_style\n        self._style = style\n        self.set_console(on_stderr=on_stderr)\n\n    def set_console(self, attrs=None, on_stderr=False):\n        if attrs is None:\n            attrs = self.get_attrs()\n        handle = win32.STDOUT\n        if on_stderr:\n            handle = win32.STDERR\n        win32.SetConsoleTextAttribute(handle, attrs)\n\n    def get_position(self, handle):\n        position = win32.GetConsoleScreenBufferInfo(handle).dwCursorPosition\n        # Because Windows coordinates are 0-based,\n        # and win32.SetConsoleCursorPosition expects 1-based.\n        position.X += 1\n        position.Y += 1\n        return position\n\n    def set_cursor_position(self, position=None, on_stderr=False):\n        if position is None:\n            # I'm not currently tracking the position, so there is no default.\n            # position = self.get_position()\n            return\n        handle = win32.STDOUT\n        if on_stderr:\n            handle = win32.STDERR\n        win32.SetConsoleCursorPosition(handle, position)\n\n    def cursor_adjust(self, x, y, on_stderr=False):\n        handle = win32.STDOUT\n        if on_stderr:\n            handle = win32.STDERR\n        position = self.get_position(handle)\n        adjusted_position = (position.Y + y, position.X + x)\n        win32.SetConsoleCursorPosition(handle, adjusted_position, adjust=False)\n\n    def erase_screen(self, mode=0, on_stderr=False):\n        # 0 should clear from the cursor to the end of the screen.\n        # 1 should clear from the cursor to the beginning of the screen.\n        # 2 should clear the entire screen, and move cursor to (1,1)\n        handle = win32.STDOUT\n        if on_stderr:\n            handle = win32.STDERR\n        csbi = win32.GetConsoleScreenBufferInfo(handle)\n        # get the number of character cells in the current buffer\n        cells_in_screen = csbi.dwSize.X * csbi.dwSize.Y\n        # get number of character cells before current cursor position\n        cells_before_cursor = csbi.dwSize.X * csbi.dwCursorPosition.Y + csbi.dwCursorPosition.X\n        if mode == 0:\n            from_coord = csbi.dwCursorPosition\n            cells_to_erase = cells_in_screen - cells_before_cursor\n        elif mode == 1:\n            from_coord = win32.COORD(0, 0)\n            cells_to_erase = cells_before_cursor\n        elif mode == 2:\n            from_coord = win32.COORD(0, 0)\n            cells_to_erase = cells_in_screen\n        else:\n            # invalid mode\n            return\n        # fill the entire screen with blanks\n        win32.FillConsoleOutputCharacter(handle, ' ', cells_to_erase, from_coord)\n        # now set the buffer's attributes accordingly\n        win32.FillConsoleOutputAttribute(handle, self.get_attrs(), cells_to_erase, from_coord)\n        if mode == 2:\n            # put the cursor where needed\n            win32.SetConsoleCursorPosition(handle, (1, 1))\n\n    def erase_line(self, mode=0, on_stderr=False):\n        # 0 should clear from the cursor to the end of the line.\n        # 1 should clear from the cursor to the beginning of the line.\n        # 2 should clear the entire line.\n        handle = win32.STDOUT\n        if on_stderr:\n            handle = win32.STDERR\n        csbi = win32.GetConsoleScreenBufferInfo(handle)\n        if mode == 0:\n            from_coord = csbi.dwCursorPosition\n            cells_to_erase = csbi.dwSize.X - csbi.dwCursorPosition.X\n        elif mode == 1:\n            from_coord = win32.COORD(0, csbi.dwCursorPosition.Y)\n            cells_to_erase = csbi.dwCursorPosition.X\n        elif mode == 2:\n            from_coord = win32.COORD(0, csbi.dwCursorPosition.Y)\n            cells_to_erase = csbi.dwSize.X\n        else:\n            # invalid mode\n            return\n        # fill the entire screen with blanks\n        win32.FillConsoleOutputCharacter(handle, ' ', cells_to_erase, from_coord)\n        # now set the buffer's attributes accordingly\n        win32.FillConsoleOutputAttribute(handle, self.get_attrs(), cells_to_erase, from_coord)\n\n    def set_title(self, title):\n        win32.SetConsoleTitle(title)\n",
+          "quote_hash": "fa49ff78733f1cf5f76ba40625c17382d6f1cdf8fd04587c3d158da1597456a6",
+          "file_hash": "7dd28e56b8b05a8007cb48172b895aa2727670863731e152fffa74da6ddb055a",
+          "source_id": "34ec89b1-f1f5-4ac1-8eff-a5988e76a729",
+          "repository": "tartley/colorama",
+          "commit": "406153f134db6b5c5391f223be46f9e8a902e6b6",
+          "citation_id": "span-1"
+        },
+        {
+          "path": "colorama/winterm.py",
+          "start_line": 83,
+          "end_line": 89,
+          "quote": "    def set_console(self, attrs=None, on_stderr=False):\n        if attrs is None:\n            attrs = self.get_attrs()\n        handle = win32.STDOUT\n        if on_stderr:\n            handle = win32.STDERR\n        win32.SetConsoleTextAttribute(handle, attrs)\n",
+          "quote_hash": "b56c0de9e86d7731b2f6c142dd629db3173079cbfb524abc2bfeebdfcd7b92b5",
+          "file_hash": "7dd28e56b8b05a8007cb48172b895aa2727670863731e152fffa74da6ddb055a",
+          "source_id": "34ec89b1-f1f5-4ac1-8eff-a5988e76a729",
+          "repository": "tartley/colorama",
+          "commit": "406153f134db6b5c5391f223be46f9e8a902e6b6",
+          "citation_id": "span-2"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [
+            0
+          ],
+          "reason": "The excerpt exactly matches the complete code claim."
+        },
+        {
+          "citation_id": "span-2",
+          "supported_claims": [
+            2
+          ],
+          "reason": "The excerpt exactly matches the complete set_console method."
+        }
+      ]
+    },
+    {
+      "id": "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-locate-symbol-03",
+      "repo": "colorama",
+      "old_commit": "3de9f013df4b470069d03d250224062e8cf15c49",
+      "new_commit": "406153f134db6b5c5391f223be46f9e8a902e6b6",
+      "citations": [
+        {
+          "path": "colorama/winterm.py",
+          "start_line": 28,
+          "end_line": 175,
+          "quote": "class WinTerm:\n\n    def __init__(self):\n        self._default = win32.GetConsoleScreenBufferInfo(win32.STDOUT).wAttributes\n        self.set_attrs(self._default)\n        self._default_fore = self._fore\n        self._default_back = self._back\n        self._default_style = self._style\n        # In order to emulate LIGHT_EX in windows, we borrow the BRIGHT style.\n        # So that LIGHT_EX colors and BRIGHT style do not clobber each other,\n        # we track them separately, since LIGHT_EX is overwritten by Fore/Back\n        # and BRIGHT is overwritten by Style codes.\n        self._light = 0\n\n    def get_attrs(self):\n        return self._fore + self._back * 16 + (self._style | self._light)\n\n    def set_attrs(self, value):\n        self._fore = value & 7\n        self._back = (value >> 4) & 7\n        self._style = value & (WinStyle.BRIGHT | WinStyle.BRIGHT_BACKGROUND)\n\n    def reset_all(self, on_stderr=None):\n        self.set_attrs(self._default)\n        self.set_console(attrs=self._default)\n        self._light = 0\n\n    def fore(self, fore=None, light=False, on_stderr=False):\n        if fore is None:\n            fore = self._default_fore\n        self._fore = fore\n        # Emulate LIGHT_EX with BRIGHT Style\n        if light:\n            self._light |= WinStyle.BRIGHT\n        else:\n            self._light &= ~WinStyle.BRIGHT\n        self.set_console(on_stderr=on_stderr)\n\n    def back(self, back=None, light=False, on_stderr=False):\n        if back is None:\n            back = self._default_back\n        self._back = back\n        # Emulate LIGHT_EX with BRIGHT_BACKGROUND Style\n        if light:\n            self._light |= WinStyle.BRIGHT_BACKGROUND\n        else:\n            self._light &= ~WinStyle.BRIGHT_BACKGROUND\n        self.set_console(on_stderr=on_stderr)\n\n    def style(self, style=None, on_stderr=False):\n        if style is None:\n            style = self._default_style\n        self._style = style\n        self.set_console(on_stderr=on_stderr)\n\n    def set_console(self, attrs=None, on_stderr=False):\n        if attrs is None:\n            attrs = self.get_attrs()\n        handle = win32.STDOUT\n        if on_stderr:\n            handle = win32.STDERR\n        win32.SetConsoleTextAttribute(handle, attrs)\n\n    def get_position(self, handle):\n        position = win32.GetConsoleScreenBufferInfo(handle).dwCursorPosition\n        # Because Windows coordinates are 0-based,\n        # and win32.SetConsoleCursorPosition expects 1-based.\n        position.X += 1\n        position.Y += 1\n        return position\n\n    def set_cursor_position(self, position=None, on_stderr=False):\n        if position is None:\n            # I'm not currently tracking the position, so there is no default.\n            # position = self.get_position()\n            return\n        handle = win32.STDOUT\n        if on_stderr:\n            handle = win32.STDERR\n        win32.SetConsoleCursorPosition(handle, position)\n\n    def cursor_adjust(self, x, y, on_stderr=False):\n        handle = win32.STDOUT\n        if on_stderr:\n            handle = win32.STDERR\n        position = self.get_position(handle)\n        adjusted_position = (position.Y + y, position.X + x)\n        win32.SetConsoleCursorPosition(handle, adjusted_position, adjust=False)\n\n    def erase_screen(self, mode=0, on_stderr=False):\n        # 0 should clear from the cursor to the end of the screen.\n        # 1 should clear from the cursor to the beginning of the screen.\n        # 2 should clear the entire screen, and move cursor to (1,1)\n        handle = win32.STDOUT\n        if on_stderr:\n            handle = win32.STDERR\n        csbi = win32.GetConsoleScreenBufferInfo(handle)\n        # get the number of character cells in the current buffer\n        cells_in_screen = csbi.dwSize.X * csbi.dwSize.Y\n        # get number of character cells before current cursor position\n        cells_before_cursor = csbi.dwSize.X * csbi.dwCursorPosition.Y + csbi.dwCursorPosition.X\n        if mode == 0:\n            from_coord = csbi.dwCursorPosition\n            cells_to_erase = cells_in_screen - cells_before_cursor\n        elif mode == 1:\n            from_coord = win32.COORD(0, 0)\n            cells_to_erase = cells_before_cursor\n        elif mode == 2:\n            from_coord = win32.COORD(0, 0)\n            cells_to_erase = cells_in_screen\n        else:\n            # invalid mode\n            return\n        # fill the entire screen with blanks\n        win32.FillConsoleOutputCharacter(handle, ' ', cells_to_erase, from_coord)\n        # now set the buffer's attributes accordingly\n        win32.FillConsoleOutputAttribute(handle, self.get_attrs(), cells_to_erase, from_coord)\n        if mode == 2:\n            # put the cursor where needed\n            win32.SetConsoleCursorPosition(handle, (1, 1))\n\n    def erase_line(self, mode=0, on_stderr=False):\n        # 0 should clear from the cursor to the end of the line.\n        # 1 should clear from the cursor to the beginning of the line.\n        # 2 should clear the entire line.\n        handle = win32.STDOUT\n        if on_stderr:\n            handle = win32.STDERR\n        csbi = win32.GetConsoleScreenBufferInfo(handle)\n        if mode == 0:\n            from_coord = csbi.dwCursorPosition\n            cells_to_erase = csbi.dwSize.X - csbi.dwCursorPosition.X\n        elif mode == 1:\n            from_coord = win32.COORD(0, csbi.dwCursorPosition.Y)\n            cells_to_erase = csbi.dwCursorPosition.X\n        elif mode == 2:\n            from_coord = win32.COORD(0, csbi.dwCursorPosition.Y)\n            cells_to_erase = csbi.dwSize.X\n        else:\n            # invalid mode\n            return\n        # fill the entire screen with blanks\n        win32.FillConsoleOutputCharacter(handle, ' ', cells_to_erase, from_coord)\n        # now set the buffer's attributes accordingly\n        win32.FillConsoleOutputAttribute(handle, self.get_attrs(), cells_to_erase, from_coord)\n\n    def set_title(self, title):\n        win32.SetConsoleTitle(title)\n",
+          "quote_hash": "fa49ff78733f1cf5f76ba40625c17382d6f1cdf8fd04587c3d158da1597456a6",
+          "file_hash": "7dd28e56b8b05a8007cb48172b895aa2727670863731e152fffa74da6ddb055a",
+          "source_id": "34ec89b1-f1f5-4ac1-8eff-a5988e76a729",
+          "repository": "tartley/colorama",
+          "commit": "406153f134db6b5c5391f223be46f9e8a902e6b6",
+          "citation_id": "span-0"
+        }
+      ],
+      "status": "needs_revision",
+      "deterministic": true
+    },
+    {
+      "id": "its:974a575337fd10f03e812fd0586bcc32affd3805:v2-c-03",
+      "repo": "its",
+      "old_commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+      "new_commit": "974a575337fd10f03e812fd0586bcc32affd3805",
+      "citations": [
+        {
+          "path": "src/itsdangerous/timed.py",
+          "start_line": 166,
+          "end_line": 178,
+          "quote": "        value, ts_bytes = self._split_timestamp(result, sig_error)\n        ts_int = self._parse_timestamp(ts_bytes)\n\n        if sig_error is not None:\n            self._raise_for_sig_error(sig_error, value, ts_int)\n\n        # Signature was okay but the timestamp is actually not there or\n        # malformed. Should not happen, but we handle it anyway.\n        if ts_int is None:\n            raise BadTimeSignature(\"Malformed timestamp\", payload=value)\n\n        if max_age is not None:\n            self._check_max_age(value, ts_int, max_age)\n",
+          "quote_hash": "bd2564f29b30976361b2af2cf7152b46c52236cc1876cb0966affc83105efc69",
+          "file_hash": "ecc5351db279a2abbd20281656ab8c4d294209f478e188f75b640ab8d26da95e",
+          "source_id": "6eaacb10-d009-44d0-9e1f-7f1eb96104a1",
+          "repository": "pallets/itsdangerous",
+          "commit": "974a575337fd10f03e812fd0586bcc32affd3805",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "src/itsdangerous/timed.py",
+          "start_line": 166,
+          "end_line": 178,
+          "quote": "        value, ts_bytes = self._split_timestamp(result, sig_error)\n        ts_int = self._parse_timestamp(ts_bytes)\n\n        if sig_error is not None:\n            self._raise_for_sig_error(sig_error, value, ts_int)\n\n        # Signature was okay but the timestamp is actually not there or\n        # malformed. Should not happen, but we handle it anyway.\n        if ts_int is None:\n            raise BadTimeSignature(\"Malformed timestamp\", payload=value)\n\n        if max_age is not None:\n            self._check_max_age(value, ts_int, max_age)\n",
+          "quote_hash": "bd2564f29b30976361b2af2cf7152b46c52236cc1876cb0966affc83105efc69",
+          "file_hash": "ecc5351db279a2abbd20281656ab8c4d294209f478e188f75b640ab8d26da95e",
+          "source_id": "6eaacb10-d009-44d0-9e1f-7f1eb96104a1",
+          "repository": "pallets/itsdangerous",
+          "commit": "974a575337fd10f03e812fd0586bcc32affd3805",
+          "citation_id": "span-1"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The excerpt does not contain either displayed line."
+        },
+        {
+          "citation_id": "span-1",
+          "supported_claims": [],
+          "reason": "The excerpt does not contain either displayed line."
+        }
+      ]
+    },
+    {
+      "id": "termenv:db1394890273d0e9a275a3154114736f937f56f2:new-compare-projects-07",
+      "repo": "termenv",
+      "old_commit": "2e6fa35162bb1c735367736319813b2dc01a77a4",
+      "new_commit": "db1394890273d0e9a275a3154114736f937f56f2",
+      "citations": [],
+      "status": "invalid",
+      "deterministic": true
+    },
+    {
+      "id": "termenv:33b642cf2d29c648e9e58c3ce7f5ab384c10d929:new-explain-implementation-08",
+      "repo": "termenv",
+      "old_commit": "2e6fa35162bb1c735367736319813b2dc01a77a4",
+      "new_commit": "33b642cf2d29c648e9e58c3ce7f5ab384c10d929",
+      "citations": [
+        {
+          "path": "style.go",
+          "start_line": 43,
+          "end_line": 64,
+          "quote": "func (t Style) Styled(s string) string {\n\tif t.profile == Ascii {\n\t\treturn s\n\t}\n\tif len(t.styles) == 0 {\n\t\treturn s\n\t}\n\n\tseq := strings.Join(t.styles, \";\")\n\tif seq == \"\" {\n\t\treturn s\n\t}\n\n\treturn fmt.Sprintf(\"%s%sm%s%sm\", CSI, seq, s, CSI+ResetSeq)\n}\n\n// Foreground sets a foreground color.\nfunc (t Style) Foreground(c Color) Style {\n\tif c != nil {\n\t\tt.styles = append(t.styles, c.Sequence(false))\n\t}\n\treturn t\n",
+          "quote_hash": "21e6e1498d3f22c08e29617deca6f7f28c05c7998bd068aa3d1ff65cf129184f",
+          "file_hash": "fdd631eb6566e36ba991755c613f0b29f281d2014ac324ea90cbbf5183104b99",
+          "source_id": "7b902d8f-7c5b-4051-940c-f73cbc24b10f",
+          "repository": "muesli/termenv",
+          "commit": "33b642cf2d29c648e9e58c3ce7f5ab384c10d929",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "color.go",
+          "start_line": 111,
+          "end_line": 111,
+          "quote": "\treturn fmt.Sprintf(\"%s;2;%d;%d;%d\", prefix, uint8(math.Round(f.R*255)), uint8(math.Round(f.G*255)), uint8(math.Round(f.B*255))) //nolint:mnd\n",
+          "quote_hash": "07d27ac199e80b475b7fdf867748f7eab33fffa4f2a8db284237f294e6e3609e",
+          "file_hash": "c9cd3d42844ff9d789f38f8a4a42b7fa44cc6c062ae097a5a6036bde6100ee0d",
+          "source_id": "7b902d8f-7c5b-4051-940c-f73cbc24b10f",
+          "repository": "muesli/termenv",
+          "commit": "33b642cf2d29c648e9e58c3ce7f5ab384c10d929",
+          "citation_id": "span-1"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [
+            0
+          ],
+          "reason": "The displayed code matches the excerpt exactly."
+        },
+        {
+          "citation_id": "span-1",
+          "supported_claims": [],
+          "reason": "The excerpt contains only the return line, and it uses math.Round, unlike the displayed code."
+        }
+      ]
+    },
+    {
+      "id": "color:0de41bed8f352afc0d899687b998a860356ec18c:v2-f-14",
+      "repo": "color",
+      "old_commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "new_commit": "0de41bed8f352afc0d899687b998a860356ec18c",
+      "citations": [
+        {
+          "path": "color.go",
+          "start_line": 205,
+          "end_line": 208,
+          "quote": "func (c *Color) AddBgRGB(r, g, b int) *Color {\n\tc.params = append(c.params, background, 2, Attribute(clampRGB(r)), Attribute(clampRGB(g)), Attribute(clampRGB(b)))\n\treturn c\n}\n",
+          "quote_hash": "56f6587b4a9eb989a5dcc6c0c3f5f96d81ea8f05abf7b4ec2a0b59eeec60f389",
+          "file_hash": "d9cdc407ecb6185ff1604f15d4d03e42fbca844e2659df450ad94794bfafb390",
+          "source_id": "c41e1b2c-af3f-4af9-a87c-cf41b40dca06",
+          "repository": "fatih/color",
+          "commit": "0de41bed8f352afc0d899687b998a860356ec18c",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "color.go",
+          "start_line": 463,
+          "end_line": 463,
+          "quote": "\t\tformat[i] = strconv.Itoa(int(v))\n",
+          "quote_hash": "5882ca52cf2e37c8ea2d984b242fe139dabf005fb60e7255098de30d03cb01f0",
+          "file_hash": "d9cdc407ecb6185ff1604f15d4d03e42fbca844e2659df450ad94794bfafb390",
+          "source_id": "c41e1b2c-af3f-4af9-a87c-cf41b40dca06",
+          "repository": "fatih/color",
+          "commit": "0de41bed8f352afc0d899687b998a860356ec18c",
+          "citation_id": "span-1"
+        },
+        {
+          "path": "color.go",
+          "start_line": 480,
+          "end_line": 480,
+          "quote": "\treturn fmt.Sprintf(\"%s[%sm\", escape, c.sequence())\n",
+          "quote_hash": "d19c5d562e724b57338ef7dcbfb1f1ce78a0964423c180f14d35fe14d952f0a7",
+          "file_hash": "d9cdc407ecb6185ff1604f15d4d03e42fbca844e2659df450ad94794bfafb390",
+          "source_id": "c41e1b2c-af3f-4af9-a87c-cf41b40dca06",
+          "repository": "fatih/color",
+          "commit": "0de41bed8f352afc0d899687b998a860356ec18c",
+          "citation_id": "span-2"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The displayed line omits the clampRGB calls present in the source."
+        },
+        {
+          "citation_id": "span-1",
+          "supported_claims": [
+            1
+          ],
+          "reason": "The displayed code matches the cited line exactly."
+        },
+        {
+          "citation_id": "span-2",
+          "supported_claims": [
+            2
+          ],
+          "reason": "The displayed code matches the cited line exactly."
+        }
+      ]
+    },
+    {
+      "id": "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-l-12",
+      "repo": "color",
+      "old_commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "new_commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+      "citations": [
+        {
+          "path": "color.go",
+          "start_line": 422,
+          "end_line": 426,
+          "quote": "func (c *Color) PrintlnFunc() func(a ...any) {\n\treturn func(a ...any) {\n\t\tc.Println(a...)\n\t}\n}\n",
+          "quote_hash": "adc6a350cfefcb757ae2baaeefa1dcaa821d82bacb76e9fcf228ff1fd9da269b",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "b9d9299d-f42d-40b3-a0cc-f39a16bbdac3",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-0"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The displayed signature uses interface{}, while the cited source uses any; the code bytes do not match."
+        }
+      ]
+    },
+    {
+      "id": "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-x-06",
+      "repo": "colorable",
+      "old_commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "new_commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+      "citations": [
+        {
+          "path": "colorable_windows.go",
+          "start_line": 639,
+          "end_line": 639,
+          "quote": "\t\t\treturn func() {\n",
+          "quote_hash": "01270cf5a190be970d3f8eecdb9c6d923513a1d76f8b5e486c613f4b6687b9e4",
+          "file_hash": "1b6e986d1fc529179264a5ce4b1a50523286199f9d10d4da6a22010111f67d25",
+          "source_id": "3fca8904-aee5-44c6-95be-e6829786a7eb",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-1"
+        },
+        {
+          "path": "colorable_windows.go",
+          "start_line": 631,
+          "end_line": 648,
+          "quote": "func EnableColorsStdout(enabled *bool) func() {\n\tvar mode uint32\n\th := os.Stdout.Fd()\n\tif r, _, _ := stdsyscall.SyscallN(procGetConsoleMode.Addr(), h, uintptr(unsafe.Pointer(&mode))); r != 0 {\n\t\tif r, _, _ = stdsyscall.SyscallN(procSetConsoleMode.Addr(), h, uintptr(mode|cENABLE_VIRTUAL_TERMINAL_PROCESSING)); r != 0 {\n\t\t\tif enabled != nil {\n\t\t\t\t*enabled = true\n\t\t\t}\n\t\t\treturn func() {\n\t\t\t\tstdsyscall.SyscallN(procSetConsoleMode.Addr(), h, uintptr(mode))\n\t\t\t}\n\t\t}\n\t}\n\tif enabled != nil {\n\t\t*enabled = true\n\t}\n\treturn func() {}\n}\n",
+          "quote_hash": "f842329e95d33ab95bac7986f6185d7aa83bc82262463f2f10fea55e99bbd4ec",
+          "file_hash": "1b6e986d1fc529179264a5ce4b1a50523286199f9d10d4da6a22010111f67d25",
+          "source_id": "3fca8904-aee5-44c6-95be-e6829786a7eb",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-2"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-1",
+          "supported_claims": [
+            0
+          ],
+          "reason": "The displayed line matches exactly."
+        },
+        {
+          "citation_id": "span-2",
+          "supported_claims": [
+            0
+          ],
+          "reason": "The return line matches exactly; the excerpt uses SyscallN, not procSetConsoleMode.Call."
+        }
+      ]
+    },
+    {
+      "id": "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-f-20",
+      "repo": "colorable",
+      "old_commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "new_commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+      "citations": [
+        {
+          "path": "colorable_windows.go",
+          "start_line": 204,
+          "end_line": 204,
+          "quote": "\tif w.rest.Len() > 0 {\n",
+          "quote_hash": "23c5e03e1806b0cea4d1a8a160c31b16d575707e9b3cc96a75daedbcd7e8cfbb",
+          "file_hash": "1b6e986d1fc529179264a5ce4b1a50523286199f9d10d4da6a22010111f67d25",
+          "source_id": "3fca8904-aee5-44c6-95be-e6829786a7eb",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "colorable_windows.go",
+          "start_line": 191,
+          "end_line": 628,
+          "quote": "func (w *writer) Write(data []byte) (n int, err error) {\n\tw.mutex.Lock()\n\tdefer w.mutex.Unlock()\n\n\tif w.rest.Len() == 0 && bytes.IndexByte(data, 0x1b) == -1 {\n\t\tw.out.Write(data)\n\t\treturn len(data), nil\n\t}\n\n\tvar csbi consoleScreenBufferInfo\n\thandle := w.handle\n\n\tinput := data\n\tif w.rest.Len() > 0 {\n\t\tw.rest.Write(data)\n\t\tinput = w.rest.Bytes()\n\t\tw.rest.Reset()\n\t}\n\ter := bytes.NewReader(input)\nloop:\n\tfor er.Len() > 0 {\n\t\tremaining := input[len(input)-er.Len():]\n\t\tescape := bytes.IndexByte(remaining, 0x1b)\n\t\tif escape < 0 {\n\t\t\tw.out.Write(remaining)\n\t\t\tbreak loop\n\t\t}\n\t\tif escape > 0 {\n\t\t\tif n, err := w.out.Write(remaining[:escape]); err != nil || n != escape {\n\t\t\t\tbreak loop\n\t\t\t}\n\t\t}\n\t\ter.Seek(int64(escape+1), io.SeekCurrent)\n\t\tc2, err := er.ReadByte()\n\t\tif err != nil {\n\t\t\tbreak loop\n\t\t}\n\n\t\tswitch c2 {\n\t\tcase '>':\n\t\t\tcontinue\n\t\tcase ']':\n\t\t\tif bytes.IndexByte(remaining[escape+2:], 0x07) == -1 {\n\t\t\t\tw.rest.Write(remaining[escape:])\n\t\t\t\tbreak loop\n\t\t\t}\n\t\t\tconsumed, err := doTitleSequence(remaining[escape+2:])\n\t\t\ter.Seek(int64(consumed), io.SeekCurrent)\n\t\t\tif err != nil {\n\t\t\t\tw.rest.Write(remaining[escape:])\n\t\t\t\tbreak loop\n\t\t\t}\n\t\t\tcontinue\n\t\t// https://github.com/mattn/go-colorable/issues/27\n\t\tcase '7':\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tw.oldpos = csbi.cursorPosition\n\t\t\tcontinue\n\t\tcase '8':\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), w.oldpos.param())\n\t\t\tcontinue\n\t\tcase 0x5b:\n\t\t\t// execute part after switch\n\t\tdefault:\n\t\t\tcontinue\n\t\t}\n\n\t\t// Keep complete sequences in the input slice. Only an unfinished\n\t\t// sequence needs to be copied and retained for the next Write.\n\t\tparams := remaining[escape+2:]\n\t\tvar buf []byte\n\t\tvar m byte\n\t\tfor i, c := range params {\n\t\t\tif ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') || c == '@' {\n\t\t\t\tm = c\n\t\t\t\tbuf = params[:i]\n\t\t\t\ter.Seek(int64(i+1), io.SeekCurrent)\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t\tif m == 0 {\n\t\t\tw.rest.Write(remaining[escape:])\n\t\t\tbreak loop\n\t\t}\n\n\t\tswitch m {\n\t\tcase 'A':\n\t\t\tn, err = atoiWithDefault(string(buf), 1)\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tcsbi.cursorPosition.y -= short(n)\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'B':\n\t\t\tn, err = atoiWithDefault(string(buf), 1)\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tcsbi.cursorPosition.y += short(n)\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'C':\n\t\t\tn, err = atoiWithDefault(string(buf), 1)\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tcsbi.cursorPosition.x += short(n)\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'D':\n\t\t\tn, err = atoiWithDefault(string(buf), 1)\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tcsbi.cursorPosition.x -= short(n)\n\t\t\tif csbi.cursorPosition.x < 0 {\n\t\t\t\tcsbi.cursorPosition.x = 0\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'E':\n\t\t\tn, err = atoiWithDefault(string(buf), 1)\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tcsbi.cursorPosition.x = 0\n\t\t\tcsbi.cursorPosition.y += short(n)\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'F':\n\t\t\tn, err = atoiWithDefault(string(buf), 1)\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tcsbi.cursorPosition.x = 0\n\t\t\tcsbi.cursorPosition.y -= short(n)\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'G':\n\t\t\tn, err = strconv.Atoi(string(buf))\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tif n < 1 {\n\t\t\t\tn = 1\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tcsbi.cursorPosition.x = short(n - 1)\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'H', 'f':\n\t\t\tif len(buf) > 0 {\n\t\t\t\tvar storage [8]string\n\t\t\t\ttoken := splitParameters(string(buf), storage[:])\n\t\t\t\tswitch len(token) {\n\t\t\t\tcase 1:\n\t\t\t\t\tn1, err := strconv.Atoi(token[0])\n\t\t\t\t\tif err != nil {\n\t\t\t\t\t\tcontinue\n\t\t\t\t\t}\n\t\t\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\t\t\tcsbi.cursorPosition.y = short(n1 - 1)\n\t\t\t\tcase 2:\n\t\t\t\t\t// Both coordinates are absolute; no console query is needed.\n\t\t\t\t\tn1, err := strconv.Atoi(token[0])\n\t\t\t\t\tif err != nil {\n\t\t\t\t\t\tcontinue\n\t\t\t\t\t}\n\t\t\t\t\tn2, err := strconv.Atoi(token[1])\n\t\t\t\t\tif err != nil {\n\t\t\t\t\t\tcontinue\n\t\t\t\t\t}\n\t\t\t\t\tcsbi.cursorPosition.x = short(n2 - 1)\n\t\t\t\t\tcsbi.cursorPosition.y = short(n1 - 1)\n\t\t\t\tdefault:\n\t\t\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\t\t}\n\t\t\t} else {\n\t\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\t\tcsbi.cursorPosition.y = 0\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'J':\n\t\t\tn := 0\n\t\t\tif len(buf) > 0 {\n\t\t\t\tn, err = strconv.Atoi(string(buf))\n\t\t\t\tif err != nil {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t}\n\t\t\tvar count, written dword\n\t\t\tvar cursor coord\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tswitch n {\n\t\t\tcase 0:\n\t\t\t\tcursor = coord{x: csbi.cursorPosition.x, y: csbi.cursorPosition.y}\n\t\t\t\tcount = dword(csbi.size.x) - dword(csbi.cursorPosition.x) + dword(csbi.size.y-csbi.cursorPosition.y)*dword(csbi.size.x)\n\t\t\tcase 1:\n\t\t\t\tcursor = coord{x: csbi.window.left, y: csbi.window.top}\n\t\t\t\tcount = dword(csbi.size.x) - dword(csbi.cursorPosition.x) + dword(csbi.window.top-csbi.cursorPosition.y)*dword(csbi.size.x)\n\t\t\tcase 2:\n\t\t\t\tcursor = coord{x: csbi.window.left, y: csbi.window.top}\n\t\t\t\tcount = dword(csbi.size.x) - dword(csbi.cursorPosition.x) + dword(csbi.size.y-csbi.cursorPosition.y)*dword(csbi.size.x)\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procFillConsoleOutputCharacter.Addr(), uintptr(handle), uintptr(' '), uintptr(count), cursor.param(), uintptr(unsafe.Pointer(&written)))\n\t\t\tstdsyscall.SyscallN(procFillConsoleOutputAttribute.Addr(), uintptr(handle), uintptr(csbi.attributes), uintptr(count), cursor.param(), uintptr(unsafe.Pointer(&written)))\n\t\tcase 'K':\n\t\t\tn := 0\n\t\t\tif len(buf) > 0 {\n\t\t\t\tn, err = strconv.Atoi(string(buf))\n\t\t\t\tif err != nil {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tvar cursor coord\n\t\t\tvar count, written dword\n\t\t\tswitch n {\n\t\t\tcase 0:\n\t\t\t\tcursor = coord{x: csbi.cursorPosition.x, y: csbi.cursorPosition.y}\n\t\t\t\tcount = dword(csbi.size.x - csbi.cursorPosition.x)\n\t\t\tcase 1:\n\t\t\t\tcursor = coord{x: csbi.window.left, y: csbi.cursorPosition.y}\n\t\t\t\tcount = dword(csbi.size.x - csbi.cursorPosition.x)\n\t\t\tcase 2:\n\t\t\t\tcursor = coord{x: csbi.window.left, y: csbi.cursorPosition.y}\n\t\t\t\tcount = dword(csbi.size.x)\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procFillConsoleOutputCharacter.Addr(), uintptr(handle), uintptr(' '), uintptr(count), cursor.param(), uintptr(unsafe.Pointer(&written)))\n\t\t\tstdsyscall.SyscallN(procFillConsoleOutputAttribute.Addr(), uintptr(handle), uintptr(csbi.attributes), uintptr(count), cursor.param(), uintptr(unsafe.Pointer(&written)))\n\t\tcase 'X':\n\t\t\tn := 0\n\t\t\tif len(buf) > 0 {\n\t\t\t\tn, err = strconv.Atoi(string(buf))\n\t\t\t\tif err != nil {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tvar cursor coord\n\t\t\tvar written dword\n\t\t\tcursor = coord{x: csbi.cursorPosition.x, y: csbi.cursorPosition.y}\n\t\t\tstdsyscall.SyscallN(procFillConsoleOutputCharacter.Addr(), uintptr(handle), uintptr(' '), uintptr(n), cursor.param(), uintptr(unsafe.Pointer(&written)))\n\t\t\tstdsyscall.SyscallN(procFillConsoleOutputAttribute.Addr(), uintptr(handle), uintptr(csbi.attributes), uintptr(n), cursor.param(), uintptr(unsafe.Pointer(&written)))\n\t\tcase 'm':\n\t\t\tattr := w.curattr\n\t\t\tcs := string(buf)\n\t\t\tif cs == \"\" {\n\t\t\t\tif w.curattr != w.oldattr {\n\t\t\t\t\tstdsyscall.SyscallN(procSetConsoleTextAttribute.Addr(), uintptr(handle), uintptr(w.oldattr))\n\t\t\t\t\tw.curattr = w.oldattr\n\t\t\t\t}\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tvar storage [8]string\n\t\t\ttoken := splitParameters(cs, storage[:])\n\t\t\tfor i := 0; i < len(token); i++ {\n\t\t\t\tns := token[i]\n\t\t\t\tif n, err = strconv.Atoi(ns); err == nil {\n\t\t\t\t\tswitch {\n\t\t\t\t\tcase n == 0 || n == 100:\n\t\t\t\t\t\tattr = w.oldattr\n\t\t\t\t\tcase n == 4:\n\t\t\t\t\t\tattr |= commonLvbUnderscore\n\t\t\t\t\tcase (1 <= n && n <= 3) || n == 5:\n\t\t\t\t\t\tattr |= foregroundIntensity\n\t\t\t\t\tcase n == 7 || n == 27:\n\t\t\t\t\t\tattr =\n\t\t\t\t\t\t\t(attr &^ (foregroundMask | backgroundMask)) |\n\t\t\t\t\t\t\t\t((attr & foregroundMask) << 4) |\n\t\t\t\t\t\t\t\t((attr & backgroundMask) >> 4)\n\t\t\t\t\tcase n == 22:\n\t\t\t\t\t\tattr &^= foregroundIntensity\n\t\t\t\t\tcase n == 24:\n\t\t\t\t\t\tattr &^= commonLvbUnderscore\n\t\t\t\t\tcase 30 <= n && n <= 37:\n\t\t\t\t\t\tattr &= backgroundMask\n\t\t\t\t\t\tif (n-30)&1 != 0 {\n\t\t\t\t\t\t\tattr |= foregroundRed\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-30)&2 != 0 {\n\t\t\t\t\t\t\tattr |= foregroundGreen\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-30)&4 != 0 {\n\t\t\t\t\t\t\tattr |= foregroundBlue\n\t\t\t\t\t\t}\n\t\t\t\t\tcase n == 38: // set foreground color.\n\t\t\t\t\t\tif i < len(token)-2 && (token[i+1] == \"5\" || token[i+1] == \"05\") {\n\t\t\t\t\t\t\tif n256, err := strconv.Atoi(token[i+2]); err == nil {\n\n\t\t\t\t\t\t\t\tattr &= backgroundMask\n\t\t\t\t\t\t\t\tattr |= n256foreAttr[n256%len(n256foreAttr)]\n\t\t\t\t\t\t\t\ti += 2\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t} else if len(token) == 5 && token[i+1] == \"2\" {\n\t\t\t\t\t\t\tvar r, g, b int\n\t\t\t\t\t\t\tr, _ = strconv.Atoi(token[i+2])\n\t\t\t\t\t\t\tg, _ = strconv.Atoi(token[i+3])\n\t\t\t\t\t\t\tb, _ = strconv.Atoi(token[i+4])\n\t\t\t\t\t\t\ti += 4\n\t\t\t\t\t\t\tif r > 127 {\n\t\t\t\t\t\t\t\tattr |= foregroundRed\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\tif g > 127 {\n\t\t\t\t\t\t\t\tattr |= foregroundGreen\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\tif b > 127 {\n\t\t\t\t\t\t\t\tattr |= foregroundBlue\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tattr = attr & (w.oldattr & backgroundMask)\n\t\t\t\t\t\t}\n\t\t\t\t\tcase n == 39: // reset foreground color.\n\t\t\t\t\t\tattr &= backgroundMask\n\t\t\t\t\t\tattr |= w.oldattr & foregroundMask\n\t\t\t\t\tcase 40 <= n && n <= 47:\n\t\t\t\t\t\tattr &= foregroundMask\n\t\t\t\t\t\tif (n-40)&1 != 0 {\n\t\t\t\t\t\t\tattr |= backgroundRed\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-40)&2 != 0 {\n\t\t\t\t\t\t\tattr |= backgroundGreen\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-40)&4 != 0 {\n\t\t\t\t\t\t\tattr |= backgroundBlue\n\t\t\t\t\t\t}\n\t\t\t\t\tcase n == 48: // set background color.\n\t\t\t\t\t\tif i < len(token)-2 && token[i+1] == \"5\" {\n\t\t\t\t\t\t\tif n256, err := strconv.Atoi(token[i+2]); err == nil {\n\n\t\t\t\t\t\t\t\tattr &= foregroundMask\n\t\t\t\t\t\t\t\tattr |= (n256foreAttr[n256%len(n256foreAttr)] << 4)\n\t\t\t\t\t\t\t\ti += 2\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t} else if len(token) == 5 && token[i+1] == \"2\" {\n\t\t\t\t\t\t\tvar r, g, b int\n\t\t\t\t\t\t\tr, _ = strconv.Atoi(token[i+2])\n\t\t\t\t\t\t\tg, _ = strconv.Atoi(token[i+3])\n\t\t\t\t\t\t\tb, _ = strconv.Atoi(token[i+4])\n\t\t\t\t\t\t\ti += 4\n\t\t\t\t\t\t\tif r > 127 {\n\t\t\t\t\t\t\t\tattr |= backgroundRed\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\tif g > 127 {\n\t\t\t\t\t\t\t\tattr |= backgroundGreen\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\tif b > 127 {\n\t\t\t\t\t\t\t\tattr |= backgroundBlue\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tattr = attr & (w.oldattr & foregroundMask)\n\t\t\t\t\t\t}\n\t\t\t\t\tcase n == 49: // reset foreground color.\n\t\t\t\t\t\tattr &= foregroundMask\n\t\t\t\t\t\tattr |= w.oldattr & backgroundMask\n\t\t\t\t\tcase 90 <= n && n <= 97:\n\t\t\t\t\t\tattr = (attr & backgroundMask)\n\t\t\t\t\t\tattr |= foregroundIntensity\n\t\t\t\t\t\tif (n-90)&1 != 0 {\n\t\t\t\t\t\t\tattr |= foregroundRed\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-90)&2 != 0 {\n\t\t\t\t\t\t\tattr |= foregroundGreen\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-90)&4 != 0 {\n\t\t\t\t\t\t\tattr |= foregroundBlue\n\t\t\t\t\t\t}\n\t\t\t\t\tcase 100 <= n && n <= 107:\n\t\t\t\t\t\tattr = (attr & foregroundMask)\n\t\t\t\t\t\tattr |= backgroundIntensity\n\t\t\t\t\t\tif (n-100)&1 != 0 {\n\t\t\t\t\t\t\tattr |= backgroundRed\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-100)&2 != 0 {\n\t\t\t\t\t\t\tattr |= backgroundGreen\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-100)&4 != 0 {\n\t\t\t\t\t\t\tattr |= backgroundBlue\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\tif attr != w.curattr {\n\t\t\t\tstdsyscall.SyscallN(procSetConsoleTextAttribute.Addr(), uintptr(handle), uintptr(attr))\n\t\t\t\tw.curattr = attr\n\t\t\t}\n\t\tcase 'h':\n\t\t\tvar ci consoleCursorInfo\n\t\t\tcs := string(buf)\n\t\t\tif cs == \"5>\" {\n\t\t\t\tstdsyscall.SyscallN(procGetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t\tci.visible = 0\n\t\t\t\tstdsyscall.SyscallN(procSetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t} else if cs == \"?25\" {\n\t\t\t\tstdsyscall.SyscallN(procGetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t\tci.visible = 1\n\t\t\t\tstdsyscall.SyscallN(procSetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t} else if cs == \"?1049\" {\n\t\t\t\tif w.althandle == 0 {\n\t\t\t\t\th, _, _ := stdsyscall.SyscallN(procCreateConsoleScreenBuffer.Addr(), uintptr(genericRead|genericWrite), 0, 0, uintptr(consoleTextmodeBuffer), 0, 0)\n\t\t\t\t\tw.althandle = syscall.Handle(h)\n\t\t\t\t\tif w.althandle != 0 {\n\t\t\t\t\t\thandle = w.althandle\n\t\t\t\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\t\t\t\tw.curattr = csbi.attributes\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\tcase 'l':\n\t\t\tvar ci consoleCursorInfo\n\t\t\tcs := string(buf)\n\t\t\tif cs == \"5>\" {\n\t\t\t\tstdsyscall.SyscallN(procGetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t\tci.visible = 1\n\t\t\t\tstdsyscall.SyscallN(procSetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t} else if cs == \"?25\" {\n\t\t\t\tstdsyscall.SyscallN(procGetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t\tci.visible = 0\n\t\t\t\tstdsyscall.SyscallN(procSetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t} else if cs == \"?1049\" {\n\t\t\t\tif w.althandle != 0 {\n\t\t\t\t\tsyscall.CloseHandle(w.althandle)\n\t\t\t\t\tw.althandle = 0\n\t\t\t\t\thandle = w.handle\n\t\t\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\t\t\tw.curattr = csbi.attributes\n\t\t\t\t}\n\t\t\t}\n\t\tcase 's':\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tw.oldpos = csbi.cursorPosition\n\t\tcase 'u':\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), w.oldpos.param())\n\t\t}\n\t}\n\n\treturn len(data), nil\n}\n",
+          "quote_hash": "8cf666408f26ca8fad5da4c6ec4ebe657b63e689d1b4c938b2c84ba08beff7f6",
+          "file_hash": "1b6e986d1fc529179264a5ce4b1a50523286199f9d10d4da6a22010111f67d25",
+          "source_id": "3fca8904-aee5-44c6-95be-e6829786a7eb",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-1"
+        },
+        {
+          "path": "colorable_windows.go",
+          "start_line": 191,
+          "end_line": 628,
+          "quote": "func (w *writer) Write(data []byte) (n int, err error) {\n\tw.mutex.Lock()\n\tdefer w.mutex.Unlock()\n\n\tif w.rest.Len() == 0 && bytes.IndexByte(data, 0x1b) == -1 {\n\t\tw.out.Write(data)\n\t\treturn len(data), nil\n\t}\n\n\tvar csbi consoleScreenBufferInfo\n\thandle := w.handle\n\n\tinput := data\n\tif w.rest.Len() > 0 {\n\t\tw.rest.Write(data)\n\t\tinput = w.rest.Bytes()\n\t\tw.rest.Reset()\n\t}\n\ter := bytes.NewReader(input)\nloop:\n\tfor er.Len() > 0 {\n\t\tremaining := input[len(input)-er.Len():]\n\t\tescape := bytes.IndexByte(remaining, 0x1b)\n\t\tif escape < 0 {\n\t\t\tw.out.Write(remaining)\n\t\t\tbreak loop\n\t\t}\n\t\tif escape > 0 {\n\t\t\tif n, err := w.out.Write(remaining[:escape]); err != nil || n != escape {\n\t\t\t\tbreak loop\n\t\t\t}\n\t\t}\n\t\ter.Seek(int64(escape+1), io.SeekCurrent)\n\t\tc2, err := er.ReadByte()\n\t\tif err != nil {\n\t\t\tbreak loop\n\t\t}\n\n\t\tswitch c2 {\n\t\tcase '>':\n\t\t\tcontinue\n\t\tcase ']':\n\t\t\tif bytes.IndexByte(remaining[escape+2:], 0x07) == -1 {\n\t\t\t\tw.rest.Write(remaining[escape:])\n\t\t\t\tbreak loop\n\t\t\t}\n\t\t\tconsumed, err := doTitleSequence(remaining[escape+2:])\n\t\t\ter.Seek(int64(consumed), io.SeekCurrent)\n\t\t\tif err != nil {\n\t\t\t\tw.rest.Write(remaining[escape:])\n\t\t\t\tbreak loop\n\t\t\t}\n\t\t\tcontinue\n\t\t// https://github.com/mattn/go-colorable/issues/27\n\t\tcase '7':\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tw.oldpos = csbi.cursorPosition\n\t\t\tcontinue\n\t\tcase '8':\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), w.oldpos.param())\n\t\t\tcontinue\n\t\tcase 0x5b:\n\t\t\t// execute part after switch\n\t\tdefault:\n\t\t\tcontinue\n\t\t}\n\n\t\t// Keep complete sequences in the input slice. Only an unfinished\n\t\t// sequence needs to be copied and retained for the next Write.\n\t\tparams := remaining[escape+2:]\n\t\tvar buf []byte\n\t\tvar m byte\n\t\tfor i, c := range params {\n\t\t\tif ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') || c == '@' {\n\t\t\t\tm = c\n\t\t\t\tbuf = params[:i]\n\t\t\t\ter.Seek(int64(i+1), io.SeekCurrent)\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t\tif m == 0 {\n\t\t\tw.rest.Write(remaining[escape:])\n\t\t\tbreak loop\n\t\t}\n\n\t\tswitch m {\n\t\tcase 'A':\n\t\t\tn, err = atoiWithDefault(string(buf), 1)\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tcsbi.cursorPosition.y -= short(n)\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'B':\n\t\t\tn, err = atoiWithDefault(string(buf), 1)\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tcsbi.cursorPosition.y += short(n)\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'C':\n\t\t\tn, err = atoiWithDefault(string(buf), 1)\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tcsbi.cursorPosition.x += short(n)\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'D':\n\t\t\tn, err = atoiWithDefault(string(buf), 1)\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tcsbi.cursorPosition.x -= short(n)\n\t\t\tif csbi.cursorPosition.x < 0 {\n\t\t\t\tcsbi.cursorPosition.x = 0\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'E':\n\t\t\tn, err = atoiWithDefault(string(buf), 1)\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tcsbi.cursorPosition.x = 0\n\t\t\tcsbi.cursorPosition.y += short(n)\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'F':\n\t\t\tn, err = atoiWithDefault(string(buf), 1)\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tcsbi.cursorPosition.x = 0\n\t\t\tcsbi.cursorPosition.y -= short(n)\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'G':\n\t\t\tn, err = strconv.Atoi(string(buf))\n\t\t\tif err != nil {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tif n < 1 {\n\t\t\t\tn = 1\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tcsbi.cursorPosition.x = short(n - 1)\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'H', 'f':\n\t\t\tif len(buf) > 0 {\n\t\t\t\tvar storage [8]string\n\t\t\t\ttoken := splitParameters(string(buf), storage[:])\n\t\t\t\tswitch len(token) {\n\t\t\t\tcase 1:\n\t\t\t\t\tn1, err := strconv.Atoi(token[0])\n\t\t\t\t\tif err != nil {\n\t\t\t\t\t\tcontinue\n\t\t\t\t\t}\n\t\t\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\t\t\tcsbi.cursorPosition.y = short(n1 - 1)\n\t\t\t\tcase 2:\n\t\t\t\t\t// Both coordinates are absolute; no console query is needed.\n\t\t\t\t\tn1, err := strconv.Atoi(token[0])\n\t\t\t\t\tif err != nil {\n\t\t\t\t\t\tcontinue\n\t\t\t\t\t}\n\t\t\t\t\tn2, err := strconv.Atoi(token[1])\n\t\t\t\t\tif err != nil {\n\t\t\t\t\t\tcontinue\n\t\t\t\t\t}\n\t\t\t\t\tcsbi.cursorPosition.x = short(n2 - 1)\n\t\t\t\t\tcsbi.cursorPosition.y = short(n1 - 1)\n\t\t\t\tdefault:\n\t\t\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\t\t}\n\t\t\t} else {\n\t\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\t\tcsbi.cursorPosition.y = 0\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), csbi.cursorPosition.param())\n\t\tcase 'J':\n\t\t\tn := 0\n\t\t\tif len(buf) > 0 {\n\t\t\t\tn, err = strconv.Atoi(string(buf))\n\t\t\t\tif err != nil {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t}\n\t\t\tvar count, written dword\n\t\t\tvar cursor coord\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tswitch n {\n\t\t\tcase 0:\n\t\t\t\tcursor = coord{x: csbi.cursorPosition.x, y: csbi.cursorPosition.y}\n\t\t\t\tcount = dword(csbi.size.x) - dword(csbi.cursorPosition.x) + dword(csbi.size.y-csbi.cursorPosition.y)*dword(csbi.size.x)\n\t\t\tcase 1:\n\t\t\t\tcursor = coord{x: csbi.window.left, y: csbi.window.top}\n\t\t\t\tcount = dword(csbi.size.x) - dword(csbi.cursorPosition.x) + dword(csbi.window.top-csbi.cursorPosition.y)*dword(csbi.size.x)\n\t\t\tcase 2:\n\t\t\t\tcursor = coord{x: csbi.window.left, y: csbi.window.top}\n\t\t\t\tcount = dword(csbi.size.x) - dword(csbi.cursorPosition.x) + dword(csbi.size.y-csbi.cursorPosition.y)*dword(csbi.size.x)\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procFillConsoleOutputCharacter.Addr(), uintptr(handle), uintptr(' '), uintptr(count), cursor.param(), uintptr(unsafe.Pointer(&written)))\n\t\t\tstdsyscall.SyscallN(procFillConsoleOutputAttribute.Addr(), uintptr(handle), uintptr(csbi.attributes), uintptr(count), cursor.param(), uintptr(unsafe.Pointer(&written)))\n\t\tcase 'K':\n\t\t\tn := 0\n\t\t\tif len(buf) > 0 {\n\t\t\t\tn, err = strconv.Atoi(string(buf))\n\t\t\t\tif err != nil {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tvar cursor coord\n\t\t\tvar count, written dword\n\t\t\tswitch n {\n\t\t\tcase 0:\n\t\t\t\tcursor = coord{x: csbi.cursorPosition.x, y: csbi.cursorPosition.y}\n\t\t\t\tcount = dword(csbi.size.x - csbi.cursorPosition.x)\n\t\t\tcase 1:\n\t\t\t\tcursor = coord{x: csbi.window.left, y: csbi.cursorPosition.y}\n\t\t\t\tcount = dword(csbi.size.x - csbi.cursorPosition.x)\n\t\t\tcase 2:\n\t\t\t\tcursor = coord{x: csbi.window.left, y: csbi.cursorPosition.y}\n\t\t\t\tcount = dword(csbi.size.x)\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procFillConsoleOutputCharacter.Addr(), uintptr(handle), uintptr(' '), uintptr(count), cursor.param(), uintptr(unsafe.Pointer(&written)))\n\t\t\tstdsyscall.SyscallN(procFillConsoleOutputAttribute.Addr(), uintptr(handle), uintptr(csbi.attributes), uintptr(count), cursor.param(), uintptr(unsafe.Pointer(&written)))\n\t\tcase 'X':\n\t\t\tn := 0\n\t\t\tif len(buf) > 0 {\n\t\t\t\tn, err = strconv.Atoi(string(buf))\n\t\t\t\tif err != nil {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t}\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tvar cursor coord\n\t\t\tvar written dword\n\t\t\tcursor = coord{x: csbi.cursorPosition.x, y: csbi.cursorPosition.y}\n\t\t\tstdsyscall.SyscallN(procFillConsoleOutputCharacter.Addr(), uintptr(handle), uintptr(' '), uintptr(n), cursor.param(), uintptr(unsafe.Pointer(&written)))\n\t\t\tstdsyscall.SyscallN(procFillConsoleOutputAttribute.Addr(), uintptr(handle), uintptr(csbi.attributes), uintptr(n), cursor.param(), uintptr(unsafe.Pointer(&written)))\n\t\tcase 'm':\n\t\t\tattr := w.curattr\n\t\t\tcs := string(buf)\n\t\t\tif cs == \"\" {\n\t\t\t\tif w.curattr != w.oldattr {\n\t\t\t\t\tstdsyscall.SyscallN(procSetConsoleTextAttribute.Addr(), uintptr(handle), uintptr(w.oldattr))\n\t\t\t\t\tw.curattr = w.oldattr\n\t\t\t\t}\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tvar storage [8]string\n\t\t\ttoken := splitParameters(cs, storage[:])\n\t\t\tfor i := 0; i < len(token); i++ {\n\t\t\t\tns := token[i]\n\t\t\t\tif n, err = strconv.Atoi(ns); err == nil {\n\t\t\t\t\tswitch {\n\t\t\t\t\tcase n == 0 || n == 100:\n\t\t\t\t\t\tattr = w.oldattr\n\t\t\t\t\tcase n == 4:\n\t\t\t\t\t\tattr |= commonLvbUnderscore\n\t\t\t\t\tcase (1 <= n && n <= 3) || n == 5:\n\t\t\t\t\t\tattr |= foregroundIntensity\n\t\t\t\t\tcase n == 7 || n == 27:\n\t\t\t\t\t\tattr =\n\t\t\t\t\t\t\t(attr &^ (foregroundMask | backgroundMask)) |\n\t\t\t\t\t\t\t\t((attr & foregroundMask) << 4) |\n\t\t\t\t\t\t\t\t((attr & backgroundMask) >> 4)\n\t\t\t\t\tcase n == 22:\n\t\t\t\t\t\tattr &^= foregroundIntensity\n\t\t\t\t\tcase n == 24:\n\t\t\t\t\t\tattr &^= commonLvbUnderscore\n\t\t\t\t\tcase 30 <= n && n <= 37:\n\t\t\t\t\t\tattr &= backgroundMask\n\t\t\t\t\t\tif (n-30)&1 != 0 {\n\t\t\t\t\t\t\tattr |= foregroundRed\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-30)&2 != 0 {\n\t\t\t\t\t\t\tattr |= foregroundGreen\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-30)&4 != 0 {\n\t\t\t\t\t\t\tattr |= foregroundBlue\n\t\t\t\t\t\t}\n\t\t\t\t\tcase n == 38: // set foreground color.\n\t\t\t\t\t\tif i < len(token)-2 && (token[i+1] == \"5\" || token[i+1] == \"05\") {\n\t\t\t\t\t\t\tif n256, err := strconv.Atoi(token[i+2]); err == nil {\n\n\t\t\t\t\t\t\t\tattr &= backgroundMask\n\t\t\t\t\t\t\t\tattr |= n256foreAttr[n256%len(n256foreAttr)]\n\t\t\t\t\t\t\t\ti += 2\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t} else if len(token) == 5 && token[i+1] == \"2\" {\n\t\t\t\t\t\t\tvar r, g, b int\n\t\t\t\t\t\t\tr, _ = strconv.Atoi(token[i+2])\n\t\t\t\t\t\t\tg, _ = strconv.Atoi(token[i+3])\n\t\t\t\t\t\t\tb, _ = strconv.Atoi(token[i+4])\n\t\t\t\t\t\t\ti += 4\n\t\t\t\t\t\t\tif r > 127 {\n\t\t\t\t\t\t\t\tattr |= foregroundRed\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\tif g > 127 {\n\t\t\t\t\t\t\t\tattr |= foregroundGreen\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\tif b > 127 {\n\t\t\t\t\t\t\t\tattr |= foregroundBlue\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tattr = attr & (w.oldattr & backgroundMask)\n\t\t\t\t\t\t}\n\t\t\t\t\tcase n == 39: // reset foreground color.\n\t\t\t\t\t\tattr &= backgroundMask\n\t\t\t\t\t\tattr |= w.oldattr & foregroundMask\n\t\t\t\t\tcase 40 <= n && n <= 47:\n\t\t\t\t\t\tattr &= foregroundMask\n\t\t\t\t\t\tif (n-40)&1 != 0 {\n\t\t\t\t\t\t\tattr |= backgroundRed\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-40)&2 != 0 {\n\t\t\t\t\t\t\tattr |= backgroundGreen\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-40)&4 != 0 {\n\t\t\t\t\t\t\tattr |= backgroundBlue\n\t\t\t\t\t\t}\n\t\t\t\t\tcase n == 48: // set background color.\n\t\t\t\t\t\tif i < len(token)-2 && token[i+1] == \"5\" {\n\t\t\t\t\t\t\tif n256, err := strconv.Atoi(token[i+2]); err == nil {\n\n\t\t\t\t\t\t\t\tattr &= foregroundMask\n\t\t\t\t\t\t\t\tattr |= (n256foreAttr[n256%len(n256foreAttr)] << 4)\n\t\t\t\t\t\t\t\ti += 2\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t} else if len(token) == 5 && token[i+1] == \"2\" {\n\t\t\t\t\t\t\tvar r, g, b int\n\t\t\t\t\t\t\tr, _ = strconv.Atoi(token[i+2])\n\t\t\t\t\t\t\tg, _ = strconv.Atoi(token[i+3])\n\t\t\t\t\t\t\tb, _ = strconv.Atoi(token[i+4])\n\t\t\t\t\t\t\ti += 4\n\t\t\t\t\t\t\tif r > 127 {\n\t\t\t\t\t\t\t\tattr |= backgroundRed\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\tif g > 127 {\n\t\t\t\t\t\t\t\tattr |= backgroundGreen\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\tif b > 127 {\n\t\t\t\t\t\t\t\tattr |= backgroundBlue\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tattr = attr & (w.oldattr & foregroundMask)\n\t\t\t\t\t\t}\n\t\t\t\t\tcase n == 49: // reset foreground color.\n\t\t\t\t\t\tattr &= foregroundMask\n\t\t\t\t\t\tattr |= w.oldattr & backgroundMask\n\t\t\t\t\tcase 90 <= n && n <= 97:\n\t\t\t\t\t\tattr = (attr & backgroundMask)\n\t\t\t\t\t\tattr |= foregroundIntensity\n\t\t\t\t\t\tif (n-90)&1 != 0 {\n\t\t\t\t\t\t\tattr |= foregroundRed\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-90)&2 != 0 {\n\t\t\t\t\t\t\tattr |= foregroundGreen\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-90)&4 != 0 {\n\t\t\t\t\t\t\tattr |= foregroundBlue\n\t\t\t\t\t\t}\n\t\t\t\t\tcase 100 <= n && n <= 107:\n\t\t\t\t\t\tattr = (attr & foregroundMask)\n\t\t\t\t\t\tattr |= backgroundIntensity\n\t\t\t\t\t\tif (n-100)&1 != 0 {\n\t\t\t\t\t\t\tattr |= backgroundRed\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-100)&2 != 0 {\n\t\t\t\t\t\t\tattr |= backgroundGreen\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif (n-100)&4 != 0 {\n\t\t\t\t\t\t\tattr |= backgroundBlue\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\tif attr != w.curattr {\n\t\t\t\tstdsyscall.SyscallN(procSetConsoleTextAttribute.Addr(), uintptr(handle), uintptr(attr))\n\t\t\t\tw.curattr = attr\n\t\t\t}\n\t\tcase 'h':\n\t\t\tvar ci consoleCursorInfo\n\t\t\tcs := string(buf)\n\t\t\tif cs == \"5>\" {\n\t\t\t\tstdsyscall.SyscallN(procGetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t\tci.visible = 0\n\t\t\t\tstdsyscall.SyscallN(procSetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t} else if cs == \"?25\" {\n\t\t\t\tstdsyscall.SyscallN(procGetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t\tci.visible = 1\n\t\t\t\tstdsyscall.SyscallN(procSetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t} else if cs == \"?1049\" {\n\t\t\t\tif w.althandle == 0 {\n\t\t\t\t\th, _, _ := stdsyscall.SyscallN(procCreateConsoleScreenBuffer.Addr(), uintptr(genericRead|genericWrite), 0, 0, uintptr(consoleTextmodeBuffer), 0, 0)\n\t\t\t\t\tw.althandle = syscall.Handle(h)\n\t\t\t\t\tif w.althandle != 0 {\n\t\t\t\t\t\thandle = w.althandle\n\t\t\t\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\t\t\t\tw.curattr = csbi.attributes\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\tcase 'l':\n\t\t\tvar ci consoleCursorInfo\n\t\t\tcs := string(buf)\n\t\t\tif cs == \"5>\" {\n\t\t\t\tstdsyscall.SyscallN(procGetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t\tci.visible = 1\n\t\t\t\tstdsyscall.SyscallN(procSetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t} else if cs == \"?25\" {\n\t\t\t\tstdsyscall.SyscallN(procGetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t\tci.visible = 0\n\t\t\t\tstdsyscall.SyscallN(procSetConsoleCursorInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&ci)))\n\t\t\t} else if cs == \"?1049\" {\n\t\t\t\tif w.althandle != 0 {\n\t\t\t\t\tsyscall.CloseHandle(w.althandle)\n\t\t\t\t\tw.althandle = 0\n\t\t\t\t\thandle = w.handle\n\t\t\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\t\t\tw.curattr = csbi.attributes\n\t\t\t\t}\n\t\t\t}\n\t\tcase 's':\n\t\t\tstdsyscall.SyscallN(procGetConsoleScreenBufferInfo.Addr(), uintptr(handle), uintptr(unsafe.Pointer(&csbi)))\n\t\t\tw.oldpos = csbi.cursorPosition\n\t\tcase 'u':\n\t\t\tstdsyscall.SyscallN(procSetConsoleCursorPosition.Addr(), uintptr(handle), w.oldpos.param())\n\t\t}\n\t}\n\n\treturn len(data), nil\n}\n",
+          "quote_hash": "8cf666408f26ca8fad5da4c6ec4ebe657b63e689d1b4c938b2c84ba08beff7f6",
+          "file_hash": "1b6e986d1fc529179264a5ce4b1a50523286199f9d10d4da6a22010111f67d25",
+          "source_id": "3fca8904-aee5-44c6-95be-e6829786a7eb",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-2"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [
+            0
+          ],
+          "reason": "The excerpt exactly matches claim 0; it does not contain claims 1 or 2."
+        }
+      ]
+    },
+    {
+      "id": "colorama:43491734a4738adb13a060edf7424f222e5e6f0c:new-compare-projects-02",
+      "repo": "colorama",
+      "old_commit": "3de9f013df4b470069d03d250224062e8cf15c49",
+      "new_commit": "43491734a4738adb13a060edf7424f222e5e6f0c",
+      "citations": [
+        {
+          "path": "colorama/winterm.py",
+          "start_line": 178,
+          "end_line": 195,
+          "quote": "def enable_vt_processing(fd):\n    if win32.windll is None or not win32.winapi_test():\n        return False\n\n    try:\n        handle = get_osfhandle(fd)\n        mode = win32.GetConsoleMode(handle)\n        win32.SetConsoleMode(\n            handle,\n            mode | win32.ENABLE_VIRTUAL_TERMINAL_PROCESSING,\n        )\n\n        mode = win32.GetConsoleMode(handle)\n        if mode & win32.ENABLE_VIRTUAL_TERMINAL_PROCESSING:\n            return True\n    # Can get TypeError in testsuite where 'fd' is a Mock() and IOError in python2.7\n    except (IOError, OSError, TypeError):\n        return False\n",
+          "quote_hash": "98279972756e1db9b3a85325f3759fb56e441b2e4cce7cd257c9e8a8004b9dc4",
+          "file_hash": "b34713d23957689fbbb7adb18757f3a464a6749a7a69783eaca9bc85a3818e12",
+          "source_id": "1b347c7c-cdfa-4115-86b4-de3a630fc9e5",
+          "repository": "tartley/colorama",
+          "commit": "43491734a4738adb13a060edf7424f222e5e6f0c",
+          "citation_id": "span-0"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The displayed code differs from the source: it omits IOError from the exception tuple and changes the preceding comment."
+        }
+      ]
+    },
+    {
+      "id": "termenv:db1394890273d0e9a275a3154114736f937f56f2:new-explain-implementation-08",
+      "repo": "termenv",
+      "old_commit": "2e6fa35162bb1c735367736319813b2dc01a77a4",
+      "new_commit": "db1394890273d0e9a275a3154114736f937f56f2",
+      "citations": [
+        {
+          "path": "style.go",
+          "start_line": 43,
+          "end_line": 64,
+          "quote": "func (t Style) Styled(s string) string {\n\tif t.profile == Ascii {\n\t\treturn s\n\t}\n\tif len(t.styles) == 0 {\n\t\treturn s\n\t}\n\n\tseq := strings.Join(t.styles, \";\")\n\tif seq == \"\" {\n\t\treturn s\n\t}\n\n\treturn fmt.Sprintf(\"%s%sm%s%sm\", CSI, seq, s, CSI+ResetSeq)\n}\n\n// Foreground sets a foreground color.\nfunc (t Style) Foreground(c Color) Style {\n\tif c != nil {\n\t\tt.styles = append(t.styles, c.Sequence(false))\n\t}\n\treturn t\n",
+          "quote_hash": "21e6e1498d3f22c08e29617deca6f7f28c05c7998bd068aa3d1ff65cf129184f",
+          "file_hash": "fdd631eb6566e36ba991755c613f0b29f281d2014ac324ea90cbbf5183104b99",
+          "source_id": "bac5259b-4e13-46cd-8dac-43d3e98d0f8d",
+          "repository": "muesli/termenv",
+          "commit": "db1394890273d0e9a275a3154114736f937f56f2",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "color.go",
+          "start_line": 111,
+          "end_line": 112,
+          "quote": "\tr, g, b := f.RGB255()\n\treturn fmt.Sprintf(\"%s;2;%d;%d;%d\", prefix, r, g, b)\n",
+          "quote_hash": "ed408200af5cc1fec94617b6cb26221be9cebd172babdbf00ef47d14603184ac",
+          "file_hash": "65de1b984dfde97fa6f44eb725d412cf65e0565a963c70fc9f5a41b1c6445488",
+          "source_id": "bac5259b-4e13-46cd-8dac-43d3e98d0f8d",
+          "repository": "muesli/termenv",
+          "commit": "db1394890273d0e9a275a3154114736f937f56f2",
+          "citation_id": "span-1"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [
+            0
+          ],
+          "reason": "The displayed code matches the excerpt exactly."
+        },
+        {
+          "citation_id": "span-1",
+          "supported_claims": [],
+          "reason": "The excerpt uses RGB255(), while the displayed code uses separate uint8 conversions; the rest of the function is also not shown."
+        }
+      ]
+    },
+    {
+      "id": "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:color-17",
+      "repo": "color",
+      "old_commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "new_commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+      "citations": [
+        {
+          "path": "color.go",
+          "start_line": 288,
+          "end_line": 303,
+          "quote": "func (c *Color) Fprint(w io.Writer, a ...any) (n int, err error) {\n\tn, err = c.setWriter(w)\n\tif err != nil {\n\t\treturn n, err\n\t}\n\n\tnn, err := fmt.Fprint(w, a...)\n\tn += nn\n\tif err != nil {\n\t\treturn\n\t}\n\n\tnn, err = c.unsetWriter(w)\n\tn += nn\n\treturn n, err\n}\n",
+          "quote_hash": "4ddb13fd4f9f347da6de5c700c8503299d3add030bb97db2b2a8ae9399a96f6b",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "b9d9299d-f42d-40b3-a0cc-f39a16bbdac3",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "color.go",
+          "start_line": 294,
+          "end_line": 294,
+          "quote": "\tnn, err := fmt.Fprint(w, a...)\n",
+          "quote_hash": "4cec04a5ed55435f4791e0f6d00b0e4357f6c37457e4b9e0342305527c691992",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "b9d9299d-f42d-40b3-a0cc-f39a16bbdac3",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-1"
+        },
+        {
+          "path": "color.go",
+          "start_line": 300,
+          "end_line": 300,
+          "quote": "\tnn, err = c.unsetWriter(w)\n",
+          "quote_hash": "47cdaefdef506730b41cf62603a50029a126df61d5f901ababb90816ee1f979c",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "b9d9299d-f42d-40b3-a0cc-f39a16bbdac3",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-2"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [
+            1,
+            2
+          ],
+          "reason": "Both code lines match exactly; the signature uses any, not interface{}."
+        },
+        {
+          "citation_id": "span-1",
+          "supported_claims": [
+            1
+          ],
+          "reason": "The displayed code line matches exactly."
+        },
+        {
+          "citation_id": "span-2",
+          "supported_claims": [
+            2
+          ],
+          "reason": "The displayed code line matches exactly."
+        }
+      ]
+    },
+    {
+      "id": "colorable:cd3a121223a9e1be23df0cdd872aa7901c96ba1f:v2-x-02",
+      "repo": "colorable",
+      "old_commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "new_commit": "cd3a121223a9e1be23df0cdd872aa7901c96ba1f",
+      "citations": [
+        {
+          "path": "colorable_others.go",
+          "start_line": 14,
+          "end_line": 20,
+          "quote": "func NewColorable(file *os.File) io.Writer {\n\tif file == nil {\n\t\treturn io.Discard\n\t}\n\n\treturn file\n}\n",
+          "quote_hash": "37b31a531d5ab5ceab0a409e8eb192c9a3f44ca6b7136c7eca0d6513908c5882",
+          "file_hash": "67e09c8abff6a2ca22855c9ed26163aad7cf92f8342a042ee2150b5027666458",
+          "source_id": "7b21843b-4318-4da9-8722-0f04b80d3533",
+          "repository": "mattn/go-colorable",
+          "commit": "cd3a121223a9e1be23df0cdd872aa7901c96ba1f",
+          "citation_id": "span-2"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-2",
+          "supported_claims": [],
+          "reason": "The excerpt returns io.Discard for a nil file; it does not contain the displayed panic statement."
+        }
+      ]
+    },
+    {
+      "id": "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-compare-projects-02",
+      "repo": "colorama",
+      "old_commit": "3de9f013df4b470069d03d250224062e8cf15c49",
+      "new_commit": "406153f134db6b5c5391f223be46f9e8a902e6b6",
+      "citations": [
+        {
+          "path": "colorama/winterm.py",
+          "start_line": 178,
+          "end_line": 195,
+          "quote": "def enable_vt_processing(fd):\n    if win32.windll is None or not win32.winapi_test():\n        return False\n\n    try:\n        handle = get_osfhandle(fd)\n        mode = win32.GetConsoleMode(handle)\n        win32.SetConsoleMode(\n            handle,\n            mode | win32.ENABLE_VIRTUAL_TERMINAL_PROCESSING,\n        )\n\n        mode = win32.GetConsoleMode(handle)\n        if mode & win32.ENABLE_VIRTUAL_TERMINAL_PROCESSING:\n            return True\n    # Can get TypeError in testsuite where 'fd' is a Mock() and IOError in python2.7\n    except (OSError, TypeError):\n        return False\n",
+          "quote_hash": "0e4b3d7f1a8eb36c8b17970880dc34498f597eac8d3ac2f30d97609f20c53a15",
+          "file_hash": "7dd28e56b8b05a8007cb48172b895aa2727670863731e152fffa74da6ddb055a",
+          "source_id": "34ec89b1-f1f5-4ac1-8eff-a5988e76a729",
+          "repository": "tartley/colorama",
+          "commit": "406153f134db6b5c5391f223be46f9e8a902e6b6",
+          "citation_id": "span-0"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The displayed code alters the source comment by omitting \"and IOError in python2.7\", so it is not a byte-exact match."
+        }
+      ]
+    },
+    {
+      "id": "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-f-12",
+      "repo": "color",
+      "old_commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "new_commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+      "citations": [
+        {
+          "path": "color.go",
+          "start_line": 712,
+          "end_line": 712,
+          "quote": "func HiBlueString(format string, a ...any) string { return colorString(format, FgHiBlue, a...) }\n",
+          "quote_hash": "eb0e388daa28be9628493329b4827be0f09d19a98560da402d6e891d2f4b7d41",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "b9d9299d-f42d-40b3-a0cc-f39a16bbdac3",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "color.go",
+          "start_line": 584,
+          "end_line": 584,
+          "quote": "\t\treturn c.SprintFunc()(format)\n",
+          "quote_hash": "6c38a673824cdfe5eebeb830dbd73cc797c6d5e42fb5b4177143708cca127145",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "b9d9299d-f42d-40b3-a0cc-f39a16bbdac3",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-1"
+        },
+        {
+          "path": "color.go",
+          "start_line": 587,
+          "end_line": 587,
+          "quote": "\treturn c.SprintfFunc()(format, a...)\n",
+          "quote_hash": "3d5da419e51563e1005ae0f3faa35b92ef57c48c6750c16c161a0a5bd1129193",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "b9d9299d-f42d-40b3-a0cc-f39a16bbdac3",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-2"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The excerpt uses `any`, not the displayed `interface{}`; the code bytes differ."
+        },
+        {
+          "citation_id": "span-1",
+          "supported_claims": [
+            1
+          ],
+          "reason": "The displayed code exactly matches the excerpt."
+        },
+        {
+          "citation_id": "span-2",
+          "supported_claims": [
+            2
+          ],
+          "reason": "The displayed code exactly matches the excerpt."
+        }
+      ]
+    },
+    {
+      "id": "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-x-08",
+      "repo": "colorable",
+      "old_commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "new_commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+      "citations": [
+        {
+          "path": "colorable_windows.go",
+          "start_line": 138,
+          "end_line": 162,
+          "quote": "func doTitleSequence(data []byte) (int, error) {\n\tif len(data) == 0 {\n\t\treturn 0, io.EOF\n\t}\n\tif data[0] != '0' && data[0] != '2' {\n\t\treturn 1, nil\n\t}\n\tif len(data) < 2 {\n\t\treturn 1, io.EOF\n\t}\n\tif data[1] != ';' {\n\t\treturn 2, nil\n\t}\n\tend := bytes.IndexAny(data[2:], \"\\a\\n\")\n\tif end < 0 {\n\t\treturn len(data), io.EOF\n\t}\n\tif end > 0 {\n\t\ttitle, err := syscall.UTF16PtrFromString(string(data[2 : 2+end]))\n\t\tif err == nil {\n\t\t\tstdsyscall.SyscallN(procSetConsoleTitle.Addr(), uintptr(unsafe.Pointer(title)))\n\t\t}\n\t}\n\treturn end + 3, nil\n}\n",
+          "quote_hash": "febb44b4ee1bf926c7a666f0e75262ee950586c10f3a9992007ed44f6696ae81",
+          "file_hash": "1b6e986d1fc529179264a5ce4b1a50523286199f9d10d4da6a22010111f67d25",
+          "source_id": "3fca8904-aee5-44c6-95be-e6829786a7eb",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-1"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-1",
+          "supported_claims": [],
+          "reason": "The displayed code differs from the source in both the variable name and the argument to string()."
+        }
+      ]
+    }
+  ],
+  "classifications": {
+    "needs_revision": 37,
+    "invalid": 2
+  },
+  "paid_test_usage": {
+    "input_tokens": 31486,
+    "cached_input_tokens": 0,
+    "output_tokens": 2766,
+    "calls": 34,
+    "cost_usd": 0.045316
+  },
+  "total_paid_usage": {
+    "input_tokens": 36292,
+    "cached_input_tokens": 0,
+    "output_tokens": 3169,
+    "calls": 39,
+    "cost_usd": 0.052137
+  },
+  "usage_uncertain": false,
+  "budget_exhausted": false
+}

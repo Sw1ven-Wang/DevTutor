@@ -1,0 +1,262 @@
+{
+  "offline_sha256": "4d8bffc7d3bed9c1b23f8b8aa812d41916a3069a4e47b6537cded2a33cf438cf",
+  "review_contract": "citation-refresh-v1",
+  "cap_usd": 1.5,
+  "model": "gpt-6.1-terra",
+  "rate_card": "https://openai.com/index/introducing-gpt-6-1-terra/",
+  "dry_run": {
+    "input_tokens": 4806,
+    "cached_input_tokens": 0,
+    "output_tokens": 403,
+    "calls": 5,
+    "cost_usd": 0.006821
+  },
+  "dry_rows": [
+    {
+      "id": "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-l-14",
+      "repo": "color",
+      "old_commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "new_commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+      "citations": [
+        {
+          "path": "color.go",
+          "start_line": 288,
+          "end_line": 303,
+          "quote": "func (c *Color) Fprint(w io.Writer, a ...any) (n int, err error) {\n\tn, err = c.setWriter(w)\n\tif err != nil {\n\t\treturn n, err\n\t}\n\n\tnn, err := fmt.Fprint(w, a...)\n\tn += nn\n\tif err != nil {\n\t\treturn\n\t}\n\n\tnn, err = c.unsetWriter(w)\n\tn += nn\n\treturn n, err\n}\n",
+          "quote_hash": "4ddb13fd4f9f347da6de5c700c8503299d3add030bb97db2b2a8ae9399a96f6b",
+          "file_hash": "1aee1c3032a5a55a191ec2576ac9287e13054622b51eb344ba08afd6d0fb91d4",
+          "source_id": "afdf6cfc-1fd4-49b7-84b9-3d79889293c5",
+          "repository": "fatih/color",
+          "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+          "citation_id": "span-0"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The displayed signature uses interface{}, while the cited source uses any; the code bytes do not match."
+        }
+      ]
+    },
+    {
+      "id": "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-f-19",
+      "repo": "colorable",
+      "old_commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "new_commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+      "citations": [
+        {
+          "path": "noncolorable.go",
+          "start_line": 19,
+          "end_line": 51,
+          "quote": "func (w *NonColorable) Write(data []byte) (n int, err error) {\n\tfor offset := 0; offset < len(data); {\n\t\tescape := bytes.IndexByte(data[offset:], 0x1b)\n\t\tif escape < 0 {\n\t\t\tw.out.Write(data[offset:])\n\t\t\tbreak\n\t\t}\n\t\tif escape > 0 {\n\t\t\tif n, err := w.out.Write(data[offset : offset+escape]); err != nil || n != escape {\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t\toffset += escape + 1\n\t\tif offset == len(data) {\n\t\t\tbreak\n\t\t}\n\t\tc2 := data[offset]\n\t\toffset++\n\t\tif c2 != 0x5b {\n\t\t\tcontinue\n\t\t}\n\n\t\tfor offset < len(data) {\n\t\t\tc := data[offset]\n\t\t\toffset++\n\t\t\tif ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') || c == '@' {\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t}\n\n\treturn len(data), nil\n}\n",
+          "quote_hash": "ea8b56eac0dbac00f8a63d1b5927fef2ecae83152ae0b79e13161a8030229f4a",
+          "file_hash": "0f6fdf938c5a2e83283c08a8b14fc6fb7bb3357358308310df7fd0b810e960c6",
+          "source_id": "7d649633-9ba5-4c18-b92f-8c70f9826fdf",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "noncolorable.go",
+          "start_line": 19,
+          "end_line": 51,
+          "quote": "func (w *NonColorable) Write(data []byte) (n int, err error) {\n\tfor offset := 0; offset < len(data); {\n\t\tescape := bytes.IndexByte(data[offset:], 0x1b)\n\t\tif escape < 0 {\n\t\t\tw.out.Write(data[offset:])\n\t\t\tbreak\n\t\t}\n\t\tif escape > 0 {\n\t\t\tif n, err := w.out.Write(data[offset : offset+escape]); err != nil || n != escape {\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t\toffset += escape + 1\n\t\tif offset == len(data) {\n\t\t\tbreak\n\t\t}\n\t\tc2 := data[offset]\n\t\toffset++\n\t\tif c2 != 0x5b {\n\t\t\tcontinue\n\t\t}\n\n\t\tfor offset < len(data) {\n\t\t\tc := data[offset]\n\t\t\toffset++\n\t\t\tif ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') || c == '@' {\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t}\n\n\treturn len(data), nil\n}\n",
+          "quote_hash": "ea8b56eac0dbac00f8a63d1b5927fef2ecae83152ae0b79e13161a8030229f4a",
+          "file_hash": "0f6fdf938c5a2e83283c08a8b14fc6fb7bb3357358308310df7fd0b810e960c6",
+          "source_id": "7d649633-9ba5-4c18-b92f-8c70f9826fdf",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-1"
+        },
+        {
+          "path": "noncolorable.go",
+          "start_line": 37,
+          "end_line": 37,
+          "quote": "\t\tif c2 != 0x5b {\n",
+          "quote_hash": "d0d7ea8319e6a4b025d70d2fab82021d0764f848b0ee92efe66b4afd9df26b6f",
+          "file_hash": "0f6fdf938c5a2e83283c08a8b14fc6fb7bb3357358308310df7fd0b810e960c6",
+          "source_id": "7d649633-9ba5-4c18-b92f-8c70f9826fdf",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-2"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [
+            2
+          ],
+          "reason": "The excerpt contains claim 2 exactly; it does not contain claims 0 or 1."
+        },
+        {
+          "citation_id": "span-1",
+          "supported_claims": [
+            2
+          ],
+          "reason": "The excerpt contains claim 2 exactly; it does not contain claims 0 or 1."
+        },
+        {
+          "citation_id": "span-2",
+          "supported_claims": [
+            2
+          ],
+          "reason": "The quoted line exactly matches claim 2."
+        }
+      ]
+    },
+    {
+      "id": "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-c-18",
+      "repo": "colorable",
+      "old_commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "new_commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+      "citations": [
+        {
+          "path": "noncolorable.go",
+          "start_line": 19,
+          "end_line": 51,
+          "quote": "func (w *NonColorable) Write(data []byte) (n int, err error) {\n\tfor offset := 0; offset < len(data); {\n\t\tescape := bytes.IndexByte(data[offset:], 0x1b)\n\t\tif escape < 0 {\n\t\t\tw.out.Write(data[offset:])\n\t\t\tbreak\n\t\t}\n\t\tif escape > 0 {\n\t\t\tif n, err := w.out.Write(data[offset : offset+escape]); err != nil || n != escape {\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t\toffset += escape + 1\n\t\tif offset == len(data) {\n\t\t\tbreak\n\t\t}\n\t\tc2 := data[offset]\n\t\toffset++\n\t\tif c2 != 0x5b {\n\t\t\tcontinue\n\t\t}\n\n\t\tfor offset < len(data) {\n\t\t\tc := data[offset]\n\t\t\toffset++\n\t\t\tif ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') || c == '@' {\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t}\n\n\treturn len(data), nil\n}\n",
+          "quote_hash": "ea8b56eac0dbac00f8a63d1b5927fef2ecae83152ae0b79e13161a8030229f4a",
+          "file_hash": "0f6fdf938c5a2e83283c08a8b14fc6fb7bb3357358308310df7fd0b810e960c6",
+          "source_id": "7d649633-9ba5-4c18-b92f-8c70f9826fdf",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-0"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [],
+          "reason": "The displayed code line does not appear in the excerpt; the excerpt instead searches for 0x1b using bytes.IndexByte."
+        }
+      ]
+    },
+    {
+      "id": "its:9554b32a684b94cecce8f86105a0858c89f745d9:its-07",
+      "repo": "its",
+      "old_commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+      "new_commit": "9554b32a684b94cecce8f86105a0858c89f745d9",
+      "citations": [
+        {
+          "path": "src/itsdangerous/encoding.py",
+          "start_line": 28,
+          "end_line": 38,
+          "quote": "def base64_decode(string: str | bytes) -> bytes:\n    \"\"\"Base64 decode a URL-safe string of bytes or ASCII text. The\n    result is bytes. Non-ASCII text is invalid and will raise\n    :exc:`.BadData`.\n    \"\"\"\n    try:\n        string = want_bytes(string, encoding=\"ascii\")\n        string += b\"=\" * (-len(string) % 4)\n        return base64.urlsafe_b64decode(string)\n    except (TypeError, ValueError, UnicodeError) as e:\n        raise BadData(\"Invalid base64-encoded data\") from e\n",
+          "quote_hash": "457d9fcf9108aaf871e042eec2824343c0b221baaa9ea84754078dc882afc7c0",
+          "file_hash": "06d6a23e7868b68843a5555928255cf3791476c849cff4f395f817aafc1eca4a",
+          "source_id": "0f7d56b0-7699-4120-81b1-73025236c26f",
+          "repository": "pallets/itsdangerous",
+          "commit": "9554b32a684b94cecce8f86105a0858c89f745d9",
+          "citation_id": "span-0"
+        }
+      ],
+      "status": "still_valid",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [
+            0
+          ],
+          "reason": "The cited excerpt contains the exact displayed line."
+        }
+      ]
+    },
+    {
+      "id": "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-c-20",
+      "repo": "colorable",
+      "old_commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "new_commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+      "citations": [
+        {
+          "path": "colorable_windows.go",
+          "start_line": 639,
+          "end_line": 639,
+          "quote": "\t\t\treturn func() {\n",
+          "quote_hash": "01270cf5a190be970d3f8eecdb9c6d923513a1d76f8b5e486c613f4b6687b9e4",
+          "file_hash": "1b6e986d1fc529179264a5ce4b1a50523286199f9d10d4da6a22010111f67d25",
+          "source_id": "7d649633-9ba5-4c18-b92f-8c70f9826fdf",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-0"
+        },
+        {
+          "path": "colorable_windows.go",
+          "start_line": 631,
+          "end_line": 648,
+          "quote": "func EnableColorsStdout(enabled *bool) func() {\n\tvar mode uint32\n\th := os.Stdout.Fd()\n\tif r, _, _ := stdsyscall.SyscallN(procGetConsoleMode.Addr(), h, uintptr(unsafe.Pointer(&mode))); r != 0 {\n\t\tif r, _, _ = stdsyscall.SyscallN(procSetConsoleMode.Addr(), h, uintptr(mode|cENABLE_VIRTUAL_TERMINAL_PROCESSING)); r != 0 {\n\t\t\tif enabled != nil {\n\t\t\t\t*enabled = true\n\t\t\t}\n\t\t\treturn func() {\n\t\t\t\tstdsyscall.SyscallN(procSetConsoleMode.Addr(), h, uintptr(mode))\n\t\t\t}\n\t\t}\n\t}\n\tif enabled != nil {\n\t\t*enabled = true\n\t}\n\treturn func() {}\n}\n",
+          "quote_hash": "f842329e95d33ab95bac7986f6185d7aa83bc82262463f2f10fea55e99bbd4ec",
+          "file_hash": "1b6e986d1fc529179264a5ce4b1a50523286199f9d10d4da6a22010111f67d25",
+          "source_id": "7d649633-9ba5-4c18-b92f-8c70f9826fdf",
+          "repository": "mattn/go-colorable",
+          "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+          "citation_id": "span-1"
+        }
+      ],
+      "status": "needs_revision",
+      "verdicts": [
+        {
+          "citation_id": "span-0",
+          "supported_claims": [
+            0
+          ],
+          "reason": "The excerpt exactly matches the displayed line."
+        },
+        {
+          "citation_id": "span-1",
+          "supported_claims": [
+            0
+          ],
+          "reason": "The excerpt contains the exact displayed line. It does not contain the displayed procSetConsoleMode.Call line."
+        }
+      ]
+    }
+  ],
+  "projected_affected_usd": 0.053203799999999996,
+  "projected_rebuild_usd": 1.3369159999999998,
+  "selected_ids": [
+    "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-x-10",
+    "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-f-11",
+    "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:color-11",
+    "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-l-15",
+    "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-x-03",
+    "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-f-17",
+    "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-l-17",
+    "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-c-17",
+    "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-compare-projects-03",
+    "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-explain-project-architecture-02",
+    "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-locate-symbol-02",
+    "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-teach-concept-05",
+    "its:974a575337fd10f03e812fd0586bcc32affd3805:its-18",
+    "its:974a575337fd10f03e812fd0586bcc32affd3805:its-08",
+    "termenv:33b642cf2d29c648e9e58c3ce7f5ab384c10d929:new-compare-projects-07",
+    "termenv:a506e013469650c595b57c4c9e7330597bd74ec2:new-explain-implementation-07",
+    "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:color-18",
+    "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-a-11",
+    "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:color-04",
+    "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-x-05",
+    "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-f-18",
+    "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-c-19",
+    "colorama:8cf8f6d688d369808c51e69cb0e5a1139ecc04b6:new-compare-projects-02",
+    "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-explain-project-architecture-04",
+    "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-locate-symbol-03",
+    "its:974a575337fd10f03e812fd0586bcc32affd3805:v2-c-03",
+    "termenv:db1394890273d0e9a275a3154114736f937f56f2:new-compare-projects-07",
+    "termenv:33b642cf2d29c648e9e58c3ce7f5ab384c10d929:new-explain-implementation-08",
+    "color:0de41bed8f352afc0d899687b998a860356ec18c:v2-f-14",
+    "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-l-12",
+    "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-x-06",
+    "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-f-20",
+    "colorama:43491734a4738adb13a060edf7424f222e5e6f0c:new-compare-projects-02",
+    "termenv:db1394890273d0e9a275a3154114736f937f56f2:new-explain-implementation-08",
+    "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:color-17",
+    "colorable:cd3a121223a9e1be23df0cdd872aa7901c96ba1f:v2-x-02",
+    "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-compare-projects-02",
+    "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-f-12",
+    "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-x-08"
+  ]
+}

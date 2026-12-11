@@ -1,0 +1,572 @@
+{
+  "dataset_sha256": "9c1755ccfe15a0cb9bcfded451d37bdad900fde4a93b64a930f6d162f4d465f0",
+  "commits": [
+    {
+      "repo": "hooks",
+      "commit": "ac270c497092484646e6f1421ace3f085d8bbea9",
+      "committed_at": "2026-10-12T17:16:17+08:00",
+      "prs": [
+        241
+      ],
+      "cited_files_changed": [
+        "src/pyproject_hooks/_in_process/_in_process.py"
+      ],
+      "units": 48,
+      "gold_affected": 0,
+      "gold_unaffected": 48,
+      "latency_ms": 17.413367982953787
+    },
+    {
+      "repo": "hooks",
+      "commit": "29384e1b4ac86655f363292760484c5364a6bd44",
+      "committed_at": "2026-10-16T09:47:25+05:30",
+      "prs": [
+        242
+      ],
+      "cited_files_changed": [
+        "src/pyproject_hooks/_impl.py"
+      ],
+      "units": 48,
+      "gold_affected": 0,
+      "gold_unaffected": 48,
+      "latency_ms": 19.15163337253034
+    },
+    {
+      "repo": "hooks",
+      "commit": "f0dd758965ac9505d186b58e41f25757d2c84d1d",
+      "committed_at": "2026-10-22T12:25:20+00:00",
+      "prs": [
+        243
+      ],
+      "cited_files_changed": [
+        "src/pyproject_hooks/_in_process/_in_process.py"
+      ],
+      "units": 48,
+      "gold_affected": 0,
+      "gold_unaffected": 48,
+      "latency_ms": 12.847475241869688
+    },
+    {
+      "repo": "hooks",
+      "commit": "5d5051071a6bbf6b30b1502b023755723658df6c",
+      "committed_at": "2026-11-01T18:04:05+05:30",
+      "prs": [
+        246
+      ],
+      "cited_files_changed": [
+        "src/pyproject_hooks/_in_process/_in_process.py"
+      ],
+      "units": 48,
+      "gold_affected": 0,
+      "gold_unaffected": 48,
+      "latency_ms": 13.476089807227254
+    },
+    {
+      "repo": "hooks",
+      "commit": "a6fc1eb65e30a398104b53d454603a0c0f1d7217",
+      "committed_at": "2026-10-29T10:44:43+00:00",
+      "prs": [
+        244
+      ],
+      "cited_files_changed": [],
+      "units": 48,
+      "gold_affected": 0,
+      "gold_unaffected": 48,
+      "latency_ms": 42.98289050348103
+    },
+    {
+      "repo": "its",
+      "commit": "d3dd24ae8913276fade744746c91c86de2dcb526",
+      "committed_at": "2026-02-09T20:04:40+00:00",
+      "prs": [
+        412
+      ],
+      "cited_files_changed": [
+        "src/itsdangerous/url_safe.py"
+      ],
+      "units": 47,
+      "gold_affected": 0,
+      "gold_unaffected": 47,
+      "latency_ms": 14.602581737563014
+    },
+    {
+      "repo": "its",
+      "commit": "f021e43914ec3e9e991d4d72124fa737da13038e",
+      "committed_at": "2026-03-13T00:50:44+05:30",
+      "prs": [
+        413
+      ],
+      "cited_files_changed": [
+        "src/itsdangerous/serializer.py"
+      ],
+      "units": 47,
+      "gold_affected": 0,
+      "gold_unaffected": 47,
+      "latency_ms": 15.654734568670392
+    },
+    {
+      "repo": "its",
+      "commit": "9554b32a684b94cecce8f86105a0858c89f745d9",
+      "committed_at": "2026-05-04T01:00:56+05:00",
+      "prs": [
+        419
+      ],
+      "cited_files_changed": [
+        "src/itsdangerous/encoding.py"
+      ],
+      "units": 47,
+      "gold_affected": 1,
+      "gold_unaffected": 46,
+      "latency_ms": 12.322526657953858
+    },
+    {
+      "repo": "its",
+      "commit": "974a575337fd10f03e812fd0586bcc32affd3805",
+      "committed_at": "2026-09-08T12:54:55+00:00",
+      "prs": [
+        437
+      ],
+      "cited_files_changed": [
+        "src/itsdangerous/timed.py"
+      ],
+      "units": 47,
+      "gold_affected": 2,
+      "gold_unaffected": 45,
+      "latency_ms": 19.108609296381474
+    },
+    {
+      "repo": "its",
+      "commit": "baea3dc6d19f8841837db069ae5b9592feaf961c",
+      "committed_at": "2025-12-25T16:18:55+05:30",
+      "prs": [
+        411
+      ],
+      "cited_files_changed": [],
+      "units": 47,
+      "gold_affected": 0,
+      "gold_unaffected": 47,
+      "latency_ms": 17.244400922209024
+    },
+    {
+      "repo": "color",
+      "commit": "0de41bed8f352afc0d899687b998a860356ec18c",
+      "committed_at": "2026-07-23T18:15:50+08:00",
+      "prs": [
+        300
+      ],
+      "cited_files_changed": [
+        "color.go"
+      ],
+      "units": 57,
+      "gold_affected": 0,
+      "gold_unaffected": 57,
+      "latency_ms": 25.94435028731823
+    },
+    {
+      "repo": "color",
+      "commit": "3a96a62214e95b497bf3b279f75db19497e07a43",
+      "committed_at": "2026-07-24T00:23:21+08:00",
+      "prs": [
+        301
+      ],
+      "cited_files_changed": [
+        "color.go"
+      ],
+      "units": 57,
+      "gold_affected": 0,
+      "gold_unaffected": 57,
+      "latency_ms": 19.275508588179946
+    },
+    {
+      "repo": "color",
+      "commit": "5cd6c93266664ffc025daf76d4d2368be1e80b2c",
+      "committed_at": "2026-09-04T17:51:16+02:00",
+      "prs": [
+        306
+      ],
+      "cited_files_changed": [
+        "color.go"
+      ],
+      "units": 57,
+      "gold_affected": 1,
+      "gold_unaffected": 56,
+      "latency_ms": 24.349608458578587
+    },
+    {
+      "repo": "color",
+      "commit": "aa0484d8a4caccd42d115042402f29f68951e1e0",
+      "committed_at": "2026-09-05T20:59:31-05:00",
+      "prs": [
+        307
+      ],
+      "cited_files_changed": [
+        "color.go"
+      ],
+      "units": 57,
+      "gold_affected": 0,
+      "gold_unaffected": 57,
+      "latency_ms": 75.12089097872376
+    },
+    {
+      "repo": "color",
+      "commit": "e3e4514a85324b9c65cbd43cc1e133be5833f672",
+      "committed_at": "2026-07-24T01:02:26+00:00",
+      "prs": [
+        302
+      ],
+      "cited_files_changed": [],
+      "units": 57,
+      "gold_affected": 0,
+      "gold_unaffected": 57,
+      "latency_ms": 24.52001441270113
+    },
+    {
+      "repo": "colorable",
+      "commit": "f789caf0f70cd6a3620aa34f73194b1dad0892c7",
+      "committed_at": "2026-07-22T16:16:09+08:00",
+      "prs": [
+        79
+      ],
+      "cited_files_changed": [
+        "colorable_others.go",
+        "colorable_windows.go"
+      ],
+      "units": 34,
+      "gold_affected": 0,
+      "gold_unaffected": 34,
+      "latency_ms": 15.99219418130815
+    },
+    {
+      "repo": "colorable",
+      "commit": "97ef640cddfced9f06cea56004418892debff95f",
+      "committed_at": "2026-07-23T09:50:48+08:00",
+      "prs": [
+        80
+      ],
+      "cited_files_changed": [
+        "noncolorable.go"
+      ],
+      "units": 34,
+      "gold_affected": 0,
+      "gold_unaffected": 34,
+      "latency_ms": 21.26093627884984
+    },
+    {
+      "repo": "colorable",
+      "commit": "f2ca4516308f24a0f7c7f79ba3b690e3125dafb3",
+      "committed_at": "2026-07-24T08:53:16+08:00",
+      "prs": [
+        82
+      ],
+      "cited_files_changed": [
+        "colorable_others.go",
+        "colorable_test.go",
+        "colorable_windows.go"
+      ],
+      "units": 34,
+      "gold_affected": 0,
+      "gold_unaffected": 34,
+      "latency_ms": 24.183369241654873
+    },
+    {
+      "repo": "colorable",
+      "commit": "56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b",
+      "committed_at": "2026-10-06T09:17:33+00:00",
+      "prs": [],
+      "cited_files_changed": [
+        "colorable_windows.go",
+        "noncolorable.go"
+      ],
+      "units": 34,
+      "gold_affected": 8,
+      "gold_unaffected": 26,
+      "latency_ms": 31.421265797689557
+    },
+    {
+      "repo": "colorable",
+      "commit": "cd3a121223a9e1be23df0cdd872aa7901c96ba1f",
+      "committed_at": "2026-07-23T18:28:42+08:00",
+      "prs": [
+        81
+      ],
+      "cited_files_changed": [
+        "colorable_others.go",
+        "colorable_windows.go"
+      ],
+      "units": 34,
+      "gold_affected": 1,
+      "gold_unaffected": 33,
+      "latency_ms": 21.16017695516348
+    },
+    {
+      "repo": "colorama",
+      "commit": "6f03975cc95a88b6d3edfbb248f5b92f3e267271",
+      "committed_at": "2022-10-24T21:46:54-05:00",
+      "prs": [],
+      "cited_files_changed": [
+        "colorama/__init__.py"
+      ],
+      "units": 30,
+      "gold_affected": 0,
+      "gold_unaffected": 30,
+      "latency_ms": 38.78284618258476
+    },
+    {
+      "repo": "colorama",
+      "commit": "43491734a4738adb13a060edf7424f222e5e6f0c",
+      "committed_at": "2022-11-01T19:17:59-07:00",
+      "prs": [],
+      "cited_files_changed": [
+        "colorama/__init__.py",
+        "colorama/winterm.py"
+      ],
+      "units": 30,
+      "gold_affected": 0,
+      "gold_unaffected": 30,
+      "latency_ms": 16.14637835882604
+    },
+    {
+      "repo": "colorama",
+      "commit": "406153f134db6b5c5391f223be46f9e8a902e6b6",
+      "committed_at": "2025-07-09T11:58:36-05:00",
+      "prs": [],
+      "cited_files_changed": [
+        "colorama/__init__.py",
+        "colorama/ansi.py",
+        "colorama/ansitowin32.py",
+        "colorama/initialise.py",
+        "colorama/winterm.py"
+      ],
+      "units": 30,
+      "gold_affected": 2,
+      "gold_unaffected": 28,
+      "latency_ms": 28.409120626747608
+    },
+    {
+      "repo": "colorama",
+      "commit": "c28b1843069cd8e81f5315c1a3564f014119143a",
+      "committed_at": "2022-10-30T00:02:43+03:00",
+      "prs": [],
+      "cited_files_changed": [
+        "colorama/__init__.py"
+      ],
+      "units": 30,
+      "gold_affected": 0,
+      "gold_unaffected": 30,
+      "latency_ms": 16.773995710536838
+    },
+    {
+      "repo": "colorama",
+      "commit": "8cf8f6d688d369808c51e69cb0e5a1139ecc04b6",
+      "committed_at": "2022-11-02T15:00:42+13:00",
+      "prs": [],
+      "cited_files_changed": [
+        "colorama/__init__.py",
+        "colorama/winterm.py"
+      ],
+      "units": 30,
+      "gold_affected": 0,
+      "gold_unaffected": 30,
+      "latency_ms": 22.739541716873646
+    },
+    {
+      "repo": "termenv",
+      "commit": "33b642cf2d29c648e9e58c3ce7f5ab384c10d929",
+      "committed_at": "2026-09-06T17:20:34+05:30",
+      "prs": [
+        218
+      ],
+      "cited_files_changed": [
+        "color.go"
+      ],
+      "units": 30,
+      "gold_affected": 1,
+      "gold_unaffected": 29,
+      "latency_ms": 34.15941633284092
+    },
+    {
+      "repo": "termenv",
+      "commit": "0b2d28d367e50ae0632364ef84d0a6aa1239ec5b",
+      "committed_at": "2026-09-27T17:52:00+09:00",
+      "prs": [
+        221
+      ],
+      "cited_files_changed": [
+        "screen.go"
+      ],
+      "units": 30,
+      "gold_affected": 0,
+      "gold_unaffected": 30,
+      "latency_ms": 24.48295638896525
+    },
+    {
+      "repo": "termenv",
+      "commit": "db1394890273d0e9a275a3154114736f937f56f2",
+      "committed_at": "2026-10-09T22:20:19+07:00",
+      "prs": [
+        226
+      ],
+      "cited_files_changed": [
+        "color.go",
+        "screen.go"
+      ],
+      "units": 30,
+      "gold_affected": 1,
+      "gold_unaffected": 29,
+      "latency_ms": 38.61416061408818
+    },
+    {
+      "repo": "termenv",
+      "commit": "a506e013469650c595b57c4c9e7330597bd74ec2",
+      "committed_at": "2026-11-01T15:39:16+05:30",
+      "prs": [
+        232
+      ],
+      "cited_files_changed": [
+        "profile.go"
+      ],
+      "units": 30,
+      "gold_affected": 0,
+      "gold_unaffected": 30,
+      "latency_ms": 30.521373264491558
+    },
+    {
+      "repo": "termenv",
+      "commit": "2eeba510a727c7211d3797e19294bf7d8859f726",
+      "committed_at": "2025-04-14T17:25:16-03:00",
+      "prs": [],
+      "cited_files_changed": [],
+      "units": 30,
+      "gold_affected": 0,
+      "gold_unaffected": 30,
+      "latency_ms": 80.99630894139409
+    }
+  ],
+  "metrics": {
+    "strategies": {
+      "file": {
+        "tp": 17,
+        "fp": 533,
+        "fn": 0,
+        "tn": 680,
+        "precision": 0.03090909090909091,
+        "recall": 1.0,
+        "false_rejection_rate": 0.43940643033800497,
+        "f1": 0.059964726631393295,
+        "reverify_units": 550,
+        "full_rebuild_units": 1230,
+        "work_saved": 0.5528455284552846
+      },
+      "line_overlap": {
+        "tp": 17,
+        "fp": 24,
+        "fn": 0,
+        "tn": 1189,
+        "precision": 0.4146341463414634,
+        "recall": 1.0,
+        "false_rejection_rate": 0.01978565539983512,
+        "f1": 0.5862068965517241,
+        "reverify_units": 41,
+        "full_rebuild_units": 1230,
+        "work_saved": 0.9666666666666667
+      },
+      "content": {
+        "tp": 17,
+        "fp": 27,
+        "fn": 0,
+        "tn": 1186,
+        "precision": 0.38636363636363635,
+        "recall": 1.0,
+        "false_rejection_rate": 0.02225886232481451,
+        "f1": 0.5573770491803279,
+        "reverify_units": 44,
+        "full_rebuild_units": 1230,
+        "work_saved": 0.9642276422764228
+      }
+    },
+    "shifted_exact_remaps": 230,
+    "shifted_unchanged_spans": 232,
+    "p50_ms": 22.000238997861743,
+    "p95_ms": 60.658790764864534
+  },
+  "live": {
+    "offline_sha256": "4d8bffc7d3bed9c1b23f8b8aa812d41916a3069a4e47b6537cded2a33cf438cf",
+    "review_contract": "citation-refresh-v1",
+    "cap_usd": 1.5,
+    "model": "gpt-6.1-terra",
+    "rate_card": "https://openai.com/index/introducing-gpt-6-1-terra/",
+    "dry_run": {
+      "input_tokens": 4806,
+      "cached_input_tokens": 0,
+      "output_tokens": 403,
+      "calls": 5,
+      "cost_usd": 0.006821
+    },
+    "projected_affected_usd": 0.053203799999999996,
+    "projected_rebuild_usd": 1.3369159999999998,
+    "selected_ids": [
+      "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-x-10",
+      "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-f-11",
+      "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:color-11",
+      "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-l-15",
+      "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-x-03",
+      "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-f-17",
+      "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-l-17",
+      "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-c-17",
+      "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-compare-projects-03",
+      "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-explain-project-architecture-02",
+      "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-locate-symbol-02",
+      "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-teach-concept-05",
+      "its:974a575337fd10f03e812fd0586bcc32affd3805:its-18",
+      "its:974a575337fd10f03e812fd0586bcc32affd3805:its-08",
+      "termenv:33b642cf2d29c648e9e58c3ce7f5ab384c10d929:new-compare-projects-07",
+      "termenv:a506e013469650c595b57c4c9e7330597bd74ec2:new-explain-implementation-07",
+      "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:color-18",
+      "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-a-11",
+      "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:color-04",
+      "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-x-05",
+      "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-f-18",
+      "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-c-19",
+      "colorama:8cf8f6d688d369808c51e69cb0e5a1139ecc04b6:new-compare-projects-02",
+      "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-explain-project-architecture-04",
+      "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-locate-symbol-03",
+      "its:974a575337fd10f03e812fd0586bcc32affd3805:v2-c-03",
+      "termenv:db1394890273d0e9a275a3154114736f937f56f2:new-compare-projects-07",
+      "termenv:33b642cf2d29c648e9e58c3ce7f5ab384c10d929:new-explain-implementation-08",
+      "color:0de41bed8f352afc0d899687b998a860356ec18c:v2-f-14",
+      "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-l-12",
+      "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-x-06",
+      "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-f-20",
+      "colorama:43491734a4738adb13a060edf7424f222e5e6f0c:new-compare-projects-02",
+      "termenv:db1394890273d0e9a275a3154114736f937f56f2:new-explain-implementation-08",
+      "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:color-17",
+      "colorable:cd3a121223a9e1be23df0cdd872aa7901c96ba1f:v2-x-02",
+      "colorama:406153f134db6b5c5391f223be46f9e8a902e6b6:new-compare-projects-02",
+      "color:5cd6c93266664ffc025daf76d4d2368be1e80b2c:v2-f-12",
+      "colorable:56c5db567780daeef4a4ffbb2c14d7d4b6b94b9b:v2-x-08"
+    ],
+    "status": "measured",
+    "eligible_units": 39,
+    "selected_units": 39,
+    "classifications": {
+      "needs_revision": 37,
+      "invalid": 2
+    },
+    "paid_test_usage": {
+      "input_tokens": 31486,
+      "cached_input_tokens": 0,
+      "output_tokens": 2766,
+      "calls": 34,
+      "cost_usd": 0.045316
+    },
+    "total_paid_usage": {
+      "input_tokens": 36292,
+      "cached_input_tokens": 0,
+      "output_tokens": 3169,
+      "calls": 39,
+      "cost_usd": 0.052137
+    },
+    "usage_uncertain": false,
+    "budget_exhausted": false
+  }
+}

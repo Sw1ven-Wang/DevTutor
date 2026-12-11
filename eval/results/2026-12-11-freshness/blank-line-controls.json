@@ -1,0 +1,109 @@
+{
+  "dataset_sha256": "7c8323b104b258c95d7c068f7e0ce9f446b0b839399e5d938880a490656678aa",
+  "controls": [
+    {
+      "question": "new-compare-projects-08",
+      "before": {
+        "id": "new-compare-projects-08",
+        "gold_span": 2,
+        "claim": {
+          "type": "literal_source_excerpt",
+          "text": "// ClearLine clears the current line.\nfunc (o Output) ClearLine() {\n\tfmt.Fprint(o.w, CSI+EraseEntireLineSeq) //nolint:errcheck\n}"
+        },
+        "citation": {
+          "repo": "termenv",
+          "path": "screen.go",
+          "first_line": 177,
+          "last_line": 181,
+          "commit": "2e6fa35162bb1c735367736319813b2dc01a77a4",
+          "quote": "// ClearLine clears the current line.\nfunc (o Output) ClearLine() {\n\tfmt.Fprint(o.w, CSI+EraseEntireLineSeq) //nolint:errcheck\n}"
+        },
+        "type": "control",
+        "corrupt": false,
+        "detected": true,
+        "error": "CANONICAL_LOCATOR_MISMATCH"
+      },
+      "after": {
+        "id": "new-compare-projects-08",
+        "gold_span": 2,
+        "claim": {
+          "type": "literal_source_excerpt",
+          "text": "// ClearLine clears the current line.\nfunc (o Output) ClearLine() {\n\tfmt.Fprint(o.w, CSI+EraseEntireLineSeq) //nolint:errcheck\n}\n\n"
+        },
+        "citation": {
+          "repo": "termenv",
+          "path": "screen.go",
+          "first_line": 177,
+          "last_line": 181,
+          "commit": "2e6fa35162bb1c735367736319813b2dc01a77a4",
+          "quote": "// ClearLine clears the current line.\nfunc (o Output) ClearLine() {\n\tfmt.Fprint(o.w, CSI+EraseEntireLineSeq) //nolint:errcheck\n}\n\n"
+        },
+        "type": "control",
+        "corrupt": false,
+        "detected": false,
+        "error": null
+      }
+    },
+    {
+      "question": "new-explain-project-architecture-10",
+      "before": {
+        "id": "new-explain-project-architecture-10",
+        "gold_span": 1,
+        "claim": {
+          "type": "literal_source_excerpt",
+          "text": "func (o Output) ClearScreen() {\n\tfmt.Fprintf(o.w, CSI+EraseDisplaySeq, 2) //nolint:errcheck,mnd\n\to.MoveCursor(1, 1)\n}\n\n// MoveCursor moves the cursor to a given position.\nfunc (o Output) MoveCursor(row int, column int) {\n\tfmt.Fprintf(o.w, CSI+CursorPositionSeq, row, column) //nolint:errcheck\n}"
+        },
+        "citation": {
+          "repo": "termenv",
+          "path": "screen.go",
+          "first_line": 115,
+          "last_line": 124,
+          "commit": "2e6fa35162bb1c735367736319813b2dc01a77a4",
+          "quote": "func (o Output) ClearScreen() {\n\tfmt.Fprintf(o.w, CSI+EraseDisplaySeq, 2) //nolint:errcheck,mnd\n\to.MoveCursor(1, 1)\n}\n\n// MoveCursor moves the cursor to a given position.\nfunc (o Output) MoveCursor(row int, column int) {\n\tfmt.Fprintf(o.w, CSI+CursorPositionSeq, row, column) //nolint:errcheck\n}"
+        },
+        "type": "control",
+        "corrupt": false,
+        "detected": true,
+        "error": "CANONICAL_LOCATOR_MISMATCH"
+      },
+      "after": {
+        "id": "new-explain-project-architecture-10",
+        "gold_span": 1,
+        "claim": {
+          "type": "literal_source_excerpt",
+          "text": "func (o Output) ClearScreen() {\n\tfmt.Fprintf(o.w, CSI+EraseDisplaySeq, 2) //nolint:errcheck,mnd\n\to.MoveCursor(1, 1)\n}\n\n// MoveCursor moves the cursor to a given position.\nfunc (o Output) MoveCursor(row int, column int) {\n\tfmt.Fprintf(o.w, CSI+CursorPositionSeq, row, column) //nolint:errcheck\n}\n\n"
+        },
+        "citation": {
+          "repo": "termenv",
+          "path": "screen.go",
+          "first_line": 115,
+          "last_line": 124,
+          "commit": "2e6fa35162bb1c735367736319813b2dc01a77a4",
+          "quote": "func (o Output) ClearScreen() {\n\tfmt.Fprintf(o.w, CSI+EraseDisplaySeq, 2) //nolint:errcheck,mnd\n\to.MoveCursor(1, 1)\n}\n\n// MoveCursor moves the cursor to a given position.\nfunc (o Output) MoveCursor(row int, column int) {\n\tfmt.Fprintf(o.w, CSI+CursorPositionSeq, row, column) //nolint:errcheck\n}\n\n"
+        },
+        "type": "control",
+        "corrupt": false,
+        "detected": false,
+        "error": null
+      }
+    }
+  ],
+  "before_metrics": {
+    "tp": 564,
+    "fp": 2,
+    "fn": 5,
+    "tn": 93,
+    "precision": 0.9964664310954063,
+    "recall": 0.9912126537785588,
+    "false_rejection_rate": 0.021052631578947368
+  },
+  "after_metrics": {
+    "tp": 564,
+    "fp": 0,
+    "fn": 5,
+    "tn": 95,
+    "precision": 1.0,
+    "recall": 0.9912126537785588,
+    "false_rejection_rate": 0.0
+  }
+}
