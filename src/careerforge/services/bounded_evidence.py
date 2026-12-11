@@ -274,6 +274,7 @@ def select_bounded_facts(
     coverage_contract: str | None = None,
     preferred_fact_ids: list[str] | None = None,
     publication_order: list[str] | None = None,
+    semantic_publications: frozenset[str] = frozenset(),
 ) -> tuple[list[dict], dict]:
     validate_context_contract(consumer_context_contract)
     for pack in packs.values():
@@ -428,6 +429,7 @@ def select_bounded_facts(
         if (
             has_match
             and fid not in preference
+            and not (pid in upstream and pid in semantic_publications)
             and not (row["question_score"] or row["alias_score"])
         ):
             reason = "no_current_question_fact_match"

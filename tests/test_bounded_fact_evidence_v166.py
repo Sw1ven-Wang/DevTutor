@@ -136,6 +136,8 @@ def choose(packs, supports, *, question="Alpha circuit", limit=12000, **changes)
         per_project_limit=changes.get("per_project_limit", 3),
         max_project_samples=changes.get("max_project_samples", 3),
         selection_manifest_id="selection-0000000000000000000000000000",
+        publication_order=changes.get("publication_order"),
+        semantic_publications=changes.get("semantic_publications", frozenset()),
     )
 
 
@@ -555,3 +557,20 @@ def test_omitted_suffix_does_not_repeat_marginal_projection(monkeypatch):
     assert len(units) == 1
     assert len(report["omitted_facts"]) == 79
     assert calls <= 4 * len(packs) + 4
+
+
+def test_ranked_vector_evidence_survives_without_a_local_lexical_match():
+    focus, focus_support = pack("focus")
+    semantic, semantic_support = pack("semantic")
+    noise, noise_support = pack("noise")
+    for candidate in (semantic, noise):
+        for fact in candidate["facts"]:
+            fact["text"], fact["conditions"] = "No matching vocabulary.", []
+    packs = {"focus": focus, "semantic": semantic, "noise": noise}
+    supports = {"focus": focus_support, "semantic": semantic_support, "noise": noise_support}
+    options = {"publication_order": ["semantic", "focus", "noise"], "limit": 10_000}
+    lexical_only, _ = choose(packs, supports, **options)
+    fused, audit = choose(packs, supports, semantic_publications=frozenset({"semantic"}), **options)
+    assert [unit["publication_id"] for unit in lexical_only] == ["focus"]
+    assert [unit["publication_id"] for unit in fused] == ["semantic", "focus"]
+    assert {row["publication_id"] for row in audit["omitted_facts"]} == {"focus", "noise"}

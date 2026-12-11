@@ -1674,6 +1674,9 @@ class RetrievalService:
                         if fid in {f["fact_atom_id"] for p in current.values() for f in p["facts"]}
                     ],
                     publication_order=upstream,
+                    semantic_publications=frozenset(
+                        pid for pid in trace.get("pgvector", []) if isinstance(pid, str)
+                    ),
                     **context_options,
                 )
                 selected_ids = [p["publication_id"] for p in units]
