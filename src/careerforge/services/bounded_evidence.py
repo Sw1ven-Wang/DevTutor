@@ -511,6 +511,7 @@ def select_bounded_facts(
         **({"question_coverage_contract": coverage_contract} if coverage_contract else {}),
         "facts_approved": False,
         "budget_accounting": "sum_canonical_knowledge_units_utf8_bytes",
+        **({"publication_order": "authorized_upstream_rank-v1"} if upstream else {}),
         "allocation": "paired_reviewed_facets_then_marginal_relevance"
         if paired_topic_keys is not None
         else "question_fact_proposal_then_marginal_relevance"

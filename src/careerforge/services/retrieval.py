@@ -1607,6 +1607,18 @@ class RetrievalService:
                 group_counts[group] += 1
             units = [current[publication_id] for publication_id in selected_ids]
             if bounded:
+                cached_order = cached.get("ranked_ids")
+                upstream = (
+                    list(
+                        dict.fromkeys(
+                            pid for pid in cached_order if isinstance(pid, str) and pid in current
+                        )
+                    )
+                    if isinstance(cached_order, list)
+                    and (plan.fusion == "rrf" or plan.rerank == "enabled")
+                    and retrieval_context_contract == RETRIEVAL_CONTEXT_CONTRACT
+                    else None
+                )
                 units, projection = select_bounded_facts(
                     current,
                     {
@@ -1629,18 +1641,7 @@ class RetrievalService:
                         )
                         if fid in {f["fact_atom_id"] for p in current.values() for f in p["facts"]}
                     ],
-                    publication_order=[
-                        pid
-                        for pid in dict.fromkeys(
-                            value
-                            for value in cached.get("ranked_ids", [])
-                            if isinstance(value, str)
-                        )
-                        if pid in current
-                    ]
-                    if (plan.fusion == "rrf" or plan.rerank == "enabled")
-                    and retrieval_context_contract == RETRIEVAL_CONTEXT_CONTRACT
-                    else None,
+                    publication_order=upstream,
                     **context_options,
                 )
                 selected_ids = [p["publication_id"] for p in units]
