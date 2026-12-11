@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from pydantic import Field
+from pydantic import Field, StrictInt, ValidationError
 
 from ..contracts import Contract
 from ..errors import DomainError
@@ -30,6 +30,16 @@ CITATION_CLAIM_RULES = (
 )
 
 
+CITATION_BATCH_RULES = (
+    CITATION_CLAIM_RULES
+    + " Use zero-based indices (0 is the first entry of draft_claims). Return an object "
+    "with verdicts, an array of objects containing citation_id, supported_claims (integer "
+    "array), and reason. Emit a single verdict per citation."
+)
+
+CITATION_REPAIR_SUFFIX = ":citation-verdict-repair"
+
+
 class CitationVerdict(Contract):
     citation_id: str
     supported_claims: list[int]
@@ -38,6 +48,39 @@ class CitationVerdict(Contract):
 
 class CitationClaimReview(Contract):
     verdicts: list[CitationVerdict]
+
+
+class CitationVerdictBatch(Contract):
+    # Validate entries independently, after the authorized IDs and claim count are known.
+    verdicts: list[Any] = Field(
+        json_schema_extra={"items": {"type": "object", "additionalProperties": True}}
+    )
+
+
+class IndexedCitationVerdict(CitationVerdict):
+    supported_claims: list[StrictInt]
+
+
+def split_citation_verdicts(
+    batch: CitationVerdictBatch, expected: list[str], claim_count: int
+) -> tuple[dict[str, CitationVerdict], list[str]]:
+    grouped: dict[str, list[dict]] = {identifier: [] for identifier in expected}
+    for item in batch.verdicts:
+        if isinstance(item, dict) and isinstance(identifier := item.get("citation_id"), str):
+            if identifier in grouped:
+                grouped[identifier].append(item)
+    valid: dict[str, CitationVerdict] = {}
+    for identifier, entries in grouped.items():
+        if len(entries) != 1:
+            continue
+        try:
+            verdict = IndexedCitationVerdict.model_validate(entries[0])
+        except ValidationError:
+            continue
+        indices = verdict.supported_claims
+        if len(set(indices)) == len(indices) and all(0 <= i < claim_count for i in indices):
+            valid[identifier] = verdict
+    return valid, [identifier for identifier in expected if identifier not in valid]
 
 
 # Keep quoted code, fences, and inline markup intact. A component with several

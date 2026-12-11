@@ -581,6 +581,7 @@ class ModelGateway:
         output_schema: dict[str, Any] | None = None,
         access_dependencies: list[str] | None = None,
         replay_only: bool = False,
+        allow_schema_correction: bool = True,
     ) -> ModelOutput:
         with self.runtime.maintain_lease(run_id, epoch, worker) as heartbeat:
 
@@ -607,7 +608,8 @@ class ModelGateway:
                 return await attempt(key, system)
             except DomainError as exc:
                 if (
-                    exc.code != "MODEL_SCHEMA"
+                    not allow_schema_correction
+                    or exc.code != "MODEL_SCHEMA"
                     or not isinstance(exc.__cause__, ValidationError)
                     or output is None
                     or tools

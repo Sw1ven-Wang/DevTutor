@@ -10,7 +10,13 @@ from careerforge.services.answer_relevance import (
     CITATION_REVIEW_CONTRACT,
     CITATION_REVIEW_KEY,
 )
-from careerforge.services.citation_claim_review import CITATION_CLAIM_CONTRACT
+from careerforge.services.citation_claim_review import (
+    CITATION_CLAIM_CONTRACT,
+    CITATION_REPAIR_SUFFIX,
+    CitationVerdictBatch,
+    complete_claim_fragments,
+    split_citation_verdicts,
+)
 from careerforge.services.policies import TeachingSkill
 
 from .eval_api_budget import CAP_MICRODOLLARS
@@ -59,30 +65,62 @@ def recorded_verdicts(app, run, drafts):
                 ModelReceipt.run_id == run[0], ModelReceipt.role == "answer_checker"
             )
         ).all()
-    by_pair = {}
+    checks = {}
     for receipt in receipts:
-        if not receipt.stage_key.endswith(":" + CITATION_CLAIM_CONTRACT):
+        repaired = receipt.stage_key.endswith(CITATION_REPAIR_SUFFIX)
+        key = receipt.stage_key.removesuffix(CITATION_REPAIR_SUFFIX)
+        if not key.endswith(":" + CITATION_CLAIM_CONTRACT):
             continue
-        ordinal = int(receipt.stage_key.split(".v2.check:", 1)[1].split(":", 1)[0])
-        for verdict in (receipt.response or {}).get("structured", {}).get("verdicts", []):
-            by_pair[ordinal, verdict["citation_id"]] = verdict
-    return [
-        {
-            "draft_ordinal": draft["draft_ordinal"],
-            "draft_claim": draft["text"],
-            "citation_id": citation["citation_id"] if citation else None,
-            "verdict": by_pair.get((draft["draft_ordinal"], citation["citation_id"]))
-            if citation
-            else None,
-            "disposition": "independent_verdict"
-            if citation and (draft["draft_ordinal"], citation["citation_id"]) in by_pair
-            else "unresolved_reference"
-            if citation is None
-            else "discarded_before_checker",
-        }
-        for draft in drafts
-        for citation in draft["citations"]
-    ]
+        ordinal = int(key.split(".v2.check:", 1)[1].split(":", 1)[0])
+        checks[ordinal, repaired] = receipt
+    review_rows = []
+    for draft in drafts:
+        ordinal = draft["draft_ordinal"]
+        original = checks.get((ordinal, False))
+        repair = checks.get((ordinal, True))
+        expected = list(
+            dict.fromkeys(citation["citation_id"] for citation in draft["citations"] if citation)
+        )
+        claim_count = len(complete_claim_fragments(draft["text"]))
+        verified, invalid = receipt_verdicts(original, expected, claim_count)
+        repaired, _ = receipt_verdicts(repair, invalid, claim_count)
+        for citation in draft["citations"]:
+            identifier = citation["citation_id"] if citation else None
+            accepted = verified.get(identifier) or repaired.get(identifier)
+            review_rows.append(
+                {
+                    "draft_ordinal": ordinal,
+                    "draft_claim": draft["text"],
+                    "citation_id": identifier,
+                    "verdict": accepted.model_dump(mode="json") if accepted else None,
+                    "repair_receipt": {
+                        "stage_key": repair.stage_key,
+                        "status": repair.status,
+                    }
+                    if repair and identifier in invalid
+                    else None,
+                    "disposition": (
+                        "repaired_verdict"
+                        if identifier in repaired
+                        else "independent_verdict"
+                        if accepted
+                        else "unresolved_reference"
+                        if identifier is None
+                        else "unverified_checker_verdict"
+                        if original
+                        else "discarded_before_checker"
+                    ),
+                }
+            )
+    return review_rows
+
+
+def receipt_verdicts(receipt, expected, claim_count):
+    structured = ((receipt.response or {}).get("structured") or {}) if receipt else {}
+    verdicts = structured.get("verdicts")
+    if not isinstance(verdicts, list):
+        return {}, expected
+    return split_citation_verdicts(CitationVerdictBatch(verdicts=verdicts), expected, claim_count)
 
 
 async def grade(app, row, drafts, checked, snapshots, sources, run):

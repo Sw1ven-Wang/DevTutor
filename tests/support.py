@@ -28,7 +28,10 @@ class FixtureModel:
 
     @staticmethod
     def _citation_verdicts(request, response):
-        if (request.get("schema") or {}).get("title") != "CitationClaimReview":
+        if (request.get("schema") or {}).get("title") not in {
+            "CitationClaimReview",
+            "CitationVerdictBatch",
+        }:
             return response
         legacy = response.structured or {}
         if "verdicts" in legacy or "supported" not in legacy:

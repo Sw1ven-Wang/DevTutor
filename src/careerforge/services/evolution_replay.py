@@ -128,6 +128,7 @@ class BudgetedReplayGateway(ModelGateway):
         output_schema: dict[str, Any] | None = None,
         access_dependencies: list[str] | None = None,
         replay_only: bool = False,
+        allow_schema_correction: bool = True,
     ) -> ModelOutput:
         if self.target == "routing_policy" and key == "intent":
             key = self.prefix + key
@@ -171,6 +172,7 @@ class BudgetedReplayGateway(ModelGateway):
             output_schema,
             access_dependencies,
             replay_only,
+            allow_schema_correction,
         )
         if frozen.get("evolution_graph"):
             from .evolution_stages import record_model_authority

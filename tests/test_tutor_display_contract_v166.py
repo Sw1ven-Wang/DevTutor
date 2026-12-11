@@ -24,7 +24,7 @@ from careerforge.services.checker_evidence import (
     CODE_DISPLAY_CONTRACT,
     code_display_checks,
 )
-from careerforge.services.citation_claim_review import CITATION_CLAIM_CONTRACT, CITATION_CLAIM_RULES
+from careerforge.services.citation_claim_review import CITATION_BATCH_RULES, CITATION_CLAIM_CONTRACT
 from careerforge.services.ordinary_checker import ORDINARY_CHECKER_RULES
 from careerforge.services.policies import frozen_policies
 from careerforge.services.session_tutor import SESSION_TUTOR_KEY, session_evidence_in
@@ -74,7 +74,7 @@ async def test_both_current_tutors_receive_same_exact_consumer_contract(env, kin
     assert contract["checker_rules"] == expected
     checkers = [c for c in calls if c["role"] == "answer_checker"]
     assert len(checkers) == 1
-    assert checkers[0]["messages"][0]["content"] == CITATION_CLAIM_RULES
+    assert checkers[0]["messages"][0]["content"] == CITATION_BATCH_RULES
     checker_context = checkers[0]["context"]
     assert set(checker_context) == {
         "question",
