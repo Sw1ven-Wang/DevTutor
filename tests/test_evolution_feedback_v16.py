@@ -106,7 +106,7 @@ async def test_real_guard_failure_is_system_event_not_source_correction(env):
     with app.db.read() as db:
         episode = db.get(Experience, item["experience_id"])
         assert episode.payload["measurements"]["guard_failure_count"] >= 1
-        assert "ANSWER_HIGH_RISK" in episode.payload["measurements"]["reason_codes"]
+        assert "ANSWER_UNSUPPORTED" in episode.payload["measurements"]["reason_codes"]
         assert episode.diagnosis == "uncertain"
 
 
