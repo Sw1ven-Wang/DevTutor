@@ -31,6 +31,17 @@ docker compose up -d api worker dispatcher
 
 `migrate` 负责应用 Alembic 迁移，`initialize` 建立客户端和管理员，后续启动沿用原有数据卷。API 通过 <http://127.0.0.1:8000/health/ready> 报告就绪状态。API、worker 和 dispatcher 使用同一套状态与授权规则。
 
+## 刷新已发布的知识
+
+在 API 中导入同一仓库的新旧提交后，使用已有的管理凭证发起刷新。提供已有授权额度可启动受影响证据的语义复核。
+
+```bash
+careerforge knowledge refresh --repository owner/repository --from "$COMMIT_A" --to "$COMMIT_B" --funding "$FUNDING_ID"
+careerforge knowledge freshness "$REFRESH_ID"
+```
+
+Desk 在受影响的历史回答中显示复核状态和新旧源码。API 路径和评估方法见[源码刷新说明](../eval/README.md#knowledge-freshness)。
+
 ## LangGraph 与沙箱
 
 启用 LangGraph 的 Python 环境需要 `.[production,workflows]`。配置 `CAREERFORGE_WORKFLOW_ENGINE=langgraph` 与独立的 `CAREERFORGE_GRAPH_CHECKPOINT_URL`。使用 [checkpoint 初始化工具](../scripts/setup_graph_checkpointer.py) 创建所需表。迁移已运行的工作流前，保留原有检查点和数据库。

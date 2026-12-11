@@ -5,7 +5,7 @@ It cites pinned source lines and rechecks affected knowledge after a merge.
 
 **DevTutor 是一个代码变更感知的源码问答 Agent，用于团队新人上手与日常源码问答。**
 
-你问「这个服务在哪里重试失败请求？」DevTutor 给出引用提交 A 的答案。PR 合并到提交 B 后，它定位受影响的知识和历史回答，只复核相关证据，在工作台并排展示变更前后的提交、源码行与复核状态。
+你问「这个服务在哪里重试失败请求？」DevTutor 给出引用提交 A 的答案。PR 合并到提交 B 后，导入快照并发起刷新。DevTutor 定位受影响的知识和历史回答，只复核相关证据，在工作台并排展示变更前后的提交、源码行与复核状态。
 
 ## 架构
 

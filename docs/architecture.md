@@ -38,4 +38,6 @@ flowchart LR
 - [固定版本的本地 CPU 检索模型](adr/0004-local-retrieval-models.md)
 - [LangGraph 与 Postgres checkpoint](adr/0005-durable-workflows.md)
 
-[API 导出快照](history/openapi.json) · [合同和 ORM 模块路径](history/module-layout.md) · [历史记录](history/)
+使用 `python scripts/export_openapi.py --output validation/local/openapi.json` 导出当前 API。
+
+[历史 API 快照](history/openapi.json) · [数据契约和 ORM 模块路径](history/module-layout.md) · [历史记录](history/)
