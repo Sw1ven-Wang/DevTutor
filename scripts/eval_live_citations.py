@@ -5,6 +5,7 @@ from sqlalchemy import select
 from careerforge.contracts import Contract
 from careerforge.errors import DomainError
 from careerforge.models import ModelReceipt
+from careerforge.services.answer_relevance import ANSWER_CONTRACT
 from careerforge.services.policies import TeachingSkill
 
 from .eval_retrieval import configured, make_spec
@@ -121,19 +122,16 @@ async def live(settings, dataset, rows, snapshots, split):
             try:
                 spec = make_spec(row, sources, f"cite-{row['id']}")
                 evidence = await app.retrieval.retrieve(actor, spec)
-                checked = [
-                    block
-                    async for block in app.answers._iter_relevant_tutor(
-                        actor,
-                        row["question"],
-                        evidence,
-                        {"teaching_skill": {"content": TeachingSkill().model_dump(mode="json")}},
-                        {},
-                        run,
-                        step_prefix="eval-citation",
-                        start_ordinal=0,
-                    )
-                ]
+                checked = await app.answers.tutor(
+                    actor,
+                    row["question"],
+                    evidence,
+                    {"teaching_skill": {"content": TeachingSkill().model_dump(mode="json")}},
+                    {},
+                    run,
+                    step_prefix="eval-citation",
+                    answer_contract=ANSWER_CONTRACT,
+                )
                 drafts = raw_drafts(app, run, evidence)
                 judgments = await grade(app, row, drafts, checked, snapshots, sources, judge)
             except DomainError as error:

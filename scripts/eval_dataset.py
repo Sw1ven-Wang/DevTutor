@@ -21,8 +21,11 @@ def git(directory, *args):
 def snapshot_cache(repository, cache=CACHE):
     """Use Git objects directly so a worktree edit cannot alter a benchmark snapshot."""
     cache.mkdir(exist_ok=True, parents=True)
-    directory = cache / repository["cache_name"]
-    if not directory.exists():
+    name = repository["cache_name"]
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", name):
+        raise ValueError(f"Invalid snapshot cache name: {name}")
+    directory = cache / name
+    if not (directory / ".git").is_dir():
         git(cache, "init", "--quiet", directory.name)
     for key in ("commit", "alternate_commit"):
         commit = repository[key]
