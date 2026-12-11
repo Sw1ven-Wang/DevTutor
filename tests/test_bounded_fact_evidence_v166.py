@@ -513,3 +513,22 @@ async def test_service_zero_byte_budget_preserves_scope_omits_complete_facts_and
         r["reason"] == "single_fact_exceeds_budget"
         for r in manifest["evidence_projection"]["omitted_facts"]
     )
+
+
+def test_bounded_units_keep_upstream_rank_even_when_local_match_is_stronger():
+    higher, support = pack("first", source="s1")
+    lower, other = pack("second", source="s2")
+    lower["facts"][0]["text"] = "Alpha circuit rejects input."
+    units, audit = select_bounded_facts(
+        {"first": higher, "second": lower},
+        {"first": support, "second": other},
+        question="Alpha circuit",
+        variants=["Alpha circuit"],
+        limit=12000,
+        per_project_limit=1,
+        max_project_samples=2,
+        selection_manifest_id="fused-order",
+        publication_order=["first", "unavailable", "second"],
+    )
+    assert [unit["publication_id"] for unit in units] == ["first", "second"]
+    assert [unit["publication_id"] for unit in audit["units"]] == ["first", "second"]

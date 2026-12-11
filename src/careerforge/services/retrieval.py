@@ -1103,6 +1103,11 @@ class RetrievalService:
                 "spec": spec.model_dump(mode="json", exclude={"turn_id"}),
                 "plan": plan.model_dump(mode="json"),
                 "embedding": self.gateway.provider.profile_version,
+                **(
+                    {"bounded_rank_order": "fused-v1"}
+                    if plan.fusion == "rrf" or plan.rerank == "enabled"
+                    else {}
+                ),
                 "execution_partition": step_prefix,
                 **({"include_all_group_facts": True} if include_all_group_facts else {}),
                 **(
@@ -1353,6 +1358,7 @@ class RetrievalService:
             )
             return {
                 "ids": selected,
+                "ranked_ids": ranked if plan.fusion == "rrf" or plan.rerank == "enabled" else [],
                 "candidate_count": len(eligible),
                 "total_groups": len(grouped),
                 "trace": rankings_trace,
@@ -1573,6 +1579,18 @@ class RetrievalService:
                         )
                         if fid in {f["fact_atom_id"] for p in current.values() for f in p["facts"]}
                     ],
+                    publication_order=[
+                        pid
+                        for pid in dict.fromkeys(
+                            value
+                            for value in cached.get("ranked_ids", [])
+                            if isinstance(value, str)
+                        )
+                        if pid in current
+                    ]
+                    if (plan.fusion == "rrf" or plan.rerank == "enabled")
+                    and retrieval_context_contract == RETRIEVAL_CONTEXT_CONTRACT
+                    else None,
                     **context_options,
                 )
                 selected_ids = [p["publication_id"] for p in units]

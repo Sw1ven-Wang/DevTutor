@@ -273,6 +273,7 @@ def select_bounded_facts(
     paired_source_ids: list[str] | None = None,
     coverage_contract: str | None = None,
     preferred_fact_ids: list[str] | None = None,
+    publication_order: list[str] | None = None,
 ) -> tuple[list[dict], dict]:
     validate_context_contract(consumer_context_contract)
     for pack in packs.values():
@@ -299,6 +300,9 @@ def select_bounded_facts(
     if coverage_contract:
         ordered = dict.fromkeys([*cited_fact_ids(question, supports), *preference])
         preference = {fid: index for index, fid in enumerate(ordered)}
+    upstream = {pid: i for i, pid in enumerate(publication_order or [])}
+    if upstream:
+        ranked.sort(key=lambda row: upstream.get(row["publication_id"], len(upstream)))
     has_match = any(r["question_score"] or r["alias_score"] for r in ranked)
     selected: dict[str, set[str]] = {}
     units: dict[str, dict] = {}
@@ -384,7 +388,7 @@ def select_bounded_facts(
         else:
             pending.append(row)
     while pending:
-        if units:
+        if units and not upstream:
             # After reserving the strongest match, account for shared support
             # and publication overhead. Another small complete boundary fact
             # should not lose to a slightly stronger but much larger marginal
@@ -447,6 +451,8 @@ def select_bounded_facts(
         selected[pid], units[pid], costs[pid] = proposed_ids, proposed, size
         groups.setdefault(group, set()).add(pid)
         total += size - previous
+    if upstream:
+        units = dict(sorted(units.items(), key=lambda item: upstream.get(item[0], len(upstream))))
     records = []
     for pid, unit in units.items():
         binding, _ = supports[pid]
