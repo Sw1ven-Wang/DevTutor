@@ -266,7 +266,7 @@ careerforge knowledge refresh --repository owner/repository --from "$COMMIT_A" -
 careerforge knowledge freshness "$REFRESH_ID"
 ```
 
-The corresponding endpoints are `POST /api/v1/knowledge/refresh` and `GET /api/v1/knowledge/refresh/{refresh_id}`. The POST accepts `repository`, `from_commit`, `to_commit`, and optional `namespace_id` and `funding_id`. The service diffs imported snapshots. The history benchmark independently verifies Git ancestry. The desk tracks published knowledge-backed answers through their existing publication dependencies.
+The corresponding endpoints are `POST /api/v1/knowledge/refresh` and `GET /api/v1/knowledge/refresh/{refresh_id}`. The POST accepts `repository`, `from_commit`, `to_commit`, and optional `namespace_id` and `funding_id`. The service diffs imported snapshots. The history benchmark independently verifies Git ancestry. The desk tracks published answers through their publication dependencies and the caller's private source-navigation answers through their verified read receipts. A changed navigation excerpt can be identified locally without a semantic model call.
 
 ### Freshness evaluation
 
@@ -282,4 +282,4 @@ python -m scripts.eval_freshness --output eval/results/my-freshness --live resum
 python -m scripts.eval_freshness --output eval/results/my-freshness --report --readme eval/README.md
 ```
 
-The paid steps require explicit budget authorization and a fresh journal. The [freshness report](results/2026-12-11-freshness/summary.md) contains the strategy comparison, per-commit latency, and measured provider usage.
+The paid steps require explicit budget authorization and a fresh journal. The [freshness report](results/2026-12-11-freshness/summary.md) contains the strategy comparison, per-commit latency, and measured provider usage. The [clean-cache repeat](results/2026-12-11-freshness/reproduction.json) matched all pair outcomes and non-timing metrics. The content mapper preserved recall and had lower precision than line overlap on the anchor-defined labels.

@@ -23,6 +23,7 @@ from .checker_evidence import check_context_budget
 from .citation_claim_review import CITATION_BATCH_RULES, CitationVerdictBatch
 from .dependencies import _graph_lock, check_closure, invalidate, require_object
 from .freshness_mapping import PRESERVED, CitationMapper, line_window
+from .retrieval import SOURCE_NAVIGATION_CONTRACT
 from .runtime import leased
 from .security import namespace_access, namespace_admin, private_namespace
 from .sources import READ_MAX_CHARACTERS, READ_MAX_LINES, SourceService, quote_occurrences
@@ -255,6 +256,11 @@ class KnowledgeFreshness:
                     "citations": mappings,
                 }
             )
+        navigation = (
+            self._navigation_mappings(db, actor, namespace, old, mapper)
+            if private_namespace(db, actor).id == namespace
+            else []
+        )
         manifest = {
             "contract": CONTRACT,
             "repository": old.repository_key,
@@ -263,6 +269,7 @@ class KnowledgeFreshness:
             "old_scope_hash": old.scope_hash,
             "new_scope_hash": new.scope_hash,
             "units": units,
+            "navigation": navigation,
         }
         plan = SourceUpdatePlan(
             namespace_id=namespace,
@@ -284,10 +291,98 @@ class KnowledgeFreshness:
                     "suspended",
                     f"Code changed at {new.commit_sha}; refresh {plan.id}",
                 )
+        for observation in navigation:
+            if observation["status"] != "remapped":
+                invalidate(
+                    db,
+                    actor,
+                    observation["answer_block_id"],
+                    "suspended",
+                    f"Source observation changed at {new.commit_sha}; refresh {plan.id}",
+                )
         return plan
 
-    @staticmethod
-    def _validate(db, actor, plan, publication_ids=None):
+    def _navigation_mappings(self, db, actor, namespace, old, mapper):
+        blocks = db.scalars(
+            select(AnswerBlock)
+            .join(ArtifactDependency, ArtifactDependency.dependent_id == AnswerBlock.id)
+            .join(ObjectRow, ObjectRow.id == AnswerBlock.id)
+            .join(Turn, Turn.id == AnswerBlock.turn_id)
+            .join(Conversation, Conversation.id == Turn.conversation_id)
+            .where(
+                ArtifactDependency.source_id == old.id,
+                ArtifactDependency.kind == "observes_source",
+                AnswerBlock.kind == "raw_source_observation",
+                ObjectRow.state == "active",
+                ObjectRow.namespace_id == namespace,
+                Conversation.principal_id == actor,
+            )
+            .order_by(AnswerBlock.id)
+        )
+        observations = []
+        for block in blocks:
+            if block.content.get("navigation_contract") != SOURCE_NAVIGATION_CONTRACT:
+                continue
+            self._validate_navigation(db, actor, block.id)
+            citation = block.content["citations"][0]
+            mapping = mapper.map(
+                citation["path"], citation["start_line"], citation["end_line"], citation["content"]
+            )
+            observations.append(
+                {
+                    "answer_block_id": block.id,
+                    "title": block.content["navigation"].get("symbol") or citation["path"],
+                    "status": (
+                        "remapped"
+                        if mapping["status"] in PRESERVED
+                        else "needs_revision"
+                        if mapping["target"]
+                        else "invalid"
+                    ),
+                    "citations": [
+                        {
+                            "before": {
+                                "citation_id": block.id,
+                                "quote": citation["content"],
+                                **{
+                                    key: citation[key]
+                                    for key in (
+                                        "path",
+                                        "source_id",
+                                        "start_line",
+                                        "end_line",
+                                        "commit",
+                                        "file_hash",
+                                        "quote_hash",
+                                        "read_id",
+                                    )
+                                },
+                            },
+                            **mapping,
+                        }
+                    ],
+                }
+            )
+        return observations
+
+    def _validate_navigation(self, db, actor, block_id):
+        obj = require_object(db, actor, block_id, "answer_block", active=False)
+        block = db.get(AnswerBlock, block_id)
+        if (
+            obj.state == "revoked"
+            or block is None
+            or block.content != obj.payload
+            or block.content_hash != obj.content_hash
+            or block.content_hash != fingerprint(block.content)
+        ):
+            raise DomainError("FRESHNESS_SPAN", "Source observation is no longer available.", 409)
+        turn = db.get(Turn, block.turn_id)
+        conversation = db.get(Conversation, turn.conversation_id) if turn else None
+        if not conversation or conversation.principal_id != actor:
+            raise DomainError("NOT_FOUND", "Source observation does not exist.", 404)
+        self.app.answers._validate_navigation_read(db, actor, turn, block.content)
+
+    def _validate(self, db, actor, plan, publication_ids=None):
         namespace_access(db, actor, plan.namespace_id)
         if (
             plan.manifest.get("contract") != CONTRACT
@@ -313,6 +408,9 @@ class KnowledgeFreshness:
             if row is None or row.unit_version_id != item["unit_version_id"]:
                 raise DomainError("FRESHNESS_HASH", "A publication is missing or changed.", 409)
             check_closure(db, actor, [row.unit_version_id, row.review_id])
+        if publication_ids is None:
+            for observation in plan.manifest.get("navigation", []):
+                self._validate_navigation(db, actor, observation["answer_block_id"])
         return old, new
 
     def _view(self, db, plan):
@@ -442,13 +540,22 @@ class KnowledgeFreshness:
                     )
                 )
             )
-            if not targets:
+            raw_targets = set(
+                db.scalars(
+                    select(AnswerBlock.id).where(
+                        AnswerBlock.turn_id == turn_id, AnswerBlock.kind == "raw_source_observation"
+                    )
+                )
+            )
+            if not (targets or raw_targets):
                 return []
-            namespace_ids = list(
+            namespace_ids = set(
                 db.scalars(
                     select(Publication.namespace_id).where(Publication.id.in_(targets)).distinct()
                 )
             )
+            if raw_targets:
+                namespace_ids.add(conversation.namespace_id)
             entries = []
             seen = set()
             for plan in db.scalars(
@@ -464,7 +571,13 @@ class KnowledgeFreshness:
                     for unit in plan.manifest["units"]
                     if unit["publication_id"] in targets and unit["publication_id"] not in seen
                 ]
-                if not hits:
+                raw_hits = [
+                    observation
+                    for observation in plan.manifest.get("navigation", [])
+                    if observation["answer_block_id"] in raw_targets
+                    and observation["answer_block_id"] not in seen
+                ]
+                if not (hits or raw_hits):
                     continue
                 try:
                     _, new = self._validate(
@@ -480,6 +593,23 @@ class KnowledgeFreshness:
                         continue
                 except DomainError:
                     continue
+                for observation in raw_hits:
+                    identifier = observation["answer_block_id"]
+                    try:
+                        self._validate_navigation(db, actor, identifier)
+                    except DomainError:
+                        continue
+                    entries.append(
+                        {
+                            "answer_block_id": identifier,
+                            "title": observation["title"],
+                            "status": observation["status"],
+                            "old_commit": plan.manifest["old_commit"],
+                            "new_commit": new.commit_sha,
+                            "citations": self._display_citations(new, observation),
+                        }
+                    )
+                    seen.add(identifier)
                 result = (
                     self.app.runtime.stage(plan.build_run_id, "result")
                     if plan.build_run_id
@@ -500,18 +630,20 @@ class KnowledgeFreshness:
                             else unit.get("deterministic_status") or "stale",
                             "old_commit": plan.manifest["old_commit"],
                             "new_commit": new.commit_sha,
-                            "citations": [
-                                {
-                                    "before": citation["before"],
-                                    "status": citation["status"],
-                                    "after": versioned_citation(new, citation)
-                                    if citation["target"]
-                                    else None,
-                                    "hunks": citation["hunks"],
-                                }
-                                for citation in unit["citations"]
-                            ],
+                            "citations": self._display_citations(new, unit),
                         }
                     )
                     seen.add(identifier)
             return entries
+
+    @staticmethod
+    def _display_citations(new, item):
+        return [
+            {
+                "before": citation["before"],
+                "status": citation["status"],
+                "after": versioned_citation(new, citation) if citation["target"] else None,
+                "hunks": citation["hunks"],
+            }
+            for citation in item["citations"]
+        ]

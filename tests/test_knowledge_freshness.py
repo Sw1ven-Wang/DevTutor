@@ -3,6 +3,7 @@ import pytest
 from conftest import publish_fixture
 from sqlalchemy import select
 from support import CODE, FILES
+from test_source_navigation_v163 import import_navigation_source, raw_blocks, submit_navigation
 
 from careerforge.api import create_app
 from careerforge.contracts import ImportSourceInput, ModelOutput
@@ -144,3 +145,43 @@ async def test_refresh_propagates_selectively_and_uses_one_checker(
         impacts = db.scalars(select(Impact).where(Impact.source_id == publication_id)).all()
         assert bool(impacts) is affected
         assert any(impact.consumer_id == answer_id for impact in impacts) is affected
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("changed", [False, True])
+async def test_refresh_maps_standalone_navigation_without_a_model(env, changed):
+    app, actor = env["app"], env["actor"]
+    old = import_navigation_source(env)
+    turn_id = submit_navigation(env, old)["turn_id"]
+    await app.conversations.process(turn_id)
+    assert raw_blocks(env, turn_id)
+    with app.db.read() as db:
+        original = app.sources.get(db, actor, old).files["src/agent.py"]
+    new = app.sources.import_source(
+        actor,
+        ImportSourceInput(
+            namespace_id=env["ns"],
+            repository_key="fixtures/navigation",
+            commit_sha="c" * 40,
+            license_id="MIT",
+            files={
+                "src/agent.py": original.replace("42", "17") if changed else "# header\n" + original
+            },
+        ),
+    )
+    notice = app.freshness.start(
+        actor,
+        RefreshInput(
+            repository="fixtures/navigation",
+            from_commit="b" * 40,
+            to_commit="c" * 40,
+        ),
+    )
+    assert not notice["units"] and notice["run_id"] is None
+    item = app.freshness.turn_review(actor, turn_id)[0]
+    assert item["status"] == ("needs_revision" if changed else "remapped")
+    assert item["citations"][0]["after"]["source_id"] == new
+    with app.db.read() as db:
+        assert db.get(ObjectRow, item["answer_block_id"]).state == (
+            "suspended" if changed else "active"
+        )
