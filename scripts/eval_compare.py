@@ -4,6 +4,7 @@ import argparse
 import json
 from collections import Counter
 from pathlib import Path
+from shutil import copyfile
 from statistics import median
 
 from .eval_report import number, result_table, write_json, write_result
@@ -43,6 +44,8 @@ def attach_live(final, live):
     write_result(final, "citations", result)
     if (live / "live-dry-run.json").exists():
         write_json(final / "live-dry-run.json", read(live, "live-dry-run"))
+    if (live / "live-usage.jsonl").exists():
+        copyfile(live / "live-usage.jsonl", final / "live-usage.jsonl")
 
 
 def transitions(left, right, keys):
@@ -59,6 +62,9 @@ def selection_counts(directory):
         "median": median(size),
         "max": max(size),
         "with_6_or_more": sum(n >= 6 for n in size),
+        "with_recall_gain_after_5": sum(
+            row["scores"]["recall_at_10"] > row["scores"]["recall_at_5"] for row in records
+        ),
         "counts": dict(sorted(Counter(size).items())),
     }
 
@@ -88,6 +94,7 @@ def comparison(baseline, final):
         ]
         for kind, values in current["citations"]["offline"]["metrics"].items()
     ]
+    before_size, after_size = selection_counts(baseline), selection_counts(final)
     return "\n\n".join(
         [
             "## Matched v2 baseline → final",
@@ -100,10 +107,10 @@ def comparison(baseline, final):
                 citation_rows,
             ),
             "Returned full-product units, baseline → final. "
-            + f"Median {selection_counts(baseline)['median']} → {selection_counts(final)['median']}, "
-            + f"maximum {selection_counts(baseline)['max']} → {selection_counts(final)['max']}, "
-            + f"questions with at least six {selection_counts(baseline)['with_6_or_more']} → "
-            + f"{selection_counts(final)['with_6_or_more']}.",
+            + f"Median {before_size['median']} → {after_size['median']}, "
+            + f"maximum {before_size['max']} → {after_size['max']}, "
+            + f"questions with at least six {before_size['with_6_or_more']} → "
+            + f"{after_size['with_6_or_more']}.",
         ]
     )
 

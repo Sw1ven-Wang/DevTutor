@@ -123,6 +123,35 @@ def render(summary):
                         ],
                     )
                 )
+            if live.get("model"):
+                totals = live.get("paid_test_usage", {})
+                dry = live["dry_run"]
+                sections.append(
+                    f"Live model `{live['model']}`. Two-question dry run recorded "
+                    f"{dry['input_tokens']} input and {dry['output_tokens']} output tokens."
+                )
+                projection = live.get("projected_full_cost_usd")
+                if projection is not None:
+                    sections.append(
+                        f"Projected round cost including prior reserves was ${projection:.6f}. "
+                        f"The configured hard reservation cap was ${live['cap_usd']:.2f}."
+                    )
+                if totals:
+                    sections.append(
+                        f"The scored attempt recorded {totals['calls']} paid test calls, "
+                        f"{totals['input_tokens']} input tokens (including "
+                        f"{totals['cached_input_tokens']} cached) and {totals['output_tokens']} "
+                        f"output tokens, priced at ${totals['cost_usd']:.6f}. "
+                        f"Graded questions {live.get('scored_questions', 0)}, "
+                        f"failed questions {live.get('failed_questions', 0)}, "
+                        f"direct LOCATE questions excluded {len(live['unscored_locate_ids'])}."
+                    )
+                if live.get("unreconciled_spend_holdback_usd"):
+                    sections.append(
+                        f"The interrupted attempt has unreconciled usage. The resumed run "
+                        f"reserved ${live['unreconciled_spend_holdback_usd']:.6f} for it. "
+                        "That holdback is an estimate based on the dry run."
+                    )
     return "\n\n".join(sections) + "\n"
 
 
