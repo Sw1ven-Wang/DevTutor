@@ -20,3 +20,4 @@ validation/
 *.log
 *.pem
 *.key
+eval/.cache/

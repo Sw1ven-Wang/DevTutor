@@ -1,0 +1,1649 @@
+{
+  "schema_version": 1,
+  "provenance": {
+    "author": "AI agent",
+    "validation": "exact anchors checked at pinned commits",
+    "human_review": "pending",
+    "split_protocol": "Question-level split frozen before ranking. Never tune ranking on the test split."
+  },
+  "repositories": {
+    "hooks": {
+      "cache_name": "pyproject-hooks",
+      "url": "https://github.com/pypa/pyproject-hooks.git",
+      "repository_key": "pypa/pyproject-hooks",
+      "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+      "alternate_commit": "6b92c2bda747211cc84dfe31e5ff4083b1c7e863",
+      "license": "MIT",
+      "language": "python"
+    },
+    "its": {
+      "cache_name": "itsdangerous",
+      "url": "https://github.com/pallets/itsdangerous.git",
+      "repository_key": "pallets/itsdangerous",
+      "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+      "alternate_commit": "8953020d029bfc9f9d5a4f853e6dafd11a54a902",
+      "license": "BSD-3-Clause",
+      "language": "python"
+    },
+    "color": {
+      "cache_name": "color",
+      "url": "https://github.com/fatih/color.git",
+      "repository_key": "fatih/color",
+      "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "alternate_commit": "4860a79a6840b0b945e35ed995b6a9cf237d38f6",
+      "license": "MIT",
+      "language": "go"
+    }
+  },
+  "questions": [
+    {
+      "id": "hooks-01",
+      "repos": [
+        "hooks"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+      },
+      "task_type": "locate_symbol",
+      "split": "dev",
+      "question": "Where is BuildBackendHookCaller declared?",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_impl.py",
+          "first_line": 139,
+          "last_line": 139,
+          "anchor": "class BuildBackendHookCaller"
+        }
+      ]
+    },
+    {
+      "id": "hooks-02",
+      "repos": [
+        "hooks"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Where is quiet_subprocess_runner defined?",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_impl.py",
+          "first_line": 94,
+          "last_line": 94,
+          "anchor": "def quiet_subprocess_runner"
+        }
+      ]
+    },
+    {
+      "id": "hooks-03",
+      "repos": [
+        "hooks"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Locate the norm_and_check helper.",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_impl.py",
+          "first_line": 118,
+          "last_line": 118,
+          "anchor": "def norm_and_check"
+        }
+      ]
+    },
+    {
+      "id": "hooks-04",
+      "repos": [
+        "hooks"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Find the _find_already_built_wheel function.",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_in_process/_in_process.py",
+          "first_line": 251,
+          "last_line": 251,
+          "anchor": "def _find_already_built_wheel"
+        }
+      ]
+    },
+    {
+      "id": "hooks-05",
+      "repos": [
+        "hooks"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+      },
+      "task_type": "locate_symbol",
+      "split": "dev",
+      "question": "Where is the _BackendPathFinder import finder defined?",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_in_process/_in_process.py",
+          "first_line": 86,
+          "last_line": 86,
+          "anchor": "class _BackendPathFinder"
+        }
+      ]
+    },
+    {
+      "id": "hooks-06",
+      "repos": [
+        "hooks"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "What happens when a backend path is given as an absolute path?",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_impl.py",
+          "first_line": 127,
+          "last_line": 127,
+          "anchor": "raise ValueError(\"paths must be relative\")"
+        }
+      ]
+    },
+    {
+      "id": "hooks-07",
+      "repos": [
+        "hooks"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+      },
+      "task_type": "teach_concept",
+      "split": "dev",
+      "question": "What containment check keeps a normalized backend path inside the source tree?",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_impl.py",
+          "first_line": 133,
+          "last_line": 133,
+          "anchor": "os.path.commonpath([norm_source, norm_requested]) != norm_source"
+        }
+      ]
+    },
+    {
+      "id": "hooks-08",
+      "repos": [
+        "hooks"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "How is the import string separated into a module and an optional object?",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_in_process/_in_process.py",
+          "first_line": 63,
+          "last_line": 63,
+          "anchor": "ep.partition(\":\")"
+        }
+      ]
+    },
+    {
+      "id": "hooks-09",
+      "repos": [
+        "hooks"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "How is a missing editable-build hook identified during metadata fallback?",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_in_process/_in_process.py",
+          "first_line": 208,
+          "last_line": 208,
+          "anchor": "raise HookMissing(hook_name=\"build_editable\")"
+        }
+      ]
+    },
+    {
+      "id": "hooks-10",
+      "repos": [
+        "hooks"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "What happens if the marker exists but the directory contains more than one wheel?",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_in_process/_in_process.py",
+          "first_line": 265,
+          "last_line": 265,
+          "anchor": "Found multiple .whl files; unspecified behaviour"
+        }
+      ]
+    },
+    {
+      "id": "hooks-11",
+      "repos": [
+        "hooks"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "What boundary separates the frontend caller and the backend hook execution?",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_impl.py",
+          "first_line": 410,
+          "last_line": 410,
+          "anchor": "# Run the hook in a subprocess"
+        },
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_in_process/_in_process.py",
+          "first_line": 374,
+          "last_line": 374,
+          "anchor": "hook = globals()[hook_name]"
+        }
+      ]
+    },
+    {
+      "id": "hooks-12",
+      "repos": [
+        "hooks"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "dev",
+      "question": "What data is put into the control directory before execution?",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_impl.py",
+          "first_line": 408,
+          "last_line": 408,
+          "anchor": "write_json(hook_input, pjoin(td, \"input.json\"), indent=2)"
+        }
+      ]
+    },
+    {
+      "id": "hooks-13",
+      "repos": [
+        "hooks"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "What mechanism gives an in-tree backend priority during module import?",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_in_process/_in_process.py",
+          "first_line": 72,
+          "last_line": 72,
+          "anchor": "sys.meta_path.insert(0, _BackendPathFinder(extra_pathitems, mod_path))"
+        }
+      ]
+    },
+    {
+      "id": "hooks-14",
+      "repos": [
+        "hooks"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does the worker represent a missing backend in its return protocol?",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_in_process/_in_process.py",
+          "first_line": 383,
+          "last_line": 383,
+          "anchor": "json_out[\"no_backend\"] = True"
+        }
+      ]
+    },
+    {
+      "id": "hooks-15",
+      "repos": [
+        "hooks"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "What mechanism restricts the hook name supplied to the in-process script?",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_in_process/_in_process.py",
+          "first_line": 364,
+          "last_line": 364,
+          "anchor": "if hook_name not in HOOK_NAMES:"
+        }
+      ]
+    },
+    {
+      "id": "hooks-16",
+      "repos": [
+        "hooks"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+      },
+      "task_type": "explain_implementation",
+      "split": "dev",
+      "question": "Trace the hook arguments from the caller's temporary JSON file to the point of backend dispatch.",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_impl.py",
+          "first_line": 408,
+          "last_line": 408,
+          "anchor": "write_json(hook_input, pjoin(td, \"input.json\"), indent=2)"
+        },
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_in_process/_in_process.py",
+          "first_line": 381,
+          "last_line": 381,
+          "anchor": "hook(**hook_input[\"kwargs\"])"
+        }
+      ]
+    },
+    {
+      "id": "hooks-17",
+      "repos": [
+        "hooks"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "Trace how a backend-side missing-hook condition becomes a frontend exception.",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_in_process/_in_process.py",
+          "first_line": 390,
+          "last_line": 390,
+          "anchor": "json_out[\"hook_missing\"] = True"
+        },
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_impl.py",
+          "first_line": 430,
+          "last_line": 430,
+          "anchor": "raise HookMissing(data.get(\"missing_hook_name\") or hook_name)"
+        }
+      ]
+    },
+    {
+      "id": "hooks-18",
+      "repos": [
+        "hooks"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "Which code sends the in-tree path list to the child, and where does the child decode it?",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_impl.py",
+          "first_line": 402,
+          "last_line": 402,
+          "anchor": "json.dumps("
+        },
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_in_process/_in_process.py",
+          "first_line": 66,
+          "last_line": 66,
+          "anchor": "extra_pathitems = json.loads(backend_path_json)"
+        }
+      ]
+    },
+    {
+      "id": "hooks-19",
+      "repos": [
+        "hooks"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+      },
+      "task_type": "explain_implementation",
+      "split": "dev",
+      "question": "How is a wheel left by the metadata fallback reused by a later build_wheel call?",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_in_process/_in_process.py",
+          "first_line": 241,
+          "last_line": 241,
+          "anchor": "with open(os.path.join(metadata_directory, WHEEL_BUILT_MARKER), \"wb\"):"
+        },
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_in_process/_in_process.py",
+          "first_line": 274,
+          "last_line": 274,
+          "anchor": "def build_wheel(wheel_directory, config_settings, metadata_directory=None):"
+        }
+      ]
+    },
+    {
+      "id": "hooks-20",
+      "repos": [
+        "hooks"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "Where are backend warnings collected and then re-emitted by the frontend?",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_in_process/_in_process.py",
+          "first_line": 378,
+          "last_line": 378,
+          "anchor": "with warnings.catch_warnings(record=True) as captured_warnings:"
+        },
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_impl.py",
+          "first_line": 433,
+          "last_line": 433,
+          "anchor": "warnings.warn_explicit("
+        }
+      ]
+    },
+    {
+      "id": "its-01",
+      "repos": [
+        "its"
+      ],
+      "commits": {
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd"
+      },
+      "task_type": "locate_symbol",
+      "split": "dev",
+      "question": "Where is URLSafeTimedSerializer declared?",
+      "gold": [
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/url_safe.py",
+          "first_line": 79,
+          "last_line": 79,
+          "anchor": "class URLSafeTimedSerializer"
+        }
+      ]
+    },
+    {
+      "id": "its-02",
+      "repos": [
+        "its"
+      ],
+      "commits": {
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Find the definition of want_bytes.",
+      "gold": [
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/encoding.py",
+          "first_line": 11,
+          "last_line": 11,
+          "anchor": "def want_bytes"
+        }
+      ]
+    },
+    {
+      "id": "its-03",
+      "repos": [
+        "its"
+      ],
+      "commits": {
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Where is TimestampSigner defined?",
+      "gold": [
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/timed.py",
+          "first_line": 22,
+          "last_line": 22,
+          "anchor": "class TimestampSigner"
+        }
+      ]
+    },
+    {
+      "id": "its-04",
+      "repos": [
+        "its"
+      ],
+      "commits": {
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Locate the base64_decode helper.",
+      "gold": [
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/encoding.py",
+          "first_line": 28,
+          "last_line": 28,
+          "anchor": "def base64_decode"
+        }
+      ]
+    },
+    {
+      "id": "its-05",
+      "repos": [
+        "its"
+      ],
+      "commits": {
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd"
+      },
+      "task_type": "locate_symbol",
+      "split": "dev",
+      "question": "Where does Serializer define iter_unsigners?",
+      "gold": [
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/serializer.py",
+          "first_line": 287,
+          "last_line": 287,
+          "anchor": "def iter_unsigners(self"
+        }
+      ]
+    },
+    {
+      "id": "its-06",
+      "repos": [
+        "its"
+      ],
+      "commits": {
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "What byte is removed from the end of URL-safe Base64 output?",
+      "gold": [
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/encoding.py",
+          "first_line": 25,
+          "last_line": 25,
+          "anchor": "return base64.urlsafe_b64encode(string).rstrip(b\"=\")"
+        }
+      ]
+    },
+    {
+      "id": "its-07",
+      "repos": [
+        "its"
+      ],
+      "commits": {
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd"
+      },
+      "task_type": "teach_concept",
+      "split": "dev",
+      "question": "What gets added back to the encoded value before URL-safe Base64 decoding?",
+      "gold": [
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/encoding.py",
+          "first_line": 33,
+          "last_line": 33,
+          "anchor": "string += b\"=\" * (-len(string) % 4)"
+        }
+      ]
+    },
+    {
+      "id": "its-08",
+      "repos": [
+        "its"
+      ],
+      "commits": {
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "How does the timestamp validation branch handle a timestamp in the future?",
+      "gold": [
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/timed.py",
+          "first_line": 148,
+          "last_line": 148,
+          "anchor": "if age < 0:"
+        }
+      ]
+    },
+    {
+      "id": "its-09",
+      "repos": [
+        "its"
+      ],
+      "commits": {
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "When does a URL-safe payload get a leading period?",
+      "gold": [
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/url_safe.py",
+          "first_line": 67,
+          "last_line": 67,
+          "anchor": "base64d = b\".\" + base64d"
+        },
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/url_safe.py",
+          "first_line": 60,
+          "last_line": 60,
+          "anchor": "if len(compressed) < (len(json) - 1):"
+        }
+      ]
+    },
+    {
+      "id": "its-10",
+      "repos": [
+        "its"
+      ],
+      "commits": {
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "What text encoding does Serializer.dumps use for a text serializer's signed result?",
+      "gold": [
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/serializer.py",
+          "first_line": 318,
+          "last_line": 318,
+          "anchor": "return rv.decode(\"utf-8\")"
+        }
+      ]
+    },
+    {
+      "id": "its-11",
+      "repos": [
+        "its"
+      ],
+      "commits": {
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "Which mixin and base serializer compose the URL-safe timed serializer?",
+      "gold": [
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/url_safe.py",
+          "first_line": 79,
+          "last_line": 79,
+          "anchor": "class URLSafeTimedSerializer"
+        }
+      ]
+    },
+    {
+      "id": "its-12",
+      "repos": [
+        "its"
+      ],
+      "commits": {
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "dev",
+      "question": "Which two operations does the serializer protocol require?",
+      "gold": [
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/serializer.py",
+          "first_line": 25,
+          "last_line": 25,
+          "anchor": "def loads(self, payload: _TSerialized, /)"
+        },
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/serializer.py",
+          "first_line": 29,
+          "last_line": 29,
+          "anchor": "def dumps(self, obj: t.Any, /)"
+        }
+      ]
+    },
+    {
+      "id": "its-13",
+      "repos": [
+        "its"
+      ],
+      "commits": {
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "Which underlying serializer is selected by the URL-safe mixin by default?",
+      "gold": [
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/url_safe.py",
+          "first_line": 21,
+          "last_line": 21,
+          "anchor": "default_serializer: _PDataSerializer[str] = _CompactJSON"
+        }
+      ]
+    },
+    {
+      "id": "its-14",
+      "repos": [
+        "its"
+      ],
+      "commits": {
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "What operation connects Serializer.dumps to the signing layer?",
+      "gold": [
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/serializer.py",
+          "first_line": 315,
+          "last_line": 315,
+          "anchor": "rv = self.make_signer(salt).sign(payload)"
+        }
+      ]
+    },
+    {
+      "id": "its-15",
+      "repos": [
+        "its"
+      ],
+      "commits": {
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does Serializer.loads move on to another signer when one fails?",
+      "gold": [
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/serializer.py",
+          "first_line": 337,
+          "last_line": 337,
+          "anchor": "for signer in self.iter_unsigners(salt):"
+        },
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/serializer.py",
+          "first_line": 340,
+          "last_line": 340,
+          "anchor": "except BadSignature as err:"
+        }
+      ]
+    },
+    {
+      "id": "its-16",
+      "repos": [
+        "its"
+      ],
+      "commits": {
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd"
+      },
+      "task_type": "explain_implementation",
+      "split": "dev",
+      "question": "How does a compressed URL-safe payload go from the leading marker through decoding and decompression?",
+      "gold": [
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/url_safe.py",
+          "first_line": 32,
+          "last_line": 32,
+          "anchor": "if payload.startswith(b\".\"):"
+        },
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/url_safe.py",
+          "first_line": 37,
+          "last_line": 37,
+          "anchor": "json = base64_decode(payload)"
+        },
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/url_safe.py",
+          "first_line": 46,
+          "last_line": 46,
+          "anchor": "json = zlib.decompress(json)"
+        },
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/encoding.py",
+          "first_line": 36,
+          "last_line": 36,
+          "anchor": "return base64.urlsafe_b64decode(string)"
+        }
+      ]
+    },
+    {
+      "id": "its-17",
+      "repos": [
+        "its"
+      ],
+      "commits": {
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "Where does URLSafeSerializerMixin take raw serialized bytes and hand them to the URL-safe encoder?",
+      "gold": [
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/url_safe.py",
+          "first_line": 56,
+          "last_line": 56,
+          "anchor": "json = super().dump_payload(obj)"
+        },
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/url_safe.py",
+          "first_line": 64,
+          "last_line": 64,
+          "anchor": "base64d = base64_encode(json)"
+        },
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/encoding.py",
+          "first_line": 25,
+          "last_line": 25,
+          "anchor": "return base64.urlsafe_b64encode(string).rstrip(b\"=\")"
+        }
+      ]
+    },
+    {
+      "id": "its-18",
+      "repos": [
+        "its"
+      ],
+      "commits": {
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "Trace the timestamp conversion from Base64 text to an integer during unsigning.",
+      "gold": [
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/timed.py",
+          "first_line": 113,
+          "last_line": 113,
+          "anchor": "ts_int = bytes_to_int(base64_decode(ts_bytes))"
+        },
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/encoding.py",
+          "first_line": 54,
+          "last_line": 54,
+          "anchor": "return _bytes_to_int(bytestr.rjust(8, b\"\\x00\"))[0]"
+        }
+      ]
+    },
+    {
+      "id": "its-19",
+      "repos": [
+        "its"
+      ],
+      "commits": {
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd"
+      },
+      "task_type": "explain_implementation",
+      "split": "dev",
+      "question": "What crosses from the signing layer to payload deserialization during loads?",
+      "gold": [
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/serializer.py",
+          "first_line": 339,
+          "last_line": 339,
+          "anchor": "return self.load_payload(signer.unsign(s))"
+        },
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/signer.py",
+          "first_line": 244,
+          "last_line": 244,
+          "anchor": "def unsign(self, signed_value:"
+        }
+      ]
+    },
+    {
+      "id": "its-20",
+      "repos": [
+        "its"
+      ],
+      "commits": {
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How is a Base64 failure represented at the encoding and URL-safe payload boundaries?",
+      "gold": [
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/encoding.py",
+          "first_line": 38,
+          "last_line": 38,
+          "anchor": "raise BadData(\"Invalid base64-encoded data\") from e"
+        },
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/url_safe.py",
+          "first_line": 40,
+          "last_line": 40,
+          "anchor": "Could not base64 decode the payload because of an exception"
+        }
+      ]
+    },
+    {
+      "id": "color-01",
+      "repos": [
+        "color"
+      ],
+      "commits": {
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "locate_symbol",
+      "split": "dev",
+      "question": "Where is BgRGB implemented?",
+      "gold": [
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 192,
+          "last_line": 192,
+          "anchor": "func BgRGB"
+        }
+      ]
+    },
+    {
+      "id": "color-02",
+      "repos": [
+        "color"
+      ],
+      "commits": {
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Find the definition of Color.DisableColor.",
+      "gold": [
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 501,
+          "last_line": 501,
+          "anchor": "func (c *Color) DisableColor"
+        }
+      ]
+    },
+    {
+      "id": "color-03",
+      "repos": [
+        "color"
+      ],
+      "commits": {
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Where is getCachedColor declared?",
+      "gold": [
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 553,
+          "last_line": 553,
+          "anchor": "func getCachedColor"
+        }
+      ]
+    },
+    {
+      "id": "color-04",
+      "repos": [
+        "color"
+      ],
+      "commits": {
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Find Color.SprintfFunc.",
+      "gold": [
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 443,
+          "last_line": 443,
+          "anchor": "func (c *Color) SprintfFunc"
+        }
+      ]
+    },
+    {
+      "id": "color-05",
+      "repos": [
+        "color"
+      ],
+      "commits": {
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "locate_symbol",
+      "split": "dev",
+      "question": "Where is the Windows console initialization function?",
+      "gold": [
+        {
+          "repo": "color",
+          "path": "color_windows.go",
+          "first_line": 9,
+          "last_line": 9,
+          "anchor": "func init()"
+        }
+      ]
+    },
+    {
+      "id": "color-06",
+      "repos": [
+        "color"
+      ],
+      "commits": {
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "Which environment conditions feed the package-wide decision to suppress colors?",
+      "gold": [
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 22,
+          "last_line": 22,
+          "anchor": "NoColor = noColorIsSet() || os.Getenv(\"TERM\") == \"dumb\" || !stdoutIsTerminal()"
+        },
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 40,
+          "last_line": 40,
+          "anchor": "return os.Getenv(\"NO_COLOR\") != \"\""
+        }
+      ]
+    },
+    {
+      "id": "color-07",
+      "repos": [
+        "color"
+      ],
+      "commits": {
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "teach_concept",
+      "split": "dev",
+      "question": "Does an individual Color's override take priority over the package setting?",
+      "gold": [
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 513,
+          "last_line": 513,
+          "anchor": "if c.noColor != nil {"
+        },
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 514,
+          "last_line": 514,
+          "anchor": "return *c.noColor"
+        }
+      ]
+    },
+    {
+      "id": "color-08",
+      "repos": [
+        "color"
+      ],
+      "commits": {
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "How are the numeric SGR attributes delimited when rendering a sequence?",
+      "gold": [
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 466,
+          "last_line": 466,
+          "anchor": "return strings.Join(format, \";\")"
+        }
+      ]
+    },
+    {
+      "id": "color-09",
+      "repos": [
+        "color"
+      ],
+      "commits": {
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "How does Equals decide whether parameter order matters?",
+      "gold": [
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 534,
+          "last_line": 534,
+          "anchor": "counts := make(map[Attribute]int, len(c.params))"
+        },
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 543,
+          "last_line": 543,
+          "anchor": "counts[attr]--"
+        }
+      ]
+    },
+    {
+      "id": "color-10",
+      "repos": [
+        "color"
+      ],
+      "commits": {
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "When stdout is nil, what writer does the package choose?",
+      "gold": [
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 54,
+          "last_line": 54,
+          "anchor": "func stdOut() io.Writer {"
+        },
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 56,
+          "last_line": 56,
+          "anchor": "return io.Discard"
+        }
+      ]
+    },
+    {
+      "id": "color-11",
+      "repos": [
+        "color"
+      ],
+      "commits": {
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How do top-level named print helpers reuse Color objects?",
+      "gold": [
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 596,
+          "last_line": 596,
+          "anchor": "func Red(format string, a ...interface{}) { colorPrint(format, FgRed, a...) }"
+        },
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 567,
+          "last_line": 567,
+          "anchor": "c := getCachedColor(p)"
+        },
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 560,
+          "last_line": 560,
+          "anchor": "colorsCache[p] = c"
+        }
+      ]
+    },
+    {
+      "id": "color-12",
+      "repos": [
+        "color"
+      ],
+      "commits": {
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "dev",
+      "question": "Which fields hold the SGR attributes and the local disable override?",
+      "gold": [
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 72,
+          "last_line": 72,
+          "anchor": "params  []Attribute"
+        },
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 73,
+          "last_line": 73,
+          "anchor": "noColor *bool"
+        }
+      ]
+    },
+    {
+      "id": "color-13",
+      "repos": [
+        "color"
+      ],
+      "commits": {
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "Which default writer is assigned to package-level error output?",
+      "gold": [
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 30,
+          "last_line": 30,
+          "anchor": "Error = stdErr()"
+        },
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 67,
+          "last_line": 67,
+          "anchor": "return colorable.NewColorableStderr()"
+        }
+      ]
+    },
+    {
+      "id": "color-14",
+      "repos": [
+        "color"
+      ],
+      "commits": {
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "What synchronizes the shared attribute-to-Color cache?",
+      "gold": [
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 35,
+          "last_line": 35,
+          "anchor": "colorsCacheMu sync.Mutex"
+        },
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 554,
+          "last_line": 554,
+          "anchor": "colorsCacheMu.Lock()"
+        }
+      ]
+    },
+    {
+      "id": "color-15",
+      "repos": [
+        "color"
+      ],
+      "commits": {
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "Which two attribute kinds distinguish foreground and background RGB factories?",
+      "gold": [
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 188,
+          "last_line": 188,
+          "anchor": "return New(foreground, 2"
+        },
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 193,
+          "last_line": 193,
+          "anchor": "return New(background, 2"
+        }
+      ]
+    },
+    {
+      "id": "color-16",
+      "repos": [
+        "color"
+      ],
+      "commits": {
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "explain_implementation",
+      "split": "dev",
+      "question": "How do the generic output writer and the Windows console setup handle a missing stdout?",
+      "gold": [
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 54,
+          "last_line": 54,
+          "anchor": "func stdOut() io.Writer {"
+        },
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 56,
+          "last_line": 56,
+          "anchor": "return io.Discard"
+        },
+        {
+          "repo": "color",
+          "path": "color_windows.go",
+          "first_line": 12,
+          "last_line": 12,
+          "anchor": "if os.Stdout == nil {"
+        }
+      ]
+    },
+    {
+      "id": "color-17",
+      "repos": [
+        "color"
+      ],
+      "commits": {
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "Trace a call to Fprint through emitting color, writing operands, and resetting attributes.",
+      "gold": [
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 288,
+          "last_line": 288,
+          "anchor": "func (c *Color) Fprint("
+        },
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 294,
+          "last_line": 294,
+          "anchor": "nn, err := fmt.Fprint(w, a...)"
+        },
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 300,
+          "last_line": 300,
+          "anchor": "nn, err = c.unsetWriter(w)"
+        }
+      ]
+    },
+    {
+      "id": "color-18",
+      "repos": [
+        "color"
+      ],
+      "commits": {
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does the selected writer's formatted print path emit a reset escape?",
+      "gold": [
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 321,
+          "last_line": 321,
+          "anchor": "func (c *Color) Fprintf("
+        },
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 273,
+          "last_line": 273,
+          "anchor": "fmt.Fprintf(w, \"%s[%dm\", escape, Reset)"
+        }
+      ]
+    },
+    {
+      "id": "color-19",
+      "repos": [
+        "color"
+      ],
+      "commits": {
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "explain_implementation",
+      "split": "dev",
+      "question": "Trace how the Windows initialization code enables ANSI processing on a console.",
+      "gold": [
+        {
+          "repo": "color",
+          "path": "color_windows.go",
+          "first_line": 17,
+          "last_line": 17,
+          "anchor": "if err := windows.GetConsoleMode(out, &outMode)"
+        },
+        {
+          "repo": "color",
+          "path": "color_windows.go",
+          "first_line": 20,
+          "last_line": 20,
+          "anchor": "outMode |= windows.ENABLE_PROCESSED_OUTPUT | windows.ENABLE_VIRTUAL_TERMINAL_PROCESSING"
+        },
+        {
+          "repo": "color",
+          "path": "color_windows.go",
+          "first_line": 21,
+          "last_line": 21,
+          "anchor": "_ = windows.SetConsoleMode(out, outMode)"
+        }
+      ]
+    },
+    {
+      "id": "color-20",
+      "repos": [
+        "color"
+      ],
+      "commits": {
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does SprintfFunc pass a formatted string through the wrapper, and what does that wrapper surround it with?",
+      "gold": [
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 377,
+          "last_line": 377,
+          "anchor": "return c.wrap(fmt.Sprintf(format, a...))"
+        },
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 476,
+          "last_line": 476,
+          "anchor": "return c.format() + s + c.unformat()"
+        }
+      ]
+    },
+    {
+      "id": "hooks+its-01",
+      "repos": [
+        "hooks",
+        "its"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd"
+      },
+      "task_type": "compare_projects",
+      "split": "dev",
+      "question": "Compare where pyproject-hooks decodes incoming hook data and ItsDangerous decodes a URL-safe payload.",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_in_process/_in_process.py",
+          "first_line": 376,
+          "last_line": 376,
+          "anchor": "hook_input = read_json(pjoin(control_dir, \"input.json\"))"
+        },
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/url_safe.py",
+          "first_line": 37,
+          "last_line": 37,
+          "anchor": "json = base64_decode(payload)"
+        }
+      ]
+    },
+    {
+      "id": "its+color-01",
+      "repos": [
+        "its",
+        "color"
+      ],
+      "commits": {
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd",
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "How do ItsDangerous URL-safe payloads and fatih/color distinguish optional transformation from plain output?",
+      "gold": [
+        {
+          "repo": "its",
+          "path": "src/itsdangerous/url_safe.py",
+          "first_line": 32,
+          "last_line": 32,
+          "anchor": "if payload.startswith(b\".\"):"
+        },
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 471,
+          "last_line": 471,
+          "anchor": "func (c *Color) wrap("
+        },
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 476,
+          "last_line": 476,
+          "anchor": "return c.format() + s + c.unformat()"
+        }
+      ]
+    },
+    {
+      "id": "hooks+color-01",
+      "repos": [
+        "hooks",
+        "color"
+      ],
+      "commits": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Compare how pyproject-hooks and fatih/color handle absent or unsuitable execution environments for backend import and terminal output.",
+      "gold": [
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_in_process/_in_process.py",
+          "first_line": 76,
+          "last_line": 76,
+          "anchor": "except ImportError:"
+        },
+        {
+          "repo": "hooks",
+          "path": "src/pyproject_hooks/_in_process/_in_process.py",
+          "first_line": 78,
+          "last_line": 78,
+          "anchor": "raise BackendUnavailable(msg, traceback.format_exc())"
+        },
+        {
+          "repo": "color",
+          "path": "color.go",
+          "first_line": 22,
+          "last_line": 22,
+          "anchor": "NoColor = noColorIsSet() || os.Getenv(\"TERM\") == \"dumb\" || !stdoutIsTerminal()"
+        }
+      ]
+    }
+  ]
+}
