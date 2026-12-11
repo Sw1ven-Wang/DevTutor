@@ -153,14 +153,14 @@ async def test_source_to_reviewed_plan(env, connected):
 
 
 ROOT = Path(__file__).resolve().parents[1]
-JOB_CASES = json.loads((ROOT / "acceptance/46893d6/job_workflows.json").read_text())
+JOB_CASES = json.loads((ROOT / "docs/history/acceptance/46893d6/job_workflows.json").read_text())
 
 
 @pytest.mark.parametrize("case", JOB_CASES, ids=lambda row: row["id"])
 async def test_job_workflow(connected, case, request):
     app = connected["app"]
     files = {}
-    with ZipFile(ROOT / "acceptance/46893d6/job-source.zip") as snapshot:
+    with ZipFile(ROOT / "docs/history/acceptance/46893d6/job-source.zip") as snapshot:
         for path, digest in case["source_files"].items():
             data = snapshot.read(path)
             assert hashlib.sha256(data).hexdigest() == digest, path

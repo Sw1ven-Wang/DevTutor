@@ -59,7 +59,7 @@ def digest(path):
 
 def source_manifest(root):
     files = {}
-    for name in ("src", "tests", "scripts", "alembic", "deploy", "coding-agent"):
+    for name in ("src", "tests", "scripts", "alembic", "deploy"):
         for path in sorted((root / name).rglob("*")):
             if path.is_file() and not any(
                 part in {"__pycache__", ".pytest_cache", "node_modules"}
@@ -68,7 +68,6 @@ def source_manifest(root):
                 files[str(path.relative_to(root))] = digest(path)
     for name in (
         "pyproject.toml",
-        "constraints-python312-linux.txt",
         "pytest.ini",
         "setup.cfg",
         "tox.ini",

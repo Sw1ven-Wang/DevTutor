@@ -1,12 +1,12 @@
 include .dockerignore .env.example
-include alembic.ini compose.yaml compose.test.yaml constraints*.txt run-app.ps1 run-web.ps1
-include coding-agent/package.json coding-agent/package-lock.json coding-agent/runner.mjs
-include acceptance/46893d6/job_workflows.json acceptance/46893d6/job-source.zip
-include acceptance/user-desk/container-ab5678d/README.md acceptance/user-desk/container-ab5678d/offline-tests.txt
-include acceptance/user-desk/container-ab5678d/docker.json acceptance/user-desk/container-ab5678d/infrastructure.json acceptance/user-desk/container-ab5678d/production.json acceptance/user-desk/container-ab5678d/sandbox.json acceptance/user-desk/container-ab5678d/sandbox-preflight.json
+include alembic.ini compose.yaml compose.test.yaml deploy/constraints/*.txt deploy/windows/*.ps1
+include deploy/coding-agent/package.json deploy/coding-agent/package-lock.json deploy/coding-agent/runner.mjs
+include docs/history/acceptance/46893d6/job_workflows.json docs/history/acceptance/46893d6/job-source.zip
+include docs/history/acceptance/user-desk/container-ab5678d/README.md docs/history/acceptance/user-desk/container-ab5678d/offline-tests.txt
+include docs/history/acceptance/user-desk/container-ab5678d/docker.json docs/history/acceptance/user-desk/container-ab5678d/infrastructure.json docs/history/acceptance/user-desk/container-ab5678d/production.json docs/history/acceptance/user-desk/container-ab5678d/sandbox.json docs/history/acceptance/user-desk/container-ab5678d/sandbox-preflight.json
 recursive-include alembic *.py *.mako
 recursive-include deploy *.py Dockerfile Dockerfile.sandbox
 recursive-include scripts *.py
 recursive-include tests *.py
 recursive-include tests/fixtures *.json *.jsonl *.md LICENSE.*
-recursive-include docs *.md
+recursive-include docs *.md *.png

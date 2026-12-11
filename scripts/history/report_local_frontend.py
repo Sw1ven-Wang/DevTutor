@@ -7,7 +7,7 @@ from pathlib import Path
 
 import httpx
 
-source = Path(__file__).resolve().parents[1]
+source = Path(__file__).resolve().parents[2]
 project = source.parent
 output = source / "private" / "local-validation"
 runtime = source / "private" / "local-runtime"

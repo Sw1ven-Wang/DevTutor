@@ -392,7 +392,7 @@ class CodingService:
                     str(
                         (
                             self.db.settings.pi_runtime_dir
-                            or Path(__file__).resolve().parents[3] / "coding-agent"
+                            or Path(__file__).resolve().parents[3] / "deploy" / "coding-agent"
                         )
                     ),
                 )

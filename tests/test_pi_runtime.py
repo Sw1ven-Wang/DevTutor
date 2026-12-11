@@ -138,7 +138,7 @@ async def test_protocol_success_and_no_tool_after_submission(runtime_fixture, mo
         await drive(runtime_fixture, monkeypatch, [*packets, {"type": "model", "id": 3}], calls=2)
 
 
-SDK_ROOT = Path(__file__).parents[1] / "coding-agent"
+SDK_ROOT = Path(__file__).parents[1] / "deploy" / "coding-agent"
 SDK_AVAILABLE = (
     shutil.which("node")
     and (SDK_ROOT / "node_modules/@earendil-works/pi-coding-agent/package.json").exists()

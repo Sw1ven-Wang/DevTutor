@@ -28,7 +28,8 @@ validation/
 
 # Only the frozen test inputs are needed by the validation image.
 acceptance/**
-!acceptance/46893d6/
-acceptance/46893d6/**
-!acceptance/46893d6/job_workflows.json
-!acceptance/46893d6/job-source.zip
+docs/history/acceptance/**
+!docs/history/acceptance/46893d6/
+docs/history/acceptance/46893d6/**
+!docs/history/acceptance/46893d6/job_workflows.json
+!docs/history/acceptance/46893d6/job-source.zip

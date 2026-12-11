@@ -5,7 +5,7 @@ param(
     [switch]$OpenAITest
 )
 $ErrorActionPreference = 'Stop'
-$sourceDir = $PSScriptRoot
+$sourceDir = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $runtimeDir = Join-Path $sourceDir 'private\local-runtime'
 $pythonExe = Join-Path $sourceDir '.venv\Scripts\python.exe'
 $pidFile = Join-Path $runtimeDir 'web-process.json'

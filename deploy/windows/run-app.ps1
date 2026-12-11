@@ -5,7 +5,7 @@ param(
     [int]$Port = 0
 )
 $ErrorActionPreference = 'Stop'
-$sourceDir = $PSScriptRoot
+$sourceDir = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $runtimeDir = Join-Path $sourceDir 'private\local-runtime'
 $pythonExe = Join-Path $sourceDir '.venv\Scripts\python.exe'
 $careerforgeExe = Join-Path $sourceDir '.venv\Scripts\careerforge.exe'
