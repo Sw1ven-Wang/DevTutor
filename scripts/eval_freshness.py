@@ -293,6 +293,20 @@ def render(result, live):
                 f"{data['shifted_unchanged_spans']}. Detector p50/p95 "
                 f"{data['p50_ms']:.2f}/{data['p95_ms']:.2f} ms per commit, including target symbol indexing "
                 "and production Git diff and mapping. Git object fetch, gold scoring and model calls are outside the timer.",
+                "## Detector latency by target commit",
+                result_table(
+                    ["Repository", "Commit B", "PR head", "Gold affected / pairs", "Detector ms"],
+                    [
+                        [
+                            row["repo"],
+                            "`" + row["commit"][:12] + "`",
+                            ", ".join(str(number) for number in row["prs"]) or "—",
+                            f"{row['gold_affected']}/{row['units']}",
+                            f"{row['latency_ms']:.2f}",
+                        ]
+                        for row in result["commits"]
+                    ],
+                ),
                 "## Live re-verification",
                 live,
             ]
@@ -301,14 +315,72 @@ def render(result, live):
     )
 
 
+def update_readme(readme, result, live):
+    data = result["metrics"]
+    content = data["strategies"]["content"]
+    table = result_table(
+        [
+            "Knowledge freshness",
+            "Affected precision / recall",
+            "Exact remaps",
+            "Review units avoided",
+            "Detector p50 / p95",
+            "Live re-verification",
+        ],
+        [
+            [
+                f"{len(result['commits'])} descendant commits",
+                f"{content['precision']:.2%} / {content['recall']:.2%}",
+                f"{data['shifted_exact_remaps']}/{data['shifted_unchanged_spans']}",
+                f"{content['full_rebuild_units'] - content['reverify_units']}/{content['full_rebuild_units']} ({content['work_saved']:.2%})",
+                f"{data['p50_ms']:.2f} / {data['p95_ms']:.2f} ms",
+                f"{live['selected_units']} units, USD {live['paid_test_usage']['cost_usd']:.6f}"
+                if live.get("status") == "measured"
+                else "—",
+            ]
+        ],
+    )
+    marker = "<!-- freshness headline -->"
+    text = readme.read_text()
+    if marker in text:
+        head, _, tail = text.split(marker, 2)
+        text = head + marker + "\n" + table + "\n" + marker + tail
+    else:
+        anchor = "<!-- headline results -->"
+        first = text.index(anchor)
+        end = text.index(anchor, first + len(anchor)) + len(anchor)
+        text = text[:end] + "\n\n" + marker + "\n" + table + "\n" + marker + text[end:]
+    readme.write_text(text)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, default=MANIFEST)
     parser.add_argument("--cache", type=Path, default=CACHE / "freshness-history")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--live", choices=("dry", "resume"))
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--live", choices=("dry", "resume"))
+    mode.add_argument("--report", action="store_true")
+    parser.add_argument("--readme", type=Path)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
+    if args.report:
+        from .eval_freshness_live import live_markdown
+
+        result = json.loads((args.output / "freshness.json").read_text())
+        live_file = args.output / "live.json"
+        live = (
+            json.loads(live_file.read_text())
+            if live_file.exists()
+            else {
+                "status": "skipped",
+                "reason": "Skipped. Paid live mode was not requested.",
+            }
+        )
+        (args.output / "summary.md").write_text(render(result, live_markdown(live)))
+        if args.readme:
+            update_readme(args.readme, result, live)
+        return
     loaded = load_history(args.dataset, args.cache)
     if args.live:
         from .eval_freshness_live import measure_live

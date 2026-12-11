@@ -11,6 +11,12 @@
 The v2 test split is **development-contaminated after round 2** for live citation metrics. Earlier held-out outputs informed later review changes. The fresh holdout uses different repositories and supplies the independent held-out estimate.
 <!-- headline results -->
 
+<!-- freshness headline -->
+| Knowledge freshness | Affected precision / recall | Exact remaps | Review units avoided | Detector p50 / p95 | Live re-verification |
+| --- | --- | --- | --- | --- | --- |
+| 30 descendant commits | 38.64% / 100.00% | 230/232 | 1186/1230 (96.42%) | 22.00 / 60.66 ms | 39 units, USD 0.045316 |
+<!-- freshness headline -->
+
 The v1 dataset and [results](results/2026-12-11/summary.md) are frozen. V2 retains all v1 rows and IDs, and adds labeled questions over a fourth pinned repository, mattn/go-colorable v0.1.15. That commit implements the go-colorable dependency declared by the pinned fatih/color snapshot.
 
 ## Dataset and controls
@@ -241,3 +247,39 @@ python -m scripts.eval_round5_live --output "$output/paid" \
 The [five-round report](results/2026-12-11-v5-final/summary.md) distinguishes fresh holdout and v2 continuity results. The [fresh holdout](results/2026-12-11-v5-holdout/summary.md) and [v2 continuity](results/2026-12-11-v5-v2/summary.md) directories contain all arm scores, offline corruptions and raw live judgments. [Shared usage ledger](results/2026-12-11-v5-paid/live-usage.jsonl)
 
 Every v2 ranked output and offline citation case matched round 4. V2 live retention and cited-question coverage improved, and the reviewed error rate remained above the earlier 5% target. The fresh holdout had a lower measured reviewed error rate on different repositories. Its offline false rejections came from two gold intervals ending in blank lines that the source service omits from the canonical citation. [Handoff and verification](results/2026-12-11-v5-final/worker-report.md)
+
+## Knowledge freshness
+
+> a team asks DevTutor "where does this service retry on failure?"; the answer cites code at commit A. A PR changes the retry logic and is merged as commit B. DevTutor must find which published knowledge/answers are affected, re-verify only those against B, and show maintainers what changed and why.
+
+Import the two clean, pinned snapshots into the same namespace. The refresh API resolves both commits within that namespace and uses Git to diff their text without running repository code. It verifies remapped quotes byte-for-byte and uses the enclosing Python AST or tree-sitter symbol when it can resolve the same symbol at B. A matching quote at an unrelated symbol is insufficient. The frozen refresh record keeps both locators, quotes, hashes and the changing hunks.
+
+Unchanged publications remain active and expose a separate B locator in the publication API and desk. Affected publications are suspended in the same transaction as the refresh record and the existing invalidation outbox entry. The dependency worker records downstream impacts for answers and selection heads. Repeating the request for the same snapshots reuses the refresh, and the outbox can resume its traversal after a worker interruption.
+
+Funded refreshes reserve up to two calls per checkable affected publication. They use the existing per-citation checker and its bounded repair path with B source text. An old published fact must have a positive verdict from one of its authorized successor citations to count as still supported. The refresh classifies the unit as `still_valid` when all old facts remain supported, `needs_revision` when some lack support and replacement source exists, or `invalid` when all cited replacements are gone. Complete deletions settle without model calls. The desk displays the original and updated locations and the Git hunks. A B verification is a maintenance record. Adopting a B publication into retrieval still uses the existing knowledge publication workflow.
+
+```bash
+careerforge import-source ./snapshot-a owner/repository "$COMMIT_A" --license-id MIT
+careerforge import-source ./snapshot-b owner/repository "$COMMIT_B" --license-id MIT
+careerforge knowledge refresh --repository owner/repository --from "$COMMIT_A" --to "$COMMIT_B"
+careerforge knowledge refresh --repository owner/repository --from "$COMMIT_A" --to "$COMMIT_B" --funding "$FUNDING_ID"
+careerforge knowledge freshness "$REFRESH_ID"
+```
+
+The corresponding endpoints are `POST /api/v1/knowledge/refresh` and `GET /api/v1/knowledge/refresh/{refresh_id}`. The POST accepts `repository`, `from_commit`, `to_commit`, and optional `namespace_id` and `funding_id`. The service diffs imported snapshots. The history benchmark independently verifies Git ancestry. The desk tracks published knowledge-backed answers through their existing publication dependencies.
+
+### Freshness evaluation
+
+The [frozen target list](datasets/freshness-v1.json) contains five real descendant commits or PR heads for each of the six benchmark repositories. Each query is evaluated for that repository's side of the question. The affected label is positive when any original gold anchor no longer occurs at its independently remapped span in B. Gold positions use Git's histogram diff; the feature compares exact citation bytes using Git's Myers diff and symbol identity. That distinction matters when an anchor survives inside a changed quote. The no-cited-file targets provide negative controls, and the corpus also includes unchanged question spans on commits that touched other cited material.
+
+The offline benchmark reports affected detection and exact shifted-span remapping. Its per-commit timer includes Git diff, target symbol indexing and span mapping. Snapshot fetch and model calls are timed outside that detector total. The live benchmark asks the same checker to re-verify literal evidence from the frozen questions. It calibrates on affected v2 dev rows that have a B excerpt. It selects only content-affected test rows, uses an append-only reservation journal with a USD 1.50 cap, and projects the cost of checking every test unit at the observed dev rate. That full-rebuild equivalent excludes analysis and indexing.
+
+```bash
+sha256sum -c eval/datasets/freshness-v1.sha256
+python -m scripts.eval_freshness --output eval/results/my-freshness
+python -m scripts.eval_freshness --output eval/results/my-freshness --live dry
+python -m scripts.eval_freshness --output eval/results/my-freshness --live resume
+python -m scripts.eval_freshness --output eval/results/my-freshness --report --readme eval/README.md
+```
+
+The paid steps require explicit budget authorization and a fresh journal. The [freshness report](results/2026-12-11-freshness/summary.md) contains the strategy comparison, per-commit latency, and measured provider usage.
