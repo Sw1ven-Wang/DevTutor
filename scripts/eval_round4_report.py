@@ -115,7 +115,9 @@ def main():
     args = parser.parse_args()
     final = args.runs[-1]
     retrieval = read(args.retrieval, "retrieval")
-    require_same_run(retrieval, read(final, "citations"))
+    citations = read(final, "citations")
+    require_same_run(retrieval, citations)
+    write_result(final, "citations", citations)
     write_result(final, "retrieval", retrieval)
     top = headline(args.runs)
     result = render(read(final, "summary"))
