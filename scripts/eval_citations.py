@@ -166,7 +166,7 @@ def offline(app, actor, namespace, dataset, rows, snapshots, alternates):
     for question in rows:
         for index, span in enumerate(question["gold"], start=1):
             repo = span["repo"]
-            excerpt = validate_anchor(snapshots[repo], span).rstrip("\n")
+            excerpt = validate_anchor(snapshots[repo], span)
             correct = {**span, "commit": question["commits"][repo], "quote": excerpt}
             cases = corruption_cases(
                 span,
