@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import math
 import re
-from collections import Counter
+from collections import Counter, deque
 from typing import Any
 
 from ..errors import DomainError
@@ -376,7 +376,7 @@ def select_bounded_facts(
                 candidate = lean
         return candidate
 
-    pending = []
+    pending: deque[dict] = deque()
     for row in ranked:
         if row["fact_atom_id"] in selected.get(row["publication_id"], set()):
             continue
@@ -387,8 +387,11 @@ def select_bounded_facts(
             omissions.append({**row, "reason": "standalone_review_required"})
         else:
             pending.append(row)
+    # An omission changes neither the selected support nor the available bytes.
+    # Only a successful admission can change marginal costs for pending facts.
+    reorder = True
     while pending:
-        if units and not upstream:
+        if reorder and units and not upstream:
             # After reserving the strongest match, account for shared support
             # and publication overhead. Another small complete boundary fact
             # should not lose to a slightly stronger but much larger marginal
@@ -409,10 +412,15 @@ def select_bounded_facts(
                     fid,
                 )
 
-            pending.sort(key=allocation_key)
-        if preference:
-            pending.sort(key=lambda row: preference.get(row["fact_atom_id"], len(preference)))
-        row = pending.pop(0)
+            pending = deque(sorted(pending, key=allocation_key))
+        if reorder and preference:
+            pending = deque(
+                sorted(
+                    pending, key=lambda row: preference.get(row["fact_atom_id"], len(preference))
+                )
+            )
+        reorder = False
+        row = pending.popleft()
         pid, fid = row["publication_id"], row["fact_atom_id"]
         pack = packs[pid]
         group = pack["source_id"]
@@ -451,6 +459,7 @@ def select_bounded_facts(
         selected[pid], units[pid], costs[pid] = proposed_ids, proposed, size
         groups.setdefault(group, set()).add(pid)
         total += size - previous
+        reorder = bool(not upstream)
     if upstream:
         units = dict(sorted(units.items(), key=lambda item: upstream.get(item[0], len(upstream))))
     records = []

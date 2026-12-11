@@ -532,3 +532,26 @@ def test_bounded_units_keep_upstream_rank_even_when_local_match_is_stronger():
     )
     assert [unit["publication_id"] for unit in units] == ["first", "second"]
     assert [unit["publication_id"] for unit in audit["units"]] == ["first", "second"]
+
+
+def test_omitted_suffix_does_not_repeat_marginal_projection(monkeypatch):
+    from careerforge.services import bounded_evidence
+
+    packs = {}
+    supports = {}
+    for index in range(40):
+        pid = f"p{index:02}"
+        packs[pid], supports[pid] = pack(pid)
+    calls = 0
+    project = bounded_evidence.project_pack
+
+    def counted(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        return project(*args, **kwargs)
+
+    monkeypatch.setattr(bounded_evidence, "project_pack", counted)
+    units, report = choose(packs, supports, per_project_limit=1)
+    assert len(units) == 1
+    assert len(report["omitted_facts"]) == 79
+    assert calls <= 4 * len(packs) + 4
