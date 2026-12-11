@@ -1,0 +1,66 @@
+{
+  "retrieval": {
+    "dataset_sha256": "47be235fb58826dfea7d470a9fa78f32e271d46af7ebf55f4e51740de53aad45",
+    "split": "dev",
+    "questions": 3,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "rerank_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "indexed_publications": {
+      "hooks": 121,
+      "its": 116,
+      "color": 99,
+      "colorable": 86
+    },
+    "arms": {
+      "hybrid_rrf": {
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 3,
+            "recall_at_5": 0.16666666666666666,
+            "recall_at_10": 0.16666666666666666,
+            "mrr": 0.1111111111111111,
+            "ndcg_at_10": 0.10219119879424306,
+            "p50_ms": 6050.0765750184655,
+            "p95_ms": 6364.899792382494
+          },
+          "compare_projects": {
+            "n": 3,
+            "recall_at_5": 0.16666666666666666,
+            "recall_at_10": 0.16666666666666666,
+            "mrr": 0.1111111111111111,
+            "ndcg_at_10": 0.10219119879424306,
+            "p50_ms": 6050.0765750184655,
+            "p95_ms": 6364.899792382494
+          }
+        }
+      },
+      "hybrid_rerank": {
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 3,
+            "recall_at_5": 0.3333333333333333,
+            "recall_at_10": 0.3333333333333333,
+            "mrr": 0.19444444444444445,
+            "ndcg_at_10": 0.19021390631844,
+            "p50_ms": 7699.55078093335,
+            "p95_ms": 8118.229755805805
+          },
+          "compare_projects": {
+            "n": 3,
+            "recall_at_5": 0.3333333333333333,
+            "recall_at_10": 0.3333333333333333,
+            "mrr": 0.19444444444444445,
+            "ndcg_at_10": 0.19021390631844,
+            "p50_ms": 7699.55078093335,
+            "p95_ms": 8118.229755805805
+          }
+        }
+      }
+    },
+    "dev_recipe_overrides": {}
+  }
+}

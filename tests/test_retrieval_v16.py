@@ -360,3 +360,11 @@ def test_semantic_reranking_keeps_the_fused_prior_and_preserves_offline_policy()
     offline_weights, offline_prior = fusion_recipe({}, semantic=False)
     assert set(offline_weights.values()) == {1.0}
     assert reranked_order(initial, proposed, offline_prior) == ["c", "b", "a", "d"]
+
+
+def test_comparison_orders_both_sides_before_spending_the_rest_of_the_budget():
+    from careerforge.services.retrieval import comparison_order
+
+    ranked = ["a", "b", "c", "x", "y"]
+    packs = {pid: {"source_id": "first" if pid in {"a", "b", "c"} else "second"} for pid in ranked}
+    assert comparison_order(ranked, packs) == ["a", "x", "b", "y", "c"]

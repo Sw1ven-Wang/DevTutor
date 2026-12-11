@@ -157,6 +157,19 @@ def reranked_order(ranked: list[str], chosen: list[str], prior: float | None) ->
     return rrf([ranked, chosen], [prior, 1.0])
 
 
+def comparison_order(ranked: list[str], packs: dict[str, dict]) -> list[str]:
+    """Round-robin ranked publications per side before applying the byte budget."""
+    sides: dict[str, list[str]] = defaultdict(list)
+    for pid in ranked:
+        sides[packs[pid]["source_id"]].append(pid)
+    return [
+        side[index]
+        for index in range(max(map(len, sides.values()), default=0))
+        for side in sides.values()
+        if index < len(side)
+    ]
+
+
 def choose_plan(
     spec: RetrievalTaskSpec,
     recipe: dict[str, Any] | None = None,
@@ -1695,6 +1708,8 @@ class RetrievalService:
                     and retrieval_context_contract == RETRIEVAL_CONTEXT_CONTRACT
                     else None
                 )
+                if plan.group_by_project and upstream:
+                    upstream = comparison_order(upstream, current)
                 units, projection = select_bounded_facts(
                     current,
                     {
