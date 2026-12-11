@@ -1,0 +1,793 @@
+[
+  {
+    "id": "hooks-06",
+    "citation": {
+      "citation_id": "eval00000000000000000000000000ab",
+      "source_id": "eval0000000000000000000000000001",
+      "repository": "pypa/pyproject-hooks",
+      "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+      "path": "src/pyproject_hooks/_impl.py",
+      "start_line": 113,
+      "end_line": 127,
+      "quote": "        stderr=subprocess.STDOUT,\n        check=True,\n    )\n\n\ndef norm_and_check(source_tree: str, requested: str) -> str:\n    \"\"\"Normalise and check a backend path.\n\n    Ensure that the requested backend path is specified as a relative path,\n    and resolves to a location under the given source tree.\n\n    Return an absolute version of the requested path.\n    \"\"\"\n    if os.path.isabs(requested):\n        raise ValueError(\"paths must be relative\")",
+      "file_hash": "4949c4c0dff363f15d508f79a45a27d96695e859cc78e5578e8731be42da6c73",
+      "quote_hash": "4501db417ad51e87eedf1541173bbe60c356a828726bb33d0eb1f1a1e42dd43c",
+      "read_id": "1a2435a3-b0ed-4843-9895-bb5cb216ac3a"
+    },
+    "draft_claim": "`norm_and_check` rejects an absolute backend path by raising `ValueError(\"paths must be relative\")`.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "`norm_and_check` rejects an absolute backend path by raising `ValueError(\"paths must be relative\")`.",
+      "citation_id": "eval00000000000000000000000000ab",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "hooks-09",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000209",
+      "source_id": "eval0000000000000000000000000001",
+      "repository": "pypa/pyproject-hooks",
+      "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+      "path": "src/pyproject_hooks/_in_process/_in_process.py",
+      "start_line": 193,
+      "end_line": 208,
+      "quote": "    \"\"\"Invoke optional prepare_metadata_for_build_editable\n\n    Implements a fallback by building an editable wheel if the hook isn't\n    defined, unless _allow_fallback is False in which case HookMissing is\n    raised.\n    \"\"\"\n    backend = _build_backend()\n    try:\n        hook = backend.prepare_metadata_for_build_editable\n    except AttributeError:\n        if not _allow_fallback:\n            raise HookMissing()\n        try:\n            build_hook = backend.build_editable\n        except AttributeError:\n            raise HookMissing(hook_name=\"build_editable\")",
+      "file_hash": "e74d67a39a68a301ddec69516ec217081ccb4d00673c41f3e56ac6ca5d11065f",
+      "quote_hash": "8719413a8b5a58a8e42c2af826e19b2d74540b397d1302016034fecffa8acefd",
+      "read_id": "11d28bfd-de34-473b-80b0-076d68345b99"
+    },
+    "draft_claim": "During metadata fallback, the code attempts to access `backend.build_editable`. If that raises `AttributeError`, it raises `HookMissing(hook_name=\"build_editable\")`, identifying the missing hook by name. This fallback is attempted when `prepare_metadata_for_build_editable` is absent and fallback is allowed.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "During metadata fallback, the code attempts to access `backend.build_editable`. If that raises `AttributeError`, it raises `HookMissing(hook_name=\"build_editable\")`, identifying the missing hook by name. This fallback is attempted when `prepare_metadata_for_build_editable` is absent and fallback is allowed.",
+      "citation_id": "eval0000000000000000000000000209",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "hooks-10",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000235",
+      "source_id": "eval0000000000000000000000000001",
+      "repository": "pypa/pyproject-hooks",
+      "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+      "path": "src/pyproject_hooks/_in_process/_in_process.py",
+      "start_line": 257,
+      "end_line": 271,
+      "quote": "        return None\n\n    whl_files = glob(os.path.join(metadata_parent, \"*.whl\"))\n    if not whl_files:\n        print(\"Found wheel built marker, but no .whl files\")\n        return None\n    if len(whl_files) > 1:\n        print(\n            \"Found multiple .whl files; unspecified behaviour. \"\n            \"Will call build_wheel.\"\n        )\n        return None\n\n    # Exactly one .whl file\n    return whl_files[0]",
+      "file_hash": "e74d67a39a68a301ddec69516ec217081ccb4d00673c41f3e56ac6ca5d11065f",
+      "quote_hash": "d3b2b9afb178c3dc9d24bdf96fd805007ccaf6a51989e209ae7ea50e719a99b3",
+      "read_id": "965b1eb4-60f9-45ca-80d4-7ad10b38fcf4"
+    },
+    "draft_claim": "If the marker exists but the directory contains more than one `.whl` file, the code prints that the behavior is unspecified and that it will call `build_wheel`, then returns `None`.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "If the marker exists but the directory contains more than one `.whl` file, the code prints that the behavior is unspecified and that it will call `build_wheel`, then returns `None`.",
+      "citation_id": "eval0000000000000000000000000235",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "hooks-13",
+    "citation": {
+      "citation_id": "eval00000000000000000000000001b1",
+      "source_id": "eval0000000000000000000000000001",
+      "repository": "pypa/pyproject-hooks",
+      "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+      "path": "src/pyproject_hooks/_in_process/_in_process.py",
+      "start_line": 65,
+      "end_line": 80,
+      "quote": "    if backend_path_json:\n        extra_pathitems = json.loads(backend_path_json)\n    else:\n        extra_pathitems = []\n\n    if extra_pathitems:\n        # Ensure in-tree backend directories have the highest priority when importing.\n        sys.meta_path.insert(0, _BackendPathFinder(extra_pathitems, mod_path))\n\n    try:\n        obj = import_module(mod_path)\n    except ImportError:\n        msg = f\"Cannot import {mod_path!r}\"\n        raise BackendUnavailable(msg, traceback.format_exc())\n\n    if obj_path:",
+      "file_hash": "e74d67a39a68a301ddec69516ec217081ccb4d00673c41f3e56ac6ca5d11065f",
+      "quote_hash": "6689be2452bd004909e0bfcc5c0ba39fd2a4925a3e5ea35666c618264ac4f98e",
+      "read_id": "7a0f290a-6475-420f-93ee-b80c536430b7"
+    },
+    "draft_claim": "当解析出的 `extra_pathitems` 非空时，代码将 `_BackendPathFinder(extra_pathitems, mod_path)` 插入 `sys.meta_path` 的首位，然后调用 `import_module(mod_path)`。这样在导入时，in-tree backend 目录获得最高优先级。",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "当解析出的 `extra_pathitems` 非空时，代码将 `_BackendPathFinder(extra_pathitems, mod_path)` 插入 `sys.meta_path` 的首位，然后调用 `import_module(mod_path)`。这样在导入时，in-tree backend 目录获得最高优先级。",
+      "citation_id": "eval00000000000000000000000001b1",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "hooks-17",
+    "citation": {
+      "citation_id": "eval00000000000000000000000001ab",
+      "source_id": "eval0000000000000000000000000001",
+      "repository": "pypa/pyproject-hooks",
+      "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+      "path": "src/pyproject_hooks/_in_process/_in_process.py",
+      "start_line": 49,
+      "end_line": 63,
+      "quote": "\n\nclass HookMissing(Exception):\n    \"\"\"Raised if a hook is missing and we are not executing the fallback\"\"\"\n\n    def __init__(self, hook_name=None):\n        super().__init__(hook_name)\n        self.hook_name = hook_name\n\n\ndef _build_backend():\n    \"\"\"Find and load the build backend\"\"\"\n    backend_path_json = os.environ.get(\"_PYPROJECT_HOOKS_BACKEND_PATH_JSON\")\n    ep = os.environ[\"_PYPROJECT_HOOKS_BUILD_BACKEND\"]\n    mod_path, _, obj_path = ep.partition(\":\")",
+      "file_hash": "e74d67a39a68a301ddec69516ec217081ccb4d00673c41f3e56ac6ca5d11065f",
+      "quote_hash": "9b42ef1e7f20d9362c92e7b98a537689957df98ae078c589c414ecbccb69b882",
+      "read_id": "0b810110-1f19-4412-a0ae-f30c62efc763"
+    },
+    "draft_claim": "On the backend side, `HookMissing` is raised when a hook is missing and the fallback is not being executed. Its constructor stores the optional `hook_name` on the exception.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 1,
+      "draft_claim": "On the backend side, `HookMissing` is raised when a hook is missing and the fallback is not being executed. Its constructor stores the optional `hook_name` on the exception.",
+      "citation_id": "eval00000000000000000000000001ab",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "its-08",
+    "citation": {
+      "citation_id": "eval000000000000000000000000077f",
+      "source_id": "eval0000000000000000000000000002",
+      "repository": "pallets/itsdangerous",
+      "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+      "path": "src/itsdangerous/timed.py",
+      "start_line": 129,
+      "end_line": 144,
+      "quote": "\n            raise BadTimeSignature(str(sig_error), payload=value, date_signed=ts_dt)\n\n        # Signature was okay but the timestamp is actually not there or\n        # malformed. Should not happen, but we handle it anyway.\n        if ts_int is None:\n            raise BadTimeSignature(\"Malformed timestamp\", payload=value)\n\n        # Check timestamp is not older than max_age\n        if max_age is not None:\n            age = self.get_timestamp() - ts_int\n\n            if age > max_age:\n                raise SignatureExpired(\n                    f\"Signature age {age} > {max_age} seconds\",\n                    payload=value,",
+      "file_hash": "3afbf6050e8b73605931d1e516f374835456979e4319c098bfe5f284f120c6c5",
+      "quote_hash": "c48fb5d710b11e7f5f4c1531443fe7fe56b576c830899fe91239ba59d50e7260",
+      "read_id": "b660176e-1e4f-4e7e-bc81-11e74f72237b"
+    },
+    "draft_claim": "当提供 `max_age` 时，代码用当前时间减去签名时间戳计算 `age`；因此未来时间戳会得到负的 `age`。这一段在 `age > max_age` 时抛出 `SignatureExpired`。",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "当提供 `max_age` 时，代码用当前时间减去签名时间戳计算 `age`；因此未来时间戳会得到负的 `age`。这一段在 `age > max_age` 时抛出 `SignatureExpired`。",
+      "citation_id": "eval000000000000000000000000077f",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "its-09",
+    "citation": {
+      "citation_id": "eval00000000000000000000000007e9",
+      "source_id": "eval0000000000000000000000000002",
+      "repository": "pallets/itsdangerous",
+      "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+      "path": "src/itsdangerous/url_safe.py",
+      "start_line": 65,
+      "end_line": 80,
+      "quote": "\n        if is_compressed:\n            base64d = b\".\" + base64d\n\n        return base64d\n\n\nclass URLSafeSerializer(URLSafeSerializerMixin, Serializer[str]):\n    \"\"\"Works like :class:`.Serializer` but dumps and loads into a URL\n    safe string consisting of the upper and lowercase character of the\n    alphabet as well as ``'_'``, ``'-'`` and ``'.'``.\n    \"\"\"\n\n\nclass URLSafeTimedSerializer(URLSafeSerializerMixin, TimedSerializer[str]):\n    \"\"\"Works like :class:`.TimedSerializer` but dumps and loads into a",
+      "file_hash": "6b3e1ee5f5e2fefb3e61b5a3f186709f8c2254a7de0fef8610a453e547aee0fe",
+      "quote_hash": "f6f7ebe14849dacaf20ba5f4c9fde0a0832d1a3cdad0b0b572f18c776d7e52ad",
+      "read_id": "4954d7b1-f2a9-4014-9bc0-d539501c398a"
+    },
+    "draft_claim": "A URL-safe payload gets a leading period when it is compressed: if `is_compressed` is true, the code prefixes the encoded payload with `b\".\"`.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "A URL-safe payload gets a leading period when it is compressed: if `is_compressed` is true, the code prefixes the encoded payload with `b\".\"`.",
+      "citation_id": "eval00000000000000000000000007e9",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "its-10",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000591",
+      "source_id": "eval0000000000000000000000000002",
+      "repository": "pallets/itsdangerous",
+      "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+      "path": "src/itsdangerous/serializer.py",
+      "start_line": 33,
+      "end_line": 47,
+      "quote": "def is_text_serializer(\n    serializer: _PDataSerializer[t.Any],\n) -> te.TypeGuard[_PDataSerializer[str]]:\n    \"\"\"Checks whether a serializer generates text or binary.\"\"\"\n    return isinstance(serializer.dumps({}), str)\n\n\nclass Serializer(t.Generic[_TSerialized]):\n    \"\"\"A serializer wraps a :class:`~itsdangerous.signer.Signer` to\n    enable serializing and securely signing data other than bytes. It\n    can unsign to verify that the data hasn't been changed.\n\n    The serializer provides :meth:`dumps` and :meth:`loads`, similar to\n    :mod:`json`, and by default uses :mod:`json` internally to serialize\n    the data to bytes.",
+      "file_hash": "6d6f1687897c7e3ac6eeff5bfd6794df90e299feedcc6aae3faa0e53ffe925e8",
+      "quote_hash": "ffa5d7711844ecdd49bbbfc9d7329710c3e2066cb5fcbaab29577c13fcba013e",
+      "read_id": "84da446a-7b9d-4f4e-9a4e-0cc31caeae44"
+    },
+    "draft_claim": "现有证据说明 Serializer 默认使用 JSON 将数据序列化为字节，但未说明文本序列化器的签名结果使用什么文本编码。",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "现有证据说明 Serializer 默认使用 JSON 将数据序列化为字节，但未说明文本序列化器的签名结果使用什么文本编码。",
+      "citation_id": "eval0000000000000000000000000591",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "its-13",
+    "citation": {
+      "citation_id": "eval00000000000000000000000007e9",
+      "source_id": "eval0000000000000000000000000002",
+      "repository": "pallets/itsdangerous",
+      "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+      "path": "src/itsdangerous/url_safe.py",
+      "start_line": 65,
+      "end_line": 80,
+      "quote": "\n        if is_compressed:\n            base64d = b\".\" + base64d\n\n        return base64d\n\n\nclass URLSafeSerializer(URLSafeSerializerMixin, Serializer[str]):\n    \"\"\"Works like :class:`.Serializer` but dumps and loads into a URL\n    safe string consisting of the upper and lowercase character of the\n    alphabet as well as ``'_'``, ``'-'`` and ``'.'``.\n    \"\"\"\n\n\nclass URLSafeTimedSerializer(URLSafeSerializerMixin, TimedSerializer[str]):\n    \"\"\"Works like :class:`.TimedSerializer` but dumps and loads into a",
+      "file_hash": "6b3e1ee5f5e2fefb3e61b5a3f186709f8c2254a7de0fef8610a453e547aee0fe",
+      "quote_hash": "f6f7ebe14849dacaf20ba5f4c9fde0a0832d1a3cdad0b0b572f18c776d7e52ad",
+      "read_id": "4954d7b1-f2a9-4014-9bc0-d539501c398a"
+    },
+    "draft_claim": "所给片段显示 `URLSafeSerializer` 继承了 `URLSafeSerializerMixin` 和 `Serializer[str]`，但不足以确定该 mixin 默认选择的底层序列化器。",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 1,
+      "draft_claim": "所给片段显示 `URLSafeSerializer` 继承了 `URLSafeSerializerMixin` 和 `Serializer[str]`，但不足以确定该 mixin 默认选择的底层序列化器。",
+      "citation_id": "eval00000000000000000000000007e9",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "color-06",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000957",
+      "source_id": "eval0000000000000000000000000003",
+      "repository": "fatih/color",
+      "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "path": "color.go",
+      "start_line": 33,
+      "end_line": 48,
+      "quote": "\t// allows to reuse already created objects with required Attribute.\n\tcolorsCache   = make(map[Attribute]*Color)\n\tcolorsCacheMu sync.Mutex // protects colorsCache\n)\n\n// noColorIsSet returns true if the environment variable NO_COLOR is set to a non-empty string.\nfunc noColorIsSet() bool {\n\treturn os.Getenv(\"NO_COLOR\") != \"\"\n}\n\n// stdoutIsTerminal returns true if os.Stdout is a terminal.\n// Returns false if os.Stdout is nil (e.g., when running as a Windows service).\nfunc stdoutIsTerminal() bool {\n\tif os.Stdout == nil {\n\t\treturn false\n\t}",
+      "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+      "quote_hash": "230b4862131c04e7105a43dba222ff525384e6d38df639dff8a0097c08ac19b5",
+      "read_id": "bc5753cf-0e6f-44ac-8c28-243468458941"
+    },
+    "draft_claim": "`noColorIsSet()` checks whether `NO_COLOR` is set to a non-empty string. `stdoutIsTerminal()` returns false when `os.Stdout` is nil, as can occur when running as a Windows service.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 1,
+      "draft_claim": "`noColorIsSet()` checks whether `NO_COLOR` is set to a non-empty string. `stdoutIsTerminal()` returns false when `os.Stdout` is nil, as can occur when running as a Windows service.",
+      "citation_id": "eval0000000000000000000000000957",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "color-08",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000a5d",
+      "source_id": "eval0000000000000000000000000003",
+      "repository": "fatih/color",
+      "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "path": "color.go",
+      "start_line": 465,
+      "end_line": 480,
+      "quote": "\n\treturn strings.Join(format, \";\")\n}\n\n// wrap wraps the s string with the colors attributes. The string is ready to\n// be printed.\nfunc (c *Color) wrap(s string) string {\n\tif c.isNoColorSet() {\n\t\treturn s\n\t}\n\n\treturn c.format() + s + c.unformat()\n}\n\nfunc (c *Color) format() string {\n\treturn fmt.Sprintf(\"%s[%sm\", escape, c.sequence())",
+      "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+      "quote_hash": "bce848c862f0325f374773aeff09d3b15a04af43da941a3f5787c1f5772b9ea4",
+      "read_id": "425ec95c-d66c-4871-8822-02cd1e542dc0"
+    },
+    "draft_claim": "Numeric SGR attributes are delimited by semicolons (`;`), using `strings.Join(format, \";\")`.",
+    "independent_grade": "unsupported_by_cited_lines",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "Numeric SGR attributes are delimited by semicolons (`;`), using `strings.Join(format, \";\")`.",
+      "citation_id": "eval0000000000000000000000000a5d",
+      "verdict": {
+        "citation_id": "eval0000000000000000000000000a5d",
+        "supported_claims": [],
+        "reason": "The excerpt shows a semicolon join, but does not establish that the joined values are numeric SGR attributes."
+      },
+      "disposition": "independent_verdict"
+    }
+  },
+  {
+    "id": "color-10",
+    "citation": {
+      "citation_id": "eval000000000000000000000000095d",
+      "source_id": "eval0000000000000000000000000003",
+      "repository": "fatih/color",
+      "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "path": "color.go",
+      "start_line": 49,
+      "end_line": 64,
+      "quote": "\treturn isatty.IsTerminal(os.Stdout.Fd()) || isatty.IsCygwinTerminal(os.Stdout.Fd())\n}\n\n// stdOut returns a writer for color output.\n// Returns io.Discard if os.Stdout is nil (e.g., when running as a Windows service).\nfunc stdOut() io.Writer {\n\tif os.Stdout == nil {\n\t\treturn io.Discard\n\t}\n\treturn colorable.NewColorableStdout()\n}\n\n// stdErr returns a writer for color error output.\n// Returns io.Discard if os.Stderr is nil (e.g., when running as a Windows service).\nfunc stdErr() io.Writer {\n\tif os.Stderr == nil {",
+      "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+      "quote_hash": "bee17ec793de17109b7c51655990055f2ace892cc5ec2d62a59d5e3157c44ff4",
+      "read_id": "0a1a8811-bb93-4c9a-bc3e-e31dd2d4c51b"
+    },
+    "draft_claim": "When `os.Stdout` is nil, `stdOut()` returns `io.Discard` as the writer.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "When `os.Stdout` is nil, `stdOut()` returns `io.Discard` as the writer.",
+      "citation_id": "eval000000000000000000000000095d",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "color-17",
+    "citation": {
+      "citation_id": "eval00000000000000000000000009ed",
+      "source_id": "eval0000000000000000000000000003",
+      "repository": "fatih/color",
+      "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "path": "color.go",
+      "start_line": 273,
+      "end_line": 288,
+      "quote": "\treturn fmt.Fprintf(w, \"%s[%dm\", escape, Reset)\n}\n\n// Add is used to chain SGR parameters. Use as many as parameters to combine\n// and create custom color objects. Example: Add(color.FgRed, color.Underline).\nfunc (c *Color) Add(value ...Attribute) *Color {\n\tc.params = append(c.params, value...)\n\treturn c\n}\n\n// Fprint formats using the default formats for its operands and writes to w.\n// Spaces are added between operands when neither is a string.\n// It returns the number of bytes written and any write error encountered.\n// On Windows, users should wrap w with colorable.NewColorable() if w is of\n// type *os.File.\nfunc (c *Color) Fprint(w io.Writer, a ...interface{}) (n int, err error) {",
+      "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+      "quote_hash": "3d9ab0b50322f561b9035839119906e52ed8fab80142abc77984976edd5b05b9",
+      "read_id": "55ab97bd-e185-4b99-a9a4-35268dc5cf32"
+    },
+    "draft_claim": "`Fprint(w, a...)` 使用操作数的默认格式写入 `w`；当相邻操作数都不是字符串时，它们之间会加入空格。它返回写入的字节数和遇到的写入错误。在 Windows 上，如果 `w` 是 `*os.File`，文档建议用 `colorable.NewColorable()` 包装它。",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "`Fprint(w, a...)` 使用操作数的默认格式写入 `w`；当相邻操作数都不是字符串时，它们之间会加入空格。它返回写入的字节数和遇到的写入错误。在 Windows 上，如果 `w` 是 `*os.File`，文档建议用 `colorable.NewColorable()` 包装它。",
+      "citation_id": "eval00000000000000000000000009ed",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "color-20",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000a57",
+      "source_id": "eval0000000000000000000000000003",
+      "repository": "fatih/color",
+      "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "path": "color.go",
+      "start_line": 449,
+      "end_line": 464,
+      "quote": "// SprintlnFunc returns a new function that returns colorized strings for the\n// given arguments with fmt.Sprintln(). Useful to put into or mix into other\n// string. Windows users should use this in conjunction with color.Output.\nfunc (c *Color) SprintlnFunc() func(a ...interface{}) string {\n\treturn func(a ...interface{}) string {\n\t\treturn c.wrap(sprintln(a...)) + \"\\n\"\n\t}\n}\n\n// sequence returns a formatted SGR sequence to be plugged into a \"\\x1b[...m\"\n// an example output might be: \"1;36\" -> bold cyan\nfunc (c *Color) sequence() string {\n\tformat := make([]string, len(c.params))\n\tfor i, v := range c.params {\n\t\tformat[i] = strconv.Itoa(int(v))\n\t}",
+      "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+      "quote_hash": "a9fb8f4f131aef856b8300dafb82cc7097d65c52efe3f687ca759741802481ab",
+      "read_id": "e51abc2a-dfec-4c1e-94cb-807cb7f4c25a"
+    },
+    "draft_claim": "The available implementation excerpt shows `SprintlnFunc` calling `c.wrap(sprintln(a...))`, but it does not show how `SprintfFunc` formats its string or what `wrap` surrounds it with.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "The available implementation excerpt shows `SprintlnFunc` calling `c.wrap(sprintln(a...))`, but it does not show how `SprintfFunc` formats its string or what `wrap` surrounds it with.",
+      "citation_id": "eval0000000000000000000000000a57",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "hooks+color-01",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000caf",
+      "source_id": "eval0000000000000000000000000003",
+      "repository": "fatih/color",
+      "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "path": "color_windows.go",
+      "start_line": 1,
+      "end_line": 16,
+      "quote": "package color\n\nimport (\n\t\"os\"\n\n\t\"golang.org/x/sys/windows\"\n)\n\nfunc init() {\n\t// Opt-in for ansi color support for current process.\n\t// https://learn.microsoft.com/en-us/windows/console/console-virtual-terminal-sequences#output-sequences\n\tif os.Stdout == nil {\n\t\treturn\n\t}\n\tvar outMode uint32\n\tout := windows.Handle(os.Stdout.Fd())",
+      "file_hash": "b3db081adcfb638a441873f5da8d5e27af515a81807fbcc300fc5d5463b1ebb9",
+      "quote_hash": "d0c3184e90252be63fdf77c24a550196500eb3f6d55c7655b599855cceb1115a",
+      "read_id": "763655ff-596d-4ed5-86a6-9b16cf1e1dce"
+    },
+    "draft_claim": "在 fatih/color 的 Windows 初始化代码中，若 `os.Stdout` 为 `nil`，`init` 会直接返回；否则代码取得标准输出的 Windows 句柄，以准备启用当前进程的 ANSI 颜色支持。",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "在 fatih/color 的 Windows 初始化代码中，若 `os.Stdout` 为 `nil`，`init` 会直接返回；否则代码取得标准输出的 Windows 句柄，以准备启用当前进程的 ANSI 颜色支持。",
+      "citation_id": "eval0000000000000000000000000caf",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "v2-c-07",
+    "citation": {
+      "citation_id": "eval00000000000000000000000001fd",
+      "source_id": "eval0000000000000000000000000001",
+      "repository": "pypa/pyproject-hooks",
+      "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+      "path": "src/pyproject_hooks/_in_process/_in_process.py",
+      "start_line": 161,
+      "end_line": 176,
+      "quote": "        return []\n    else:\n        return hook(config_settings)\n\n\ndef prepare_metadata_for_build_wheel(\n    metadata_directory, config_settings, _allow_fallback\n):\n    \"\"\"Invoke optional prepare_metadata_for_build_wheel\n\n    Implements a fallback by building a wheel if the hook isn't defined,\n    unless _allow_fallback is False in which case HookMissing is raised.\n    \"\"\"\n    backend = _build_backend()\n    try:\n        hook = backend.prepare_metadata_for_build_wheel",
+      "file_hash": "e74d67a39a68a301ddec69516ec217081ccb4d00673c41f3e56ac6ca5d11065f",
+      "quote_hash": "37d3691bc0050443baeed82bba526b64ad891d9d141702c5f12b71771d000e41",
+      "read_id": "1b8429f1-b6c3-4943-adde-570c1bbe2c99"
+    },
+    "draft_claim": "The available excerpt shows a `return []`, but does not identify the hook or the condition under which that return is reached.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "The available excerpt shows a `return []`, but does not identify the hook or the condition under which that return is reached.",
+      "citation_id": "eval00000000000000000000000001fd",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "v2-c-11",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000d13",
+      "source_id": "eval0000000000000000000000000003",
+      "repository": "fatih/color",
+      "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "path": "doc.go",
+      "start_line": 129,
+      "end_line": 134,
+      "quote": "\tc.Println(\"This is printed without any color\")\n\n\tc.EnableColor()\n\tc.Println(\"This prints again cyan...\")\n*/\npackage color",
+      "file_hash": "41bad19e3e9f753e0a35ff80e9b59455eeef15c3dd0478c157f5a0bd4c15f7eb",
+      "quote_hash": "03424a2fc72c6686d93bffdafb1175c1447dd8762701a2603f0269e0b43958dd",
+      "read_id": "74e3396c-e95d-462d-8031-0d65d155b3ba"
+    },
+    "draft_claim": "The documented example calls `c.EnableColor()` on an individual `Color`, after which `c.Println` prints in cyan again.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "The documented example calls `c.EnableColor()` on an individual `Color`, after which `c.Println` prints in cyan again.",
+      "citation_id": "eval0000000000000000000000000d13",
+      "verdict": {
+        "citation_id": "eval0000000000000000000000000d13",
+        "supported_claims": [],
+        "reason": "The excerpt shows the calls and the cyan message, but does not establish that `c` is an individual `Color`."
+      },
+      "disposition": "independent_verdict"
+    }
+  },
+  {
+    "id": "v2-c-17",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000dd7",
+      "source_id": "eval0000000000000000000000000004",
+      "repository": "mattn/go-colorable",
+      "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "path": "colorable_windows.go",
+      "start_line": 97,
+      "end_line": 112,
+      "quote": "\toldpos    coord\n\trest      bytes.Buffer\n\tmutex     sync.Mutex\n}\n\n// NewColorable returns new instance of writer which handles escape sequence from File.\nfunc NewColorable(file *os.File) io.Writer {\n\tif file == nil {\n\t\tpanic(\"nil passed instead of *os.File to NewColorable()\")\n\t}\n\n\tif isatty.IsTerminal(file.Fd()) {\n\t\tvar mode uint32\n\t\tif r, _, _ := procGetConsoleMode.Call(file.Fd(), uintptr(unsafe.Pointer(&mode))); r != 0 && mode&cENABLE_VIRTUAL_TERMINAL_PROCESSING != 0 {\n\t\t\treturn file\n\t\t}",
+      "file_hash": "057eee0ab5b9564a48fc6e0a34fa3e490ec21abb144305417d5e9b687ba6c456",
+      "quote_hash": "4dbc3521c3dbdae2e9a27c59a5a0950044dca885cedd386b3431411f56ef8836",
+      "read_id": "44630957-5027-4ac4-a4be-896b5cfb3b80"
+    },
+    "draft_claim": "On Windows, `NewColorable` returns the file directly when it is a terminal, `GetConsoleMode` succeeds, and the console mode has `cENABLE_VIRTUAL_TERMINAL_PROCESSING` set. These conditions indicate that virtual-terminal processing is already enabled.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "On Windows, `NewColorable` returns the file directly when it is a terminal, `GetConsoleMode` succeeds, and the console mode has `cENABLE_VIRTUAL_TERMINAL_PROCESSING` set. These conditions indicate that virtual-terminal processing is already enabled.",
+      "citation_id": "eval0000000000000000000000000dd7",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "v2-a-05",
+    "citation": {
+      "citation_id": "eval00000000000000000000000004f5",
+      "source_id": "eval0000000000000000000000000002",
+      "repository": "pallets/itsdangerous",
+      "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+      "path": "src/itsdangerous/__init__.py",
+      "start_line": 17,
+      "end_line": 17,
+      "quote": "from .url_safe import URLSafeTimedSerializer as URLSafeTimedSerializer",
+      "file_hash": "cd4e17bf6c055e1d4e6fb30c5d51406365ccb0d5e2bb0f65b446a9208996a9a0",
+      "quote_hash": "8f24386b41cfca0cd3f9cd06deb34dcabfb392d4610ae5430cfabd00cde91520",
+      "read_id": "40662712-8210-441a-8321-691afab4b5a2"
+    },
+    "draft_claim": "现有证据显示的是 `URLSafeTimedSerializer` 的重新导出，不能据此确定 `URLSafeSerializer` 的重新导出位置。",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "现有证据显示的是 `URLSafeTimedSerializer` 的重新导出，不能据此确定 `URLSafeSerializer` 的重新导出位置。",
+      "citation_id": "eval00000000000000000000000004f5",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "v2-a-08",
+    "citation": {
+      "citation_id": "eval000000000000000000000000016d",
+      "source_id": "eval0000000000000000000000000001",
+      "repository": "pypa/pyproject-hooks",
+      "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+      "path": "src/pyproject_hooks/_impl.py",
+      "start_line": 417,
+      "end_line": 432,
+      "quote": "                )\n\n            data = read_json(pjoin(td, \"output.json\"))\n            if data.get(\"unsupported\"):\n                raise UnsupportedOperation(data.get(\"traceback\", \"\"))\n            if data.get(\"no_backend\"):\n                raise BackendUnavailable(\n                    data.get(\"traceback\", \"\"),\n                    message=data.get(\"backend_error\", \"\"),\n                    backend_name=self.build_backend,\n                    backend_path=self.backend_path,\n                )\n            if data.get(\"hook_missing\"):\n                raise HookMissing(data.get(\"missing_hook_name\") or hook_name)\n\n            for w in data.get(\"warnings\", []):",
+      "file_hash": "4949c4c0dff363f15d508f79a45a27d96695e859cc78e5578e8731be42da6c73",
+      "quote_hash": "a93106ca07a5b5c441b9b32f12040c370fc0a973fb6d7ba70262eb5932ff4d30",
+      "read_id": "97a5a0cf-c232-4302-a619-677c1f480ef4"
+    },
+    "draft_claim": "The subprocess response is read from `output.json` into the `data` dictionary. An `unsupported` value causes `UnsupportedOperation` to be raised, while `no_backend` causes `BackendUnavailable` to be raised.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "The subprocess response is read from `output.json` into the `data` dictionary. An `unsupported` value causes `UnsupportedOperation` to be raised, while `no_backend` causes `BackendUnavailable` to be raised.",
+      "citation_id": "eval000000000000000000000000016d",
+      "verdict": {
+        "citation_id": "eval000000000000000000000000016d",
+        "supported_claims": [],
+        "reason": "The excerpt reads `output.json` into `data` but does not establish that it is a subprocess response. The exception checks require truthy values, and `unsupported` is checked before `no_backend`."
+      },
+      "disposition": "independent_verdict"
+    }
+  },
+  {
+    "id": "v2-f-04",
+    "citation": {
+      "citation_id": "eval00000000000000000000000007c9",
+      "source_id": "eval0000000000000000000000000002",
+      "repository": "pallets/itsdangerous",
+      "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+      "path": "src/itsdangerous/url_safe.py",
+      "start_line": 33,
+      "end_line": 48,
+      "quote": "            payload = payload[1:]\n            decompress = True\n\n        try:\n            json = base64_decode(payload)\n        except Exception as e:\n            raise BadPayload(\n                \"Could not base64 decode the payload because of an exception\",\n                original_error=e,\n            ) from e\n\n        if decompress:\n            try:\n                json = zlib.decompress(json)\n            except Exception as e:\n                raise BadPayload(",
+      "file_hash": "6b3e1ee5f5e2fefb3e61b5a3f186709f8c2254a7de0fef8610a453e547aee0fe",
+      "quote_hash": "b779f6ebaa0213d5224bbe1aa762e43ded931bfee2d2b25dc93bc14d6e909092",
+      "read_id": "8c4cae1b-1195-45c0-ac03-fedd191c413e"
+    },
+    "draft_claim": "在 `url_safe.py` 中，如果 payload 的 Base64 解码抛出异常，代码会抛出 `BadPayload`，并通过 `original_error` 保留原始异常。",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "在 `url_safe.py` 中，如果 payload 的 Base64 解码抛出异常，代码会抛出 `BadPayload`，并通过 `original_error` 保留原始异常。",
+      "citation_id": "eval00000000000000000000000007c9",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "v2-f-07",
+    "citation": {
+      "citation_id": "eval00000000000000000000000001e3",
+      "source_id": "eval0000000000000000000000000001",
+      "repository": "pypa/pyproject-hooks",
+      "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+      "path": "src/pyproject_hooks/_in_process/_in_process.py",
+      "start_line": 145,
+      "end_line": 160,
+      "quote": "        hook = backend.get_requires_for_build_wheel\n    except AttributeError:\n        return []\n    else:\n        return hook(config_settings)\n\n\ndef get_requires_for_build_editable(config_settings):\n    \"\"\"Invoke the optional get_requires_for_build_editable hook\n\n    Returns [] if the hook is not defined.\n    \"\"\"\n    backend = _build_backend()\n    try:\n        hook = backend.get_requires_for_build_editable\n    except AttributeError:",
+      "file_hash": "e74d67a39a68a301ddec69516ec217081ccb4d00673c41f3e56ac6ca5d11065f",
+      "quote_hash": "87cdad1a8b3b6ca01f3a6ba263f9d7f2e5f2f780c637bc6718bb54cf2c0460f6",
+      "read_id": "2ff67793-1c2d-4776-95b7-4a57a5c8b5ae"
+    },
+    "draft_claim": "在子进程端，`get_requires_for_build_editable(config_settings)` 先通过 `_build_backend()` 获取 backend，再尝试读取其 `get_requires_for_build_editable` hook。该函数的文档说明：如果 hook 未定义，返回 `[]`。",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "在子进程端，`get_requires_for_build_editable(config_settings)` 先通过 `_build_backend()` 获取 backend，再尝试读取其 `get_requires_for_build_editable` hook。该函数的文档说明：如果 hook 未定义，返回 `[]`。",
+      "citation_id": "eval00000000000000000000000001e3",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "v2-f-08",
+    "citation": {
+      "citation_id": "eval00000000000000000000000002c5",
+      "source_id": "eval0000000000000000000000000001",
+      "repository": "pypa/pyproject-hooks",
+      "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+      "path": "tests/samples/buildsys_pkgs/buildsys.py",
+      "start_line": 49,
+      "end_line": 64,
+      "quote": "\ndef get_requires_for_build_sdist(config_settings):\n    return [\"frog\"]\n\n\nclass UnsupportedOperation(Exception):\n    pass\n\n\ndef build_sdist(sdist_directory, config_settings):\n    if config_settings.get(\"test_unsupported\", False):\n        raise UnsupportedOperation\n\n    target = \"pkg1-0.5.tar.gz\"\n    with tarfile.open(\n        pjoin(sdist_directory, target), \"w:gz\", format=tarfile.PAX_FORMAT",
+      "file_hash": "b5aec38a7546ea76dd4d58253ed4219b68c7827009a83979819b11162288de11",
+      "quote_hash": "e3ae365ba5fa47d253a78bd5d6f98fd9bcd8fdc3d9f6491c6599f9f5e19d632f",
+      "read_id": "70387c20-53c1-40e7-acc0-a0bda2921959"
+    },
+    "draft_claim": "In the sample backend, `build_sdist` raises `UnsupportedOperation` when `config_settings.get(\"test_unsupported\", False)` is truthy.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "In the sample backend, `build_sdist` raises `UnsupportedOperation` when `config_settings.get(\"test_unsupported\", False)` is truthy.",
+      "citation_id": "eval00000000000000000000000002c5",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "v2-f-09",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000215",
+      "source_id": "eval0000000000000000000000000001",
+      "repository": "pypa/pyproject-hooks",
+      "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+      "path": "src/pyproject_hooks/_in_process/_in_process.py",
+      "start_line": 225,
+      "end_line": 239,
+      "quote": "        m = re.match(r\"[^/\\\\]+-[^/\\\\]+\\.dist-info/\", path)\n        if m:\n            res.append(path)\n    if res:\n        return res\n    raise Exception(\"No .dist-info folder found in wheel\")\n\n\ndef _get_wheel_metadata_from_wheel(whl_basename, metadata_directory, config_settings):\n    \"\"\"Extract the metadata from a wheel.\n\n    Fallback for when the build backend does not\n    define the 'get_wheel_metadata' hook.\n    \"\"\"\n    from zipfile import ZipFile",
+      "file_hash": "e74d67a39a68a301ddec69516ec217081ccb4d00673c41f3e56ac6ca5d11065f",
+      "quote_hash": "07c90f420929807330bbd33dcccfe91f3200e716a6b28887e2694ad0ccbd1f97",
+      "read_id": "c3c19da7-d6ce-4fb6-927a-722709c26fef"
+    },
+    "draft_claim": "在 `_in_process.py` 中，代码用正则 `[^/\\\\]+-[^/\\\\]+\\.dist-info/` 匹配路径并收集匹配项；若没有匹配项，则抛出 `No .dist-info folder found in wheel` 异常。紧随其后的 `_get_wheel_metadata_from_wheel` 文档说明，它在构建后端未定义 `get_wheel_metadata` hook 时，从 wheel 提取元数据。",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "在 `_in_process.py` 中，代码用正则 `[^/\\\\]+-[^/\\\\]+\\.dist-info/` 匹配路径并收集匹配项；若没有匹配项，则抛出 `No .dist-info folder found in wheel` 异常。紧随其后的 `_get_wheel_metadata_from_wheel` 文档说明，它在构建后端未定义 `get_wheel_metadata` hook 时，从 wheel 提取元数据。",
+      "citation_id": "eval0000000000000000000000000215",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "v2-f-13",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000a1f",
+      "source_id": "eval0000000000000000000000000003",
+      "repository": "fatih/color",
+      "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "path": "color.go",
+      "start_line": 353,
+      "end_line": 368,
+      "quote": "\treturn fmt.Fprintln(w, c.wrap(sprintln(a...)))\n}\n\n// Println formats using the default formats for its operands and writes to\n// standard output. Spaces are always added between operands and a newline is\n// appended. It returns the number of bytes written and any write error\n// encountered. This is the standard fmt.Print() method wrapped with the given\n// color.\nfunc (c *Color) Println(a ...interface{}) (n int, err error) {\n\treturn fmt.Fprintln(Output, c.wrap(sprintln(a...)))\n}\n\n// Sprint is just like Print, but returns a string instead of printing it.\nfunc (c *Color) Sprint(a ...interface{}) string {\n\treturn c.wrap(fmt.Sprint(a...))\n}",
+      "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+      "quote_hash": "1b22d606570f3e28b01b8df8c8ef832649bfa928c50eb452d107f68a46abbbed",
+      "read_id": "4a145506-55d8-4faa-9188-25f3de6776f5"
+    },
+    "draft_claim": "`Fprintln` 的输出步骤调用 `fmt.Fprintln(w, c.wrap(sprintln(a...)))`：先格式化并包装内容，再交给标准库的 `fmt.Fprintln` 写入调用方提供的 `w`。",
+    "independent_grade": "unsupported_by_cited_lines",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "`Fprintln` 的输出步骤调用 `fmt.Fprintln(w, c.wrap(sprintln(a...)))`：先格式化并包装内容，再交给标准库的 `fmt.Fprintln` 写入调用方提供的 `w`。",
+      "citation_id": "eval0000000000000000000000000a1f",
+      "verdict": {
+        "citation_id": "eval0000000000000000000000000a1f",
+        "supported_claims": [],
+        "reason": "摘录包含所引调用，但未显示其所属函数的名称或签名，无法确认它是 Fprintln，也无法确认 w 由调用方提供。"
+      },
+      "disposition": "independent_verdict"
+    }
+  },
+  {
+    "id": "v2-x-01",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000a19",
+      "source_id": "eval0000000000000000000000000003",
+      "repository": "fatih/color",
+      "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "path": "color.go",
+      "start_line": 337,
+      "end_line": 352,
+      "quote": "\n// Printf formats according to a format specifier and writes to standard output.\n// It returns the number of bytes written and any write error encountered.\n// This is the standard fmt.Printf() method wrapped with the given color.\nfunc (c *Color) Printf(format string, a ...interface{}) (n int, err error) {\n\tc.Set()\n\tdefer c.unset()\n\n\treturn fmt.Fprintf(Output, format, a...)\n}\n\n// Fprintln formats using the default formats for its operands and writes to w.\n// Spaces are always added between operands and a newline is appended.\n// On Windows, users should wrap w with colorable.NewColorable() if w is of\n// type *os.File.\nfunc (c *Color) Fprintln(w io.Writer, a ...interface{}) (n int, err error) {",
+      "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+      "quote_hash": "6da3158b70486a06da23388f85496ce680dc777ce33c684f29cc2c62b336dba8",
+      "read_id": "f8cc54c4-d9d1-40b1-afca-b4b856d0ca9b"
+    },
+    "draft_claim": "In fatih/color, `Color.Printf` writes through `fmt.Fprintf(Output, ...)`. For `Fprintln`, the documentation advises Windows users to wrap `w` with `colorable.NewColorable()` when `w` is an `*os.File`.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "In fatih/color, `Color.Printf` writes through `fmt.Fprintf(Output, ...)`. For `Fprintln`, the documentation advises Windows users to wrap `w` with `colorable.NewColorable()` when `w` is an `*os.File`.",
+      "citation_id": "eval0000000000000000000000000a19",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "v2-x-02",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000d41",
+      "source_id": "eval0000000000000000000000000004",
+      "repository": "mattn/go-colorable",
+      "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "path": "colorable_others.go",
+      "start_line": 1,
+      "end_line": 16,
+      "quote": "//go:build !windows || appengine\n// +build !windows appengine\n\npackage colorable\n\nimport (\n\t\"io\"\n\t\"os\"\n\n\t_ \"github.com/mattn/go-isatty\"\n)\n\n// NewColorable returns new instance of Writer which handles escape sequence.\nfunc NewColorable(file *os.File) io.Writer {\n\tif file == nil {\n\t\tpanic(\"nil passed instead of *os.File to NewColorable()\")",
+      "file_hash": "4ebed05172b4f3c4c06b7ffe9a259c502658bc429357da35c3bb98927982b098",
+      "quote_hash": "71bd769af72d55bad95c02b66112e7a801db6aff66039e9fdbccc79a48b98cca",
+      "read_id": "9d1f4b3f-6c7b-46d9-b420-b1f0cefe2bd0"
+    },
+    "draft_claim": "在非 Windows 或 App Engine 构建中，go-colorable 的 `NewColorable` 如果收到 nil 的 `*os.File`，会触发 panic，消息为 `nil passed instead of *os.File to NewColorable()`。",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "在非 Windows 或 App Engine 构建中，go-colorable 的 `NewColorable` 如果收到 nil 的 `*os.File`，会触发 panic，消息为 `nil passed instead of *os.File to NewColorable()`。",
+      "citation_id": "eval0000000000000000000000000d41",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "v2-x-03",
+    "citation": {
+      "citation_id": "eval00000000000000000000000009c7",
+      "source_id": "eval0000000000000000000000000003",
+      "repository": "fatih/color",
+      "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "path": "color.go",
+      "start_line": 225,
+      "end_line": 240,
+      "quote": "\tfmt.Fprintf(Output, \"%s[%dm\", escape, Reset)\n}\n\n// Set sets the SGR sequence.\nfunc (c *Color) Set() *Color {\n\tif c.isNoColorSet() {\n\t\treturn c\n\t}\n\n\tfmt.Fprint(Output, c.format())\n\treturn c\n}\n\nfunc (c *Color) unset() {\n\tif c.isNoColorSet() {\n\t\treturn",
+      "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+      "quote_hash": "ef27247c4aa0cbf49fdaf050dfe9eb9ea8bd9b26759f80d200a88927fbd0e353",
+      "read_id": "ebb24076-e938-4245-9cf2-6329c42f231c"
+    },
+    "draft_claim": "在 `fatih/color` 的 `color.go` 中，`(*Color).Set()` 在未禁用颜色时，将 `c.format()` 的结果写入 `Output`；代码注释称其用于设置 SGR 序列。",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "在 `fatih/color` 的 `color.go` 中，`(*Color).Set()` 在未禁用颜色时，将 `c.format()` 的结果写入 `Output`；代码注释称其用于设置 SGR 序列。",
+      "citation_id": "eval00000000000000000000000009c7",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "v2-x-10",
+    "citation": {
+      "citation_id": "eval0000000000000000000000001049",
+      "source_id": "eval0000000000000000000000000004",
+      "repository": "mattn/go-colorable",
+      "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "path": "colorable_windows_bench_test.go",
+      "start_line": 1,
+      "end_line": 16,
+      "quote": "//go:build windows && !appengine\n// +build windows,!appengine\n\npackage colorable\n\nimport (\n\t\"io\"\n\t\"testing\"\n)\n\nfunc BenchmarkWriterPlaintext(b *testing.B) {\n\tw := &writer{out: io.Discard}\n\tdata := []byte(\"hello world\\n\")\n\tb.SetBytes(int64(len(data)))\n\tfor i := 0; i < b.N; i++ {\n\t\tw.Write(data)",
+      "file_hash": "e68f1bb33fc3dfb5c6c5b544981f5627f1fe2f54ae589382cfeba0e9ca13d496",
+      "quote_hash": "cc2e0c344128c7eea94aa8dfef968e84d561a96e374dd00383713c0c15387ab1",
+      "read_id": "9012df11-c087-4884-b4ed-973d256961e3"
+    },
+    "draft_claim": "`mattn/go-colorable` 的 Windows 基准测试中，`writer.Write` 接收已构造的字节切片：`data := []byte(\"hello world\\n\")`，随后调用 `w.Write(data)`。",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 1,
+      "draft_claim": "`mattn/go-colorable` 的 Windows 基准测试中，`writer.Write` 接收已构造的字节切片：`data := []byte(\"hello world\\n\")`，随后调用 `w.Write(data)`。",
+      "citation_id": "eval0000000000000000000000001049",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "v2-x-11",
+    "citation": {
+      "citation_id": "eval0000000000000000000000001049",
+      "source_id": "eval0000000000000000000000000004",
+      "repository": "mattn/go-colorable",
+      "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "path": "colorable_windows_bench_test.go",
+      "start_line": 1,
+      "end_line": 16,
+      "quote": "//go:build windows && !appengine\n// +build windows,!appengine\n\npackage colorable\n\nimport (\n\t\"io\"\n\t\"testing\"\n)\n\nfunc BenchmarkWriterPlaintext(b *testing.B) {\n\tw := &writer{out: io.Discard}\n\tdata := []byte(\"hello world\\n\")\n\tb.SetBytes(int64(len(data)))\n\tfor i := 0; i < b.N; i++ {\n\t\tw.Write(data)",
+      "file_hash": "e68f1bb33fc3dfb5c6c5b544981f5627f1fe2f54ae589382cfeba0e9ca13d496",
+      "quote_hash": "cc2e0c344128c7eea94aa8dfef968e84d561a96e374dd00383713c0c15387ab1",
+      "read_id": "9012df11-c087-4884-b4ed-973d256961e3"
+    },
+    "draft_claim": "In go-colorable’s Windows benchmark (excluding App Engine), `BenchmarkWriterPlaintext` writes `hello world\\n` repeatedly to a `writer` backed by `io.Discard`, recording the input length with `b.SetBytes`. This shows how plaintext writes are benchmarked, not how a fast path works.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "In go-colorable’s Windows benchmark (excluding App Engine), `BenchmarkWriterPlaintext` writes `hello world\\n` repeatedly to a `writer` backed by `io.Discard`, recording the input length with `b.SetBytes`. This shows how plaintext writes are benchmarked, not how a fast path works.",
+      "citation_id": "eval0000000000000000000000001049",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "v2-x-17",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000d9f",
+      "source_id": "eval0000000000000000000000000004",
+      "repository": "mattn/go-colorable",
+      "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "path": "colorable_windows.go",
+      "start_line": 1,
+      "end_line": 15,
+      "quote": "//go:build windows && !appengine\n// +build windows,!appengine\n\npackage colorable\n\nimport (\n\t\"bytes\"\n\tsyscall \"golang.org/x/sys/windows\"\n\t\"io\"\n\t\"math\"\n\t\"os\"\n\t\"strconv\"\n\t\"strings\"\n\t\"sync\"\n\t\"unsafe\"",
+      "file_hash": "057eee0ab5b9564a48fc6e0a34fa3e490ec21abb144305417d5e9b687ba6c456",
+      "quote_hash": "ff1dfc4d6fc062020bbda849a7028cd8a124c0bfae298b86c08735d1c043746c",
+      "read_id": "a0ece4be-ff24-4ce2-ade8-30f3c27a23bd"
+    },
+    "draft_claim": "在 go-colorable 中，`colorable_windows.go` 的构建约束是 `windows && !appengine`：该文件仅在 Windows 且非 App Engine 的构建条件下参与构建。",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "在 go-colorable 中，`colorable_windows.go` 的构建约束是 `windows && !appengine`：该文件仅在 Windows 且非 App Engine 的构建条件下参与构建。",
+      "citation_id": "eval0000000000000000000000000d9f",
+      "verdict": null,
+      "disposition": "discarded_before_checker"
+    }
+  }
+]

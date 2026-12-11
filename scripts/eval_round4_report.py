@@ -1,10 +1,11 @@
 """Build matched round-four summaries from the frozen artifacts."""
 
 import argparse
+from collections import Counter, defaultdict, deque
 from pathlib import Path
 
 from .eval_compare import read, require_same_run
-from .eval_report import render, result_table, write_result
+from .eval_report import render, result_table, write_json, write_result
 from .eval_review_audit import audit
 from .eval_round3_report import comparison
 
@@ -107,6 +108,35 @@ def live_retention_table(directories):
     )
 
 
+def removal_evidence(live):
+    """Associate each discarded occurrence with its recorded gate or verdict."""
+    removed = []
+    for row in live.get("rows", []):
+        if "error" in row:
+            continue
+        traces = defaultdict(deque)
+        for event in row.get("checker_verdicts", []):
+            traces[event["citation_id"], event["draft_claim"]].append(event)
+        for match in audit([row]):
+            if match["before"] is None:
+                continue
+            original = match["before"]
+            citation = original["citation"]
+            key = (citation["citation_id"] if citation else None, original["claim"])
+            trace = traces[key].popleft() if traces[key] else None
+            if match["status"] == "removed":
+                removed.append(
+                    {
+                        "id": row["id"],
+                        "citation": citation,
+                        "draft_claim": original["claim"],
+                        "independent_grade": original["error"] or "supported",
+                        "checker_trace": trace,
+                    }
+                )
+    return removed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runs", type=Path, nargs=4, required=True)
@@ -121,6 +151,15 @@ def main():
     write_result(final, "retrieval", retrieval)
     top = headline(args.runs)
     result = render(read(final, "summary"))
+    removals = removal_evidence(citations["live"])
+    write_json(final / "review-removals.json", removals)
+    removal_counts = Counter(
+        (
+            row["independent_grade"],
+            row["checker_trace"]["disposition"] if row["checker_trace"] else "no_trace",
+        )
+        for row in removals
+    )
     (final / "summary.md").write_text(
         "# Four-round evaluation\n\n## Headline results\n\n"
         + top
@@ -130,6 +169,11 @@ def main():
         + comparison(args.runs, NAMES)
         + "\n\n## Citation retention by task\n\n"
         + live_retention_table(args.runs)
+        + "\n\n## Round 4 citation removal attribution\n\n"
+        + result_table(
+            ["Draft grade", "Removal stage", "Occurrences"],
+            ([grade, stage, count] for (grade, stage), count in sorted(removal_counts.items())),
+        )
         + "\n"
     )
     if args.readme:

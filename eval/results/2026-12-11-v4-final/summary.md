@@ -227,3 +227,11 @@ A dash indicates an unavailable result or zero denominator.
 | round 4 | explain_project_architecture | 23 | 1/22 (4.55%) | 21/25 (84.00%) | 16 |
 | round 4 | locate_symbol | 0 | — | — | 0 |
 | round 4 | teach_concept | 24 | 0/11 (0.00%) | 11/22 (50.00%) | 11 |
+
+## Round 4 citation removal attribution
+
+| Draft grade | Removal stage | Occurrences |
+| --- | --- | --- |
+| supported | discarded_before_checker | 27 |
+| supported | independent_verdict | 2 |
+| unsupported_by_cited_lines | independent_verdict | 2 |
