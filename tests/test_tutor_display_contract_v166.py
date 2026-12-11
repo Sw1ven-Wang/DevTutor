@@ -12,6 +12,9 @@ from careerforge.contracts_ordinary_checker_v166 import ORDINARY_CHECKER_KEY
 from careerforge.contracts_streaming_ext import RelevantSemanticCheck, WorkedExampleOutput
 from careerforge.models import AgentRun, Turn
 from careerforge.services.answer_relevance import (
+    CITATION_REVIEW_CONTRACT,
+    CITATION_REVIEW_KEY,
+    CITATION_REVIEW_RULES,
     TUTOR_DISPLAY_CONTRACT,
     TUTOR_DISPLAY_RULES,
     RelevantAnswerMixin,
@@ -72,9 +75,17 @@ async def test_both_current_tutors_receive_same_exact_consumer_contract(env, kin
     assert contract["checker_rules"] == expected
     checkers = [c for c in calls if c["role"] == "answer_checker"]
     assert len(checkers) == 1
-    assert checkers[0]["messages"][0]["content"] == expected
+    assert checkers[0]["messages"][0]["content"] == expected + "\n" + CITATION_REVIEW_RULES
     checker_context = checkers[0]["context"]
-    assert set(checker_context) == {"question", "proposed_block", "facts", "reviewed_evidence"}
+    assert set(checker_context) == {
+        "question",
+        "proposed_block",
+        "facts",
+        "reviewed_evidence",
+        CITATION_REVIEW_KEY,
+        "citation_lexical_review",
+    }
+    assert checker_context[CITATION_REVIEW_KEY] == CITATION_REVIEW_CONTRACT
     assert (
         not {
             "publication_scope",
