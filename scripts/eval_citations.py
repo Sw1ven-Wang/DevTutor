@@ -2,7 +2,9 @@
 
 import argparse
 import asyncio
+import json
 import os
+from pathlib import Path
 
 from careerforge.config import Settings
 from careerforge.errors import DomainError
@@ -208,7 +210,13 @@ async def main(args):
         if args.split != "test":
             raise ValueError("Budgeted OpenAI evaluation needs the test split for the final pass")
         live_result = await budgeted_live(
-            settings, dataset, rows, snapshots, os.getenv("OPENAI_API_KEY"), args.output
+            settings,
+            dataset,
+            rows,
+            snapshots,
+            os.getenv("OPENAI_API_KEY"),
+            args.output,
+            json.loads(args.prior_dry_run.read_text()) if args.prior_dry_run else None,
         )
     else:
         live_result = {"status": "skipped", "reason": "Budgeted live mode was not requested"}
@@ -230,4 +238,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     add_arguments(parser)
     parser.add_argument("--live-openai", action="store_true")
+    parser.add_argument("--prior-dry-run", type=Path)
     asyncio.run(main(parser.parse_args()))

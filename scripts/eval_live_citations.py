@@ -188,9 +188,10 @@ def summarize_live(records):
     }
 
 
-async def budgeted_live(settings, dataset, rows, snapshots, provider_key, output):
+async def budgeted_live(settings, dataset, rows, snapshots, provider_key, output, prior):
     """Use the same funded Tutor and checker path with a hard transport budget."""
     from dataclasses import replace
+    from decimal import Decimal
 
     import httpx
 
@@ -227,13 +228,23 @@ async def budgeted_live(settings, dataset, rows, snapshots, provider_key, output
         max_output_tokens=2048,
     )
     transport = BudgetTransport()
+    prior_usage = prior["dry_run"] if prior else {}
+    transport.spent = Decimal(str(prior_usage.get("cost_usd", 0))) * 1_000_000
+    eligible_rows = [row for row in rows if row["task_type"] != "locate_symbol"]
     async with httpx.AsyncClient(transport=transport, trust_env=False) as client:
         provider = OpenAICompatibleProvider(settings, client=client)
         with workspace(settings, provider=provider) as (app, actor, namespace):
             sources, _ = await publication_corpus(
                 app, actor, namespace, dataset["repositories"], snapshots
             )
-            dev = stratified([row for row in dataset["questions"] if row["split"] == "dev"], 2)
+            dev = stratified(
+                [
+                    row
+                    for row in dataset["questions"]
+                    if row["split"] == "dev" and row["task_type"] != "locate_symbol"
+                ],
+                2,
+            )
             dry = await live_rows(app, actor, namespace, dev, snapshots, sources, "dry")
             sample = transport.totals()
             report = {
@@ -242,6 +253,10 @@ async def budgeted_live(settings, dataset, rows, snapshots, provider_key, output
                 "cap_usd": CAP_MICRODOLLARS / 1e6,
                 "dry_run": sample,
                 "dry_run_rows": dry,
+                "prior_provider_usage": prior_usage,
+                "unscored_locate_ids": [
+                    row["id"] for row in rows if row["task_type"] == "locate_symbol"
+                ],
             }
             from .eval_report import write_json
 
@@ -255,13 +270,13 @@ async def budgeted_live(settings, dataset, rows, snapshots, provider_key, output
                 }
             per_question = sample["cost_usd"] / len(dev)
             remaining = report["cap_usd"] - float(transport.spent / 1_000_000)
-            full_projection = len(rows) * per_question
+            full_projection = len(eligible_rows) * per_question
             selected = (
-                rows
+                eligible_rows
                 if full_projection < remaining
-                else stratified(rows, int(remaining * 0.95 / per_question))
+                else stratified(eligible_rows, int(remaining * 0.95 / per_question))
             )
-            report["projected_full_cost_usd"] = full_projection + sample["cost_usd"]
+            report["projected_full_cost_usd"] = full_projection + float(transport.spent / 1_000_000)
             report["selected_questions"] = len(selected)
             records = await live_rows(
                 app, actor, namespace, selected, snapshots, sources, "final", transport
@@ -274,4 +289,6 @@ async def budgeted_live(settings, dataset, rows, snapshots, provider_key, output
                 "paid_test_usage": totals,
                 "total_paid_usage": transport.totals(),
                 "usage_uncertain": transport.uncertain,
+                "cumulative_cost_usd": float(transport.spent / 1_000_000),
+                "usage_by_call": transport.calls,
             }
