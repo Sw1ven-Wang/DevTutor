@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter
+from os.path import relpath
 from pathlib import Path
 
 from .eval_compare import read, require_same_run
@@ -163,6 +164,25 @@ def billing_table(billing):
     )
 
 
+def continuity_check(before, after):
+    old, new = (read(path, "retrieval")["arms"] for path in (before, after))
+    unequal = []
+    compared = 0
+    for arm, data in old.items():
+        original = {row["id"]: row["ranked"] for row in data.get("rows", [])}
+        final = {row["id"]: row["ranked"] for row in new[arm].get("rows", [])}
+        if final.keys() != original.keys():
+            raise ValueError(f"Different continuity questions in {arm}")
+        compared += len(original)
+        unequal.extend({"arm": arm, "id": key} for key in original if original[key] != final[key])
+    return {
+        "compared": compared,
+        "unequal": unequal,
+        "offline_rows_equal": read(before, "citations")["offline"]["rows"]
+        == read(after, "citations")["offline"]["rows"],
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--v2-runs", nargs=5, type=Path, required=True)
@@ -181,7 +201,18 @@ def main():
     top = headline(args.holdout, continuity)
     historical = [(f"V2 {name}", path) for name, path in zip(V2_LABELS, args.v2_runs, strict=True)]
     billing = read(args.paid, "billing")
+    ranks = continuity_check(args.v2_runs[-2], continuity)
     args.output.mkdir(parents=True, exist_ok=True)
+    write_json(
+        args.output / "summary.json",
+        {
+            "holdout": read(args.holdout, "summary"),
+            "continuity": read(continuity, "summary"),
+            "continuity_check": ranks,
+            "total_paid_usage": billing["total_paid_usage"],
+            "projected_full_cost_usd": billing["projected_full_cost_usd"],
+        },
+    )
     (args.output / "summary.md").write_text(
         "\n\n".join(
             [
@@ -201,9 +232,13 @@ def main():
                 f"The shared USD {billing['cap_usd']:.2f} cap covered both passes and the dev dry "
                 f"run. The dry-run full projection was USD {billing['projected_full_cost_usd']:.6f}.",
                 billing_table(billing),
+                "## Ranking and offline continuity",
+                f"Round 4 and round 5 returned identical ranked evidence in "
+                f"{ranks['compared'] - len(ranks['unequal'])}/{ranks['compared']} v2 arm/question pairs. "
+                f"The offline citation case rows {'matched exactly' if ranks['offline_rows_equal'] else 'differed'}.",
                 "## Fresh holdout detail",
                 "[Per-arm and per-task retrieval and offline citation results]"
-                "(../2026-12-11-v5-holdout/summary.md).",
+                f"({relpath(args.holdout / 'summary.md', args.output)}).",
                 comparison(args.v2_runs, V2_LABELS),
             ]
         )
