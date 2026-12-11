@@ -500,7 +500,7 @@ class AnswerService(AnswerCompletionMixin, RelevantAnswerMixin):
         with self.db.read() as db:
             turn = db.get(Turn, turn_id)
             conv = db.get(Conversation, turn.conversation_id) if turn else None
-            if not conv or conv.principal_id != actor:
+            if turn is None or conv is None or conv.principal_id != actor:
                 raise DomainError("NOT_FOUND", "回答不可访问。", 404)
             namespace_access(db, actor, conv.namespace_id)
             validate_ordinary_turn_in(
