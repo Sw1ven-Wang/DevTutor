@@ -173,3 +173,11 @@ python -m scripts.eval_human_review --apply completed-review.csv --output-datase
 ```
 
 The importer checks the sample IDs and immutable fields, writes reviewer agreement and missing-evidence judgments to provenance, and preserves all question labels. It writes a distinct dataset so the frozen benchmark digest stays available. The agreement measures one reviewer against the original labels.
+
+### Round 4 live result
+
+The two 12-question dev calibrations retained 11/12 and 12/12 supported draft citations. Their drafts contained no graded citation errors. The second calibration projected USD 1.026854 under the USD 2.50 cap, so all 92 Tutor-eligible questions entered the single held-out run. The journal recorded 420 paid calls, 807,476 input tokens, 42,275 output tokens, zero cached input tokens and USD 1.018851 of spend. Held-out requests cost USD 0.810897.
+
+On the 91 scored questions, the reviewed error rate was 5/75 (6.67%), compared with 8/106 (7.55%) before review. Review retained 69/98 supported draft citations (70.41%) and 56 questions had citations after review. All three round-4 targets fell short. Retention and cited-question coverage improved over round 3, while the reviewed error rate increased. Five unsupported citations survived, two were removed, and one became supported after restricting it to a verified draft fragment. Among the 31 removals, 27 received no checker call and four got negative citation verdicts. The draft-level structural gate remains the largest source of removals.
+
+One test question was unscored. The checker returned index 2 for a two-fragment draft, so the server rejected the response. [Checker receipt](results/2026-12-11-v4-final/live-schema-failure.json)

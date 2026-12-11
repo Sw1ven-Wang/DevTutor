@@ -1,0 +1,81 @@
+{
+  "id": "v2-a-13",
+  "error": "MODEL_SCHEMA",
+  "receipts": [
+    {
+      "stage": "eval-citation.v2.block:0",
+      "structured": {
+        "blocks": [
+          {
+            "kind": "repository_fact",
+            "text": "Per-attribute reset selection is represented separately as a package-level `mapResetAttributes` map from `Attribute` to `Attribute`. For example, it maps both `Bold` and `Faint` to `ResetBold`, and `Underline` to `ResetUnderline`.",
+            "fact_atom_ids": [
+              "eval0000000000000000000000000980"
+            ],
+            "publication_ids": [
+              "eval00000000000000000000000009a3"
+            ],
+            "conditions": [],
+            "transformation": "paraphrase",
+            "style": "paragraph"
+          }
+        ],
+        "complete": false
+      }
+    },
+    {
+      "stage": "eval-citation.v2.check:0:per-citation-claim-v1",
+      "structured": {
+        "verdicts": [
+          {
+            "citation_id": "eval0000000000000000000000000983",
+            "supported_claims": [
+              0,
+              1
+            ],
+            "reason": "The excerpt declares the package-level Attribute-to-Attribute map and shows all three stated mappings."
+          }
+        ]
+      }
+    },
+    {
+      "stage": "eval-citation.v2.block:1",
+      "structured": {
+        "blocks": [
+          {
+            "kind": "repository_fact",
+            "text": "The reset selection is represented by attribute-to-reset entries, separate from the `Color` methods. For example: `ReverseVideo: ResetReversed`, `Concealed: ResetConcealed`, and `CrossedOut: ResetCrossedOut`.",
+            "fact_atom_ids": [
+              "eval0000000000000000000000000986"
+            ],
+            "publication_ids": [
+              "eval00000000000000000000000009a5"
+            ],
+            "conditions": [],
+            "transformation": "paraphrase",
+            "style": "paragraph"
+          }
+        ],
+        "complete": true
+      }
+    },
+    {
+      "stage": "eval-citation.v2.check:1:per-citation-claim-v1",
+      "structured": {
+        "verdicts": [
+          {
+            "citation_id": "eval0000000000000000000000000989",
+            "supported_claims": [
+              2
+            ],
+            "reason": "The excerpt contains all three entries. It does not establish their relationship to the Color methods."
+          }
+        ]
+      }
+    }
+  ],
+  "sent_draft_fragments": [
+    "The reset selection is represented by attribute-to-reset entries, separate from the `Color` methods.",
+    "For example: `ReverseVideo: ResetReversed`, `Concealed: ResetConcealed`, and `CrossedOut: ResetCrossedOut`."
+  ]
+}
