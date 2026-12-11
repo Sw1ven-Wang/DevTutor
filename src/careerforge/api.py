@@ -764,7 +764,11 @@ def create_app(service: Application | None = None) -> FastAPI:
     @app.get("/api/v1/knowledge/publications/{identifier}")
     def publication(identifier: str, user=Depends(actor)):
         with service.db.read() as db:
-            return service.knowledge.publication_pack(db, user, identifier)
+            pack = service.knowledge.publication_pack(db, user, identifier)
+            locations = service.freshness.publication_locations(
+                db, user, identifier, pack["source_id"]
+            )
+            return {**pack, "freshness": locations} if locations else pack
 
     @app.post("/api/v1/knowledge/select")
     def select_knowledge(body: SelectHeadBody, user=Depends(actor)):

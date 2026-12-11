@@ -607,6 +607,28 @@ function reviewedSupplementHTML(action) {
   }).join("");
 }
 
+function freshnessHTML(review) {
+  const labels = {
+    stale: "源码已变更，待复核",
+    remapped: "引用已定位到新版本",
+    still_valid: "新版本复核通过",
+    needs_revision: "复核后需要修订",
+    invalid: "新版本缺少依据",
+  };
+  const locate = citation => citation
+    ? `${esc(citation.path)}:${esc(citation.start_line)}–${esc(citation.end_line)}`
+    : "无对应位置";
+  return (review || []).map(unit => `<details class="answer-block">
+    <summary>${esc(labels[unit.status])} · ${esc(unit.title)}</summary>
+    <p><code>${esc(unit.old_commit.slice(0, 12))}</code> → <code>${esc(unit.new_commit.slice(0, 12))}</code></p>
+    ${unit.citations.map(citation => `<p>${locate(citation.before)} → ${locate(citation.after)}</p>
+      ${citation.hunks.length ? `<small>变更行 ${citation.hunks.map(hunk =>
+        `−${esc(hunk.old_start)},${esc(hunk.old_count)} → +${esc(hunk.new_start)},${esc(hunk.new_count)}`
+      ).join(" · ")}</small>` : ""}
+      <pre>${esc(citation.before.quote)}</pre>
+      ${citation.after ? `<pre>${esc(citation.after.quote)}</pre>` : ""}`).join("")}</details>`).join("");
+}
+
 function turnsHTML() {
   const turns = state.conversation?.turns || [];
   const actions = state.conversation?.actions || [];
@@ -663,7 +685,7 @@ function turnsHTML() {
       html: `<article class="turn" id="lesson-${esc(turn.id)}" tabindex="-1"${receipt ? ` data-request-id="${esc(receipt.request_id)}" data-status="${esc(receipt.status)}"` : ""}>
         <div class="user-bubble-row"><div class="user-bubble">${esc(turn.status !== "blocked" && receipt ? receipt.question : turn.question)}</div></div>
         <div class="assistant-head"><img src="/assets/mark.svg" alt=""><span class="assistant-role">教学 Agent</span>${receipt && ["partially_succeeded", "cancelled"].includes(receipt.status) ? badge(receipt.status) : ""}</div>
-        ${blockHTML}${pendingHTML}${errHTML}${emptyReply}
+        ${blockHTML}${freshnessHTML(turn.freshness)}${pendingHTML}${errHTML}${emptyReply}
       </article>`,
     };
   });

@@ -50,6 +50,7 @@ WORKFLOWS = {
     "coding",
     "evolution",
     "retrieval_index",
+    "knowledge_refresh",
     "learning_plan",
     "evolution_replay",
 }

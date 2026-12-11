@@ -81,6 +81,9 @@ class Application:
         )
         self.coordinator = Coordinator(self.db, self.gateway)
         self.answers = AnswerService(self.db, self.runtime, self.gateway, self.knowledge)
+        from .services.knowledge_freshness import KnowledgeFreshness
+
+        self.freshness = KnowledgeFreshness(self)
         # Import here keeps service dependencies explicit, without cyclic module initialization.
         from .services.coding import CodingService
         from .services.conversations import ConversationService
@@ -259,6 +262,8 @@ class Application:
                 await self.evolution.execute_replay(run, epoch, worker)
             elif run.workflow == "retrieval_index":
                 await self.retrieval.execute_index(run, epoch, worker)
+            elif run.workflow == "knowledge_refresh":
+                await self.freshness.execute(run, epoch, worker)
             else:
                 raise DomainError("WORKFLOW_UNREGISTERED", "未注册工作流。")
             result = self.runtime.stage(run.id, "result") or {}

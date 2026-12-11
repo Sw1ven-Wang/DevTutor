@@ -10,9 +10,18 @@ from ..contracts_governance import (
     UpdateExecutionInput,
     UpdatePlanInput,
 )
+from ..services.knowledge_freshness import RefreshInput
 
 
 def register_routes(app: FastAPI, service, actor_dependency) -> None:
+    @app.post("/api/v1/knowledge/refresh")
+    def request_refresh(body: RefreshInput, actor=Depends(actor_dependency)):
+        return service.app.freshness.start(actor, body)
+
+    @app.get("/api/v1/knowledge/refresh/{identifier}")
+    def refresh(identifier: str, actor=Depends(actor_dependency)):
+        return service.app.freshness.get(actor, identifier)
+
     @app.get("/api/v1/taxonomy/status")
     def status(namespace_id: str, actor=Depends(actor_dependency)):
         return service.status(actor, namespace_id)

@@ -33,6 +33,8 @@ improve = typer.Typer(help="候选、独立评测、发布和回滚")
 workspace = typer.Typer(help="服务端练习工作区与独立命令审批")
 app.add_typer(improve, name="improve")
 app.add_typer(workspace, name="workspace")
+knowledge = typer.Typer(no_args_is_help=True, help="Inspect and refresh published knowledge")
+app.add_typer(knowledge, name="knowledge")
 console = Console()
 
 
@@ -1014,6 +1016,34 @@ def canary_stop(identifier: str):
 def forget_feedback(identifier: str):
     if typer.confirm("撤回该反馈的优化授权、删除经验正文并停止相关灰度？"):
         show(request("DELETE", f"/api/v1/feedback/{identifier}/consent"))
+
+
+@knowledge.command("refresh")
+def knowledge_refresh(
+    repository: str = typer.Option(..., "--repository"),
+    from_commit: str = typer.Option(..., "--from"),
+    to_commit: str = typer.Option(..., "--to"),
+    namespace: str | None = None,
+    funding: str | None = None,
+):
+    show(
+        request(
+            "POST",
+            "/api/v1/knowledge/refresh",
+            {
+                "repository": repository,
+                "from_commit": from_commit,
+                "to_commit": to_commit,
+                "namespace_id": namespace,
+                "funding_id": funding,
+            },
+        )
+    )
+
+
+@knowledge.command("freshness")
+def knowledge_freshness(identifier: str):
+    show(request("GET", f"/api/v1/knowledge/refresh/{identifier}"))
 
 
 @app.command("gaps")

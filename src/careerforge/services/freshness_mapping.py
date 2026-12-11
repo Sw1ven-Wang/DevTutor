@@ -26,6 +26,7 @@ class Hunk:
 
 
 _HUNK = re.compile(rb"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", re.MULTILINE)
+_LINE_ENDS = "\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029"
 
 
 def parse_hunks(patch: bytes) -> list[Hunk]:
@@ -126,9 +127,20 @@ class CitationMapper:
         return old, candidates[0] if len(candidates) == 1 else None
 
     @staticmethod
-    def locate(lines: list[str], first: int, last: int, quote: str) -> tuple[int, int] | None:
+    def locate(
+        lines: list[str], first: int, last: int, quote: str, left: bool, right: bool
+    ) -> tuple[int, int] | None:
         window = line_window(lines, first, last)
-        exact = quote_occurrences(window, quote)
+        exact = [
+            position
+            for position in quote_occurrences(window, quote)
+            if (not left or position == 0 or window[position - 1] in _LINE_ENDS)
+            and (
+                not right
+                or position + len(quote) == len(window)
+                or window[position + len(quote)] in _LINE_ENDS
+            )
+        ]
         if len(exact) != 1:
             return None
         pos = exact[0]
@@ -141,19 +153,21 @@ class CitationMapper:
         prior = self.before[path]
         old_lines = prior.splitlines(keepends=True)
         # A legacy locator can end before trailing blank lines that are present in its receipt.
-        positions = quote_occurrences(
-            line_window(
-                old_lines,
-                first,
-                min(len(old_lines), max(last, first + len(quote.splitlines()) - 1)),
-            ),
-            quote,
+        old_window = line_window(
+            old_lines, first, min(len(old_lines), max(last, first + len(quote.splitlines()) - 1))
         )
+        positions = quote_occurrences(old_window, quote)
         if len(positions) != 1:
             raise DomainError(
                 "FRESHNESS_OLD_SPAN", "Cannot bind the citation to its original span."
             )
         last = max(last, first + len(quote.splitlines()) - 1)
+        position = positions[0]
+        quote_end = position + len(quote)
+        left = position == 0 or old_window[position - 1] in _LINE_ENDS
+        right = quote[-1] not in _LINE_ENDS and (
+            quote_end == len(old_window) or old_window[quote_end] in _LINE_ENDS
+        )
         hunks = self.hunks(path)
         touched = [hunk for hunk in hunks if hunk.touches(first, last)]
         target = path
@@ -175,10 +189,11 @@ class CitationMapper:
         lines = body.splitlines(keepends=True)
         projected = shifted_line(first, hunks)
         old_symbol, symbol = self.symbols(path, target, first, last)
+        preserved: tuple[int, int] | None
         if target != path:
             preserved = (first, last)
         elif not touched:
-            preserved = self.locate(lines, projected, projected + last - first, quote)
+            preserved = self.locate(lines, projected, projected + last - first, quote, left, right)
         else:
             preserved = None
         if (
@@ -196,7 +211,9 @@ class CitationMapper:
                 if hunk.touches(old_symbol["start_line"], old_symbol["end_line"])
             ]
         if preserved is None and symbol:
-            preserved = self.locate(lines, symbol["start_line"], symbol["end_line"], quote)
+            preserved = self.locate(
+                lines, symbol["start_line"], symbol["end_line"], quote, left, right
+            )
         if preserved:
             new_first, new_last = preserved
             status = (

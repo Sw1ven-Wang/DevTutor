@@ -1205,6 +1205,9 @@ def create_local_web(service: Application | None = None) -> FastAPI:
                         "error": exc.code,
                     }
                 )
+        for row in rows:
+            if freshness := service.freshness.turn_review(user["id"], row["id"]):
+                row["freshness"] = freshness
         actions = [
             public_job(j, compact)
             for j in jobs.values()
