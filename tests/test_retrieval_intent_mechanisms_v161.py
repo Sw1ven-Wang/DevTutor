@@ -430,3 +430,44 @@ async def test_coordinator_does_not_egress_previous_answers_outside_funded_focus
     )
     assert "history" not in request["context"]["focus"]
     assert "code_focus" not in request["context"]["focus"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("change_during_load", [False, True])
+async def test_cold_sqlite_pool_reused_only_without_an_intervening_commit(
+    env, monkeypatch, change_during_load
+):
+    from careerforge.models import SourceSet
+
+    app, actor = env["app"], env["actor"]
+    source, publication, _ = await publish_fixture(env)
+    original = app.cache.singleflight
+    pack_calls = []
+    pack = app.knowledge.publication_pack
+
+    def count(*args, **kwargs):
+        pack_calls.append(args[2])
+        return pack(*args, **kwargs)
+
+    async def race(layer, key, loader, ttl=30, *, publish_guard=None):
+        async def load_then_change():
+            result = await loader()
+            if change_during_load:
+                with app.db.transaction() as db:
+                    frozen = db.get(SourceSet, source)
+                    frozen.files = {name: "tampered\n" for name in frozen.files}
+            return result
+
+        return await original(layer, key, load_then_change, ttl=ttl, publish_guard=publish_guard)
+
+    monkeypatch.setattr(app.knowledge, "publication_pack", count)
+    monkeypatch.setattr(app.cache, "singleflight", race)
+    result = await app.retrieval.retrieve(actor, spec(project_source_ids=[source]))
+    assert pack_calls == [publication]
+    if change_during_load:
+        assert result["knowledge_units"] == []
+    else:
+        assert [unit["publication_id"] for unit in result["knowledge_units"]] == [publication]
+        cached = await app.retrieval.retrieve(actor, spec(project_source_ids=[source]))
+        assert [unit["publication_id"] for unit in cached["knowledge_units"]] == [publication]
+        assert pack_calls == [publication, publication]

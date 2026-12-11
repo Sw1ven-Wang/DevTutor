@@ -6,7 +6,7 @@ import re
 import time
 from collections import defaultdict
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from typing import Any, TypedDict
 
 from sqlalchemy import bindparam, or_, select, text, true
@@ -14,7 +14,9 @@ from sqlalchemy.dialects.postgresql import Insert as PostgresInsert
 from sqlalchemy.dialects.postgresql import insert as postgres_insert
 from sqlalchemy.dialects.sqlite import Insert as SQLiteInsert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+from sqlalchemy.engine import Connection
 from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
 
 from ..adapters.cache import Cache
 from ..adapters.model import ModelGateway
@@ -1164,7 +1166,22 @@ class RetrievalService:
         )
         rankings_trace: dict[str, Any] = {}
 
+        observer: Connection | None = None
+        observed_version: int | None = None
+        locally_validated: dict[str, dict] | None = None
+
         async def load() -> dict[str, Any]:
+            nonlocal observer, observed_version, locally_validated
+            # SQLite data_version is connection-local and observes other
+            # connections' commits. A dedicated, unused observer can establish
+            # that an unfunded cache miss and final selection see the same data.
+            if (
+                run is None
+                and self.db.engine.dialect.name == "sqlite"
+                and not isinstance(self.db.engine.pool, StaticPool)
+            ):
+                observer = observers.enter_context(self.db.engine.connect())
+                observed_version = observer.exec_driver_sql("PRAGMA data_version").scalar_one()
             effective_terms = list(query_terms)
             rewrite: RewriteTrace = {
                 "original_query": spec.user_question,
@@ -1193,6 +1210,7 @@ class RetrievalService:
                         continue
                     eligible.append(pub.id)
                     packs[pub.id] = pack
+                locally_validated = packs
                 lexical = (
                     self._lexical(s, eligible, query_terms)
                     if "postgres_fts" in plan.allowed_channels
@@ -1426,10 +1444,19 @@ class RetrievalService:
                     )
                 yield
 
-        cached = await self.cache.singleflight(
-            cache_layer, key, load, ttl=30, publish_guard=publish_guard
-        )
-        with self.db.transaction() as s:
+        with ExitStack() as final_transaction:
+            with ExitStack() as observers:
+                cached = await self.cache.singleflight(
+                    cache_layer, key, load, ttl=30, publish_guard=publish_guard
+                )
+                s = final_transaction.enter_context(self.db.transaction())
+                # BEGIN IMMEDIATE now fences further writers until selection commits.
+                unchanged = (
+                    observer is not None
+                    and observed_version is not None
+                    and observer.exec_driver_sql("PRAGMA data_version").scalar_one()
+                    == observed_version
+                )
             for owner, expected in owner_generations.items():
                 assert_personal_access(s, owner, expected_generation=expected)
             # Cache/ANN/FTS results are untrusted projections; permission and closure are checked again.
@@ -1453,18 +1480,20 @@ class RetrievalService:
                 )
                 if spec.task_type == TaskType.LOCATE and fresh_resolution != path_resolution:
                     raise DomainError("RETRIEVAL_CHANGED", "源码路径范围已变化，请重试。")
-            # Cache IDs are only ranking hints, not scope/selection authority. Rebuild
-            # eligibility so an old/corrupt cache cannot widen project/topic/pin scope.
-            current = {}
-            with publication_validation_snapshot(s):
-                for publication in self.knowledge.selected_publications(
-                    s, actor, spec.project_source_ids, spec.pinned_publication_ids
-                ):
-                    pack = self.knowledge.publication_pack(
-                        s, actor, publication.id, **context_options
-                    )
-                    if self._matches_spec(pack, spec) and matches_path(pack):
-                        current[publication.id] = pack
+            # Shared cache IDs are ranking hints, never source authority. Only
+            # this call's in-process packs can be reused, with a write fence that
+            # proves no committed change since the original validation started.
+            current = locally_validated if unchanged and locally_validated is not None else {}
+            if not unchanged or locally_validated is None:
+                with publication_validation_snapshot(s):
+                    for publication in self.knowledge.selected_publications(
+                        s, actor, spec.project_source_ids, spec.pinned_publication_ids
+                    ):
+                        pack = self.knowledge.publication_pack(
+                            s, actor, publication.id, **context_options
+                        )
+                        if self._matches_spec(pack, spec) and matches_path(pack):
+                            current[publication.id] = pack
             trace: dict[str, list[str] | list[SymbolMatch]] = {
                 channel: [pid for pid in values if isinstance(pid, str) and pid in current]
                 for channel, values in cached.get("trace", {}).items()
