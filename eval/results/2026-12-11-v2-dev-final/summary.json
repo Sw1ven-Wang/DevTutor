@@ -1,0 +1,227 @@
+{
+  "retrieval": {
+    "dataset_sha256": "47be235fb58826dfea7d470a9fa78f32e271d46af7ebf55f4e51740de53aad45",
+    "split": "dev",
+    "questions": 47,
+    "indexed_publications": {
+      "hooks": 121,
+      "its": 116,
+      "color": 99,
+      "colorable": 86
+    },
+    "indexed_symbols_by_parser": {
+      "hooks": {
+        "python-ast": 116
+      },
+      "its": {
+        "python-ast": 144
+      },
+      "color": {
+        "tree-sitter:tree_sitter_go:0.25.0": 107
+      },
+      "colorable": {
+        "tree-sitter:tree_sitter_go:0.25.0": 47
+      }
+    },
+    "embedding_model": null,
+    "rerank_model": null,
+    "arms": {
+      "product_offline": {
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 47,
+            "recall_at_5": 0.40425531914893614,
+            "recall_at_10": 0.40425531914893614,
+            "mrr": 0.3067375886524823,
+            "ndcg_at_10": 0.2767196111325466,
+            "p50_ms": 14275.966851972044,
+            "p95_ms": 21152.47839619406
+          },
+          "compare_projects": {
+            "n": 3,
+            "recall_at_5": 0.0,
+            "recall_at_10": 0.0,
+            "mrr": 0.0,
+            "ndcg_at_10": 0.0,
+            "p50_ms": 26835.152609972283,
+            "p95_ms": 31675.781361944973
+          },
+          "explain_implementation": {
+            "n": 11,
+            "recall_at_5": 0.3181818181818182,
+            "recall_at_10": 0.3181818181818182,
+            "mrr": 0.29545454545454547,
+            "ndcg_at_10": 0.1975253634714871,
+            "p50_ms": 14630.02226408571,
+            "p95_ms": 17503.600318566896
+          },
+          "explain_project_architecture": {
+            "n": 11,
+            "recall_at_5": 0.4090909090909091,
+            "recall_at_10": 0.4090909090909091,
+            "mrr": 0.25757575757575757,
+            "ndcg_at_10": 0.20251024205087545,
+            "p50_ms": 13170.06505210884,
+            "p95_ms": 16449.898355524056
+          },
+          "locate_symbol": {
+            "n": 11,
+            "recall_at_5": 0.45454545454545453,
+            "recall_at_10": 0.45454545454545453,
+            "mrr": 0.38636363636363635,
+            "ndcg_at_10": 0.4027887780066721,
+            "p50_ms": 13396.261214045808,
+            "p95_ms": 18010.266840457916
+          },
+          "teach_concept": {
+            "n": 11,
+            "recall_at_5": 0.5454545454545454,
+            "recall_at_10": 0.5454545454545454,
+            "mrr": 0.3712121212121212,
+            "ndcg_at_10": 0.37952304585548263,
+            "p50_ms": 13183.861254015937,
+            "p95_ms": 15939.281830447726
+          }
+        }
+      },
+      "hybrid_rrf_offline": {
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 47,
+            "recall_at_5": 0.5691489361702128,
+            "recall_at_10": 0.5691489361702128,
+            "mrr": 0.4769503546099291,
+            "ndcg_at_10": 0.415802859979523,
+            "p50_ms": 10926.417949143797,
+            "p95_ms": 16444.89774385002
+          },
+          "compare_projects": {
+            "n": 3,
+            "recall_at_5": 0.16666666666666666,
+            "recall_at_10": 0.16666666666666666,
+            "mrr": 0.08333333333333333,
+            "ndcg_at_10": 0.08802270752419696,
+            "p50_ms": 23654.01178994216,
+            "p95_ms": 24793.411259842105
+          },
+          "explain_implementation": {
+            "n": 11,
+            "recall_at_5": 0.4318181818181818,
+            "recall_at_10": 0.4318181818181818,
+            "mrr": 0.4393939393939394,
+            "ndcg_at_10": 0.28992830166835165,
+            "p50_ms": 9752.897506114095,
+            "p95_ms": 13173.282684525475
+          },
+          "explain_project_architecture": {
+            "n": 11,
+            "recall_at_5": 0.5454545454545454,
+            "recall_at_10": 0.5454545454545454,
+            "mrr": 0.42424242424242425,
+            "ndcg_at_10": 0.34335862984096016,
+            "p50_ms": 10778.131829109043,
+            "p95_ms": 14854.213740094565
+          },
+          "locate_symbol": {
+            "n": 11,
+            "recall_at_5": 0.7272727272727273,
+            "recall_at_10": 0.7272727272727273,
+            "mrr": 0.6818181818181818,
+            "ndcg_at_10": 0.6937208866883143,
+            "p50_ms": 10975.72276298888,
+            "p95_ms": 13386.273578507826
+          },
+          "teach_concept": {
+            "n": 11,
+            "recall_at_5": 0.6818181818181818,
+            "recall_at_10": 0.6818181818181818,
+            "mrr": 0.46969696969696967,
+            "ndcg_at_10": 0.4255982087537366,
+            "p50_ms": 11182.573308935389,
+            "p95_ms": 16252.56871106103
+          }
+        }
+      }
+    }
+  },
+  "citations": {
+    "dataset_sha256": "47be235fb58826dfea7d470a9fa78f32e271d46af7ebf55f4e51740de53aad45",
+    "split": "dev",
+    "questions": 47,
+    "offline": {
+      "metrics": {
+        "overall": {
+          "tp": 483,
+          "fp": 0,
+          "fn": 21,
+          "tn": 84,
+          "precision": 1.0,
+          "recall": 0.9583333333333334,
+          "false_rejection_rate": 0.0
+        },
+        "wrong_file": {
+          "tp": 84,
+          "fp": 0,
+          "fn": 0,
+          "tn": 84,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "shifted_range": {
+          "tp": 84,
+          "fp": 0,
+          "fn": 0,
+          "tn": 84,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "out_of_range": {
+          "tp": 84,
+          "fp": 0,
+          "fn": 0,
+          "tn": 84,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "absent_quote": {
+          "tp": 84,
+          "fp": 0,
+          "fn": 0,
+          "tn": 84,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        },
+        "unrelated_lines": {
+          "tp": 63,
+          "fp": 0,
+          "fn": 21,
+          "tn": 84,
+          "precision": 1.0,
+          "recall": 0.75,
+          "false_rejection_rate": 0.0
+        },
+        "different_commit": {
+          "tp": 84,
+          "fp": 0,
+          "fn": 0,
+          "tn": 84,
+          "precision": 1.0,
+          "recall": 1.0,
+          "false_rejection_rate": 0.0
+        }
+      }
+    },
+    "live": {
+      "status": "skipped",
+      "reason": "Live evaluation is restricted to the test split"
+    }
+  }
+}
