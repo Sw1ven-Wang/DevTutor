@@ -199,7 +199,10 @@ def main():
         write_result(directory, "retrieval", retrieval)
         write_result(directory, "citations", citations)
     top = headline(args.holdout, continuity)
-    historical = [(f"V2 {name}", path) for name, path in zip(V2_LABELS, args.v2_runs, strict=True)]
+    historical = [
+        ("V2 baseline" if name == V2_LABELS[0] else f"V2 {name}", path)
+        for name, path in zip(V2_LABELS, args.v2_runs, strict=True)
+    ]
     billing = read(args.paid, "billing")
     ranks = continuity_check(args.v2_runs[-2], continuity)
     args.output.mkdir(parents=True, exist_ok=True)

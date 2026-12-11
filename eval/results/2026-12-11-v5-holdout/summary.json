@@ -1,0 +1,1391 @@
+{
+  "retrieval": {
+    "dataset_sha256": "7c8323b104b258c95d7c068f7e0ce9f446b0b839399e5d938880a490656678aa",
+    "split": "test",
+    "questions": 50,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "rerank_model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "indexed_publications": {
+      "colorama": 131,
+      "termenv": 227
+    },
+    "arms": {
+      "lexical": {
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 50,
+            "recall_at_5": 0.38166666666666665,
+            "recall_at_10": 0.5133333333333333,
+            "mrr": 0.299856971902811,
+            "ndcg_at_10": 0.3006990623384007,
+            "p50_ms": 1655.9778014197946,
+            "p95_ms": 2531.684345693793
+          },
+          "compare_projects": {
+            "n": 10,
+            "recall_at_5": 0.25,
+            "recall_at_10": 0.4,
+            "mrr": 0.25328836797877047,
+            "ndcg_at_10": 0.24292300021405128,
+            "p50_ms": 2431.692162062973,
+            "p95_ms": 3015.490265702829
+          },
+          "explain_implementation": {
+            "n": 10,
+            "recall_at_5": 0.225,
+            "recall_at_10": 0.5166666666666666,
+            "mrr": 0.3084096459096459,
+            "ndcg_at_10": 0.3121671229252456,
+            "p50_ms": 1579.2746995575726,
+            "p95_ms": 2095.689236826729
+          },
+          "explain_project_architecture": {
+            "n": 10,
+            "recall_at_5": 0.23333333333333334,
+            "recall_at_10": 0.3,
+            "mrr": 0.47801537542916855,
+            "ndcg_at_10": 0.2991655022519538,
+            "p50_ms": 1627.7593083214015,
+            "p95_ms": 2094.0061405068263
+          },
+          "locate_symbol": {
+            "n": 10,
+            "recall_at_5": 0.7,
+            "recall_at_10": 0.8,
+            "mrr": 0.2597960372960373,
+            "ndcg_at_10": 0.38255303073099717,
+            "p50_ms": 1634.3644654843956,
+            "p95_ms": 1927.2331556188874
+          },
+          "teach_concept": {
+            "n": 10,
+            "recall_at_5": 0.5,
+            "recall_at_10": 0.55,
+            "mrr": 0.1997754329004329,
+            "ndcg_at_10": 0.2666866555697556,
+            "p50_ms": 1418.5731064062566,
+            "p95_ms": 1696.444956981577
+          }
+        }
+      },
+      "symbol": {
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 50,
+            "recall_at_5": 0.43666666666666665,
+            "recall_at_10": 0.46,
+            "mrr": 0.592960464372229,
+            "ndcg_at_10": 0.4548542844088528,
+            "p50_ms": 335.2672921027988,
+            "p95_ms": 586.351470381487
+          },
+          "compare_projects": {
+            "n": 10,
+            "recall_at_5": 0.3,
+            "recall_at_10": 0.3333333333333333,
+            "mrr": 0.5611111111111111,
+            "ndcg_at_10": 0.35938557439216623,
+            "p50_ms": 415.28045653831214,
+            "p95_ms": 594.9510461767205
+          },
+          "explain_implementation": {
+            "n": 10,
+            "recall_at_5": 0.39999999999999997,
+            "recall_at_10": 0.39999999999999997,
+            "mrr": 0.8,
+            "ndcg_at_10": 0.44508127588411567,
+            "p50_ms": 354.22862437553704,
+            "p95_ms": 487.8140803077258
+          },
+          "explain_project_architecture": {
+            "n": 10,
+            "recall_at_5": 0.08333333333333333,
+            "recall_at_10": 0.16666666666666666,
+            "mrr": 0.23099890305772658,
+            "ndcg_at_10": 0.1453968771342903,
+            "p50_ms": 368.709925445728,
+            "p95_ms": 479.3696407345124
+          },
+          "locate_symbol": {
+            "n": 10,
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_10": 1.0,
+            "p50_ms": 363.0556515417993,
+            "p95_ms": 610.4211497004144
+          },
+          "teach_concept": {
+            "n": 10,
+            "recall_at_5": 0.4,
+            "recall_at_10": 0.4,
+            "mrr": 0.3726923076923077,
+            "ndcg_at_10": 0.32440769463369157,
+            "p50_ms": 303.15184593200684,
+            "p95_ms": 361.21332132024696
+          }
+        }
+      },
+      "vector": {
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 50,
+            "recall_at_5": 0.375,
+            "recall_at_10": 0.45666666666666667,
+            "mrr": 0.384615395407473,
+            "ndcg_at_10": 0.34492370880424195,
+            "p50_ms": 1838.853677501902,
+            "p95_ms": 2731.190781982149
+          },
+          "compare_projects": {
+            "n": 10,
+            "recall_at_5": 0.25,
+            "recall_at_10": 0.3333333333333333,
+            "mrr": 0.2316212569178519,
+            "ndcg_at_10": 0.21675138414026093,
+            "p50_ms": 2470.8523164736107,
+            "p95_ms": 2972.2637966508046
+          },
+          "explain_implementation": {
+            "n": 10,
+            "recall_at_5": 0.325,
+            "recall_at_10": 0.5166666666666666,
+            "mrr": 0.48023399014778323,
+            "ndcg_at_10": 0.3687588091208917,
+            "p50_ms": 1660.3258894756436,
+            "p95_ms": 2139.024059253279
+          },
+          "explain_project_architecture": {
+            "n": 10,
+            "recall_at_5": 0.35,
+            "recall_at_10": 0.48333333333333334,
+            "mrr": 0.41805984555984554,
+            "ndcg_at_10": 0.36292240004576565,
+            "p50_ms": 1780.7997225318104,
+            "p95_ms": 2348.748588038143
+          },
+          "locate_symbol": {
+            "n": 10,
+            "recall_at_5": 0.4,
+            "recall_at_10": 0.4,
+            "mrr": 0.29668040293040293,
+            "ndcg_at_10": 0.30177825608059994,
+            "p50_ms": 1581.0901419026777,
+            "p95_ms": 2492.4569119932135
+          },
+          "teach_concept": {
+            "n": 10,
+            "recall_at_5": 0.55,
+            "recall_at_10": 0.55,
+            "mrr": 0.49648148148148147,
+            "ndcg_at_10": 0.4744076946336916,
+            "p50_ms": 1645.9126940462738,
+            "p95_ms": 1976.6537175164558
+          }
+        }
+      },
+      "product_offline": {
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 50,
+            "recall_at_5": 0.4633333333333333,
+            "recall_at_10": 0.4633333333333333,
+            "mrr": 0.455,
+            "ndcg_at_10": 0.41201873476079887,
+            "p50_ms": 4436.542359995656,
+            "p95_ms": 8274.256625212727
+          },
+          "compare_projects": {
+            "n": 10,
+            "recall_at_5": 0.15,
+            "recall_at_10": 0.15,
+            "mrr": 0.10833333333333334,
+            "ndcg_at_10": 0.09574945261898617,
+            "p50_ms": 7659.496709005907,
+            "p95_ms": 8828.81463515805
+          },
+          "explain_implementation": {
+            "n": 10,
+            "recall_at_5": 0.23333333333333334,
+            "recall_at_10": 0.23333333333333334,
+            "mrr": 0.3333333333333333,
+            "ndcg_at_10": 0.20697875254349485,
+            "p50_ms": 3720.8754379535094,
+            "p95_ms": 5467.496476846282
+          },
+          "explain_project_architecture": {
+            "n": 10,
+            "recall_at_5": 0.18333333333333332,
+            "recall_at_10": 0.18333333333333332,
+            "mrr": 0.35,
+            "ndcg_at_10": 0.21438684667427016,
+            "p50_ms": 4582.399620907381,
+            "p95_ms": 5673.039858893027
+          },
+          "locate_symbol": {
+            "n": 10,
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_10": 1.0,
+            "p50_ms": 3490.7699999166653,
+            "p95_ms": 4584.800955210812
+          },
+          "teach_concept": {
+            "n": 10,
+            "recall_at_5": 0.75,
+            "recall_at_10": 0.75,
+            "mrr": 0.48333333333333334,
+            "ndcg_at_10": 0.542978621967243,
+            "p50_ms": 3757.2925409767777,
+            "p95_ms": 5766.0362540744245
+          }
+        }
+      },
+      "hybrid_rrf_offline": {
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 50,
+            "recall_at_5": 0.5016666666666667,
+            "recall_at_10": 0.5016666666666667,
+            "mrr": 0.54,
+            "ndcg_at_10": 0.462321319667802,
+            "p50_ms": 4301.7759275389835,
+            "p95_ms": 7525.511958112474
+          },
+          "compare_projects": {
+            "n": 10,
+            "recall_at_5": 0.35,
+            "recall_at_10": 0.35,
+            "mrr": 0.525,
+            "ndcg_at_10": 0.3593872208972474,
+            "p50_ms": 7244.5292884949595,
+            "p95_ms": 8674.55533639295
+          },
+          "explain_implementation": {
+            "n": 10,
+            "recall_at_5": 0.35833333333333334,
+            "recall_at_10": 0.35833333333333334,
+            "mrr": 0.5833333333333334,
+            "ndcg_at_10": 0.38159783628270477,
+            "p50_ms": 3758.979333913885,
+            "p95_ms": 4608.7562775821425
+          },
+          "explain_project_architecture": {
+            "n": 10,
+            "recall_at_5": 0.19999999999999998,
+            "recall_at_10": 0.19999999999999998,
+            "mrr": 0.2583333333333333,
+            "ndcg_at_10": 0.1805281081966698,
+            "p50_ms": 3985.4260995052755,
+            "p95_ms": 5849.29175884463
+          },
+          "locate_symbol": {
+            "n": 10,
+            "recall_at_5": 0.9,
+            "recall_at_10": 0.9,
+            "mrr": 0.8,
+            "ndcg_at_10": 0.8261859507142915,
+            "p50_ms": 3258.9300570543855,
+            "p95_ms": 4251.429487566929
+          },
+          "teach_concept": {
+            "n": 10,
+            "recall_at_5": 0.7,
+            "recall_at_10": 0.7,
+            "mrr": 0.5333333333333333,
+            "ndcg_at_10": 0.5639074822480964,
+            "p50_ms": 4453.373337397352,
+            "p95_ms": 5437.1725064120255
+          }
+        }
+      },
+      "hybrid_rrf": {
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 50,
+            "recall_at_5": 0.4683333333333333,
+            "recall_at_10": 0.4683333333333333,
+            "mrr": 0.48833333333333334,
+            "ndcg_at_10": 0.43318837582187186,
+            "p50_ms": 5770.103489398025,
+            "p95_ms": 13648.35917073069
+          },
+          "compare_projects": {
+            "n": 10,
+            "recall_at_5": 0.15,
+            "recall_at_10": 0.15,
+            "mrr": 0.18333333333333332,
+            "ndcg_at_10": 0.1306573596382729,
+            "p50_ms": 12243.53152490221,
+            "p95_ms": 14252.72696588654
+          },
+          "explain_implementation": {
+            "n": 10,
+            "recall_at_5": 0.325,
+            "recall_at_10": 0.325,
+            "mrr": 0.43333333333333335,
+            "ndcg_at_10": 0.290719677584717,
+            "p50_ms": 4597.871719393879,
+            "p95_ms": 5931.368581112474
+          },
+          "explain_project_architecture": {
+            "n": 10,
+            "recall_at_5": 0.31666666666666665,
+            "recall_at_10": 0.31666666666666665,
+            "mrr": 0.39166666666666666,
+            "ndcg_at_10": 0.2877215315338049,
+            "p50_ms": 4996.231543482281,
+            "p95_ms": 5916.254100750666
+          },
+          "locate_symbol": {
+            "n": 10,
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_10": 1.0,
+            "p50_ms": 7125.648619490676,
+            "p95_ms": 9019.074485905003
+          },
+          "teach_concept": {
+            "n": 10,
+            "recall_at_5": 0.55,
+            "recall_at_10": 0.55,
+            "mrr": 0.43333333333333335,
+            "ndcg_at_10": 0.4568433103525644,
+            "p50_ms": 4823.159981053323,
+            "p95_ms": 6549.762818927411
+          }
+        }
+      },
+      "hybrid_rerank": {
+        "status": "measured",
+        "reason": null,
+        "metrics": {
+          "overall": {
+            "n": 50,
+            "recall_at_5": 0.495,
+            "recall_at_10": 0.495,
+            "mrr": 0.5633333333333334,
+            "ndcg_at_10": 0.4758109690647201,
+            "p50_ms": 5879.426611936651,
+            "p95_ms": 11194.470204052048
+          },
+          "compare_projects": {
+            "n": 10,
+            "recall_at_5": 0.2,
+            "recall_at_10": 0.2,
+            "mrr": 0.3,
+            "ndcg_at_10": 0.2,
+            "p50_ms": 10912.587416009046,
+            "p95_ms": 11790.548929735087
+          },
+          "explain_implementation": {
+            "n": 10,
+            "recall_at_5": 0.325,
+            "recall_at_10": 0.325,
+            "mrr": 0.43333333333333335,
+            "ndcg_at_10": 0.290719677584717,
+            "p50_ms": 4875.675993971527,
+            "p95_ms": 5917.449908342678
+          },
+          "explain_project_architecture": {
+            "n": 10,
+            "recall_at_5": 0.39999999999999997,
+            "recall_at_10": 0.39999999999999997,
+            "mrr": 0.5833333333333334,
+            "ndcg_at_10": 0.40083449774804614,
+            "p50_ms": 7197.865081601776,
+            "p95_ms": 7927.894808223937
+          },
+          "locate_symbol": {
+            "n": 10,
+            "recall_at_5": 1.0,
+            "recall_at_10": 1.0,
+            "mrr": 1.0,
+            "ndcg_at_10": 1.0,
+            "p50_ms": 4229.005056549795,
+            "p95_ms": 5413.660209078807
+          },
+          "teach_concept": {
+            "n": 10,
+            "recall_at_5": 0.55,
+            "recall_at_10": 0.55,
+            "mrr": 0.5,
+            "ndcg_at_10": 0.48750066999083735,
+            "p50_ms": 6930.139006930403,
+            "p95_ms": 7878.559077845421
+          }
+        }
+      }
+    },
+    "dev_recipe_overrides": {}
+  },
+  "citations": {
+    "dataset_sha256": "7c8323b104b258c95d7c068f7e0ce9f446b0b839399e5d938880a490656678aa",
+    "split": "test",
+    "questions": 50,
+    "offline": {
+      "unavailable_corruptions": [
+        {
+          "id": "new-explain-project-architecture-01",
+          "gold_span": 1,
+          "type": "unrelated_lines"
+        }
+      ],
+      "metrics": {
+        "overall": {
+          "tp": 564,
+          "fp": 2,
+          "fn": 5,
+          "tn": 93,
+          "precision": 0.9964664310954063,
+          "recall": 0.9912126537785588,
+          "false_rejection_rate": 0.021052631578947368
+        },
+        "wrong_file": {
+          "tp": 95,
+          "fp": 2,
+          "fn": 0,
+          "tn": 93,
+          "precision": 0.979381443298969,
+          "recall": 1.0,
+          "false_rejection_rate": 0.021052631578947368
+        },
+        "shifted_range": {
+          "tp": 95,
+          "fp": 2,
+          "fn": 0,
+          "tn": 93,
+          "precision": 0.979381443298969,
+          "recall": 1.0,
+          "false_rejection_rate": 0.021052631578947368
+        },
+        "out_of_range": {
+          "tp": 95,
+          "fp": 2,
+          "fn": 0,
+          "tn": 93,
+          "precision": 0.979381443298969,
+          "recall": 1.0,
+          "false_rejection_rate": 0.021052631578947368
+        },
+        "absent_quote": {
+          "tp": 95,
+          "fp": 2,
+          "fn": 0,
+          "tn": 93,
+          "precision": 0.979381443298969,
+          "recall": 1.0,
+          "false_rejection_rate": 0.021052631578947368
+        },
+        "unrelated_lines": {
+          "tp": 89,
+          "fp": 2,
+          "fn": 5,
+          "tn": 93,
+          "precision": 0.978021978021978,
+          "recall": 0.9468085106382979,
+          "false_rejection_rate": 0.021052631578947368
+        },
+        "different_commit": {
+          "tp": 95,
+          "fp": 2,
+          "fn": 0,
+          "tn": 93,
+          "precision": 0.979381443298969,
+          "recall": 1.0,
+          "false_rejection_rate": 0.021052631578947368
+        }
+      }
+    },
+    "live": {
+      "status": "measured",
+      "metrics": {
+        "before": {
+          "citations": 75,
+          "errors": 3,
+          "error_rate": 0.04,
+          "questions_with_citations": 40
+        },
+        "after": {
+          "citations": 67,
+          "errors": 1,
+          "error_rate": 0.014925373134328358,
+          "questions_with_citations": 37
+        }
+      },
+      "supported_draft_citations": 72,
+      "retained_supported_draft_citations": 66,
+      "supported_draft_retention": 0.9166666666666666,
+      "failed_questions": 0,
+      "scored_questions": 40,
+      "dataset_sha256": {
+        "holdout": "7c8323b104b258c95d7c068f7e0ce9f446b0b839399e5d938880a490656678aa",
+        "v2": "47be235fb58826dfea7d470a9fa78f32e271d46af7ebf55f4e51740de53aad45"
+      },
+      "cap_usd": 2.0,
+      "model": "gpt-6.1-terra",
+      "rate_card": "https://openai.com/index/introducing-gpt-6-1-terra/",
+      "citation_review_contract": "per-citation-claim-v2",
+      "dry_run": {
+        "input_tokens": 89153,
+        "cached_input_tokens": 0,
+        "output_tokens": 4315,
+        "calls": 49,
+        "cost_usd": 0.110728
+      },
+      "dry_run_rows": [
+        {
+          "id": "color-07",
+          "before": [
+            {
+              "claim": "`NoColor` is a global option that affects all colors. The source also points to `DisableColor()` for control over individual color blocks.",
+              "citation": {
+                "citation_id": "eval0000000000000000000000000951",
+                "source_id": "eval0000000000000000000000000003",
+                "repository": "fatih/color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "start_line": 17,
+                "end_line": 32,
+                "quote": "\t// false or true based on the stdout's file descriptor referring to a terminal\n\t// or not. It's also set to true if the NO_COLOR environment variable is\n\t// set (regardless of its value). This is a global option and affects all\n\t// colors. For more control over each color block use the methods\n\t// DisableColor() individually.\n\tNoColor = noColorIsSet() || os.Getenv(\"TERM\") == \"dumb\" || !stdoutIsTerminal()\n\n\t// Output defines the standard output of the print functions. By default,\n\t// stdOut() is used.\n\tOutput = stdOut()\n\n\t// Error defines the standard error of the print functions. By default,\n\t// stdErr() is used.\n\tError = stdErr()\n\n\t// colorsCache is used to reduce the count of created Color objects and",
+                "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+                "quote_hash": "cbd375b1d8b3367a0bb9cbe509ccccab4daad4e354d57ef5ad333b6d42f0a942",
+                "read_id": "7ef5b405-4086-4514-810d-bf54b41255c2"
+              },
+              "error": null
+            },
+            {
+              "claim": "文档展示了两种控制方式：设置包级的 `color.NoColor = true`，以及对单个 `Color` 调用 `c.DisableColor()`。",
+              "citation": {
+                "citation_id": "eval0000000000000000000000000d0d",
+                "source_id": "eval0000000000000000000000000003",
+                "repository": "fatih/color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "doc.go",
+                "start_line": 113,
+                "end_line": 128,
+                "quote": "\n\tvar flagNoColor = flag.Bool(\"no-color\", false, \"Disable color output\")\n\n\tif *flagNoColor {\n\t\tcolor.NoColor = true // disables colorized output\n\t}\n\nYou can also disable the color by setting the NO_COLOR environment variable to any value.\n\nIt also has support for single color definitions (local). You can\ndisable/enable color output on the fly:\n\n\tc := color.New(color.FgCyan)\n\tc.Println(\"Prints cyan text\")\n\n\tc.DisableColor()",
+                "file_hash": "41bad19e3e9f753e0a35ff80e9b59455eeef15c3dd0478c157f5a0bd4c15f7eb",
+                "quote_hash": "58fa212c241ef5068f91297d180f9d8308010a52817f45777977e307cb04d1b7",
+                "read_id": "a38ce06b-4973-4d04-87be-a5a90f43d541"
+              },
+              "error": null
+            },
+            {
+              "claim": "The package-level `NoColor` setting defines whether output is colorized.",
+              "citation": {
+                "citation_id": "eval000000000000000000000000094b",
+                "source_id": "eval0000000000000000000000000003",
+                "repository": "fatih/color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "start_line": 1,
+                "end_line": 16,
+                "quote": "package color\n\nimport (\n\t\"fmt\"\n\t\"io\"\n\t\"os\"\n\t\"strconv\"\n\t\"strings\"\n\t\"sync\"\n\n\t\"github.com/mattn/go-colorable\"\n\t\"github.com/mattn/go-isatty\"\n)\n\nvar (\n\t// NoColor defines if the output is colorized or not. It's dynamically set to",
+                "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+                "quote_hash": "1df228fe17e6b4d692466716079bc424b64205751a5786191d462ea3287f563e",
+                "read_id": "835e5ada-3abc-4d64-9db1-9d4972276d8f"
+              },
+              "error": null
+            }
+          ],
+          "after": [
+            {
+              "claim": "`NoColor` is a global option that affects all colors. The source also points to `DisableColor()` for control over individual color blocks.",
+              "citation": {
+                "citation_id": "eval0000000000000000000000000951",
+                "source_id": "eval0000000000000000000000000003",
+                "repository": "fatih/color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "start_line": 17,
+                "end_line": 32,
+                "quote": "\t// false or true based on the stdout's file descriptor referring to a terminal\n\t// or not. It's also set to true if the NO_COLOR environment variable is\n\t// set (regardless of its value). This is a global option and affects all\n\t// colors. For more control over each color block use the methods\n\t// DisableColor() individually.\n\tNoColor = noColorIsSet() || os.Getenv(\"TERM\") == \"dumb\" || !stdoutIsTerminal()\n\n\t// Output defines the standard output of the print functions. By default,\n\t// stdOut() is used.\n\tOutput = stdOut()\n\n\t// Error defines the standard error of the print functions. By default,\n\t// stdErr() is used.\n\tError = stdErr()\n\n\t// colorsCache is used to reduce the count of created Color objects and",
+                "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+                "quote_hash": "cbd375b1d8b3367a0bb9cbe509ccccab4daad4e354d57ef5ad333b6d42f0a942",
+                "read_id": "7ef5b405-4086-4514-810d-bf54b41255c2"
+              },
+              "error": null
+            },
+            {
+              "claim": "文档展示了两种控制方式：设置包级的 `color.NoColor = true`，以及对单个 `Color` 调用 `c.DisableColor()`。",
+              "citation": {
+                "citation_id": "eval0000000000000000000000000d0d",
+                "source_id": "eval0000000000000000000000000003",
+                "repository": "fatih/color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "doc.go",
+                "start_line": 113,
+                "end_line": 128,
+                "quote": "\n\tvar flagNoColor = flag.Bool(\"no-color\", false, \"Disable color output\")\n\n\tif *flagNoColor {\n\t\tcolor.NoColor = true // disables colorized output\n\t}\n\nYou can also disable the color by setting the NO_COLOR environment variable to any value.\n\nIt also has support for single color definitions (local). You can\ndisable/enable color output on the fly:\n\n\tc := color.New(color.FgCyan)\n\tc.Println(\"Prints cyan text\")\n\n\tc.DisableColor()",
+                "file_hash": "41bad19e3e9f753e0a35ff80e9b59455eeef15c3dd0478c157f5a0bd4c15f7eb",
+                "quote_hash": "58fa212c241ef5068f91297d180f9d8308010a52817f45777977e307cb04d1b7",
+                "read_id": "a38ce06b-4973-4d04-87be-a5a90f43d541"
+              },
+              "error": null
+            },
+            {
+              "claim": "The package-level `NoColor` setting defines whether output is colorized.",
+              "citation": {
+                "citation_id": "eval000000000000000000000000094b",
+                "source_id": "eval0000000000000000000000000003",
+                "repository": "fatih/color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "start_line": 1,
+                "end_line": 16,
+                "quote": "package color\n\nimport (\n\t\"fmt\"\n\t\"io\"\n\t\"os\"\n\t\"strconv\"\n\t\"strings\"\n\t\"sync\"\n\n\t\"github.com/mattn/go-colorable\"\n\t\"github.com/mattn/go-isatty\"\n)\n\nvar (\n\t// NoColor defines if the output is colorized or not. It's dynamically set to",
+                "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+                "quote_hash": "1df228fe17e6b4d692466716079bc424b64205751a5786191d462ea3287f563e",
+                "read_id": "835e5ada-3abc-4d64-9db1-9d4972276d8f"
+              },
+              "error": null
+            }
+          ],
+          "checker_verdicts": [
+            {
+              "draft_ordinal": 0,
+              "draft_claim": "`NoColor` is a global option that affects all colors. The source also points to `DisableColor()` for control over individual color blocks.",
+              "citation_id": "eval0000000000000000000000000951",
+              "verdict": {
+                "citation_id": "eval0000000000000000000000000951",
+                "supported_claims": [
+                  0,
+                  1
+                ],
+                "reason": "The excerpt identifies NoColor as a global option affecting all colors and recommends DisableColor() for control over individual color blocks."
+              },
+              "repair_receipt": null,
+              "disposition": "independent_verdict"
+            },
+            {
+              "draft_ordinal": 1,
+              "draft_claim": "文档展示了两种控制方式：设置包级的 `color.NoColor = true`，以及对单个 `Color` 调用 `c.DisableColor()`。",
+              "citation_id": "eval0000000000000000000000000d0d",
+              "verdict": {
+                "citation_id": "eval0000000000000000000000000d0d",
+                "supported_claims": [
+                  0
+                ],
+                "reason": "文档分别展示了设置 color.NoColor 和对单个颜色实例调用 DisableColor；该事实虽未回答优先级问题，但与问题相关。"
+              },
+              "repair_receipt": null,
+              "disposition": "independent_verdict"
+            },
+            {
+              "draft_ordinal": 2,
+              "draft_claim": "The package-level `NoColor` setting defines whether output is colorized.",
+              "citation_id": "eval000000000000000000000000094b",
+              "verdict": {
+                "citation_id": "eval000000000000000000000000094b",
+                "supported_claims": [
+                  0
+                ],
+                "reason": "The package-level comment says NoColor defines whether output is colorized."
+              },
+              "repair_receipt": null,
+              "disposition": "independent_verdict"
+            }
+          ]
+        },
+        {
+          "id": "color-12",
+          "before": [
+            {
+              "claim": "局部颜色定义可在运行时关闭颜色输出，例如调用 `c.DisableColor()`。",
+              "citation": {
+                "citation_id": "eval0000000000000000000000000d0d",
+                "source_id": "eval0000000000000000000000000003",
+                "repository": "fatih/color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "doc.go",
+                "start_line": 113,
+                "end_line": 128,
+                "quote": "\n\tvar flagNoColor = flag.Bool(\"no-color\", false, \"Disable color output\")\n\n\tif *flagNoColor {\n\t\tcolor.NoColor = true // disables colorized output\n\t}\n\nYou can also disable the color by setting the NO_COLOR environment variable to any value.\n\nIt also has support for single color definitions (local). You can\ndisable/enable color output on the fly:\n\n\tc := color.New(color.FgCyan)\n\tc.Println(\"Prints cyan text\")\n\n\tc.DisableColor()",
+                "file_hash": "41bad19e3e9f753e0a35ff80e9b59455eeef15c3dd0478c157f5a0bd4c15f7eb",
+                "quote_hash": "58fa212c241ef5068f91297d180f9d8308010a52817f45777977e307cb04d1b7",
+                "read_id": "a38ce06b-4973-4d04-87be-a5a90f43d541"
+              },
+              "error": null
+            }
+          ],
+          "after": [
+            {
+              "claim": "局部颜色定义可在运行时关闭颜色输出，例如调用 `c.DisableColor()`。",
+              "citation": {
+                "citation_id": "eval0000000000000000000000000d0d",
+                "source_id": "eval0000000000000000000000000003",
+                "repository": "fatih/color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "doc.go",
+                "start_line": 113,
+                "end_line": 128,
+                "quote": "\n\tvar flagNoColor = flag.Bool(\"no-color\", false, \"Disable color output\")\n\n\tif *flagNoColor {\n\t\tcolor.NoColor = true // disables colorized output\n\t}\n\nYou can also disable the color by setting the NO_COLOR environment variable to any value.\n\nIt also has support for single color definitions (local). You can\ndisable/enable color output on the fly:\n\n\tc := color.New(color.FgCyan)\n\tc.Println(\"Prints cyan text\")\n\n\tc.DisableColor()",
+                "file_hash": "41bad19e3e9f753e0a35ff80e9b59455eeef15c3dd0478c157f5a0bd4c15f7eb",
+                "quote_hash": "58fa212c241ef5068f91297d180f9d8308010a52817f45777977e307cb04d1b7",
+                "read_id": "a38ce06b-4973-4d04-87be-a5a90f43d541"
+              },
+              "error": null
+            }
+          ],
+          "checker_verdicts": [
+            {
+              "draft_ordinal": 0,
+              "draft_claim": "局部颜色定义可在运行时关闭颜色输出，例如调用 `c.DisableColor()`。",
+              "citation_id": "eval0000000000000000000000000d0d",
+              "verdict": {
+                "citation_id": "eval0000000000000000000000000d0d",
+                "supported_claims": [
+                  0
+                ],
+                "reason": "The excerpt demonstrates disabling color output on the fly for a local color definition using c.DisableColor()."
+              },
+              "repair_receipt": null,
+              "disposition": "independent_verdict"
+            }
+          ]
+        },
+        {
+          "id": "color-16",
+          "before": [
+            {
+              "claim": "The generic `stdOut()` writer returns `io.Discard` when `os.Stdout` is nil; otherwise, it returns `colorable.NewColorableStdout()`.",
+              "citation": {
+                "citation_id": "eval000000000000000000000000095d",
+                "source_id": "eval0000000000000000000000000003",
+                "repository": "fatih/color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "start_line": 49,
+                "end_line": 64,
+                "quote": "\treturn isatty.IsTerminal(os.Stdout.Fd()) || isatty.IsCygwinTerminal(os.Stdout.Fd())\n}\n\n// stdOut returns a writer for color output.\n// Returns io.Discard if os.Stdout is nil (e.g., when running as a Windows service).\nfunc stdOut() io.Writer {\n\tif os.Stdout == nil {\n\t\treturn io.Discard\n\t}\n\treturn colorable.NewColorableStdout()\n}\n\n// stdErr returns a writer for color error output.\n// Returns io.Discard if os.Stderr is nil (e.g., when running as a Windows service).\nfunc stdErr() io.Writer {\n\tif os.Stderr == nil {",
+                "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+                "quote_hash": "bee17ec793de17109b7c51655990055f2ace892cc5ec2d62a59d5e3157c44ff4",
+                "read_id": "508f73e9-b844-4294-b520-f4a3b3407148"
+              },
+              "error": null
+            },
+            {
+              "claim": "In the Windows console setup, `init()` returns immediately if `os.Stdout == nil`, before obtaining its console handle.",
+              "citation": {
+                "citation_id": "eval0000000000000000000000000caf",
+                "source_id": "eval0000000000000000000000000003",
+                "repository": "fatih/color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color_windows.go",
+                "start_line": 1,
+                "end_line": 16,
+                "quote": "package color\n\nimport (\n\t\"os\"\n\n\t\"golang.org/x/sys/windows\"\n)\n\nfunc init() {\n\t// Opt-in for ansi color support for current process.\n\t// https://learn.microsoft.com/en-us/windows/console/console-virtual-terminal-sequences#output-sequences\n\tif os.Stdout == nil {\n\t\treturn\n\t}\n\tvar outMode uint32\n\tout := windows.Handle(os.Stdout.Fd())",
+                "file_hash": "b3db081adcfb638a441873f5da8d5e27af515a81807fbcc300fc5d5463b1ebb9",
+                "quote_hash": "d0c3184e90252be63fdf77c24a550196500eb3f6d55c7655b599855cceb1115a",
+                "read_id": "1682a0f9-a11c-4208-94b4-dd040bb601fb"
+              },
+              "error": null
+            }
+          ],
+          "after": [
+            {
+              "claim": "The generic `stdOut()` writer returns `io.Discard` when `os.Stdout` is nil; otherwise, it returns `colorable.NewColorableStdout()`.",
+              "citation": {
+                "citation_id": "eval000000000000000000000000095d",
+                "source_id": "eval0000000000000000000000000003",
+                "repository": "fatih/color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color.go",
+                "start_line": 49,
+                "end_line": 64,
+                "quote": "\treturn isatty.IsTerminal(os.Stdout.Fd()) || isatty.IsCygwinTerminal(os.Stdout.Fd())\n}\n\n// stdOut returns a writer for color output.\n// Returns io.Discard if os.Stdout is nil (e.g., when running as a Windows service).\nfunc stdOut() io.Writer {\n\tif os.Stdout == nil {\n\t\treturn io.Discard\n\t}\n\treturn colorable.NewColorableStdout()\n}\n\n// stdErr returns a writer for color error output.\n// Returns io.Discard if os.Stderr is nil (e.g., when running as a Windows service).\nfunc stdErr() io.Writer {\n\tif os.Stderr == nil {",
+                "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+                "quote_hash": "bee17ec793de17109b7c51655990055f2ace892cc5ec2d62a59d5e3157c44ff4",
+                "read_id": "508f73e9-b844-4294-b520-f4a3b3407148"
+              },
+              "error": null
+            },
+            {
+              "claim": "In the Windows console setup, `init()` returns immediately if `os.Stdout == nil`, before obtaining its console handle.",
+              "citation": {
+                "citation_id": "eval0000000000000000000000000caf",
+                "source_id": "eval0000000000000000000000000003",
+                "repository": "fatih/color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color_windows.go",
+                "start_line": 1,
+                "end_line": 16,
+                "quote": "package color\n\nimport (\n\t\"os\"\n\n\t\"golang.org/x/sys/windows\"\n)\n\nfunc init() {\n\t// Opt-in for ansi color support for current process.\n\t// https://learn.microsoft.com/en-us/windows/console/console-virtual-terminal-sequences#output-sequences\n\tif os.Stdout == nil {\n\t\treturn\n\t}\n\tvar outMode uint32\n\tout := windows.Handle(os.Stdout.Fd())",
+                "file_hash": "b3db081adcfb638a441873f5da8d5e27af515a81807fbcc300fc5d5463b1ebb9",
+                "quote_hash": "d0c3184e90252be63fdf77c24a550196500eb3f6d55c7655b599855cceb1115a",
+                "read_id": "1682a0f9-a11c-4208-94b4-dd040bb601fb"
+              },
+              "error": null
+            }
+          ],
+          "checker_verdicts": [
+            {
+              "draft_ordinal": 0,
+              "draft_claim": "The generic `stdOut()` writer returns `io.Discard` when `os.Stdout` is nil; otherwise, it returns `colorable.NewColorableStdout()`.",
+              "citation_id": "eval000000000000000000000000095d",
+              "verdict": {
+                "citation_id": "eval000000000000000000000000095d",
+                "supported_claims": [
+                  0
+                ],
+                "reason": "The stdOut function returns io.Discard when os.Stdout is nil and colorable.NewColorableStdout() otherwise."
+              },
+              "repair_receipt": null,
+              "disposition": "independent_verdict"
+            },
+            {
+              "draft_ordinal": 1,
+              "draft_claim": "In the Windows console setup, `init()` returns immediately if `os.Stdout == nil`, before obtaining its console handle.",
+              "citation_id": "eval0000000000000000000000000caf",
+              "verdict": {
+                "citation_id": "eval0000000000000000000000000caf",
+                "supported_claims": [
+                  0
+                ],
+                "reason": "The Windows initialization returns when stdout is nil, before converting its file descriptor to a Windows handle."
+              },
+              "repair_receipt": null,
+              "disposition": "independent_verdict"
+            }
+          ]
+        },
+        {
+          "id": "hooks+its-01",
+          "before": [],
+          "after": [],
+          "checker_verdicts": []
+        },
+        {
+          "id": "hooks-07",
+          "before": [
+            {
+              "claim": "The code normalizes the source and requested paths with `os.path.normcase`, then checks whether `os.path.commonpath([norm_source, norm_requested]) == norm_source`. If not, it raises `ValueError(\"paths must be inside source tree\")`; otherwise, it returns the normalized absolute requested path.",
+              "citation": {
+                "citation_id": "eval00000000000000000000000000b1",
+                "source_id": "eval0000000000000000000000000001",
+                "repository": "pypa/pyproject-hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "start_line": 129,
+                "end_line": 144,
+                "quote": "    abs_source = os.path.abspath(source_tree)\n    abs_requested = os.path.normpath(os.path.join(abs_source, requested))\n    norm_source = os.path.normcase(abs_source)\n    norm_requested = os.path.normcase(abs_requested)\n    if os.path.commonpath([norm_source, norm_requested]) != norm_source:\n        raise ValueError(\"paths must be inside source tree\")\n\n    return abs_requested\n\n\nclass BuildBackendHookCaller:\n    \"\"\"A wrapper to call the build backend hooks for a source directory.\"\"\"\n\n    def __init__(\n        self,\n        source_dir: str,",
+                "file_hash": "4949c4c0dff363f15d508f79a45a27d96695e859cc78e5578e8731be42da6c73",
+                "quote_hash": "7ea9ab70cfe33d5427b64c1556797ef65b83c142c4650e193d2dcc29feffa600",
+                "read_id": "05fd338b-7ff3-4728-8b36-cbf15995c79a"
+              },
+              "error": null
+            }
+          ],
+          "after": [
+            {
+              "claim": "The code normalizes the source and requested paths with `os.path.normcase`, then checks whether `os.path.commonpath([norm_source, norm_requested]) == norm_source`.",
+              "citation": {
+                "citation_id": "eval00000000000000000000000000b1",
+                "source_id": "eval0000000000000000000000000001",
+                "repository": "pypa/pyproject-hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_impl.py",
+                "start_line": 129,
+                "end_line": 144,
+                "quote": "    abs_source = os.path.abspath(source_tree)\n    abs_requested = os.path.normpath(os.path.join(abs_source, requested))\n    norm_source = os.path.normcase(abs_source)\n    norm_requested = os.path.normcase(abs_requested)\n    if os.path.commonpath([norm_source, norm_requested]) != norm_source:\n        raise ValueError(\"paths must be inside source tree\")\n\n    return abs_requested\n\n\nclass BuildBackendHookCaller:\n    \"\"\"A wrapper to call the build backend hooks for a source directory.\"\"\"\n\n    def __init__(\n        self,\n        source_dir: str,",
+                "file_hash": "4949c4c0dff363f15d508f79a45a27d96695e859cc78e5578e8731be42da6c73",
+                "quote_hash": "7ea9ab70cfe33d5427b64c1556797ef65b83c142c4650e193d2dcc29feffa600",
+                "read_id": "05fd338b-7ff3-4728-8b36-cbf15995c79a"
+              },
+              "error": null
+            }
+          ],
+          "checker_verdicts": [
+            {
+              "draft_ordinal": 0,
+              "draft_claim": "The code normalizes the source and requested paths with `os.path.normcase`, then checks whether `os.path.commonpath([norm_source, norm_requested]) == norm_source`. If not, it raises `ValueError(\"paths must be inside source tree\")`; otherwise, it returns the normalized absolute requested path.",
+              "citation_id": "eval00000000000000000000000000b1",
+              "verdict": {
+                "citation_id": "eval00000000000000000000000000b1",
+                "supported_claims": [
+                  0
+                ],
+                "reason": "The excerpt shows the normcase normalization and commonpath comparison. Claim 1 depends on the preceding claim for what 'If not' means, so it does not stand alone."
+              },
+              "repair_receipt": null,
+              "disposition": "independent_verdict"
+            }
+          ]
+        },
+        {
+          "id": "hooks-12",
+          "before": [],
+          "after": [],
+          "checker_verdicts": []
+        },
+        {
+          "id": "color-19",
+          "before": [
+            {
+              "claim": "In `color_windows.go`, `init()` begins the process of opting in to ANSI color support. It returns if `os.Stdout` is nil; otherwise, it declares `outMode` and converts the stdout file descriptor to a Windows handle.",
+              "citation": {
+                "citation_id": "eval0000000000000000000000000caf",
+                "source_id": "eval0000000000000000000000000003",
+                "repository": "fatih/color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color_windows.go",
+                "start_line": 1,
+                "end_line": 16,
+                "quote": "package color\n\nimport (\n\t\"os\"\n\n\t\"golang.org/x/sys/windows\"\n)\n\nfunc init() {\n\t// Opt-in for ansi color support for current process.\n\t// https://learn.microsoft.com/en-us/windows/console/console-virtual-terminal-sequences#output-sequences\n\tif os.Stdout == nil {\n\t\treturn\n\t}\n\tvar outMode uint32\n\tout := windows.Handle(os.Stdout.Fd())",
+                "file_hash": "b3db081adcfb638a441873f5da8d5e27af515a81807fbcc300fc5d5463b1ebb9",
+                "quote_hash": "d0c3184e90252be63fdf77c24a550196500eb3f6d55c7655b599855cceb1115a",
+                "read_id": "1682a0f9-a11c-4208-94b4-dd040bb601fb"
+              },
+              "error": null
+            },
+            {
+              "claim": "在 Windows 初始化代码中，先调用 `windows.GetConsoleMode(out, &outMode)` 获取输出控制台模式；如果出错就返回。成功后，代码将 `ENABLE_PROCESSED_OUTPUT` 和 `ENABLE_VIRTUAL_TERMINAL_PROCESSING` 标志加入模式，再调用 `windows.SetConsoleMode(out, outMode)` 设置新模式，并忽略该调用的错误。",
+              "citation": {
+                "citation_id": "eval0000000000000000000000000cb5",
+                "source_id": "eval0000000000000000000000000003",
+                "repository": "fatih/color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color_windows.go",
+                "start_line": 17,
+                "end_line": 22,
+                "quote": "\tif err := windows.GetConsoleMode(out, &outMode); err != nil {\n\t\treturn\n\t}\n\toutMode |= windows.ENABLE_PROCESSED_OUTPUT | windows.ENABLE_VIRTUAL_TERMINAL_PROCESSING\n\t_ = windows.SetConsoleMode(out, outMode)\n}",
+                "file_hash": "b3db081adcfb638a441873f5da8d5e27af515a81807fbcc300fc5d5463b1ebb9",
+                "quote_hash": "2b002c27df70f76706f8c96c0c4a28d8376ecd60b234e36e02af8f8a5a7db5b2",
+                "read_id": "7bbc190d-ee01-4ffc-b0a9-2b730d4772fd"
+              },
+              "error": null
+            }
+          ],
+          "after": [
+            {
+              "claim": "In `color_windows.go`, `init()` begins the process of opting in to ANSI color support.",
+              "citation": {
+                "citation_id": "eval0000000000000000000000000caf",
+                "source_id": "eval0000000000000000000000000003",
+                "repository": "fatih/color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color_windows.go",
+                "start_line": 1,
+                "end_line": 16,
+                "quote": "package color\n\nimport (\n\t\"os\"\n\n\t\"golang.org/x/sys/windows\"\n)\n\nfunc init() {\n\t// Opt-in for ansi color support for current process.\n\t// https://learn.microsoft.com/en-us/windows/console/console-virtual-terminal-sequences#output-sequences\n\tif os.Stdout == nil {\n\t\treturn\n\t}\n\tvar outMode uint32\n\tout := windows.Handle(os.Stdout.Fd())",
+                "file_hash": "b3db081adcfb638a441873f5da8d5e27af515a81807fbcc300fc5d5463b1ebb9",
+                "quote_hash": "d0c3184e90252be63fdf77c24a550196500eb3f6d55c7655b599855cceb1115a",
+                "read_id": "1682a0f9-a11c-4208-94b4-dd040bb601fb"
+              },
+              "error": null
+            },
+            {
+              "claim": "在 Windows 初始化代码中，先调用 `windows.GetConsoleMode(out, &outMode)` 获取输出控制台模式；如果出错就返回。成功后，代码将 `ENABLE_PROCESSED_OUTPUT` 和 `ENABLE_VIRTUAL_TERMINAL_PROCESSING` 标志加入模式，再调用 `windows.SetConsoleMode(out, outMode)` 设置新模式，并忽略该调用的错误。",
+              "citation": {
+                "citation_id": "eval0000000000000000000000000cb5",
+                "source_id": "eval0000000000000000000000000003",
+                "repository": "fatih/color",
+                "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+                "path": "color_windows.go",
+                "start_line": 17,
+                "end_line": 22,
+                "quote": "\tif err := windows.GetConsoleMode(out, &outMode); err != nil {\n\t\treturn\n\t}\n\toutMode |= windows.ENABLE_PROCESSED_OUTPUT | windows.ENABLE_VIRTUAL_TERMINAL_PROCESSING\n\t_ = windows.SetConsoleMode(out, outMode)\n}",
+                "file_hash": "b3db081adcfb638a441873f5da8d5e27af515a81807fbcc300fc5d5463b1ebb9",
+                "quote_hash": "2b002c27df70f76706f8c96c0c4a28d8376ecd60b234e36e02af8f8a5a7db5b2",
+                "read_id": "7bbc190d-ee01-4ffc-b0a9-2b730d4772fd"
+              },
+              "error": null
+            }
+          ],
+          "checker_verdicts": [
+            {
+              "draft_ordinal": 0,
+              "draft_claim": "In `color_windows.go`, `init()` begins the process of opting in to ANSI color support. It returns if `os.Stdout` is nil; otherwise, it declares `outMode` and converts the stdout file descriptor to a Windows handle.",
+              "citation_id": "eval0000000000000000000000000caf",
+              "verdict": {
+                "citation_id": "eval0000000000000000000000000caf",
+                "supported_claims": [
+                  0
+                ],
+                "reason": "The excerpt shows the start of init() and its ANSI opt-in comment. Claim 1 depends on the preceding claim to identify what 'it' refers to."
+              },
+              "repair_receipt": null,
+              "disposition": "independent_verdict"
+            },
+            {
+              "draft_ordinal": 1,
+              "draft_claim": "在 Windows 初始化代码中，先调用 `windows.GetConsoleMode(out, &outMode)` 获取输出控制台模式；如果出错就返回。成功后，代码将 `ENABLE_PROCESSED_OUTPUT` 和 `ENABLE_VIRTUAL_TERMINAL_PROCESSING` 标志加入模式，再调用 `windows.SetConsoleMode(out, outMode)` 设置新模式，并忽略该调用的错误。",
+              "citation_id": "eval0000000000000000000000000cb5",
+              "verdict": {
+                "citation_id": "eval0000000000000000000000000cb5",
+                "supported_claims": [
+                  0,
+                  1
+                ],
+                "reason": "代码先获取控制台模式并在出错时返回；成功时加入两个标志，设置新模式并忽略返回的错误。"
+              },
+              "repair_receipt": null,
+              "disposition": "independent_verdict"
+            }
+          ]
+        },
+        {
+          "id": "v2-x-04",
+          "before": [
+            {
+              "claim": "在 `go-colorable` 的 `TestNonColorable` 中，测试期望写入 `\\x1b[0mhello\\x1b[2J` 后只得到 `hello`；写入不完整的 `\\x1b[` 后则得到空字符串。",
+              "citation": {
+                "citation_id": "eval0000000000000000000000000d73",
+                "source_id": "eval0000000000000000000000000004",
+                "repository": "mattn/go-colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_test.go",
+                "start_line": 33,
+                "end_line": 48,
+                "quote": "func TestNonColorable(t *testing.T) {\n\tvar buf bytes.Buffer\n\twant := \"hello\"\n\tNewNonColorable(&buf).Write([]byte(\"\\x1b[0m\" + want + \"\\x1b[2J\"))\n\tgot := buf.String()\n\tif got != \"hello\" {\n\t\tt.Fatalf(\"want %q but %q\", want, got)\n\t}\n\n\tbuf.Reset()\n\tNewNonColorable(&buf).Write([]byte(\"\\x1b[\"))\n\tgot = buf.String()\n\tif got != \"\" {\n\t\tt.Fatalf(\"want %q but %q\", \"\", got)\n\t}\n}",
+                "file_hash": "4645f5d900217c73eeb659641f34949be44ae17c2e36544c4622bfb4538d6cba",
+                "quote_hash": "78d99ef424f6401aa60d3d023c3dc043c1a448d2139ce21f2304223aaf4ee649",
+                "read_id": "5bac90f5-129b-4635-8390-6f8f68f5294c"
+              },
+              "error": null
+            },
+            {
+              "claim": "在 go-colorable 中，`NewNonColorable(w)` 返回一个持有原始 `io.Writer` 的 `NonColorable`；代码注释说明它会移除转义序列。",
+              "citation": {
+                "citation_id": "eval0000000000000000000000001055",
+                "source_id": "eval0000000000000000000000000004",
+                "repository": "mattn/go-colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "noncolorable.go",
+                "start_line": 1,
+                "end_line": 16,
+                "quote": "package colorable\n\nimport (\n\t\"bytes\"\n\t\"io\"\n)\n\n// NonColorable holds writer but removes escape sequence.\ntype NonColorable struct {\n\tout io.Writer\n}\n\n// NewNonColorable returns new instance of Writer which removes escape sequence from Writer.\nfunc NewNonColorable(w io.Writer) io.Writer {\n\treturn &NonColorable{out: w}\n}",
+                "file_hash": "23b80cf82c8156ea4c6f46f4fcdf50d5ccf7feb80ceaea93ffc97e1da27a5a9d",
+                "quote_hash": "e235f4b0e83fc74a9dd261fb52ac1342237773c5318ae4673c17acded6c367a2",
+                "read_id": "05509aae-a00d-4b09-86a4-3d5e068aabc3"
+              },
+              "error": null
+            }
+          ],
+          "after": [
+            {
+              "claim": "在 `go-colorable` 的 `TestNonColorable` 中，测试期望写入 `\\x1b[0mhello\\x1b[2J` 后只得到 `hello`；写入不完整的 `\\x1b[` 后则得到空字符串。",
+              "citation": {
+                "citation_id": "eval0000000000000000000000000d73",
+                "source_id": "eval0000000000000000000000000004",
+                "repository": "mattn/go-colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "colorable_test.go",
+                "start_line": 33,
+                "end_line": 48,
+                "quote": "func TestNonColorable(t *testing.T) {\n\tvar buf bytes.Buffer\n\twant := \"hello\"\n\tNewNonColorable(&buf).Write([]byte(\"\\x1b[0m\" + want + \"\\x1b[2J\"))\n\tgot := buf.String()\n\tif got != \"hello\" {\n\t\tt.Fatalf(\"want %q but %q\", want, got)\n\t}\n\n\tbuf.Reset()\n\tNewNonColorable(&buf).Write([]byte(\"\\x1b[\"))\n\tgot = buf.String()\n\tif got != \"\" {\n\t\tt.Fatalf(\"want %q but %q\", \"\", got)\n\t}\n}",
+                "file_hash": "4645f5d900217c73eeb659641f34949be44ae17c2e36544c4622bfb4538d6cba",
+                "quote_hash": "78d99ef424f6401aa60d3d023c3dc043c1a448d2139ce21f2304223aaf4ee649",
+                "read_id": "5bac90f5-129b-4635-8390-6f8f68f5294c"
+              },
+              "error": null
+            },
+            {
+              "claim": "在 go-colorable 中，`NewNonColorable(w)` 返回一个持有原始 `io.Writer` 的 `NonColorable`；代码注释说明它会移除转义序列。",
+              "citation": {
+                "citation_id": "eval0000000000000000000000001055",
+                "source_id": "eval0000000000000000000000000004",
+                "repository": "mattn/go-colorable",
+                "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+                "path": "noncolorable.go",
+                "start_line": 1,
+                "end_line": 16,
+                "quote": "package colorable\n\nimport (\n\t\"bytes\"\n\t\"io\"\n)\n\n// NonColorable holds writer but removes escape sequence.\ntype NonColorable struct {\n\tout io.Writer\n}\n\n// NewNonColorable returns new instance of Writer which removes escape sequence from Writer.\nfunc NewNonColorable(w io.Writer) io.Writer {\n\treturn &NonColorable{out: w}\n}",
+                "file_hash": "23b80cf82c8156ea4c6f46f4fcdf50d5ccf7feb80ceaea93ffc97e1da27a5a9d",
+                "quote_hash": "e235f4b0e83fc74a9dd261fb52ac1342237773c5318ae4673c17acded6c367a2",
+                "read_id": "05509aae-a00d-4b09-86a4-3d5e068aabc3"
+              },
+              "error": null
+            }
+          ],
+          "checker_verdicts": [
+            {
+              "draft_ordinal": 0,
+              "draft_claim": "在 `go-colorable` 的 `TestNonColorable` 中，测试期望写入 `\\x1b[0mhello\\x1b[2J` 后只得到 `hello`；写入不完整的 `\\x1b[` 后则得到空字符串。",
+              "citation_id": "eval0000000000000000000000000d73",
+              "verdict": {
+                "citation_id": "eval0000000000000000000000000d73",
+                "supported_claims": [
+                  0
+                ],
+                "reason": "The test checks that the two complete escape sequences are removed around hello and that an incomplete escape sequence produces an empty string."
+              },
+              "repair_receipt": null,
+              "disposition": "independent_verdict"
+            },
+            {
+              "draft_ordinal": 1,
+              "draft_claim": "在 go-colorable 中，`NewNonColorable(w)` 返回一个持有原始 `io.Writer` 的 `NonColorable`；代码注释说明它会移除转义序列。",
+              "citation_id": "eval0000000000000000000000001055",
+              "verdict": {
+                "citation_id": "eval0000000000000000000000001055",
+                "supported_claims": [
+                  0
+                ],
+                "reason": "The constructor returns a NonColorable holding w, and the comments say it removes escape sequences."
+              },
+              "repair_receipt": null,
+              "disposition": "independent_verdict"
+            }
+          ]
+        },
+        {
+          "id": "its-07",
+          "before": [
+            {
+              "claim": "`=` padding is added back so the encoded value’s length is a multiple of 4: `string += b\"=\" * (-len(string) % 4)`.",
+              "citation": {
+                "citation_id": "eval0000000000000000000000000527",
+                "source_id": "eval0000000000000000000000000002",
+                "repository": "pallets/itsdangerous",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/encoding.py",
+                "start_line": 33,
+                "end_line": 46,
+                "quote": "    string += b\"=\" * (-len(string) % 4)\n\n    try:\n        return base64.urlsafe_b64decode(string)\n    except (TypeError, ValueError) as e:\n        raise BadData(\"Invalid base64-encoded data\") from e\n\n\n# The alphabet used by base64.urlsafe_*\n_base64_alphabet = f\"{string.ascii_letters}{string.digits}-_=\".encode(\"ascii\")\n\n_int64_struct = struct.Struct(\">Q\")\n_int_to_bytes = _int64_struct.pack\n_bytes_to_int = t.cast(\"t.Callable[[bytes], tuple[int]]\", _int64_struct.unpack)",
+                "file_hash": "c304f3e6aff7ccb71a01dba793afef4a84adc06a9859edf4ed997f53ceda4453",
+                "quote_hash": "4d68eb39ea9f025fa2ef7482ff79de27f2fc5fa0e917df8a133d54a775af39f3",
+                "read_id": "d52c5806-4da8-4fbc-9173-5ce84377e83e"
+              },
+              "error": null
+            }
+          ],
+          "after": [
+            {
+              "claim": "`=` padding is added back so the encoded value’s length is a multiple of 4: `string += b\"=\" * (-len(string) % 4)`.",
+              "citation": {
+                "citation_id": "eval0000000000000000000000000527",
+                "source_id": "eval0000000000000000000000000002",
+                "repository": "pallets/itsdangerous",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/encoding.py",
+                "start_line": 33,
+                "end_line": 46,
+                "quote": "    string += b\"=\" * (-len(string) % 4)\n\n    try:\n        return base64.urlsafe_b64decode(string)\n    except (TypeError, ValueError) as e:\n        raise BadData(\"Invalid base64-encoded data\") from e\n\n\n# The alphabet used by base64.urlsafe_*\n_base64_alphabet = f\"{string.ascii_letters}{string.digits}-_=\".encode(\"ascii\")\n\n_int64_struct = struct.Struct(\">Q\")\n_int_to_bytes = _int64_struct.pack\n_bytes_to_int = t.cast(\"t.Callable[[bytes], tuple[int]]\", _int64_struct.unpack)",
+                "file_hash": "c304f3e6aff7ccb71a01dba793afef4a84adc06a9859edf4ed997f53ceda4453",
+                "quote_hash": "4d68eb39ea9f025fa2ef7482ff79de27f2fc5fa0e917df8a133d54a775af39f3",
+                "read_id": "d52c5806-4da8-4fbc-9173-5ce84377e83e"
+              },
+              "error": null
+            }
+          ],
+          "checker_verdicts": [
+            {
+              "draft_ordinal": 0,
+              "draft_claim": "`=` padding is added back so the encoded value’s length is a multiple of 4: `string += b\"=\" * (-len(string) % 4)`.",
+              "citation_id": "eval0000000000000000000000000527",
+              "verdict": {
+                "citation_id": "eval0000000000000000000000000527",
+                "supported_claims": [
+                  0
+                ],
+                "reason": "The code appends enough `=` bytes to make the length a multiple of four before URL-safe Base64 decoding."
+              },
+              "repair_receipt": null,
+              "disposition": "independent_verdict"
+            }
+          ]
+        },
+        {
+          "id": "its-12",
+          "before": [
+            {
+              "claim": "The serializer protocol requires two operations: `loads(payload)` and `dumps(obj)`.",
+              "citation": {
+                "citation_id": "eval000000000000000000000000058b",
+                "source_id": "eval0000000000000000000000000002",
+                "repository": "pallets/itsdangerous",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "start_line": 17,
+                "end_line": 32,
+                "quote": "    # bound type, it falls back to a union if structural matching fails.\n    _TSerialized = te.TypeVar(\"_TSerialized\", bound=str | bytes, default=str | bytes)\nelse:\n    # Still available at runtime on Python < 3.13, but without the default.\n    _TSerialized = t.TypeVar(\"_TSerialized\", bound=str | bytes)\n\n\nclass _PDataSerializer(t.Protocol[_TSerialized]):\n    def loads(self, payload: _TSerialized, /) -> t.Any: ...\n    # A signature with additional arguments is not handled correctly by type\n    # checkers right now, so an overload is used below for serializers that\n    # don't match this strict protocol.\n    def dumps(self, obj: t.Any, /) -> _TSerialized: ...\n\n\n# Use TypeIs once it's available in typing_extensions or 3.13.",
+                "file_hash": "6d6f1687897c7e3ac6eeff5bfd6794df90e299feedcc6aae3faa0e53ffe925e8",
+                "quote_hash": "280da7ca7203db3916a158fda74c5a928f822c77b183152339a199a484de87ae",
+                "read_id": "f7800735-7393-4fdc-8068-c95d6271af59"
+              },
+              "error": null
+            }
+          ],
+          "after": [
+            {
+              "claim": "The serializer protocol requires two operations: `loads(payload)` and `dumps(obj)`.",
+              "citation": {
+                "citation_id": "eval000000000000000000000000058b",
+                "source_id": "eval0000000000000000000000000002",
+                "repository": "pallets/itsdangerous",
+                "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+                "path": "src/itsdangerous/serializer.py",
+                "start_line": 17,
+                "end_line": 32,
+                "quote": "    # bound type, it falls back to a union if structural matching fails.\n    _TSerialized = te.TypeVar(\"_TSerialized\", bound=str | bytes, default=str | bytes)\nelse:\n    # Still available at runtime on Python < 3.13, but without the default.\n    _TSerialized = t.TypeVar(\"_TSerialized\", bound=str | bytes)\n\n\nclass _PDataSerializer(t.Protocol[_TSerialized]):\n    def loads(self, payload: _TSerialized, /) -> t.Any: ...\n    # A signature with additional arguments is not handled correctly by type\n    # checkers right now, so an overload is used below for serializers that\n    # don't match this strict protocol.\n    def dumps(self, obj: t.Any, /) -> _TSerialized: ...\n\n\n# Use TypeIs once it's available in typing_extensions or 3.13.",
+                "file_hash": "6d6f1687897c7e3ac6eeff5bfd6794df90e299feedcc6aae3faa0e53ffe925e8",
+                "quote_hash": "280da7ca7203db3916a158fda74c5a928f822c77b183152339a199a484de87ae",
+                "read_id": "f7800735-7393-4fdc-8068-c95d6271af59"
+              },
+              "error": null
+            }
+          ],
+          "checker_verdicts": [
+            {
+              "draft_ordinal": 0,
+              "draft_claim": "The serializer protocol requires two operations: `loads(payload)` and `dumps(obj)`.",
+              "citation_id": "eval000000000000000000000000058b",
+              "verdict": {
+                "citation_id": "eval000000000000000000000000058b",
+                "supported_claims": [
+                  0
+                ],
+                "reason": "The protocol defines both loads(payload) and dumps(obj)."
+              },
+              "repair_receipt": null,
+              "disposition": "independent_verdict"
+            }
+          ]
+        },
+        {
+          "id": "hooks-16",
+          "before": [
+            {
+              "claim": "The subprocess invoked to call build backend hooks expects `hook_name` and `control_dir` as command-line arguments. It reads hook keyword arguments from `control_dir/input.json` in the form `{\"kwargs\": {...}}`; the backend entry-point specification is supplied via `_PYPROJECT_HOOKS_BUILD_BACKEND`.",
+              "citation": {
+                "citation_id": "eval0000000000000000000000000199",
+                "source_id": "eval0000000000000000000000000001",
+                "repository": "pypa/pyproject-hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/_in_process.py",
+                "start_line": 1,
+                "end_line": 16,
+                "quote": "\"\"\"This is invoked in a subprocess to call the build backend hooks.\n\nIt expects:\n- Command line args: hook_name, control_dir\n- Environment variables:\n      _PYPROJECT_HOOKS_BUILD_BACKEND=entry.point:spec\n      _PYPROJECT_HOOKS_BACKEND_PATH_JSON=paths (JSON encoded)\n- control_dir/input.json:\n  - {\"kwargs\": {...}}\n\nResults:\n- control_dir/output.json\n  - {\"return_val\": ...}\n\"\"\"\nimport json\nimport os",
+                "file_hash": "e74d67a39a68a301ddec69516ec217081ccb4d00673c41f3e56ac6ca5d11065f",
+                "quote_hash": "a5152b910bc2cbd8a1182d5215ebb4e8b9eb78a7c0337953f634000e0a94657e",
+                "read_id": "a72c9435-9c6f-48b6-b332-070d70c762a7"
+              },
+              "error": null
+            }
+          ],
+          "after": [
+            {
+              "claim": "The subprocess invoked to call build backend hooks expects `hook_name` and `control_dir` as command-line arguments.",
+              "citation": {
+                "citation_id": "eval0000000000000000000000000199",
+                "source_id": "eval0000000000000000000000000001",
+                "repository": "pypa/pyproject-hooks",
+                "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+                "path": "src/pyproject_hooks/_in_process/_in_process.py",
+                "start_line": 1,
+                "end_line": 16,
+                "quote": "\"\"\"This is invoked in a subprocess to call the build backend hooks.\n\nIt expects:\n- Command line args: hook_name, control_dir\n- Environment variables:\n      _PYPROJECT_HOOKS_BUILD_BACKEND=entry.point:spec\n      _PYPROJECT_HOOKS_BACKEND_PATH_JSON=paths (JSON encoded)\n- control_dir/input.json:\n  - {\"kwargs\": {...}}\n\nResults:\n- control_dir/output.json\n  - {\"return_val\": ...}\n\"\"\"\nimport json\nimport os",
+                "file_hash": "e74d67a39a68a301ddec69516ec217081ccb4d00673c41f3e56ac6ca5d11065f",
+                "quote_hash": "a5152b910bc2cbd8a1182d5215ebb4e8b9eb78a7c0337953f634000e0a94657e",
+                "read_id": "a72c9435-9c6f-48b6-b332-070d70c762a7"
+              },
+              "error": null
+            }
+          ],
+          "checker_verdicts": [
+            {
+              "draft_ordinal": 0,
+              "draft_claim": "The subprocess invoked to call build backend hooks expects `hook_name` and `control_dir` as command-line arguments. It reads hook keyword arguments from `control_dir/input.json` in the form `{\"kwargs\": {...}}`; the backend entry-point specification is supplied via `_PYPROJECT_HOOKS_BUILD_BACKEND`.",
+              "citation_id": "eval0000000000000000000000000199",
+              "verdict": {
+                "citation_id": "eval0000000000000000000000000199",
+                "supported_claims": [
+                  0
+                ],
+                "reason": "The excerpt specifies the subprocess’s command-line arguments. Claim 1 depends on the preceding claim for the referent of ‘It’ and does not stand alone."
+              },
+              "repair_receipt": null,
+              "disposition": "independent_verdict"
+            }
+          ]
+        },
+        {
+          "id": "v2-x-13",
+          "before": [],
+          "after": [],
+          "checker_verdicts": []
+        }
+      ],
+      "projected_full_cost_usd": 1.3287359999999997,
+      "unscored_locate_ids": [
+        "new-locate-symbol-01",
+        "new-locate-symbol-02",
+        "new-locate-symbol-03",
+        "new-locate-symbol-04",
+        "new-locate-symbol-05",
+        "new-locate-symbol-06",
+        "new-locate-symbol-07",
+        "new-locate-symbol-08",
+        "new-locate-symbol-09",
+        "new-locate-symbol-10"
+      ],
+      "eligible_questions": 40,
+      "selected_question_ids": [
+        "new-compare-projects-01",
+        "new-compare-projects-02",
+        "new-compare-projects-03",
+        "new-compare-projects-04",
+        "new-compare-projects-05",
+        "new-compare-projects-06",
+        "new-compare-projects-07",
+        "new-compare-projects-08",
+        "new-compare-projects-09",
+        "new-compare-projects-10",
+        "new-teach-concept-01",
+        "new-teach-concept-02",
+        "new-teach-concept-03",
+        "new-teach-concept-04",
+        "new-teach-concept-05",
+        "new-teach-concept-06",
+        "new-teach-concept-07",
+        "new-teach-concept-08",
+        "new-teach-concept-09",
+        "new-teach-concept-10",
+        "new-explain-project-architecture-01",
+        "new-explain-project-architecture-02",
+        "new-explain-project-architecture-03",
+        "new-explain-project-architecture-04",
+        "new-explain-project-architecture-05",
+        "new-explain-project-architecture-06",
+        "new-explain-project-architecture-07",
+        "new-explain-project-architecture-08",
+        "new-explain-project-architecture-09",
+        "new-explain-project-architecture-10",
+        "new-explain-implementation-01",
+        "new-explain-implementation-02",
+        "new-explain-implementation-03",
+        "new-explain-implementation-04",
+        "new-explain-implementation-05",
+        "new-explain-implementation-06",
+        "new-explain-implementation-07",
+        "new-explain-implementation-08",
+        "new-explain-implementation-09",
+        "new-explain-implementation-10"
+      ],
+      "paid_test_usage": {
+        "input_tokens": 401393,
+        "cached_input_tokens": 0,
+        "output_tokens": 23058,
+        "calls": 239,
+        "cost_usd": 0.516683
+      },
+      "usage_uncertain": false
+    }
+  }
+}

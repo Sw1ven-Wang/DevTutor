@@ -3,12 +3,12 @@
 <!-- headline results -->
 ## Headline results
 
-| Round | Hybrid-rerank R@5 / MRR | Hybrid p50 / p95 | Offline p50 / p95 | Corruptions detected | Reviewed citation error | Supported retained | Cited questions |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| v2 baseline | 32.47% / 0.2874 | 9.96 / 18.93 s | 10.55 / 24.27 s | 1065/1278 | — | — | — |
-| round 2 | 52.87% / 0.5323 | 8.45 / 14.49 s | 8.92 / 14.13 s | 1226/1278 | 12.94% | 68/100 (68.00%) | 64 |
-| round 3 | 57.33% / 0.5582 | 4.39 / 7.01 s | 1.75 / 2.88 s | 1226/1278 | 4.35% | 44/89 (49.44%) | 37 |
-| round 4 | 58.19% / 0.5618 | 5.36 / 10.17 s | 2.26 / 3.41 s | 1226/1278 | 6.67% | 69/98 (70.41%) | 56 |
+| Round-5 dataset | Retrieval N | Hybrid rerank R@5 / MRR | Hybrid p50 / p95 | Offline p50 / p95 | Corruptions detected | Reviewed citation error | Supported retained | Reviewed cited questions |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Fresh holdout | 50 | 49.50% / 0.5633 | 5.88 / 11.19 s | 4.44 / 8.27 s | 564/569 (99.12%) | 1/67 (1.49%) | 66/72 (91.67%) | 37 |
+| V2 continuity | 116 | 58.19% / 0.5618 | 4.23 / 6.69 s | 2.46 / 4.72 s | 1226/1278 (95.93%) | 7/113 (6.19%) | 104/112 (92.86%) | 73 |
+
+The v2 test split is **development-contaminated after round 2** for live citation metrics. Earlier held-out outputs informed later review changes. The fresh holdout uses different repositories and supplies the independent held-out estimate.
 <!-- headline results -->
 
 The v1 dataset and [results](results/2026-12-11/summary.md) are frozen. V2 retains all v1 rows and IDs, and adds labeled questions over a fourth pinned repository, mattn/go-colorable v0.1.15. That commit implements the go-colorable dependency declared by the pinned fatih/color snapshot.
@@ -239,3 +239,5 @@ python -m scripts.eval_round5_live --output "$output/paid" \
 ```
 
 The [five-round report](results/2026-12-11-v5-final/summary.md) distinguishes fresh holdout and v2 continuity results. The [fresh holdout](results/2026-12-11-v5-holdout/summary.md) and [v2 continuity](results/2026-12-11-v5-v2/summary.md) directories contain all arm scores, offline corruptions and raw live judgments. [Shared usage ledger](results/2026-12-11-v5-paid/live-usage.jsonl)
+
+Every v2 ranked output and offline citation case matched round 4. V2 live retention and cited-question coverage improved, and the reviewed error rate remained above the earlier 5% target. The fresh holdout had a lower measured reviewed error rate on different repositories. Its offline false rejections came from two gold intervals ending in blank lines that the source service omits from the canonical citation. [Handoff and verification](results/2026-12-11-v5-final/worker-report.md)

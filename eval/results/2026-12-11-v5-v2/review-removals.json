@@ -1,0 +1,278 @@
+[
+  {
+    "id": "hooks-15",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000167",
+      "source_id": "eval0000000000000000000000000001",
+      "repository": "pypa/pyproject-hooks",
+      "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+      "path": "src/pyproject_hooks/_impl.py",
+      "start_line": 401,
+      "end_line": 416,
+      "quote": "        if self.backend_path:\n            extra_environ[\"_PYPROJECT_HOOKS_BACKEND_PATH_JSON\"] = json.dumps(\n                self.backend_path\n            )\n\n        with tempfile.TemporaryDirectory() as td:\n            hook_input = {\"kwargs\": kwargs}\n            write_json(hook_input, pjoin(td, \"input.json\"), indent=2)\n\n            # Run the hook in a subprocess\n            with _in_proc_script_path() as script:\n                python = self.python_executable\n                self._subprocess_runner(\n                    [python, abspath(str(script)), hook_name, td],\n                    cwd=self.source_dir,\n                    extra_environ=extra_environ,",
+      "file_hash": "4949c4c0dff363f15d508f79a45a27d96695e859cc78e5578e8731be42da6c73",
+      "quote_hash": "333d5e0bb099cecd70dc316a8e2e32cde16fe1c2b33c7784128429bd44651490",
+      "read_id": "4ed389d1-9af7-44e8-944e-09b34b0a978d"
+    },
+    "draft_claim": "The available evidence shows that `hook_name` is passed as an argument to the in-process script, but does not establish what restricts its value.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "The available evidence shows that `hook_name` is passed as an argument to the in-process script, but does not establish what restricts its value.",
+      "citation_id": "eval0000000000000000000000000167",
+      "verdict": null,
+      "repair_receipt": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "its-13",
+    "citation": {
+      "citation_id": "eval00000000000000000000000007bd",
+      "source_id": "eval0000000000000000000000000002",
+      "repository": "pallets/itsdangerous",
+      "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+      "path": "src/itsdangerous/url_safe.py",
+      "start_line": 1,
+      "end_line": 16,
+      "quote": "from __future__ import annotations\n\nimport typing as t\nimport zlib\n\nfrom ._json import _CompactJSON\nfrom .encoding import base64_decode\nfrom .encoding import base64_encode\nfrom .exc import BadPayload\nfrom .serializer import _PDataSerializer\nfrom .serializer import Serializer\nfrom .timed import TimedSerializer\n\n\nclass URLSafeSerializerMixin(Serializer[str]):\n    \"\"\"Mixed in with a regular serializer it will attempt to zlib",
+      "file_hash": "6b3e1ee5f5e2fefb3e61b5a3f186709f8c2254a7de0fef8610a453e547aee0fe",
+      "quote_hash": "92d8db8cbae40e66e48f8fe4878b5934f7d54aa3d5d764cdcd6192b673526c56",
+      "read_id": "afd9b4e7-1375-4d84-8c8e-44fbfc4d12e9"
+    },
+    "draft_claim": "The available evidence shows that `URLSafeSerializerMixin` inherits from `Serializer[str]`, but does not establish which underlying serializer it selects by default.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "The available evidence shows that `URLSafeSerializerMixin` inherits from `Serializer[str]`, but does not establish which underlying serializer it selects by default.",
+      "citation_id": "eval00000000000000000000000007bd",
+      "verdict": null,
+      "repair_receipt": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "its-20",
+    "citation": {
+      "citation_id": "eval000000000000000000000000050d",
+      "source_id": "eval0000000000000000000000000002",
+      "repository": "pallets/itsdangerous",
+      "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+      "path": "src/itsdangerous/encoding.py",
+      "start_line": 17,
+      "end_line": 32,
+      "quote": "    return s\n\n\ndef base64_encode(string: str | bytes) -> bytes:\n    \"\"\"Base64 encode a string of bytes or text. The resulting bytes are\n    safe to use in URLs.\n    \"\"\"\n    string = want_bytes(string)\n    return base64.urlsafe_b64encode(string).rstrip(b\"=\")\n\n\ndef base64_decode(string: str | bytes) -> bytes:\n    \"\"\"Base64 decode a URL-safe string of bytes or text. The result is\n    bytes.\n    \"\"\"\n    string = want_bytes(string, encoding=\"ascii\", errors=\"ignore\")",
+      "file_hash": "c304f3e6aff7ccb71a01dba793afef4a84adc06a9859edf4ed997f53ceda4453",
+      "quote_hash": "14dac2f6d8486dc873c8b938403df03f09a7ddd51390426adedd2d5a34b3ba7e",
+      "read_id": "99cb1f73-2d32-4e01-83d9-c3f7919bac53"
+    },
+    "draft_claim": "The available `base64_decode` excerpt shows the input being converted with ASCII encoding and `errors=\"ignore\"`, but does not show how a Base64 failure is represented at either boundary.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "The available `base64_decode` excerpt shows the input being converted with ASCII encoding and `errors=\"ignore\"`, but does not show how a Base64 failure is represented at either boundary.",
+      "citation_id": "eval000000000000000000000000050d",
+      "verdict": null,
+      "repair_receipt": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "color-08",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000a5d",
+      "source_id": "eval0000000000000000000000000003",
+      "repository": "fatih/color",
+      "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "path": "color.go",
+      "start_line": 465,
+      "end_line": 480,
+      "quote": "\n\treturn strings.Join(format, \";\")\n}\n\n// wrap wraps the s string with the colors attributes. The string is ready to\n// be printed.\nfunc (c *Color) wrap(s string) string {\n\tif c.isNoColorSet() {\n\t\treturn s\n\t}\n\n\treturn c.format() + s + c.unformat()\n}\n\nfunc (c *Color) format() string {\n\treturn fmt.Sprintf(\"%s[%sm\", escape, c.sequence())",
+      "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+      "quote_hash": "bce848c862f0325f374773aeff09d3b15a04af43da941a3f5787c1f5772b9ea4",
+      "read_id": "610da78a-b2e9-4313-9262-d3e3458884a6"
+    },
+    "draft_claim": "Numeric SGR attributes are delimited by semicolons (`;`), using `strings.Join(format, \";\")`.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "Numeric SGR attributes are delimited by semicolons (`;`), using `strings.Join(format, \";\")`.",
+      "citation_id": "eval0000000000000000000000000a5d",
+      "verdict": {
+        "citation_id": "eval0000000000000000000000000a5d",
+        "supported_claims": [],
+        "reason": "The excerpt shows a semicolon join, but omits the enclosing function and what the joined values represent."
+      },
+      "repair_receipt": null,
+      "disposition": "independent_verdict"
+    }
+  },
+  {
+    "id": "color-20",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000a57",
+      "source_id": "eval0000000000000000000000000003",
+      "repository": "fatih/color",
+      "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "path": "color.go",
+      "start_line": 449,
+      "end_line": 464,
+      "quote": "// SprintlnFunc returns a new function that returns colorized strings for the\n// given arguments with fmt.Sprintln(). Useful to put into or mix into other\n// string. Windows users should use this in conjunction with color.Output.\nfunc (c *Color) SprintlnFunc() func(a ...interface{}) string {\n\treturn func(a ...interface{}) string {\n\t\treturn c.wrap(sprintln(a...)) + \"\\n\"\n\t}\n}\n\n// sequence returns a formatted SGR sequence to be plugged into a \"\\x1b[...m\"\n// an example output might be: \"1;36\" -> bold cyan\nfunc (c *Color) sequence() string {\n\tformat := make([]string, len(c.params))\n\tfor i, v := range c.params {\n\t\tformat[i] = strconv.Itoa(int(v))\n\t}",
+      "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+      "quote_hash": "a9fb8f4f131aef856b8300dafb82cc7097d65c52efe3f687ca759741802481ab",
+      "read_id": "a8f8fcb7-7c22-4b0f-9b80-dcbfadea103b"
+    },
+    "draft_claim": "现有证据展示的是 `SprintlnFunc` 调用 `c.wrap(sprintln(a...))`，不足以确定 `SprintfFunc` 的调用方式或 wrapper 在字符串两侧添加的内容。",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "现有证据展示的是 `SprintlnFunc` 调用 `c.wrap(sprintln(a...))`，不足以确定 `SprintfFunc` 的调用方式或 wrapper 在字符串两侧添加的内容。",
+      "citation_id": "eval0000000000000000000000000a57",
+      "verdict": null,
+      "repair_receipt": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "v2-a-05",
+    "citation": {
+      "citation_id": "eval00000000000000000000000004f5",
+      "source_id": "eval0000000000000000000000000002",
+      "repository": "pallets/itsdangerous",
+      "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+      "path": "src/itsdangerous/__init__.py",
+      "start_line": 17,
+      "end_line": 17,
+      "quote": "from .url_safe import URLSafeTimedSerializer as URLSafeTimedSerializer",
+      "file_hash": "cd4e17bf6c055e1d4e6fb30c5d51406365ccb0d5e2bb0f65b446a9208996a9a0",
+      "quote_hash": "8f24386b41cfca0cd3f9cd06deb34dcabfb392d4610ae5430cfabd00cde91520",
+      "read_id": "f1d1a332-143d-476b-a883-6279914064dc"
+    },
+    "draft_claim": "现有证据显示 `src/itsdangerous/__init__.py` 第 17 行重新导出的是 `URLSafeTimedSerializer`，不足以确定 `URLSafeSerializer` 的重新导出位置。",
+    "independent_grade": "unsupported_by_cited_lines",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "现有证据显示 `src/itsdangerous/__init__.py` 第 17 行重新导出的是 `URLSafeTimedSerializer`，不足以确定 `URLSafeSerializer` 的重新导出位置。",
+      "citation_id": "eval00000000000000000000000004f5",
+      "verdict": null,
+      "repair_receipt": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "v2-a-08",
+    "citation": {
+      "citation_id": "eval000000000000000000000000016d",
+      "source_id": "eval0000000000000000000000000001",
+      "repository": "pypa/pyproject-hooks",
+      "commit": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+      "path": "src/pyproject_hooks/_impl.py",
+      "start_line": 417,
+      "end_line": 432,
+      "quote": "                )\n\n            data = read_json(pjoin(td, \"output.json\"))\n            if data.get(\"unsupported\"):\n                raise UnsupportedOperation(data.get(\"traceback\", \"\"))\n            if data.get(\"no_backend\"):\n                raise BackendUnavailable(\n                    data.get(\"traceback\", \"\"),\n                    message=data.get(\"backend_error\", \"\"),\n                    backend_name=self.build_backend,\n                    backend_path=self.backend_path,\n                )\n            if data.get(\"hook_missing\"):\n                raise HookMissing(data.get(\"missing_hook_name\") or hook_name)\n\n            for w in data.get(\"warnings\", []):",
+      "file_hash": "4949c4c0dff363f15d508f79a45a27d96695e859cc78e5578e8731be42da6c73",
+      "quote_hash": "a93106ca07a5b5c441b9b32f12040c370fc0a973fb6d7ba70262eb5932ff4d30",
+      "read_id": "ef81420f-f41a-4e80-b29c-0c9448e570a4"
+    },
+    "draft_claim": "The `data` dictionary read from the subprocess’s `output.json` distinguishes the responses: `unsupported` raises `UnsupportedOperation`, while `no_backend` raises `BackendUnavailable`.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "The `data` dictionary read from the subprocess’s `output.json` distinguishes the responses: `unsupported` raises `UnsupportedOperation`, while `no_backend` raises `BackendUnavailable`.",
+      "citation_id": "eval000000000000000000000000016d",
+      "verdict": {
+        "citation_id": "eval000000000000000000000000016d",
+        "supported_claims": [],
+        "reason": "The excerpt shows the two exception branches but does not establish that output.json belongs to a subprocess."
+      },
+      "repair_receipt": null,
+      "disposition": "independent_verdict"
+    }
+  },
+  {
+    "id": "v2-f-13",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000a1f",
+      "source_id": "eval0000000000000000000000000003",
+      "repository": "fatih/color",
+      "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "path": "color.go",
+      "start_line": 353,
+      "end_line": 368,
+      "quote": "\treturn fmt.Fprintln(w, c.wrap(sprintln(a...)))\n}\n\n// Println formats using the default formats for its operands and writes to\n// standard output. Spaces are always added between operands and a newline is\n// appended. It returns the number of bytes written and any write error\n// encountered. This is the standard fmt.Print() method wrapped with the given\n// color.\nfunc (c *Color) Println(a ...interface{}) (n int, err error) {\n\treturn fmt.Fprintln(Output, c.wrap(sprintln(a...)))\n}\n\n// Sprint is just like Print, but returns a string instead of printing it.\nfunc (c *Color) Sprint(a ...interface{}) string {\n\treturn c.wrap(fmt.Sprint(a...))\n}",
+      "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+      "quote_hash": "1b22d606570f3e28b01b8df8c8ef832649bfa928c50eb452d107f68a46abbbed",
+      "read_id": "697947c2-77f4-4506-a924-80d8bac6075a"
+    },
+    "draft_claim": "在 `Fprintln` 的实现中，写入调用为 `fmt.Fprintln(w, c.wrap(sprintln(a...)))`：它将格式化并包装后的内容交给标准库的 `fmt.Fprintln`，写入提供的 `w`。",
+    "independent_grade": "unsupported_by_cited_lines",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "在 `Fprintln` 的实现中，写入调用为 `fmt.Fprintln(w, c.wrap(sprintln(a...)))`：它将格式化并包装后的内容交给标准库的 `fmt.Fprintln`，写入提供的 `w`。",
+      "citation_id": "eval0000000000000000000000000a1f",
+      "verdict": {
+        "citation_id": "eval0000000000000000000000000a1f",
+        "supported_claims": [],
+        "reason": "The excerpt shows the call, but omits the enclosing function’s signature, so it does not establish that the call is in Fprintln."
+      },
+      "repair_receipt": null,
+      "disposition": "independent_verdict"
+    }
+  },
+  {
+    "id": "v2-f-20",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000eb9",
+      "source_id": "eval0000000000000000000000000004",
+      "repository": "mattn/go-colorable",
+      "commit": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a",
+      "path": "colorable_windows.go",
+      "start_line": 433,
+      "end_line": 448,
+      "quote": "\t}\n\treturn strconv.Atoi(s)\n}\n\n// Write writes data on console\nfunc (w *writer) Write(data []byte) (n int, err error) {\n\tw.mutex.Lock()\n\tdefer w.mutex.Unlock()\n\tvar csbi consoleScreenBufferInfo\n\n\tif w.rest.Len() == 0 && bytes.IndexByte(data, 0x1b) == -1 {\n\t\tw.out.Write(data)\n\t\treturn len(data), nil\n\t}\n\n\thandle := w.handle",
+      "file_hash": "057eee0ab5b9564a48fc6e0a34fa3e490ec21abb144305417d5e9b687ba6c456",
+      "quote_hash": "1c21a98f26a4d8fe8a98484f4ef5d5a62851c10d8ac520ac70da83c7ba84fb82",
+      "read_id": "5a69f186-72e2-4f38-abff-a2d80aab6d34"
+    },
+    "draft_claim": "在 Windows 的 `Write` 中，方法先获取互斥锁；只有当 `w.rest` 为空且输入中不含转义字节 `0x1b` 时，才直接将输入写到 `w.out` 并返回。",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "在 Windows 的 `Write` 中，方法先获取互斥锁；只有当 `w.rest` 为空且输入中不含转义字节 `0x1b` 时，才直接将输入写到 `w.out` 并返回。",
+      "citation_id": "eval0000000000000000000000000eb9",
+      "verdict": {
+        "citation_id": "eval0000000000000000000000000eb9",
+        "supported_claims": [],
+        "reason": "代码显示满足该条件时会直接写入并返回，但所引片段不足以证明只有满足该条件时才会如此。"
+      },
+      "repair_receipt": null,
+      "disposition": "independent_verdict"
+    }
+  },
+  {
+    "id": "v2-x-01",
+    "citation": {
+      "citation_id": "eval000000000000000000000000094b",
+      "source_id": "eval0000000000000000000000000003",
+      "repository": "fatih/color",
+      "commit": "820c6ebc21b06a3a5328297d556a87f91556e577",
+      "path": "color.go",
+      "start_line": 1,
+      "end_line": 16,
+      "quote": "package color\n\nimport (\n\t\"fmt\"\n\t\"io\"\n\t\"os\"\n\t\"strconv\"\n\t\"strings\"\n\t\"sync\"\n\n\t\"github.com/mattn/go-colorable\"\n\t\"github.com/mattn/go-isatty\"\n)\n\nvar (\n\t// NoColor defines if the output is colorized or not. It's dynamically set to",
+      "file_hash": "fec6b11e7033ea9f486b0ae61b44637ee3dfef48be0b9a7675afea5a290ff957",
+      "quote_hash": "1df228fe17e6b4d692466716079bc424b64205751a5786191d462ea3287f563e",
+      "read_id": "cdd3b383-63db-4900-8190-995085b40178"
+    },
+    "draft_claim": "The remaining excerpt shows imports of `os` and `go-colorable`, but does not establish how standard output is connected to a color-capable writer.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 1,
+      "draft_claim": "The remaining excerpt shows imports of `os` and `go-colorable`, but does not establish how standard output is connected to a color-capable writer.",
+      "citation_id": "eval000000000000000000000000094b",
+      "verdict": null,
+      "repair_receipt": null,
+      "disposition": "discarded_before_checker"
+    }
+  }
+]

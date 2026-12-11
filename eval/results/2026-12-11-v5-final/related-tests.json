@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "elapsed_seconds": 907.649,
+  "source_manifest_sha256": "78923e300ff91b274a22ed3f3c2b1a45c6af35cc79d34699a9d05c03d8743b93",
+  "source_unchanged": true,
+  "summary": {
+    "selected_count": 356,
+    "excluded_count": 0,
+    "completed_count": 356,
+    "node_outcomes": {
+      "passed": 356
+    },
+    "evidence_complete": true
+  }
+}

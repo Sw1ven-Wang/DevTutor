@@ -1,0 +1,234 @@
+[
+  {
+    "id": "new-compare-projects-07",
+    "citation": {
+      "citation_id": "eval00000000000000000000000006c7",
+      "source_id": "eval0000000000000000000000000002",
+      "repository": "muesli/termenv",
+      "commit": "2e6fa35162bb1c735367736319813b2dc01a77a4",
+      "path": "examples/color-chart/main.go",
+      "start_line": 17,
+      "end_line": 32,
+      "quote": "\tfmt.Println(termenv.String(\"Basic ANSI colors\").Bold())\n\n\tp := termenv.ANSI\n\tfor i := int64(0); i < 16; i++ {\n\t\tif i%8 == 0 {\n\t\t\tfmt.Println()\n\t\t}\n\n\t\t// background color\n\t\tbg := p.Color(fmt.Sprintf(\"%d\", i))\n\t\tc := termenv.ConvertToRGB(bg)\n\n\t\tout := termenv.String(fmt.Sprintf(\" %2d %s \", i, c.Hex()))\n\n\t\t// apply colors\n\t\tif i < 5 {",
+      "file_hash": "e225e94f23156ae8121882d341cf059ec18c16a0d8db49d31b72c8b5578f28a9",
+      "quote_hash": "b918dfd85bd2d47447adcd14ea34c2e416a33ade643ed2749b50e40052fd15d3",
+      "read_id": "b0683177-0992-4c9a-b052-75948d097b9f"
+    },
+    "draft_claim": "在 termenv 的基础 ANSI 颜色示例中，代码使用 `p := termenv.ANSI`，并通过 `p.Color(fmt.Sprintf(\"%d\", i))` 为 0–15 的索引创建颜色；该示例中的这个颜色被用作背景色。",
+    "independent_grade": "unsupported_by_cited_lines",
+    "checker_trace": {
+      "draft_ordinal": 1,
+      "draft_claim": "在 termenv 的基础 ANSI 颜色示例中，代码使用 `p := termenv.ANSI`，并通过 `p.Color(fmt.Sprintf(\"%d\", i))` 为 0–15 的索引创建颜色；该示例中的这个颜色被用作背景色。",
+      "citation_id": "eval00000000000000000000000006c7",
+      "verdict": {
+        "citation_id": "eval00000000000000000000000006c7",
+        "supported_claims": [],
+        "reason": "The excerpt shows color creation for indices 0–15 and labels it as a background color, but does not show the color being applied as a background."
+      },
+      "repair_receipt": null,
+      "disposition": "independent_verdict"
+    }
+  },
+  {
+    "id": "new-teach-concept-02",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000083",
+      "source_id": "eval0000000000000000000000000001",
+      "repository": "tartley/colorama",
+      "commit": "3de9f013df4b470069d03d250224062e8cf15c49",
+      "path": "colorama/ansitowin32.py",
+      "start_line": 97,
+      "end_line": 112,
+      "quote": "        try:\n            fd = wrapped.fileno()\n        except Exception:\n            fd = -1\n        system_has_native_ansi = not on_windows or enable_vt_processing(fd)\n        have_tty = not self.stream.closed and self.stream.isatty()\n        need_conversion = conversion_supported and not system_has_native_ansi\n\n        # should we strip ANSI sequences from our output?\n        if strip is None:\n            strip = need_conversion or not have_tty\n        self.strip = strip\n\n        # should we should convert ANSI sequences into win32 calls?\n        if convert is None:\n            convert = need_conversion and have_tty",
+      "file_hash": "bcf3586b73996f18dbb85c9a568d139a19b2d4567594a3160a74fba1d5e922d9",
+      "quote_hash": "62a7b55c2b5b8b081022f7509e51087f7a000521a882cfa89aa08e17460b5e72",
+      "read_id": "9eeba4a5-3cf6-4835-abbb-4c62a5828856"
+    },
+    "draft_claim": "当 `strip=None`（默认）时，Colorama 将 `strip` 设为 `need_conversion or not have_tty`。其中 `have_tty` 要求流未关闭且 `isatty()` 为真，因此重定向输出流若不是 TTY，ANSI 序列会被移除。即使流是 TTY，需要转换时也会启用 strip。",
+    "independent_grade": "unsupported_by_cited_lines",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "当 `strip=None`（默认）时，Colorama 将 `strip` 设为 `need_conversion or not have_tty`。其中 `have_tty` 要求流未关闭且 `isatty()` 为真，因此重定向输出流若不是 TTY，ANSI 序列会被移除。即使流是 TTY，需要转换时也会启用 strip。",
+      "citation_id": "eval0000000000000000000000000083",
+      "verdict": {
+        "citation_id": "eval0000000000000000000000000083",
+        "supported_claims": [],
+        "reason": "The excerpt establishes the strip calculation when strip is None, but does not establish that None is the default. The other claims omit that condition and therefore do not hold for an explicitly supplied strip value."
+      },
+      "repair_receipt": null,
+      "disposition": "independent_verdict"
+    }
+  },
+  {
+    "id": "new-teach-concept-09",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000c01",
+      "source_id": "eval0000000000000000000000000002",
+      "repository": "muesli/termenv",
+      "commit": "2e6fa35162bb1c735367736319813b2dc01a77a4",
+      "path": "termenv_test.go",
+      "start_line": 49,
+      "end_line": 64,
+      "quote": "\n\tbg := o.BackgroundColor()\n\tbgseq := bg.Sequence(true)\n\tbgexp := \"48;2;0;0;0\"\n\tif bgseq != bgexp && bgseq != \"\" {\n\t\tt.Errorf(\"Expected %s, got %s\", bgexp, bgseq)\n\t}\n\n\t_ = HasDarkBackground()\n}\n\nfunc TestRendering(t *testing.T) {\n\tout := String(\"foobar\")\n\tif out.String() != \"foobar\" {\n\t\tt.Errorf(\"Unstyled strings should be returned as plain text\")\n\t}",
+      "file_hash": "b62874efa425248dc15e33427e6a5b7b01652990fc8c12b9668d5b85e248037f",
+      "quote_hash": "82ec7498e5e161ab998a650c42a32e2a18bbc123084c525d549703363c344305",
+      "read_id": "7679216c-9c28-4989-b8db-2509fb40fc63"
+    },
+    "draft_claim": "现有测试代码调用了 `HasDarkBackground()`，但这段代码未展示判断背景色是否为深色的依据。",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 2,
+      "draft_claim": "现有测试代码调用了 `HasDarkBackground()`，但这段代码未展示判断背景色是否为深色的依据。",
+      "citation_id": "eval0000000000000000000000000c01",
+      "verdict": null,
+      "repair_receipt": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "new-teach-concept-10",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000cfb",
+      "source_id": "eval0000000000000000000000000002",
+      "repository": "muesli/termenv",
+      "commit": "2e6fa35162bb1c735367736319813b2dc01a77a4",
+      "path": "termenv_unix.go",
+      "start_line": 33,
+      "end_line": 48,
+      "quote": "\tcolorTerm := o.environ.Getenv(\"COLORTERM\")\n\n\tswitch strings.ToLower(colorTerm) {\n\tcase \"24bit\":\n\t\tfallthrough\n\tcase \"truecolor\":\n\t\tif strings.HasPrefix(term, \"screen\") {\n\t\t\t// tmux supports TrueColor, screen only ANSI256\n\t\t\tif o.environ.Getenv(\"TERM_PROGRAM\") != \"tmux\" {\n\t\t\t\treturn ANSI256\n\t\t\t}\n\t\t}\n\t\treturn TrueColor\n\tcase \"yes\":\n\t\tfallthrough\n\tcase \"true\":",
+      "file_hash": "839457e5779118df7a919a7c5067e91f98e81f9f08b7fd482e31aabbb8f3a3a9",
+      "quote_hash": "4cee08dada56cab8dad5d731f17f89a4c42332bb971c2ef080606a492c75bb72",
+      "read_id": "86b53160-02fa-4dde-a9f3-06e8cd537f10"
+    },
+    "draft_claim": "On Unix, when `COLORTERM` is `24bit` or `truecolor` (case-insensitively), `TERM` starts with `screen`, and `TERM_PROGRAM` is not `tmux`, color detection returns `ANSI256` rather than `TrueColor`.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "On Unix, when `COLORTERM` is `24bit` or `truecolor` (case-insensitively), `TERM` starts with `screen`, and `TERM_PROGRAM` is not `tmux`, color detection returns `ANSI256` rather than `TrueColor`.",
+      "citation_id": "eval0000000000000000000000000cfb",
+      "verdict": {
+        "citation_id": "eval0000000000000000000000000cfb",
+        "supported_claims": [],
+        "reason": "The excerpt checks whether the variable `term` starts with `screen`, but does not establish how that variable relates to `TERM`."
+      },
+      "repair_receipt": null,
+      "disposition": "independent_verdict"
+    }
+  },
+  {
+    "id": "new-explain-project-architecture-05",
+    "citation": {
+      "citation_id": "eval000000000000000000000000035f",
+      "source_id": "eval0000000000000000000000000001",
+      "repository": "tartley/colorama",
+      "commit": "3de9f013df4b470069d03d250224062e8cf15c49",
+      "path": "colorama/tests/winterm_test.py",
+      "start_line": 113,
+      "end_line": 127,
+      "quote": "\n    @patch('colorama.winterm.win32')\n    def testSetConsoleOnStderr(self, mockWin32):\n        mockAttr = Mock()\n        mockAttr.wAttributes = 0\n        mockWin32.GetConsoleScreenBufferInfo.return_value = mockAttr\n        term = WinTerm()\n        term.windll = Mock()\n\n        term.set_console(on_stderr=True)\n\n        self.assertEqual(\n            mockWin32.SetConsoleTextAttribute.call_args,\n            ((mockWin32.STDERR, term.get_attrs()), {})\n        )",
+      "file_hash": "aa85853c48f29b9826d91b8cc297f7a4e8acddae6bfcf259142ccadb9e092fc0",
+      "quote_hash": "12c2f7c83767169842175dc606054d428b9b5a81690c6493a0bc29b628726734",
+      "read_id": "dd560dc8-d2a6-462f-bf4f-0d96d2765927"
+    },
+    "draft_claim": "The remaining test checks that `set_console(on_stderr=True)` calls `SetConsoleTextAttribute` with `STDERR`; it does not establish how screen and cursor changes are dispatched.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 2,
+      "draft_claim": "The remaining test checks that `set_console(on_stderr=True)` calls `SetConsoleTextAttribute` with `STDERR`; it does not establish how screen and cursor changes are dispatched.",
+      "citation_id": "eval000000000000000000000000035f",
+      "verdict": null,
+      "repair_receipt": null,
+      "disposition": "discarded_before_checker"
+    }
+  },
+  {
+    "id": "new-explain-project-architecture-09",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000751",
+      "source_id": "eval0000000000000000000000000002",
+      "repository": "muesli/termenv",
+      "commit": "2e6fa35162bb1c735367736319813b2dc01a77a4",
+      "path": "examples/ssh/main.go",
+      "start_line": 65,
+      "end_line": 80,
+      "quote": "\te := &sshEnviron{\n\t\tenviron: environ,\n\t}\n\treturn termenv.NewOutput(o, termenv.WithUnsafe(), termenv.WithEnvironment(e))\n}\n\nfunc main() {\n\ts, err := wish.NewServer(\n\t\twish.WithAddress(\":2345\"),\n\t\twish.WithHostKeyPath(\"termenv\"),\n\t\twish.WithMiddleware(\n\t\t\tfunc(sh ssh.Handler) ssh.Handler {\n\t\t\t\treturn func(s ssh.Session) {\n\t\t\t\t\toutput := outputFromSession(s)\n\n\t\t\t\t\tp := output.ColorProfile()",
+      "file_hash": "49c40077c2345822dc1073789f0df4656c9eb48f189a1a0bc7a75e99c4a51164",
+      "quote_hash": "15a850eb8107d0fbc5bce0c036cdd8bf3cf4476520f77098eb6450476cd4424f",
+      "read_id": "978310bf-d5bd-4ba3-a86e-8dec6f3a04fa"
+    },
+    "draft_claim": "In the SSH example, termenv constructs an output with a session-specific environment using `WithEnvironment(e)`, then obtains its color profile through `output.ColorProfile()`.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 2,
+      "draft_claim": "In the SSH example, termenv constructs an output with a session-specific environment using `WithEnvironment(e)`, then obtains its color profile through `output.ColorProfile()`.",
+      "citation_id": "eval0000000000000000000000000751",
+      "verdict": {
+        "citation_id": "eval0000000000000000000000000751",
+        "supported_claims": [],
+        "reason": "The excerpt shows WithEnvironment(e) and output.ColorProfile(), but does not establish that e is session-specific or that the shown NewOutput return belongs to outputFromSession."
+      },
+      "repair_receipt": null,
+      "disposition": "independent_verdict"
+    }
+  },
+  {
+    "id": "new-explain-implementation-06",
+    "citation": {
+      "citation_id": "eval00000000000000000000000007c1",
+      "source_id": "eval0000000000000000000000000002",
+      "repository": "muesli/termenv",
+      "commit": "2e6fa35162bb1c735367736319813b2dc01a77a4",
+      "path": "output.go",
+      "start_line": 81,
+      "end_line": 96,
+      "quote": "\t}\n\tif o.Profile < 0 {\n\t\to.Profile = o.EnvColorProfile()\n\t}\n\n\treturn o\n}\n\n// WithEnvironment returns a new OutputOption for the given environment.\nfunc WithEnvironment(environ Environ) OutputOption {\n\treturn func(o *Output) {\n\t\to.environ = environ\n\t}\n}\n\n// WithProfile returns a new OutputOption for the given profile.",
+      "file_hash": "3de695bf2f1965079f644a94e999c23f4af7ffa5dac802162db141d7b348b5bc",
+      "quote_hash": "79e271f90510277fbf4449e500c3a865fc4585040a12a9b7cd7cdb9f33bb61e3",
+      "read_id": "75e68b8b-b06c-4504-b305-c4462afa76bf"
+    },
+    "draft_claim": "During `NewOutput`, if `o.Profile < 0`, it sets `o.Profile = o.EnvColorProfile()` before returning the output.",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 1,
+      "draft_claim": "During `NewOutput`, if `o.Profile < 0`, it sets `o.Profile = o.EnvColorProfile()` before returning the output.",
+      "citation_id": "eval00000000000000000000000007c1",
+      "verdict": {
+        "citation_id": "eval00000000000000000000000007c1",
+        "supported_claims": [],
+        "reason": "The excerpt shows the conditional assignment and return, but does not identify the enclosing function as NewOutput."
+      },
+      "repair_receipt": null,
+      "disposition": "independent_verdict"
+    }
+  },
+  {
+    "id": "new-explain-implementation-10",
+    "citation": {
+      "citation_id": "eval0000000000000000000000000d0d",
+      "source_id": "eval0000000000000000000000000002",
+      "repository": "muesli/termenv",
+      "commit": "2e6fa35162bb1c735367736319813b2dc01a77a4",
+      "path": "termenv_unix.go",
+      "start_line": 81,
+      "end_line": 95,
+      "quote": "\tif err == nil {\n\t\tc, err := xTermColor(s)\n\t\tif err == nil {\n\t\t\treturn c\n\t\t}\n\t}\n\n\tcolorFGBG := o.environ.Getenv(\"COLORFGBG\")\n\tif strings.Contains(colorFGBG, \";\") {\n\t\tc := strings.Split(colorFGBG, \";\")\n\t\ti, err := strconv.Atoi(c[0])\n\t\tif err == nil {\n\t\t\treturn ANSIColor(i)\n\t\t}\n\t}",
+      "file_hash": "839457e5779118df7a919a7c5067e91f98e81f9f08b7fd482e31aabbb8f3a3a9",
+      "quote_hash": "8d0fc26d4f9a343511542805b08a1f572ef10209ed8857772670fcf7be671a5d",
+      "read_id": "01ec1dc8-20c9-48b2-bbab-9010ec270303"
+    },
+    "draft_claim": "在 `termenv_unix.go` 的前景色读取路径中，若状态报告没有错误，代码尝试用 `xTermColor(s)` 解析并在成功时返回；否则读取 `COLORFGBG`，如果它包含分号，就将第一段解析为整数，并在成功时返回 `ANSIColor(i)`。",
+    "independent_grade": "supported",
+    "checker_trace": {
+      "draft_ordinal": 0,
+      "draft_claim": "在 `termenv_unix.go` 的前景色读取路径中，若状态报告没有错误，代码尝试用 `xTermColor(s)` 解析并在成功时返回；否则读取 `COLORFGBG`，如果它包含分号，就将第一段解析为整数，并在成功时返回 `ANSIColor(i)`。",
+      "citation_id": "eval0000000000000000000000000d0d",
+      "verdict": {
+        "citation_id": "eval0000000000000000000000000d0d",
+        "supported_claims": [],
+        "reason": "代码片段支持解析及 COLORFGBG 回退逻辑，但未表明 err 来自状态报告，也未显示该代码属于前景色读取路径。"
+      },
+      "repair_receipt": null,
+      "disposition": "independent_verdict"
+    }
+  }
+]
