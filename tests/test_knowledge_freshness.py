@@ -16,6 +16,7 @@ from careerforge.services.knowledge_freshness import RefreshInput
     ("replacement", "affected", "status"),
     [
         ("# intro\n" + CODE, False, "remapped"),
+        ("# intro\n" + CODE + "\n\ndef echo(other):\n    return other\n", False, "remapped"),
         (CODE.replace("return value", "return value + 1"), True, "needs_revision"),
         (None, True, "invalid"),
     ],

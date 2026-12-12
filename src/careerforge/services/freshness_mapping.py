@@ -126,7 +126,31 @@ class CitationMapper:
             for symbol in self.new_symbols
             if symbol["path"] == target and all(symbol[k] == old[k] for k in identity)
         ]
-        return old, candidates[0] if len(candidates) == 1 else None
+        if len(candidates) == 1:
+            return old, candidates[0]
+        if len(candidates) < 2 or path != target:
+            return old, None
+        hunks = self.hunks(path)
+        if not hunks or any(hunk.touches(first, last) for hunk in hunks):
+            return old, None
+        start = shifted_line(first, hunks)
+        end = start + last - first
+        enclosing = [
+            symbol
+            for symbol in candidates
+            if symbol["start_line"] <= start <= end <= symbol["end_line"]
+        ]
+        if len(enclosing) != 1:
+            return old, None
+        new = enclosing[0]
+        old_lines = self.before[path].splitlines(keepends=True)
+        new_lines = self.after[target].splitlines(keepends=True)
+        old_open, new_open = old["start_line"], new["start_line"]
+        if line_window(old_lines, old_open, old_open) == line_window(
+            new_lines, new_open, new_open
+        ) and line_window(old_lines, first, last) == line_window(new_lines, start, end):
+            return old, new
+        return old, None
 
     @staticmethod
     def locate(

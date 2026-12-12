@@ -1,3 +1,5 @@
+import pytest
+
 from careerforge.services.freshness_mapping import CitationMapper, Hunk, git_hunks
 from careerforge.util import digest
 
@@ -43,3 +45,55 @@ def test_move_checks_symbol_identity_and_refuses_unrelated_duplicate():
     assert result["status"] == "changed"
     assert result["symbol"] == "wanted"
     assert result["target"]["quote"] == "def wanted():\n    return 8\n"
+
+
+@pytest.mark.parametrize(
+    "edit, extra, expected",
+    [
+        ("shift", [], "remapped"),
+        ("receiver", [], "changed"),
+        ("touched", [], "changed"),
+        ("moved", [], "changed"),
+        ("deleted", [], "deleted"),
+        ("shift", [(2, 8)], "deleted"),
+    ],
+)
+def test_same_name_symbols_require_one_intact_shifted_window(edit, extra, expected):
+    path = "methods.py"
+    before = "def work(self: B):\n    return 2\n\ndef work(self: A):\n    return 1\n"
+    after = "# heading\n" + before
+    intervals = [(2, 3), (5, 6)]
+    if edit == "receiver":
+        after = after.replace("self: B", "self: C")
+    elif edit == "touched":
+        after = after.replace("return 2", "return 7")
+    elif edit == "moved":
+        after = "# heading\ndef work(self: A):\n    return 2\n\ndef work(self: B):\n    return 7\n"
+    elif edit == "deleted":
+        after = None
+
+    def symbols(ranges):
+        return [
+            {
+                "path": path,
+                "name": "work",
+                "parser": "python-ast",
+                "kind": "FunctionDef",
+                "start_line": first,
+                "end_line": last,
+            }
+            for first, last in ranges
+        ]
+
+    mapper = CitationMapper(
+        {path: before},
+        {path: after} if after else {},
+        symbols([(1, 2), (4, 5)]),
+        symbols(intervals + extra),
+    )
+    result = mapper.map(path, 2, 2, "    return 2")
+    assert result["status"] == expected
+    if expected == "remapped":
+        assert result["symbol"] == "work"
+        assert result["target"]["start_line"] == 3
+        assert result["target"]["quote"] == "    return 2"
