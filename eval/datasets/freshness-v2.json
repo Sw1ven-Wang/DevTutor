@@ -1,0 +1,610 @@
+{
+  "version": "freshness-v2",
+  "question_datasets": [
+    "public-source-holdout-v2.json"
+  ],
+  "selection": "At 2026-12-01 00:00 UTC, take the last default-branch first-parent commit E with a committer timestamp at or before the cutoff. Use A = E~20 and the ten targets E~18, E~16, ..., E~2, E in ancestry order. Git path changes are measured from A and intersected with cited paths, retaining empty intersections.",
+  "repositories": {
+    "pydotenv": {
+      "url": "https://github.com/theskumar/python-dotenv.git",
+      "commit": "751f8c148222e58aa173c83c4e5e6cfccb2cc124",
+      "language": "python",
+      "targets": [
+        {
+          "commit": "bb31c944fb4b40e8dea59587f525840c38326166",
+          "committed_at": "2026-08-16T21:54:27+05:30",
+          "prs": [],
+          "cited_files_changed": [
+            "src/dotenv/main.py",
+            "src/dotenv/parser.py"
+          ]
+        },
+        {
+          "commit": "49515afee2d50c33cad9419b3800b3a0dc93fc59",
+          "committed_at": "2026-08-16T22:24:04+05:30",
+          "prs": [],
+          "cited_files_changed": [
+            "src/dotenv/main.py",
+            "src/dotenv/parser.py"
+          ]
+        },
+        {
+          "commit": "a00cb2eed0704cd6d2071b2004c37e95ccc86ee5",
+          "committed_at": "2026-08-17T13:12:07+05:30",
+          "prs": [],
+          "cited_files_changed": [
+            "src/dotenv/main.py",
+            "src/dotenv/parser.py"
+          ]
+        },
+        {
+          "commit": "58f2d7c112235b347040bb5cb579d4ebc0a0ad91",
+          "committed_at": "2026-09-30T09:04:37+05:30",
+          "prs": [],
+          "cited_files_changed": [
+            "src/dotenv/cli.py",
+            "src/dotenv/main.py",
+            "src/dotenv/parser.py"
+          ]
+        },
+        {
+          "commit": "4a7abd00261e51baba958e15f443c66165042ea2",
+          "committed_at": "2026-10-01T11:05:28+05:30",
+          "prs": [],
+          "cited_files_changed": [
+            "src/dotenv/cli.py",
+            "src/dotenv/main.py",
+            "src/dotenv/parser.py"
+          ]
+        },
+        {
+          "commit": "828bdfe5ba91b736b545561ebb53326f1f88f6e5",
+          "committed_at": "2026-10-01T11:16:47+05:30",
+          "prs": [],
+          "cited_files_changed": [
+            "src/dotenv/cli.py",
+            "src/dotenv/main.py",
+            "src/dotenv/parser.py"
+          ]
+        },
+        {
+          "commit": "6bdf86adb2b8e3d9e3031b3a81f24851c8bfca0e",
+          "committed_at": "2026-10-01T12:05:40+05:30",
+          "prs": [],
+          "cited_files_changed": [
+            "src/dotenv/cli.py",
+            "src/dotenv/main.py",
+            "src/dotenv/parser.py"
+          ]
+        },
+        {
+          "commit": "0b2880591780a426b0551436f47a17e7a76d954f",
+          "committed_at": "2026-10-01T13:04:34+05:30",
+          "prs": [],
+          "cited_files_changed": [
+            "src/dotenv/cli.py",
+            "src/dotenv/main.py",
+            "src/dotenv/parser.py"
+          ]
+        },
+        {
+          "commit": "6c800cc617943322536334f539ed4665207bc766",
+          "committed_at": "2026-11-09T14:03:37+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/dotenv/cli.py",
+            "src/dotenv/main.py",
+            "src/dotenv/parser.py"
+          ]
+        },
+        {
+          "commit": "4fbc6ff07215367ece731006855e732d1405992c",
+          "committed_at": "2026-11-09T14:35:05+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/dotenv/cli.py",
+            "src/dotenv/main.py",
+            "src/dotenv/parser.py"
+          ]
+        }
+      ]
+    },
+    "godotenv": {
+      "url": "https://github.com/joho/godotenv.git",
+      "commit": "32e64fa834a9f5fcfe7506c2c603d6535da7eb83",
+      "language": "go",
+      "targets": [
+        {
+          "commit": "3a7a19020151b45a29896c9142723efe5b11a061",
+          "committed_at": "2024-12-16T15:14:19+11:00",
+          "prs": [],
+          "cited_files_changed": [
+            "parser.go"
+          ]
+        },
+        {
+          "commit": "3ec7e17a8db025f18ae066e6f220354b9de09754",
+          "committed_at": "2026-04-14T14:39:45+08:00",
+          "prs": [],
+          "cited_files_changed": [
+            "parser.go"
+          ]
+        },
+        {
+          "commit": "529bc6089997cb92479d1c543d1a6befd15bc750",
+          "committed_at": "2026-05-19T15:54:54+10:00",
+          "prs": [],
+          "cited_files_changed": [
+            "parser.go"
+          ]
+        },
+        {
+          "commit": "d1658129f903364e7db887a1cd3075212b746ec0",
+          "committed_at": "2026-05-19T21:50:28+10:00",
+          "prs": [],
+          "cited_files_changed": [
+            "godotenv.go",
+            "parser.go"
+          ]
+        },
+        {
+          "commit": "7980d1a6eef17757b437f6e30a3c4a12c136034a",
+          "committed_at": "2026-05-19T21:54:49+10:00",
+          "prs": [],
+          "cited_files_changed": [
+            "godotenv.go",
+            "parser.go"
+          ]
+        },
+        {
+          "commit": "59c0ac271a104e9ffcf62c1181c602dc72496894",
+          "committed_at": "2026-05-19T21:55:59+10:00",
+          "prs": [],
+          "cited_files_changed": [
+            "godotenv.go",
+            "parser.go"
+          ]
+        },
+        {
+          "commit": "8680ef74f43cd5be7536ac29c4e33b24f275be0e",
+          "committed_at": "2026-05-20T14:11:22+10:00",
+          "prs": [],
+          "cited_files_changed": [
+            "godotenv.go",
+            "parser.go"
+          ]
+        },
+        {
+          "commit": "c92e518f6aca6fede6a41d71c05eb58b454bd846",
+          "committed_at": "2026-05-20T14:20:46+10:00",
+          "prs": [],
+          "cited_files_changed": [
+            "godotenv.go",
+            "parser.go"
+          ]
+        },
+        {
+          "commit": "32bfb2c280907b51c64fbf00c49245cdc52ea0bb",
+          "committed_at": "2026-05-20T14:21:31+10:00",
+          "prs": [],
+          "cited_files_changed": [
+            "godotenv.go",
+            "parser.go"
+          ]
+        },
+        {
+          "commit": "97a2850142438b3c357c1d3439e325181afdcc1d",
+          "committed_at": "2026-05-25T10:52:27+10:00",
+          "prs": [],
+          "cited_files_changed": [
+            "godotenv.go",
+            "parser.go"
+          ]
+        }
+      ]
+    },
+    "cachetools": {
+      "url": "https://github.com/tkem/cachetools.git",
+      "commit": "b4c315805a4e98f88ce964537458e7a0c44a4bc0",
+      "language": "python",
+      "targets": [
+        {
+          "commit": "77ae12cea3a4f883fd118274ac64a2c09046b568",
+          "committed_at": "2026-11-25T20:28:32+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/cachetools/_decorator.py"
+          ]
+        },
+        {
+          "commit": "8bd4a69211f852a446518856833ccd4af33f1ec4",
+          "committed_at": "2026-11-25T20:45:35+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/cachetools/__init__.py",
+            "src/cachetools/_decorator.py",
+            "src/cachetools/_descriptor.py"
+          ]
+        },
+        {
+          "commit": "46f3c943a0e567b9b148db8c9924a650c5f91aab",
+          "committed_at": "2026-11-26T22:13:32+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/cachetools/__init__.py",
+            "src/cachetools/_decorator.py",
+            "src/cachetools/_descriptor.py"
+          ]
+        },
+        {
+          "commit": "1328f56a2ac04d0eb30714517971e3fff66f3d19",
+          "committed_at": "2026-11-28T00:11:56+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/cachetools/__init__.py",
+            "src/cachetools/_decorator.py",
+            "src/cachetools/_descriptor.py"
+          ]
+        },
+        {
+          "commit": "e8ca8893ae5dc335018eff9fc3f20625f2ff4247",
+          "committed_at": "2026-11-29T08:07:15+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/cachetools/__init__.py",
+            "src/cachetools/_decorator.py",
+            "src/cachetools/_descriptor.py"
+          ]
+        },
+        {
+          "commit": "6eeb340a01deab5b79c65d1a468893aa9f6c894f",
+          "committed_at": "2026-11-29T08:39:32+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/cachetools/__init__.py",
+            "src/cachetools/_decorator.py",
+            "src/cachetools/_descriptor.py"
+          ]
+        },
+        {
+          "commit": "e3c306571f07873d51a6729d8eb6717520fc4415",
+          "committed_at": "2026-11-29T21:07:59+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/cachetools/__init__.py",
+            "src/cachetools/_decorator.py",
+            "src/cachetools/_descriptor.py"
+          ]
+        },
+        {
+          "commit": "ec33a65abac52f1e04a3946274b3ccbfcd819f0b",
+          "committed_at": "2026-11-30T22:20:06+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/cachetools/__init__.py",
+            "src/cachetools/_decorator.py",
+            "src/cachetools/_descriptor.py"
+          ]
+        },
+        {
+          "commit": "942b447886154c1a027c80995038693db5492875",
+          "committed_at": "2026-11-30T22:20:06+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/cachetools/__init__.py",
+            "src/cachetools/_decorator.py",
+            "src/cachetools/_descriptor.py"
+          ]
+        },
+        {
+          "commit": "afea596492ec647b5e2859a4df6417a8e80177f6",
+          "committed_at": "2026-11-30T22:20:06+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/cachetools/__init__.py",
+            "src/cachetools/_decorator.py",
+            "src/cachetools/_descriptor.py"
+          ]
+        }
+      ]
+    },
+    "golru": {
+      "url": "https://github.com/hashicorp/golang-lru.git",
+      "commit": "e776d9598a9d91498883d9ccbd73471e2f922ee9",
+      "language": "go",
+      "targets": [
+        {
+          "commit": "ae2afeb68bf7d7a189b484be62909485fe521f2a",
+          "committed_at": "2025-08-25T11:58:46+05:30",
+          "prs": [],
+          "cited_files_changed": []
+        },
+        {
+          "commit": "bc5d5fae1537a0c84cbc900247e613b8f57ffc2f",
+          "committed_at": "2025-10-29T10:44:48+05:30",
+          "prs": [],
+          "cited_files_changed": []
+        },
+        {
+          "commit": "770151e9c8cdfae1797826b7b74c33d6f103fbd8",
+          "committed_at": "2025-12-15T12:24:44+05:30",
+          "prs": [],
+          "cited_files_changed": [
+            "2q.go",
+            "arc/arc.go",
+            "expirable/expirable_lru.go",
+            "lru.go",
+            "simplelru/lru.go"
+          ]
+        },
+        {
+          "commit": "5015efc0ee404341dc6567691cf384a0075cac7d",
+          "committed_at": "2026-02-24T08:55:29+05:30",
+          "prs": [],
+          "cited_files_changed": [
+            "2q.go",
+            "arc/arc.go",
+            "expirable/expirable_lru.go",
+            "lru.go",
+            "simplelru/lru.go"
+          ]
+        },
+        {
+          "commit": "5dd697da12cfd1af9605fbf9968cac4104eb1788",
+          "committed_at": "2026-06-25T09:20:45-04:00",
+          "prs": [],
+          "cited_files_changed": [
+            "2q.go",
+            "arc/arc.go",
+            "expirable/expirable_lru.go",
+            "lru.go",
+            "simplelru/lru.go"
+          ]
+        },
+        {
+          "commit": "6699eecd8340679399f4c1d62654e51eee683061",
+          "committed_at": "2026-07-15T11:56:12+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "2q.go",
+            "arc/arc.go",
+            "expirable/expirable_lru.go",
+            "lru.go",
+            "simplelru/lru.go"
+          ]
+        },
+        {
+          "commit": "0d17caa4077d20e93b85215cf49d62e1a2c035be",
+          "committed_at": "2026-07-27T07:16:14+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "2q.go",
+            "arc/arc.go",
+            "expirable/expirable_lru.go",
+            "lru.go",
+            "simplelru/lru.go"
+          ]
+        },
+        {
+          "commit": "d76085cdab9945a45c62c163fddd48582dcc4f75",
+          "committed_at": "2026-09-03T10:56:50-04:00",
+          "prs": [],
+          "cited_files_changed": [
+            "2q.go",
+            "arc/arc.go",
+            "expirable/expirable_lru.go",
+            "lru.go",
+            "simplelru/lru.go"
+          ]
+        },
+        {
+          "commit": "235099c106fc8952defd2ce8bdec865be526eb45",
+          "committed_at": "2026-10-12T07:23:54+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "2q.go",
+            "arc/arc.go",
+            "expirable/expirable_lru.go",
+            "lru.go",
+            "simplelru/lru.go"
+          ]
+        },
+        {
+          "commit": "2bb29091a6c341aba625d23fea354c4fbaef5d6f",
+          "committed_at": "2026-10-26T13:15:32+00:00",
+          "prs": [],
+          "cited_files_changed": [
+            "2q.go",
+            "arc/arc.go",
+            "expirable/expirable_lru.go",
+            "lru.go",
+            "simplelru/lru.go"
+          ]
+        }
+      ]
+    },
+    "pysemver": {
+      "url": "https://github.com/python-semver/python-semver.git",
+      "commit": "94debf9d3e714ccb08ca7c0199b5bce96cfd7687",
+      "language": "python",
+      "targets": [
+        {
+          "commit": "9ef41316dbe85f7d0fae6e396c45a1bbf69ebb29",
+          "committed_at": "2026-10-21T09:53:55+02:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/semver/version.py"
+          ]
+        },
+        {
+          "commit": "15a42d0d5efaa04526e87cf5b0d485ca7883864e",
+          "committed_at": "2026-10-25T07:49:49+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/semver/version.py"
+          ]
+        },
+        {
+          "commit": "f3c7138120d7f49e190bd7c555c6e7eb155b482d",
+          "committed_at": "2026-10-28T08:29:41+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/semver/version.py"
+          ]
+        },
+        {
+          "commit": "b6e83e3e40d3a7570386e8d694ae8011477a55c1",
+          "committed_at": "2026-11-09T12:36:26+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/semver/version.py"
+          ]
+        },
+        {
+          "commit": "b630316d69260cf10caaf7dec86db70137254161",
+          "committed_at": "2026-11-15T11:36:33+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/semver/version.py"
+          ]
+        },
+        {
+          "commit": "49a14e0872c877ae20fdcaa207a25975173ad14b",
+          "committed_at": "2026-11-16T13:53:17+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/semver/version.py"
+          ]
+        },
+        {
+          "commit": "fbf1e8f21c050256579de9199e53b6807e49014a",
+          "committed_at": "2026-11-26T10:10:53+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/semver/version.py"
+          ]
+        },
+        {
+          "commit": "5b3305f29844931e4b04a32485a367650ad15305",
+          "committed_at": "2026-11-26T15:14:20+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/semver/version.py"
+          ]
+        },
+        {
+          "commit": "4766e5e96e18dd58c9a171cf44e6dba8a718f229",
+          "committed_at": "2026-11-26T15:56:01+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/semver/version.py"
+          ]
+        },
+        {
+          "commit": "5e3598e1663ddb153633fa8aa9f6ecd50b2ddc3a",
+          "committed_at": "2026-11-26T16:04:00+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/semver/version.py"
+          ]
+        }
+      ]
+    },
+    "gosemver": {
+      "url": "https://github.com/Masterminds/semver.git",
+      "commit": "ebda872fa10e6cc730c5973bbdb512b9511eb65e",
+      "language": "go",
+      "targets": [
+        {
+          "commit": "9760c473b7cc395e48276f7f2d0c33ae824e123a",
+          "committed_at": "2025-06-26T10:49:03-04:00",
+          "prs": [],
+          "cited_files_changed": [
+            "constraints.go"
+          ]
+        },
+        {
+          "commit": "61fc460d28283a91c53be65c2e0f20b494ac8ad9",
+          "committed_at": "2025-06-27T10:48:33-04:00",
+          "prs": [],
+          "cited_files_changed": [
+            "constraints.go",
+            "version.go"
+          ]
+        },
+        {
+          "commit": "c4a2d7ede3baf3b34b0e36d02f55c0eae91686f2",
+          "committed_at": "2026-04-08T17:00:07-04:00",
+          "prs": [],
+          "cited_files_changed": [
+            "constraints.go",
+            "version.go"
+          ]
+        },
+        {
+          "commit": "80fafcef1a378f251b31851daef10afd2384988e",
+          "committed_at": "2026-04-13T11:24:58-04:00",
+          "prs": [],
+          "cited_files_changed": [
+            "constraints.go",
+            "version.go"
+          ]
+        },
+        {
+          "commit": "1591f8e3806198f60fa4dcaf2751bfc805c7740d",
+          "committed_at": "2026-04-21T04:20:58-04:00",
+          "prs": [],
+          "cited_files_changed": [
+            "constraints.go",
+            "version.go"
+          ]
+        },
+        {
+          "commit": "7e83c080cfb4455752c654805b189274a10890ab",
+          "committed_at": "2026-04-21T04:23:37-04:00",
+          "prs": [],
+          "cited_files_changed": [
+            "constraints.go",
+            "version.go"
+          ]
+        },
+        {
+          "commit": "8b89c86cb53c57cfd5d07c13de12bc4d78954e99",
+          "committed_at": "2026-04-30T11:39:17-04:00",
+          "prs": [],
+          "cited_files_changed": [
+            "constraints.go",
+            "version.go"
+          ]
+        },
+        {
+          "commit": "75b9839d8304d6fe0370da3c86e37418da269dfb",
+          "committed_at": "2026-08-12T08:05:36-04:00",
+          "prs": [],
+          "cited_files_changed": [
+            "constraints.go",
+            "version.go"
+          ]
+        },
+        {
+          "commit": "835a32f1689749208c3ddfb6a5215caccdc4f954",
+          "committed_at": "2026-08-12T08:06:36-04:00",
+          "prs": [],
+          "cited_files_changed": [
+            "constraints.go",
+            "version.go"
+          ]
+        },
+        {
+          "commit": "dd2b995c61c39ddd668b23ac919b04d607be35ab",
+          "committed_at": "2026-08-14T16:55:09-04:00",
+          "prs": [],
+          "cited_files_changed": [
+            "constraints.go",
+            "version.go"
+          ]
+        }
+      ]
+    }
+  }
+}
