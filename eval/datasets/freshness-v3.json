@@ -1,0 +1,656 @@
+{
+  "version": "freshness-v3",
+  "question_datasets": [
+    "public-source-holdout-v3.json"
+  ],
+  "selection": "At 2026-12-01 00:00 UTC, take the last default-branch first-parent commit E with a committer timestamp at or before the cutoff. Use A = E~20 and the ten targets E~18, E~16, ..., E~2, E in ancestry order. Git path changes are measured from A and intersected with cited paths, retaining empty intersections.",
+  "repositories": {
+    "tenacity": {
+      "url": "https://github.com/jd/tenacity.git",
+      "commit": "e6ef84a1cebc01963106b1aecd598393054e0277",
+      "language": "python",
+      "targets": [
+        {
+          "commit": "b189e156164c970c15a3ffc54842c878f3695289",
+          "committed_at": "2026-08-05T16:00:54+00:00",
+          "prs": [],
+          "cited_files_changed": [
+            "tenacity/__init__.py"
+          ]
+        },
+        {
+          "commit": "389aab8b2688f7a1df41c2dd7797eeb18c8baff9",
+          "committed_at": "2026-08-06T06:44:12+00:00",
+          "prs": [],
+          "cited_files_changed": [
+            "tenacity/__init__.py",
+            "tenacity/_utils.py",
+            "tenacity/asyncio/__init__.py",
+            "tenacity/retry.py",
+            "tenacity/stop.py",
+            "tenacity/wait.py"
+          ]
+        },
+        {
+          "commit": "26f719dc73d3c5612b9c1b8d18a7883837790ad8",
+          "committed_at": "2026-08-06T06:51:32+00:00",
+          "prs": [],
+          "cited_files_changed": [
+            "tenacity/__init__.py",
+            "tenacity/_utils.py",
+            "tenacity/asyncio/__init__.py",
+            "tenacity/retry.py",
+            "tenacity/stop.py",
+            "tenacity/wait.py"
+          ]
+        },
+        {
+          "commit": "8be01b1daf2010566fd936a5c2214efefa43edff",
+          "committed_at": "2026-10-01T19:49:18+00:00",
+          "prs": [],
+          "cited_files_changed": [
+            "tenacity/__init__.py",
+            "tenacity/_utils.py",
+            "tenacity/asyncio/__init__.py",
+            "tenacity/retry.py",
+            "tenacity/stop.py",
+            "tenacity/wait.py"
+          ]
+        },
+        {
+          "commit": "6df1aab1a2df84f2779f5f308c6171df9d051a35",
+          "committed_at": "2026-10-07T09:13:07+00:00",
+          "prs": [],
+          "cited_files_changed": [
+            "tenacity/__init__.py",
+            "tenacity/_utils.py",
+            "tenacity/asyncio/__init__.py",
+            "tenacity/retry.py",
+            "tenacity/stop.py",
+            "tenacity/wait.py"
+          ]
+        },
+        {
+          "commit": "91169719f4fd127d680cafe026f1f95f04292094",
+          "committed_at": "2026-10-07T09:22:04+00:00",
+          "prs": [],
+          "cited_files_changed": [
+            "tenacity/__init__.py",
+            "tenacity/_utils.py",
+            "tenacity/asyncio/__init__.py",
+            "tenacity/retry.py",
+            "tenacity/stop.py",
+            "tenacity/wait.py"
+          ]
+        },
+        {
+          "commit": "b6201eceedfc719e996dcbc3f6c17f21011fb236",
+          "committed_at": "2026-10-07T09:44:30+00:00",
+          "prs": [],
+          "cited_files_changed": [
+            "tenacity/__init__.py",
+            "tenacity/_utils.py",
+            "tenacity/asyncio/__init__.py",
+            "tenacity/retry.py",
+            "tenacity/stop.py",
+            "tenacity/wait.py"
+          ]
+        },
+        {
+          "commit": "4410996dd9a96864a2733ce0778bcaa112b72811",
+          "committed_at": "2026-10-07T11:34:04+00:00",
+          "prs": [],
+          "cited_files_changed": [
+            "tenacity/__init__.py",
+            "tenacity/_utils.py",
+            "tenacity/asyncio/__init__.py",
+            "tenacity/retry.py",
+            "tenacity/stop.py",
+            "tenacity/wait.py"
+          ]
+        },
+        {
+          "commit": "58c45dc02b33012be37ea634c81e01ae9ccd05a0",
+          "committed_at": "2026-10-07T14:31:43+00:00",
+          "prs": [],
+          "cited_files_changed": [
+            "tenacity/__init__.py",
+            "tenacity/_utils.py",
+            "tenacity/asyncio/__init__.py",
+            "tenacity/retry.py",
+            "tenacity/stop.py",
+            "tenacity/wait.py"
+          ]
+        },
+        {
+          "commit": "aac059c906170ee7b6ce1aa086a226f3aded5c99",
+          "committed_at": "2026-11-01T19:44:08+00:00",
+          "prs": [],
+          "cited_files_changed": [
+            "tenacity/__init__.py",
+            "tenacity/_utils.py",
+            "tenacity/asyncio/__init__.py",
+            "tenacity/retry.py",
+            "tenacity/stop.py",
+            "tenacity/wait.py"
+          ]
+        }
+      ]
+    },
+    "backoff": {
+      "url": "https://github.com/cenkalti/backoff.git",
+      "commit": "880170025c9e619abedb1faf0454d2c150cf8986",
+      "language": "go",
+      "targets": [
+        {
+          "commit": "f10017111fe83a54b6c85a584bee631d229ab899",
+          "committed_at": "2026-06-16T19:05:25+03:00",
+          "prs": [],
+          "cited_files_changed": [
+            "backoff.go",
+            "error.go",
+            "retry.go"
+          ]
+        },
+        {
+          "commit": "f8d910ecb4c2bf776ef5f7c9ae0441444ca9f751",
+          "committed_at": "2026-06-16T21:52:10+03:00",
+          "prs": [],
+          "cited_files_changed": [
+            "backoff.go",
+            "error.go",
+            "retry.go"
+          ]
+        },
+        {
+          "commit": "1b9c93f28d33fe962fa04ffb4fd597f451219f68",
+          "committed_at": "2026-06-16T22:01:06+03:00",
+          "prs": [],
+          "cited_files_changed": [
+            "backoff.go",
+            "error.go",
+            "retry.go"
+          ]
+        },
+        {
+          "commit": "ffcfd8ab39e2910a1180ba0b7a02a52f0485adc9",
+          "committed_at": "2026-06-30T11:23:00-04:00",
+          "prs": [],
+          "cited_files_changed": [
+            "backoff.go",
+            "error.go",
+            "retry.go"
+          ]
+        },
+        {
+          "commit": "6a5caca4c9a0334341a7699dd7efef0e8e22b5dd",
+          "committed_at": "2026-09-30T16:43:17-04:00",
+          "prs": [],
+          "cited_files_changed": [
+            "backoff.go",
+            "error.go",
+            "exponential.go",
+            "retry.go"
+          ]
+        },
+        {
+          "commit": "8f9c008ef18991dd182532b5624ce1ed8a2e458a",
+          "committed_at": "2026-09-30T17:12:05-04:00",
+          "prs": [],
+          "cited_files_changed": [
+            "backoff.go",
+            "error.go",
+            "exponential.go",
+            "retry.go"
+          ]
+        },
+        {
+          "commit": "b1a30d947ca896d37518610255281904b439c619",
+          "committed_at": "2026-09-30T17:18:53-04:00",
+          "prs": [],
+          "cited_files_changed": [
+            "backoff.go",
+            "error.go",
+            "exponential.go",
+            "retry.go"
+          ]
+        },
+        {
+          "commit": "6f228bfdb51209aa375869feb27dcede4fa0db06",
+          "committed_at": "2026-10-19T16:43:20-04:00",
+          "prs": [],
+          "cited_files_changed": [
+            "backoff.go",
+            "error.go",
+            "exponential.go",
+            "retry.go"
+          ]
+        },
+        {
+          "commit": "8261cb0daeb7ebdd3e2561ead4ab1ae1c8f917c3",
+          "committed_at": "2026-11-01T12:36:30-05:00",
+          "prs": [],
+          "cited_files_changed": [
+            "backoff.go",
+            "error.go",
+            "exponential.go",
+            "retry.go",
+            "ticker.go"
+          ]
+        },
+        {
+          "commit": "ce2ae81589e4316be0722e20928b2f9a6d28335a",
+          "committed_at": "2026-11-07T10:43:51-05:00",
+          "prs": [],
+          "cited_files_changed": [
+            "backoff.go",
+            "error.go",
+            "exponential.go",
+            "retry.go",
+            "ticker.go"
+          ]
+        }
+      ]
+    },
+    "tomli": {
+      "url": "https://github.com/hukkin/tomli.git",
+      "commit": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7",
+      "language": "python",
+      "targets": [
+        {
+          "commit": "e1fdb94bc998377f1c2545c7cd4f70ff2a3fb4e4",
+          "committed_at": "2026-03-25T21:42:38+02:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/tomli/_parser.py"
+          ]
+        },
+        {
+          "commit": "bbca44b6abbe4713cee9035fd4a21ef5686df05d",
+          "committed_at": "2026-03-25T22:24:10+02:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/tomli/_parser.py"
+          ]
+        },
+        {
+          "commit": "50d7e476e7573b5515178957ca5284233d7fb711",
+          "committed_at": "2026-04-10T22:39:07+03:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/tomli/_parser.py"
+          ]
+        },
+        {
+          "commit": "8479ed2902bafb7be7ac5f4431d42201ea640361",
+          "committed_at": "2026-10-04T15:19:18+03:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/tomli/_parser.py"
+          ]
+        },
+        {
+          "commit": "c3299981db699cacabbd6edd0e32934f5e3e600b",
+          "committed_at": "2026-10-05T20:51:22+03:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/tomli/_parser.py"
+          ]
+        },
+        {
+          "commit": "18d8d59db6d632ebbcfe63f1f7636145d652da21",
+          "committed_at": "2026-10-06T14:18:34+03:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/tomli/_parser.py"
+          ]
+        },
+        {
+          "commit": "00d06107cad00485e1d4eb0b51a2ec3980d52c1c",
+          "committed_at": "2026-10-07T14:28:30+03:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/tomli/_parser.py"
+          ]
+        },
+        {
+          "commit": "85f8748d51e42f4bb1f4969e3911fa8e52eaa7b5",
+          "committed_at": "2026-10-07T14:28:30+03:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/tomli/_parser.py"
+          ]
+        },
+        {
+          "commit": "eacf46ff608ed29868f5d0ad278d315d1e99869d",
+          "committed_at": "2026-10-07T15:25:43+03:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/tomli/_parser.py"
+          ]
+        },
+        {
+          "commit": "43a86ade8b795c6ef9b4ec53372a607cd1ed426f",
+          "committed_at": "2026-10-07T21:20:49+03:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/tomli/_parser.py"
+          ]
+        }
+      ]
+    },
+    "gotoml": {
+      "url": "https://github.com/BurntSushi/toml.git",
+      "commit": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c",
+      "language": "go",
+      "targets": [
+        {
+          "commit": "e954445330492727c18483838a15f88a4fc2d03a",
+          "committed_at": "2025-12-16T14:44:05+00:00",
+          "prs": [],
+          "cited_files_changed": [
+            "parse.go"
+          ]
+        },
+        {
+          "commit": "f4671293d329762c2107ee7065c71572b15ba9ff",
+          "committed_at": "2026-01-08T08:05:16+00:00",
+          "prs": [],
+          "cited_files_changed": [
+            "error.go",
+            "lex.go",
+            "parse.go"
+          ]
+        },
+        {
+          "commit": "8685fbaa86de2fdc5e180db21f4d3b0388bbb6ce",
+          "committed_at": "2026-02-23T14:38:40+00:00",
+          "prs": [],
+          "cited_files_changed": [
+            "decode.go",
+            "error.go",
+            "lex.go",
+            "parse.go"
+          ]
+        },
+        {
+          "commit": "b66ba2a06c25e1fd378bc5c883f131bbe61fb41e",
+          "committed_at": "2026-04-15T17:29:29+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "decode.go",
+            "error.go",
+            "lex.go",
+            "parse.go"
+          ]
+        },
+        {
+          "commit": "874dff3e98ef2c10d01e95a0a4d73987d5a29705",
+          "committed_at": "2026-06-14T18:25:53+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "decode.go",
+            "error.go",
+            "lex.go",
+            "parse.go"
+          ]
+        },
+        {
+          "commit": "3e6586b65608c4a02118a9b30334796c008eda35",
+          "committed_at": "2026-06-27T13:56:24+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "decode.go",
+            "error.go",
+            "lex.go",
+            "parse.go"
+          ]
+        },
+        {
+          "commit": "277ecb0abd5e5945cf4c0a5cf3668759a27aa7fd",
+          "committed_at": "2026-06-27T14:31:07+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "decode.go",
+            "error.go",
+            "lex.go",
+            "parse.go"
+          ]
+        },
+        {
+          "commit": "1f3daf399b62c237b7c8421c09b57e3c4e71091a",
+          "committed_at": "2026-08-14T20:24:59+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "decode.go",
+            "error.go",
+            "lex.go",
+            "parse.go"
+          ]
+        },
+        {
+          "commit": "eb8b9987e23e6f5aff69fb1a1d0b113840c0964e",
+          "committed_at": "2026-08-15T02:58:37+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "decode.go",
+            "error.go",
+            "lex.go",
+            "parse.go"
+          ]
+        },
+        {
+          "commit": "d733fc535e4a9f3c454e421a87b90ade5d49bf31",
+          "committed_at": "2026-08-18T21:04:45+01:00",
+          "prs": [],
+          "cited_files_changed": [
+            "decode.go",
+            "error.go",
+            "lex.go",
+            "parse.go"
+          ]
+        }
+      ]
+    },
+    "humanize": {
+      "url": "https://github.com/python-humanize/humanize.git",
+      "commit": "a2006eabf832081cc60d8579d9d53789ed8d8d0b",
+      "language": "python",
+      "targets": [
+        {
+          "commit": "c7045b1a11ce006407f2c84d8bb5a5c2e5e98ffd",
+          "committed_at": "2026-10-25T13:17:34+00:00",
+          "prs": [],
+          "cited_files_changed": []
+        },
+        {
+          "commit": "6b817b963dbb091b9ad20a746cb6a26653a93b95",
+          "committed_at": "2026-10-25T13:33:35+00:00",
+          "prs": [],
+          "cited_files_changed": []
+        },
+        {
+          "commit": "60cf9616a6a7bfadfc15ea693f43fbe3e272c079",
+          "committed_at": "2026-11-01T07:29:55+00:00",
+          "prs": [],
+          "cited_files_changed": []
+        },
+        {
+          "commit": "d16e6352c9785c5ab86de0133222bd22e89b0db2",
+          "committed_at": "2026-11-02T20:59:51+00:00",
+          "prs": [],
+          "cited_files_changed": []
+        },
+        {
+          "commit": "16a4a16aa9b54e9c18087683721a8fe146f1cfde",
+          "committed_at": "2026-11-12T09:29:36+00:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/humanize/time.py"
+          ]
+        },
+        {
+          "commit": "874eeb7ae265dc92192e42520940378d3869817c",
+          "committed_at": "2026-11-12T13:18:13+02:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/humanize/filesize.py",
+            "src/humanize/time.py"
+          ]
+        },
+        {
+          "commit": "418a6aebf08358f55cf8d25e6e5bdeeff2060eb7",
+          "committed_at": "2026-11-12T13:36:27+02:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/humanize/filesize.py",
+            "src/humanize/time.py"
+          ]
+        },
+        {
+          "commit": "dbcc6ed29566debbab45ce489d8eed5087a8fb12",
+          "committed_at": "2026-11-12T11:51:31+00:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/humanize/filesize.py",
+            "src/humanize/number.py",
+            "src/humanize/time.py"
+          ]
+        },
+        {
+          "commit": "4b806c4d162587bc10ccd03e1635f61520631bac",
+          "committed_at": "2026-11-12T12:14:29+00:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/humanize/filesize.py",
+            "src/humanize/i18n.py",
+            "src/humanize/number.py",
+            "src/humanize/time.py"
+          ]
+        },
+        {
+          "commit": "74f1c4ab64388a8e3449b7004f2b4c9b30f61e6d",
+          "committed_at": "2026-11-29T18:54:56+02:00",
+          "prs": [],
+          "cited_files_changed": [
+            "src/humanize/filesize.py",
+            "src/humanize/i18n.py",
+            "src/humanize/number.py",
+            "src/humanize/time.py"
+          ]
+        }
+      ]
+    },
+    "gohumanize": {
+      "url": "https://github.com/dustin/go-humanize.git",
+      "commit": "1b1d99a68861dff795f33e1e86eba4ef2b12602e",
+      "language": "go",
+      "targets": [
+        {
+          "commit": "0f3681d75bde8bf3ec92c1e93ced08db194b9ba3",
+          "committed_at": "2026-09-17T09:06:39-10:00",
+          "prs": [],
+          "cited_files_changed": []
+        },
+        {
+          "commit": "da71bb0bb0c53c256cc7b7327f6cf67543482bd8",
+          "committed_at": "2026-09-17T09:17:09-10:00",
+          "prs": [],
+          "cited_files_changed": [
+            "si.go"
+          ]
+        },
+        {
+          "commit": "0a173b2bf17e0d69adb87075a5d4be6ed1778569",
+          "committed_at": "2026-09-17T09:23:04-10:00",
+          "prs": [],
+          "cited_files_changed": [
+            "si.go"
+          ]
+        },
+        {
+          "commit": "2ccb40ff40263df6ede3d42093de3b7b0eaeb4ae",
+          "committed_at": "2026-09-17T11:31:10-10:00",
+          "prs": [],
+          "cited_files_changed": [
+            "bytes.go",
+            "comma.go",
+            "si.go"
+          ]
+        },
+        {
+          "commit": "40736da3e8ed16369b5e6f109548f243d43a7e34",
+          "committed_at": "2026-09-17T11:53:03-10:00",
+          "prs": [],
+          "cited_files_changed": [
+            "bytes.go",
+            "comma.go",
+            "si.go",
+            "times.go"
+          ]
+        },
+        {
+          "commit": "ac100271b177ad70370353d75f05ff5185a74ffc",
+          "committed_at": "2026-09-23T09:19:01-10:00",
+          "prs": [],
+          "cited_files_changed": [
+            "bytes.go",
+            "comma.go",
+            "si.go",
+            "times.go"
+          ]
+        },
+        {
+          "commit": "a8f8c3b4572ee9b46ddddd2763a3749a5b39f877",
+          "committed_at": "2026-09-23T09:28:28-10:00",
+          "prs": [],
+          "cited_files_changed": [
+            "bytes.go",
+            "comma.go",
+            "number.go",
+            "si.go",
+            "times.go"
+          ]
+        },
+        {
+          "commit": "652536ac4dd144ae896bc1339e51e7bc4acfbb2b",
+          "committed_at": "2026-09-23T09:28:57-10:00",
+          "prs": [],
+          "cited_files_changed": [
+            "bytes.go",
+            "comma.go",
+            "number.go",
+            "si.go",
+            "times.go"
+          ]
+        },
+        {
+          "commit": "212246793da0a95873d1f3be675529f7ab7dc799",
+          "committed_at": "2026-10-12T17:09:03-10:00",
+          "prs": [],
+          "cited_files_changed": [
+            "bigbytes.go",
+            "bytes.go",
+            "comma.go",
+            "number.go",
+            "si.go",
+            "times.go"
+          ]
+        },
+        {
+          "commit": "056ccdca489f68635174fd0a66e9a986eda74354",
+          "committed_at": "2026-11-30T06:06:05-10:00",
+          "prs": [],
+          "cited_files_changed": [
+            "bigbytes.go",
+            "bytes.go",
+            "comma.go",
+            "number.go",
+            "si.go",
+            "times.go"
+          ]
+        }
+      ]
+    }
+  }
+}

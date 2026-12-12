@@ -1,0 +1,5241 @@
+{
+  "version": "public-source-holdout-v3",
+  "provenance": {
+    "author": "AI agent working from the pinned Git snapshots",
+    "validation": "Exact Git anchors and repository scopes validated after a separate semantic second pass by the author. Human review is pending.",
+    "human_review": "pending",
+    "split_protocol": "150 test-only prompts across six repositories absent from the prior benchmarks. Frozen before any benchmark run and reserved for paired holdout measurement.",
+    "identifier_protocol": "names_identifier marks a prompt that refers to an exact case-sensitive source identifier as a code name, including qualified names and environment switches. Ordinary prose and example input values do not count as names."
+  },
+  "repositories": {
+    "tenacity": {
+      "cache_name": "tenacity",
+      "url": "https://github.com/jd/tenacity.git",
+      "repository_key": "jd/tenacity",
+      "commit": "e6ef84a1cebc01963106b1aecd598393054e0277",
+      "alternate_commit": "aac059c906170ee7b6ce1aa086a226f3aded5c99",
+      "license": "Apache-2.0",
+      "language": "python"
+    },
+    "backoff": {
+      "cache_name": "backoff",
+      "url": "https://github.com/cenkalti/backoff.git",
+      "repository_key": "cenkalti/backoff",
+      "commit": "880170025c9e619abedb1faf0454d2c150cf8986",
+      "alternate_commit": "ce2ae81589e4316be0722e20928b2f9a6d28335a",
+      "license": "MIT",
+      "language": "go"
+    },
+    "tomli": {
+      "cache_name": "tomli",
+      "url": "https://github.com/hukkin/tomli.git",
+      "repository_key": "hukkin/tomli",
+      "commit": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7",
+      "alternate_commit": "43a86ade8b795c6ef9b4ec53372a607cd1ed426f",
+      "license": "MIT",
+      "language": "python"
+    },
+    "gotoml": {
+      "cache_name": "gotoml",
+      "url": "https://github.com/BurntSushi/toml.git",
+      "repository_key": "BurntSushi/toml",
+      "commit": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c",
+      "alternate_commit": "d733fc535e4a9f3c454e421a87b90ade5d49bf31",
+      "license": "MIT",
+      "language": "go"
+    },
+    "humanize": {
+      "cache_name": "humanize",
+      "url": "https://github.com/python-humanize/humanize.git",
+      "repository_key": "python-humanize/humanize",
+      "commit": "a2006eabf832081cc60d8579d9d53789ed8d8d0b",
+      "alternate_commit": "74f1c4ab64388a8e3449b7004f2b4c9b30f61e6d",
+      "license": "MIT",
+      "language": "python"
+    },
+    "gohumanize": {
+      "cache_name": "gohumanize",
+      "url": "https://github.com/dustin/go-humanize.git",
+      "repository_key": "dustin/go-humanize",
+      "commit": "1b1d99a68861dff795f33e1e86eba4ef2b12602e",
+      "alternate_commit": "056ccdca489f68635174fd0a66e9a986eda74354",
+      "license": "MIT",
+      "language": "go"
+    }
+  },
+  "questions": [
+    {
+      "id": "tenacity-l01",
+      "repos": [
+        "tenacity"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Where is the `RetryCallState` class declared?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 567,
+          "last_line": 567,
+          "anchor": "class RetryCallState:"
+        }
+      ]
+    },
+    {
+      "id": "tenacity-l02",
+      "repos": [
+        "tenacity"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Which file defines the private function `_portable_async_sleep`?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/asyncio/__init__.py",
+          "first_line": 56,
+          "last_line": 56,
+          "anchor": "def _portable_async_sleep(seconds: float) -> t.Awaitable[None]:"
+        }
+      ]
+    },
+    {
+      "id": "tenacity-l03",
+      "repos": [
+        "tenacity"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Find the declaration of the `wait_chain` strategy.",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/wait.py",
+          "first_line": 93,
+          "last_line": 93,
+          "anchor": "class wait_chain(wait_base):"
+        }
+      ]
+    },
+    {
+      "id": "tenacity-l04",
+      "repos": [
+        "tenacity"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Where does the package define the `retry_if_exception_message` policy?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/retry.py",
+          "first_line": 223,
+          "last_line": 223,
+          "anchor": "class retry_if_exception_message(retry_if_exception):"
+        }
+      ]
+    },
+    {
+      "id": "tenacity-l05",
+      "repos": [
+        "tenacity"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Point me to the class definition for `stop_when_event_set`.",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/stop.py",
+          "first_line": 74,
+          "last_line": 74,
+          "anchor": "class stop_when_event_set(stop_base):"
+        }
+      ]
+    },
+    {
+      "id": "tenacity-c01",
+      "repos": [
+        "tenacity"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "Can `retry_if_result` ask for another attempt when the wrapped call raises an exception?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/retry.py",
+          "first_line": 193,
+          "last_line": 205,
+          "anchor": "class retry_if_result(retry_base):"
+        }
+      ]
+    },
+    {
+      "id": "tenacity-c02",
+      "repos": [
+        "tenacity"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "What happens after `wait_chain` has used every supplied delay strategy once?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/wait.py",
+          "first_line": 109,
+          "last_line": 117,
+          "anchor": "wait_func_no = min(max(retry_state.attempt_number, 1), len(self.strategies))"
+        }
+      ]
+    },
+    {
+      "id": "tenacity-c03",
+      "repos": [
+        "tenacity"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "When a synchronous loop retries a block of code, what outcome is recorded for a normally completed block with no explicit result?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 217,
+          "last_line": 228,
+          "anchor": "self.retry_state.set_result(None)"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 493,
+          "last_line": 497,
+          "anchor": "retry_state = RetryCallState(self, fn=None, args=(), kwargs={})"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 624,
+          "last_line": 628,
+          "anchor": "def set_result(self, val: t.Any) -> None:"
+        }
+      ]
+    },
+    {
+      "id": "tenacity-c04",
+      "repos": [
+        "tenacity"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "How does waiting on a thread event affect whether a requested pause lasts the full timeout?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/nap.py",
+          "first_line": 34,
+          "last_line": 43,
+          "anchor": "class sleep_using_event:"
+        }
+      ]
+    },
+    {
+      "id": "tenacity-c05",
+      "repos": [
+        "tenacity"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "Two threads directly share one controller. Can either thread see the runtime counters recorded by the other?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 265,
+          "last_line": 266,
+          "anchor": "self._local = threading.local()"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 345,
+          "last_line": 354,
+          "anchor": "self._local.statistics = t.cast(\"dict[str, t.Any]\", {})"
+        }
+      ]
+    },
+    {
+      "id": "tenacity-a01",
+      "repos": [
+        "tenacity"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does the `retry` decorator pick a controller for ordinary functions, coroutines and Tornado coroutines?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 766,
+          "last_line": 783,
+          "anchor": "r = AsyncRetrying(*dargs, **dkw)"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/_utils.py",
+          "first_line": 90,
+          "last_line": 97,
+          "anchor": "def is_coroutine_callable(call: typing.Callable[..., typing.Any]) -> bool:"
+        }
+      ]
+    },
+    {
+      "id": "tenacity-a02",
+      "repos": [
+        "tenacity"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does `AsyncRetrying` share the action scheduling with the synchronous controller while supporting ordinary and awaitable action callbacks?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 404,
+          "last_line": 422,
+          "anchor": "self._begin_iter(retry_state)"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/asyncio/__init__.py",
+          "first_line": 136,
+          "last_line": 153,
+          "anchor": "def _add_action_func(self, fn: t.Callable[..., t.Any]) -> None:"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/asyncio/__init__.py",
+          "first_line": 155,
+          "last_line": 160,
+          "anchor": "result = await action(retry_state)"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/_utils.py",
+          "first_line": 100,
+          "last_line": 109,
+          "anchor": "def wrap_to_async_func("
+        }
+      ]
+    },
+    {
+      "id": "tenacity-a03",
+      "repos": [
+        "tenacity"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does the controller supply the delay, outcome and display name that `before_sleep_log` uses in its message?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 410,
+          "last_line": 412,
+          "anchor": "def _run_wait(self, retry_state: \"RetryCallState\") -> None:"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 469,
+          "last_line": 481,
+          "anchor": "def next_action(rs: \"RetryCallState\") -> None:"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 588,
+          "last_line": 599,
+          "anchor": "self.upcoming_sleep: float = 0.0"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 601,
+          "last_line": 610,
+          "anchor": "def get_fn_name(self) -> str:"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/before_sleep.py",
+          "first_line": 38,
+          "last_line": 56,
+          "anchor": "f\"in {sec_format % retry_state.next_action.sleep} seconds as it {verb} {value}.\""
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/before_sleep.py",
+          "first_line": 58,
+          "last_line": 66,
+          "anchor": "logger.log(log_level, msg)"
+        }
+      ]
+    },
+    {
+      "id": "tenacity-a04",
+      "repos": [
+        "tenacity"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "Which pieces of the synchronous controller turn returned data or a raised exception into a recorded, timestamped outcome?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 523,
+          "last_line": 534,
+          "anchor": "retry_state = RetryCallState(retry_object=self, fn=fn, args=args, kwargs=kwargs)"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 624,
+          "last_line": 639,
+          "anchor": "ts = time.monotonic()"
+        }
+      ]
+    },
+    {
+      "id": "tenacity-a05",
+      "repos": [
+        "tenacity"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does a decorated synchronous function use fresh controller copies but reuse the dictionary of runtime counters? Why keep the same dictionary object?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 371,
+          "last_line": 395,
+          "anchor": "def wrapped_f(*args: t.Any, **kw: t.Any) -> t.Any:"
+        }
+      ]
+    },
+    {
+      "id": "tenacity-i01",
+      "repos": [
+        "tenacity"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does `retry_if_exception_cause_type` walk a chained exception, and what prevents it from looping on a cycle?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/retry.py",
+          "first_line": 174,
+          "last_line": 190,
+          "anchor": "while exc is not None and id(exc) not in seen:"
+        }
+      ]
+    },
+    {
+      "id": "tenacity-i02",
+      "repos": [
+        "tenacity"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "With the usual positive multiplier and a finite ceiling, how does `wait_exponential` handle an attempt number too large for direct exponentiation?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/wait.py",
+          "first_line": 206,
+          "last_line": 223,
+          "anchor": "> math.log(self.max, self.exp_base)"
+        }
+      ]
+    },
+    {
+      "id": "tenacity-i03",
+      "repos": [
+        "tenacity"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "What does `RetryError.reraise` do when the final outcome is an explicit retry signal with a linked exception?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 191,
+          "last_line": 202,
+          "anchor": "cause = exc.__cause__ or exc.__context__"
+        }
+      ]
+    },
+    {
+      "id": "tenacity-i04",
+      "repos": [
+        "tenacity"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "Which checks distinguish literal exception-text matching from regular-expression matching, and what happens if both modes are configured at once?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/retry.py",
+          "first_line": 226,
+          "last_line": 245,
+          "anchor": "if message is not None and match is not None:"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/retry.py",
+          "first_line": 247,
+          "last_line": 251,
+          "anchor": "return bool(self.match.match(str(exception)))"
+        }
+      ]
+    },
+    {
+      "id": "tenacity-i05",
+      "repos": [
+        "tenacity"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "When a synchronous controller is disabled and directly iterated, how does an exception from the sole attempted block reach the caller?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 217,
+          "last_line": 228,
+          "anchor": "def __exit__("
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 483,
+          "last_line": 489,
+          "anchor": "def __iter__(self) -> t.Generator[AttemptManager, None, None]:"
+        }
+      ]
+    },
+    {
+      "id": "backoff-l01",
+      "repos": [
+        "backoff"
+      ],
+      "commits": {
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Which file declares the `BackOff` interface?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "backoff",
+          "path": "backoff.go",
+          "first_line": 16,
+          "last_line": 16,
+          "anchor": "type BackOff interface {"
+        }
+      ]
+    },
+    {
+      "id": "backoff-l02",
+      "repos": [
+        "backoff"
+      ],
+      "commits": {
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Where is the `RetryAfterError` type defined?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "backoff",
+          "path": "error.go",
+          "first_line": 34,
+          "last_line": 34,
+          "anchor": "type RetryAfterError struct {"
+        }
+      ]
+    },
+    {
+      "id": "backoff-l03",
+      "repos": [
+        "backoff"
+      ],
+      "commits": {
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Find the declaration of the unexported `retryOptions` struct.",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 19,
+          "last_line": 19,
+          "anchor": "type retryOptions struct {"
+        }
+      ]
+    },
+    {
+      "id": "backoff-l04",
+      "repos": [
+        "backoff"
+      ],
+      "commits": {
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Point me to the implementation of the private function `getRandomValueFromInterval`.",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "backoff",
+          "path": "exponential.go",
+          "first_line": 106,
+          "last_line": 106,
+          "anchor": "func getRandomValueFromInterval(randomizationFactor, random float64, currentInterval time.Duration) time.Duration {"
+        }
+      ]
+    },
+    {
+      "id": "backoff-l05",
+      "repos": [
+        "backoff"
+      ],
+      "commits": {
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Where is the `NewTicker` constructor implemented?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "backoff",
+          "path": "ticker.go",
+          "first_line": 27,
+          "last_line": 27,
+          "anchor": "func NewTicker(b BackOff) *Ticker {"
+        }
+      ]
+    },
+    {
+      "id": "backoff-c01",
+      "repos": [
+        "backoff"
+      ],
+      "commits": {
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "If I set `WithMaxTries(1)`, how many times can a failing operation run?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 50,
+          "last_line": 55,
+          "anchor": "func WithMaxTries(n uint) RetryOption {"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 85,
+          "last_line": 101,
+          "anchor": "if args.MaxTries > 0 && numTries >= args.MaxTries {"
+        }
+      ]
+    },
+    {
+      "id": "backoff-c02",
+      "repos": [
+        "backoff"
+      ],
+      "commits": {
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "What does the `Permanent` helper return when given a nil error, and why does that matter for a caller reporting success?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "backoff",
+          "path": "error.go",
+          "first_line": 13,
+          "last_line": 21,
+          "anchor": "func Permanent(err error) error {"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 85,
+          "last_line": 90,
+          "anchor": "for numTries := uint(1); ; numTries++ {"
+        }
+      ]
+    },
+    {
+      "id": "backoff-c03",
+      "repos": [
+        "backoff"
+      ],
+      "commits": {
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "Can an already canceled context prevent the initial operation call?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 83,
+          "last_line": 90,
+          "anchor": "res, err := operation()"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 92,
+          "last_line": 106,
+          "anchor": "if cerr := context.Cause(ctx); cerr != nil {"
+        }
+      ]
+    },
+    {
+      "id": "backoff-c04",
+      "repos": [
+        "backoff"
+      ],
+      "commits": {
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "Will a policy that always returns a zero duration cause the loop to stop on its own?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "backoff",
+          "path": "backoff.go",
+          "first_line": 35,
+          "last_line": 44,
+          "anchor": "type ZeroBackOff struct{}"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 108,
+          "last_line": 112,
+          "anchor": "next := args.BackOff.NextBackOff()"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 131,
+          "last_line": 137,
+          "anchor": "args.Timer.Start(next)"
+        }
+      ]
+    },
+    {
+      "id": "backoff-c05",
+      "repos": [
+        "backoff"
+      ],
+      "commits": {
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "What does setting the total elapsed-time limit to zero do to the retry loop's time-budget check?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 9,
+          "last_line": 10,
+          "anchor": "const DefaultMaxElapsedTime = 15 * time.Minute"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 57,
+          "last_line": 62,
+          "anchor": "func WithMaxElapsedTime(d time.Duration) RetryOption {"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 68,
+          "last_line": 79,
+          "anchor": "MaxElapsedTime: DefaultMaxElapsedTime,"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 121,
+          "last_line": 124,
+          "anchor": "if args.MaxElapsedTime > 0 && time.Since(startedAt)+next > args.MaxElapsedTime {"
+        }
+      ]
+    },
+    {
+      "id": "backoff-a01",
+      "repos": [
+        "backoff"
+      ],
+      "commits": {
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does `WithBackOff` replace the default policy, and which interface methods does the retry loop use afterward?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 27,
+          "last_line": 34,
+          "anchor": "type RetryOption func(*retryOptions)"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 68,
+          "last_line": 85,
+          "anchor": "func Retry[T any](ctx context.Context, operation Operation[T], opts ...RetryOption) (T, error) {"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 108,
+          "last_line": 112,
+          "anchor": "next := args.BackOff.NextBackOff()"
+        },
+        {
+          "repo": "backoff",
+          "path": "backoff.go",
+          "first_line": 29,
+          "last_line": 33,
+          "anchor": "NextBackOff() time.Duration"
+        }
+      ]
+    },
+    {
+      "id": "backoff-a02",
+      "repos": [
+        "backoff"
+      ],
+      "commits": {
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "Where does `WithNotify` install the callback, and at what point in the wait path is it invoked?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 43,
+          "last_line": 48,
+          "anchor": "func WithNotify(n Notify) RetryOption {"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 108,
+          "last_line": 124,
+          "anchor": "next = retryAfter.Duration"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 126,
+          "last_line": 137,
+          "anchor": "args.Notify(err, next)"
+        }
+      ]
+    },
+    {
+      "id": "backoff-a03",
+      "repos": [
+        "backoff"
+      ],
+      "commits": {
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does `Ticker` hand off from construction to the background goroutine and expose the resulting times to a consumer?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "backoff",
+          "path": "ticker.go",
+          "first_line": 12,
+          "last_line": 19,
+          "anchor": "type Ticker struct {"
+        },
+        {
+          "repo": "backoff",
+          "path": "ticker.go",
+          "first_line": 27,
+          "last_line": 38,
+          "anchor": "func NewTicker(b BackOff) *Ticker {"
+        },
+        {
+          "repo": "backoff",
+          "path": "ticker.go",
+          "first_line": 46,
+          "last_line": 65,
+          "anchor": "func (t *Ticker) run() {"
+        },
+        {
+          "repo": "backoff",
+          "path": "ticker.go",
+          "first_line": 68,
+          "last_line": 82,
+          "anchor": "func (t *Ticker) send(tick time.Time) <-chan time.Time {"
+        }
+      ]
+    },
+    {
+      "id": "backoff-a04",
+      "repos": [
+        "backoff"
+      ],
+      "commits": {
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How do the waiting loop and its default clock divide responsibility for starting, reusing and releasing the countdown?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 68,
+          "last_line": 82,
+          "anchor": "func Retry[T any](ctx context.Context, operation Operation[T], opts ...RetryOption) (T, error) {"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 131,
+          "last_line": 138,
+          "anchor": "args.Timer.Start(next)"
+        },
+        {
+          "repo": "backoff",
+          "path": "timer.go",
+          "first_line": 12,
+          "last_line": 34,
+          "anchor": "type defaultTimer struct {"
+        }
+      ]
+    },
+    {
+      "id": "backoff-a05",
+      "repos": [
+        "backoff"
+      ],
+      "commits": {
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does the retry entry point carry the operation's result type into the values returned on success or when the attempt limit is reached?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 12,
+          "last_line": 13,
+          "anchor": "type Operation[T any] func() (T, error)"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 64,
+          "last_line": 68,
+          "anchor": "func Retry[T any](ctx context.Context, operation Operation[T], opts ...RetryOption) (T, error) {"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 83,
+          "last_line": 101,
+          "anchor": "return res, err"
+        }
+      ]
+    },
+    {
+      "id": "backoff-i01",
+      "repos": [
+        "backoff"
+      ],
+      "commits": {
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does `RetryAfter` turn its input into a typed instruction, and where is that instruction applied to the next wait?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "backoff",
+          "path": "error.go",
+          "first_line": 33,
+          "last_line": 41,
+          "anchor": "return &RetryAfterError{Duration: time.Duration(seconds) * time.Second}"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 108,
+          "last_line": 119,
+          "anchor": "args.BackOff.Reset()"
+        }
+      ]
+    },
+    {
+      "id": "backoff-i02",
+      "repos": [
+        "backoff"
+      ],
+      "commits": {
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does `ExponentialBackOff` cap the underlying interval before multiplication could overflow?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "backoff",
+          "path": "exponential.go",
+          "first_line": 83,
+          "last_line": 101,
+          "anchor": "func (b *ExponentialBackOff) NextBackOff() time.Duration {"
+        }
+      ]
+    },
+    {
+      "id": "backoff-i03",
+      "repos": [
+        "backoff"
+      ],
+      "commits": {
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "What combined error does `Retry` produce if cancellation arrives while it is sleeping after a failed call?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 85,
+          "last_line": 90,
+          "anchor": "res, err := operation()"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 131,
+          "last_line": 137,
+          "anchor": "return res, errors.Join(context.Cause(ctx), err)"
+        }
+      ]
+    },
+    {
+      "id": "backoff-i04",
+      "repos": [
+        "backoff"
+      ],
+      "commits": {
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "Inside the randomized delay helper, when is the supplied random draw ignored, and what is the purpose of adding one to the interval width?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "backoff",
+          "path": "exponential.go",
+          "first_line": 103,
+          "last_line": 118,
+          "anchor": "func getRandomValueFromInterval(randomizationFactor, random float64, currentInterval time.Duration) time.Duration {"
+        }
+      ]
+    },
+    {
+      "id": "backoff-i05",
+      "repos": [
+        "backoff"
+      ],
+      "commits": {
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "If a consumer stops the ticker while the producer is blocked on delivery, what lets the producer exit and close the output channel?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "backoff",
+          "path": "ticker.go",
+          "first_line": 41,
+          "last_line": 55,
+          "anchor": "defer close(c)"
+        },
+        {
+          "repo": "backoff",
+          "path": "ticker.go",
+          "first_line": 58,
+          "last_line": 65,
+          "anchor": "afterC = t.send(tick)"
+        },
+        {
+          "repo": "backoff",
+          "path": "ticker.go",
+          "first_line": 68,
+          "last_line": 73,
+          "anchor": "case <-t.stop:"
+        }
+      ]
+    },
+    {
+      "id": "retries-x01",
+      "repos": [
+        "tenacity",
+        "backoff"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277",
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Compare `wait_random_exponential` with Go's `ExponentialBackOff`. How does each choose a randomized delay once its underlying calculation hits the configured ceiling?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/wait.py",
+          "first_line": 194,
+          "last_line": 204,
+          "anchor": "self.min = _utils.to_seconds(min)"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/wait.py",
+          "first_line": 206,
+          "last_line": 223,
+          "anchor": "exponent = retry_state.attempt_number - 1"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/wait.py",
+          "first_line": 252,
+          "last_line": 254,
+          "anchor": "return random.uniform(self.min, high)"
+        },
+        {
+          "repo": "backoff",
+          "path": "exponential.go",
+          "first_line": 83,
+          "last_line": 101,
+          "anchor": "func (b *ExponentialBackOff) NextBackOff() time.Duration {"
+        },
+        {
+          "repo": "backoff",
+          "path": "exponential.go",
+          "first_line": 103,
+          "last_line": 118,
+          "anchor": "return time.Duration(minInterval + (random * (maxInterval - minInterval + 1)))"
+        }
+      ]
+    },
+    {
+      "id": "retries-x02",
+      "repos": [
+        "tenacity",
+        "backoff"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277",
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Compare Python's `stop_before_delay` with Go's `WithMaxElapsedTime` for a positive time budget. Does an estimated wait ending exactly at the limit go ahead?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/stop.py",
+          "first_line": 124,
+          "last_line": 130,
+          "anchor": "retry_state.seconds_since_start + retry_state.upcoming_sleep"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 410,
+          "last_line": 415,
+          "anchor": "def _run_wait(self, retry_state: \"RetryCallState\") -> None:"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 612,
+          "last_line": 616,
+          "anchor": "def seconds_since_start(self) -> float | None:"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 57,
+          "last_line": 62,
+          "anchor": "func WithMaxElapsedTime(d time.Duration) RetryOption {"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 121,
+          "last_line": 124,
+          "anchor": "if args.MaxElapsedTime > 0 && time.Since(startedAt)+next > args.MaxElapsedTime {"
+        }
+      ]
+    },
+    {
+      "id": "retries-x03",
+      "repos": [
+        "tenacity",
+        "backoff"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277",
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "How do the Python and Go loops differ when an operation completes without an exception or error but its returned value still indicates a transient problem?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/retry.py",
+          "first_line": 193,
+          "last_line": 205,
+          "anchor": "class retry_if_result(retry_base):"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 434,
+          "last_line": 451,
+          "anchor": "self._add_action_func(lambda rs: rs.outcome.result())"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 528,
+          "last_line": 534,
+          "anchor": "retry_state.set_result(result)"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 85,
+          "last_line": 90,
+          "anchor": "return res, nil"
+        }
+      ]
+    },
+    {
+      "id": "retries-x04",
+      "repos": [
+        "tenacity",
+        "backoff"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277",
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Before a pause that precedes another attempt, what arguments do the callbacks receive and how was the pause length determined?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 410,
+          "last_line": 412,
+          "anchor": "def _run_wait(self, retry_state: \"RetryCallState\") -> None:"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 469,
+          "last_line": 481,
+          "anchor": "self._add_action_func(self.before_sleep)"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 15,
+          "last_line": 16,
+          "anchor": "type Notify func(error, time.Duration)"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 108,
+          "last_line": 129,
+          "anchor": "args.Notify(err, next)"
+        }
+      ]
+    },
+    {
+      "id": "retries-x05",
+      "repos": [
+        "tenacity",
+        "backoff"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277",
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Compare Python's `wait_exception` with Go's `RetryAfter` as ways for failure details to control the next delay. Who supplies the value, and what happens to the Go policy's state?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/wait.py",
+          "first_line": 146,
+          "last_line": 156,
+          "anchor": "return self.predicate(exception)"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 410,
+          "last_line": 412,
+          "anchor": "def _run_wait(self, retry_state: \"RetryCallState\") -> None:"
+        },
+        {
+          "repo": "backoff",
+          "path": "error.go",
+          "first_line": 33,
+          "last_line": 41,
+          "anchor": "type RetryAfterError struct {"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 108,
+          "last_line": 119,
+          "anchor": "args.BackOff.Reset()"
+        }
+      ]
+    },
+    {
+      "id": "retries-x06",
+      "repos": [
+        "tenacity",
+        "backoff"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277",
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Both libraries let you choose a constant delay. How does each constant-delay implementation obtain and return its stored duration, and what units are used at the policy boundary?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/wait.py",
+          "first_line": 51,
+          "last_line": 58,
+          "anchor": "class wait_fixed(wait_base):"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/_utils.py",
+          "first_line": 84,
+          "last_line": 88,
+          "anchor": "def to_seconds(time_unit: time_unit_type) -> float:"
+        },
+        {
+          "repo": "backoff",
+          "path": "backoff.go",
+          "first_line": 54,
+          "last_line": 66,
+          "anchor": "type ConstantBackOff struct {"
+        }
+      ]
+    },
+    {
+      "id": "retries-x07",
+      "repos": [
+        "tenacity",
+        "backoff"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277",
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "After a qualifying exception or operation failure reaches the configured attempt limit, what does each controller return or raise by default? How can Python customize that outcome?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/stop.py",
+          "first_line": 84,
+          "last_line": 91,
+          "anchor": "class stop_after_attempt(stop_base):"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 251,
+          "last_line": 254,
+          "anchor": "before_sleep: t.Callable[[\"RetryCallState\"], None] | None = None,"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 449,
+          "last_line": 467,
+          "anchor": "raise retry_exc from fut.exception()"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 83,
+          "last_line": 101,
+          "anchor": "return res, err"
+        }
+      ]
+    },
+    {
+      "id": "retries-x08",
+      "repos": [
+        "tenacity",
+        "backoff"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277",
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "How do the libraries separate running user work from scheduling when callers use the Python block iterator or the Go channel ticker?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 208,
+          "last_line": 228,
+          "anchor": "class AttemptManager:"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 491,
+          "last_line": 502,
+          "anchor": "yield AttemptManager(retry_state=retry_state)"
+        },
+        {
+          "repo": "backoff",
+          "path": "ticker.go",
+          "first_line": 8,
+          "last_line": 19,
+          "anchor": "type Ticker struct {"
+        },
+        {
+          "repo": "backoff",
+          "path": "ticker.go",
+          "first_line": 46,
+          "last_line": 65,
+          "anchor": "func (t *Ticker) run() {"
+        },
+        {
+          "repo": "backoff",
+          "path": "ticker.go",
+          "first_line": 68,
+          "last_line": 82,
+          "anchor": "case t.c <- tick:"
+        }
+      ]
+    },
+    {
+      "id": "retries-x09",
+      "repos": [
+        "tenacity",
+        "backoff"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277",
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Compare Python's `stop_when_event_set` with cancellation in Go. If the signal arrives during a pause following a failed call, what can each loop do before the next attempt?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/stop.py",
+          "first_line": 74,
+          "last_line": 81,
+          "anchor": "class stop_when_event_set(stop_base):"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 243,
+          "last_line": 251,
+          "anchor": "sleep: t.Callable[[int | float], None] = sleep,"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 424,
+          "last_line": 439,
+          "anchor": "def _begin_iter(self, retry_state: \"RetryCallState\") -> None:"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 446,
+          "last_line": 454,
+          "anchor": "def _post_stop_check_actions(self, retry_state: \"RetryCallState\") -> None:"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 525,
+          "last_line": 537,
+          "anchor": "self.sleep(do)"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/nap.py",
+          "first_line": 25,
+          "last_line": 31,
+          "anchor": "def sleep(seconds: float) -> None:"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 103,
+          "last_line": 106,
+          "anchor": "if cerr := context.Cause(ctx); cerr != nil {"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 131,
+          "last_line": 137,
+          "anchor": "case <-ctx.Done():"
+        }
+      ]
+    },
+    {
+      "id": "retries-x10",
+      "repos": [
+        "tenacity",
+        "backoff"
+      ],
+      "commits": {
+        "tenacity": "e6ef84a1cebc01963106b1aecd598393054e0277",
+        "backoff": "880170025c9e619abedb1faf0454d2c150cf8986"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Before the first operation runs, what state does the Python synchronous controller initialize, and how does the Go function prepare the delay policy and its options?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 397,
+          "last_line": 402,
+          "anchor": "def begin(self) -> None:"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 523,
+          "last_line": 530,
+          "anchor": "retry_state = RetryCallState(retry_object=self, fn=fn, args=args, kwargs=kwargs)"
+        },
+        {
+          "repo": "tenacity",
+          "path": "tenacity/__init__.py",
+          "first_line": 577,
+          "last_line": 599,
+          "anchor": "self.start_time = time.monotonic()"
+        },
+        {
+          "repo": "backoff",
+          "path": "retry.go",
+          "first_line": 68,
+          "last_line": 90,
+          "anchor": "func Retry[T any](ctx context.Context, operation Operation[T], opts ...RetryOption) (T, error) {"
+        }
+      ]
+    },
+    {
+      "id": "tomli-l01",
+      "repos": [
+        "tomli"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Which module defines the `TOMLDecodeError` exception class?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 76,
+          "last_line": 76,
+          "anchor": "class TOMLDecodeError(ValueError):"
+        }
+      ]
+    },
+    {
+      "id": "tomli-l02",
+      "repos": [
+        "tomli"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Where is the `NestedDict` class declared?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 278,
+          "last_line": 278,
+          "anchor": "class NestedDict:"
+        }
+      ]
+    },
+    {
+      "id": "tomli-l03",
+      "repos": [
+        "tomli"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Find the definition of `parse_inline_table`.",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 528,
+          "last_line": 528,
+          "anchor": "def parse_inline_table("
+        }
+      ]
+    },
+    {
+      "id": "tomli-l04",
+      "repos": [
+        "tomli"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Which file implements `cached_tz`?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_re.py",
+          "first_line": 99,
+          "last_line": 99,
+          "anchor": "def cached_tz(hour_str: str, minute_str: str, sign_str: str) -> timezone:"
+        }
+      ]
+    },
+    {
+      "id": "tomli-l05",
+      "repos": [
+        "tomli"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Point me to the definition of the `RE_NUMBER` pattern.",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_re.py",
+          "first_line": 26,
+          "last_line": 26,
+          "anchor": "RE_NUMBER: Final = re.compile("
+        }
+      ]
+    },
+    {
+      "id": "tomli-c01",
+      "repos": [
+        "tomli"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "What happens when a caller passes an already-open text file to `load`, and what should the caller pass instead?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 137,
+          "last_line": 146,
+          "anchor": "def load(__fp: IO[bytes], *, parse_float: ParseFloat = float) -> dict[str, Any]:"
+        }
+      ]
+    },
+    {
+      "id": "tomli-c02",
+      "repos": [
+        "tomli"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "Can a custom floating-point conversion passed to `loads` return a list or dictionary?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 149,
+          "last_line": 163,
+          "anchor": "def loads(__s: str, *, parse_float: ParseFloat = float) -> dict[str, Any]:"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 764,
+          "last_line": 782,
+          "anchor": "def make_safe_parse_float(parse_float: ParseFloat) -> ParseFloat:"
+        }
+      ]
+    },
+    {
+      "id": "tomli-c03",
+      "repos": [
+        "tomli"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "Is a trailing comma allowed immediately before the closing bracket of an ordinary array?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 511,
+          "last_line": 525,
+          "anchor": "if src.startswith(\"]\", pos):"
+        }
+      ]
+    },
+    {
+      "id": "tomli-c04",
+      "repos": [
+        "tomli"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "Can an inline table assigned to a key be extended afterward with a dotted assignment under that key?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 260,
+          "last_line": 275,
+          "anchor": "if flag in inner_cont[\"recursive_flags\"]:"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 416,
+          "last_line": 432,
+          "anchor": "if out.flags.is_(abs_key_parent, Flags.FROZEN):"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 434,
+          "last_line": 444,
+          "anchor": "out.flags.set(header + key, Flags.FROZEN, recursive=True)"
+        }
+      ]
+    },
+    {
+      "id": "tomli-c05",
+      "repos": [
+        "tomli"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "Why can an error at the very end of the input mention the end of the document even though the exception still has line and column attributes?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 117,
+          "last_line": 134,
+          "anchor": "lineno = doc.count(\"\\n\", 0, pos) + 1"
+        }
+      ]
+    },
+    {
+      "id": "tomli-a01",
+      "repos": [
+        "tomli"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "Trace how `parse_value` recognizes a date or time, then hands the matched text off to the helpers that construct the Python values.",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 730,
+          "last_line": 740,
+          "anchor": "datetime_match = RE_DATETIME.match(src, pos)"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_re.py",
+          "first_line": 78,
+          "last_line": 92,
+          "anchor": "year, month, day = int(year_str), int(month_str), int(day_str)"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_re.py",
+          "first_line": 109,
+          "last_line": 113,
+          "anchor": "def match_to_localtime(match: re.Match[str]) -> time:"
+        }
+      ]
+    },
+    {
+      "id": "tomli-a02",
+      "repos": [
+        "tomli"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How do `Output` and `Flags` divide storage of actual values from tracking which namespaces may be opened again?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 220,
+          "last_line": 231,
+          "anchor": "class Flags:"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 249,
+          "last_line": 275,
+          "anchor": "cont[key_stem][\"recursive_flags\" if recursive else \"flags\"].add(flag)"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 278,
+          "last_line": 281,
+          "anchor": "class NestedDict:"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 312,
+          "last_line": 315,
+          "anchor": "class Output:"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 370,
+          "last_line": 381,
+          "anchor": "def create_dict_rule(src: str, pos: Pos, out: Output) -> tuple[Pos, Key]:"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 434,
+          "last_line": 444,
+          "anchor": "nest = out.data.get_or_create_nest(abs_key_parent)"
+        }
+      ]
+    },
+    {
+      "id": "tomli-a03",
+      "repos": [
+        "tomli"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does `parse_key` delegate recognition of quoted and unquoted parts, then assemble a dotted path with whitespace around the separators?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 463,
+          "last_line": 478,
+          "anchor": "def parse_key(src: str, pos: Pos) -> tuple[Pos, Key]:"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 481,
+          "last_line": 499,
+          "anchor": "def parse_key_part(src: str, pos: Pos) -> tuple[Pos, str]:"
+        }
+      ]
+    },
+    {
+      "id": "tomli-a04",
+      "repos": [
+        "tomli"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does the parser thread the active header into ordinary assignments while scanning successive statements?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 160,
+          "last_line": 169,
+          "anchor": "header: Key = ()"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 179,
+          "last_line": 201,
+          "anchor": "pos = key_value_rule(src, pos, out, header, parse_float)"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 413,
+          "last_line": 419,
+          "anchor": "abs_key_parent = header + key_parent"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 434,
+          "last_line": 444,
+          "anchor": "nest[key_stem] = value"
+        }
+      ]
+    },
+    {
+      "id": "tomli-a05",
+      "repos": [
+        "tomli"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "After a second double-bracket heading for the same array of tables, how does the parser create and select the new entry for subsequent assignments?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 194,
+          "last_line": 198,
+          "anchor": "out.flags.finalize_pending()"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 283,
+          "last_line": 298,
+          "anchor": "cont = cont[-1]"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 300,
+          "last_line": 309,
+          "anchor": "list_.append({})"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 390,
+          "last_line": 410,
+          "anchor": "def create_list_rule(src: str, pos: Pos, out: Output) -> tuple[Pos, Key]:"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 413,
+          "last_line": 419,
+          "anchor": "abs_key_parent = header + key_parent"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 434,
+          "last_line": 444,
+          "anchor": "nest = out.data.get_or_create_nest(abs_key_parent)"
+        }
+      ]
+    },
+    {
+      "id": "tomli-i01",
+      "repos": [
+        "tomli"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does `parse_hex_char` distinguish malformed digits from a code point that is outside the Unicode scalar range?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 599,
+          "last_line": 609,
+          "anchor": "def parse_hex_char(src: str, pos: Pos, hex_len: int) -> tuple[Pos, str]:"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 760,
+          "last_line": 761,
+          "anchor": "def is_unicode_scalar_value(codepoint: int) -> bool:"
+        }
+      ]
+    },
+    {
+      "id": "tomli-i02",
+      "repos": [
+        "tomli"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does `parse_multiline_str` handle an initial newline and closing runs of four or five delimiter characters?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 621,
+          "last_line": 639,
+          "anchor": "def parse_multiline_str(src: str, pos: Pos, *, literal: bool) -> tuple[Pos, str]:"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 641,
+          "last_line": 649,
+          "anchor": "return pos, result"
+        }
+      ]
+    },
+    {
+      "id": "tomli-i03",
+      "repos": [
+        "tomli"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "When does `skip_until` report a missing terminator, and how does it locate a forbidden character before a terminator?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 327,
+          "last_line": 346,
+          "anchor": "def skip_until("
+        }
+      ]
+    },
+    {
+      "id": "tomli-i04",
+      "repos": [
+        "tomli"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "Why must the numeric pattern be tried after the date and time patterns, and how does the parser decide between ordinary integer and floating-point conversion?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 730,
+          "last_line": 747,
+          "anchor": "datetime_match = RE_DATETIME.match(src, pos)"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_re.py",
+          "first_line": 26,
+          "last_line": 44,
+          "anchor": "RE_NUMBER: Final = re.compile("
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_re.py",
+          "first_line": 116,
+          "last_line": 119,
+          "anchor": "def match_to_number(match: re.Match[str], parse_float: ParseFloat) -> Any:"
+        }
+      ]
+    },
+    {
+      "id": "tomli-i05",
+      "repos": [
+        "tomli"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "In a multiline basic string, when is a backslash followed by spaces treated as a line continuation, and what whitespace is omitted from the result?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 564,
+          "last_line": 582,
+          "anchor": "pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)"
+        }
+      ]
+    },
+    {
+      "id": "gotoml-l01",
+      "repos": [
+        "gotoml"
+      ],
+      "commits": {
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Where is the private lexer state `lexTopEnd` defined?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gotoml",
+          "path": "lex.go",
+          "first_line": 325,
+          "last_line": 325,
+          "anchor": "func lexTopEnd(lx *lexer) stateFn {"
+        }
+      ]
+    },
+    {
+      "id": "gotoml-l02",
+      "repos": [
+        "gotoml"
+      ],
+      "commits": {
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Which file declares the `Primitive` type used for deferred decoding?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gotoml",
+          "path": "decode.go",
+          "first_line": 71,
+          "last_line": 71,
+          "anchor": "type Primitive struct {"
+        }
+      ]
+    },
+    {
+      "id": "gotoml-l03",
+      "repos": [
+        "gotoml"
+      ],
+      "commits": {
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Locate the method definition for `MetaData.IsDefined`.",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gotoml",
+          "path": "meta.go",
+          "first_line": 28,
+          "last_line": 28,
+          "anchor": "func (md *MetaData) IsDefined(key ...string) bool {"
+        }
+      ]
+    },
+    {
+      "id": "gotoml-l04",
+      "repos": [
+        "gotoml"
+      ],
+      "commits": {
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Where is the helper `missingLeadingZero` implemented?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 397,
+          "last_line": 397,
+          "anchor": "func missingLeadingZero(d, l string) bool {"
+        }
+      ]
+    },
+    {
+      "id": "gotoml-l05",
+      "repos": [
+        "gotoml"
+      ],
+      "commits": {
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Point me to the declaration of `ParseError`.",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gotoml",
+          "path": "error.go",
+          "first_line": 52,
+          "last_line": 52,
+          "anchor": "type ParseError struct {"
+        }
+      ]
+    },
+    {
+      "id": "gotoml-c01",
+      "repos": [
+        "gotoml"
+      ],
+      "commits": {
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "Can `Decoder.Decode` fill a struct value passed directly, or does the caller have to pass its address?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gotoml",
+          "path": "decode.go",
+          "first_line": 135,
+          "last_line": 150,
+          "anchor": "return MetaData{}, fmt.Errorf(\"toml: cannot decode to non-pointer \"+s, reflect.TypeOf(v))"
+        }
+      ]
+    },
+    {
+      "id": "gotoml-c02",
+      "repos": [
+        "gotoml"
+      ],
+      "commits": {
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "What does `MetaData.IsDefined` do with a path whose intermediate component is a scalar or differs in capitalization from the input?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gotoml",
+          "path": "meta.go",
+          "first_line": 22,
+          "last_line": 46,
+          "anchor": "func (md *MetaData) IsDefined(key ...string) bool {"
+        }
+      ]
+    },
+    {
+      "id": "gotoml-c03",
+      "repos": [
+        "gotoml"
+      ],
+      "commits": {
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "What happens when the TOML array length differs from the length of the destination fixed-size Go array?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "gotoml",
+          "path": "decode.go",
+          "first_line": 279,
+          "last_line": 282,
+          "anchor": "case reflect.Array:"
+        },
+        {
+          "repo": "gotoml",
+          "path": "decode.go",
+          "first_line": 386,
+          "last_line": 397,
+          "anchor": "func (md *MetaData) unifyArray(data any, rv reflect.Value) error {"
+        }
+      ]
+    },
+    {
+      "id": "gotoml-c04",
+      "repos": [
+        "gotoml"
+      ],
+      "commits": {
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "If a document uses the same ordinary table heading twice, with no dotted-key or array-of-tables syntax, can both headings refer to one table?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 165,
+          "last_line": 176,
+          "anchor": "p.addContext(key, false)"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 586,
+          "last_line": 605,
+          "anchor": "p.setValue(key.last(), make(map[string]any))"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 634,
+          "last_line": 660,
+          "anchor": "p.panicf(\"Key '%s' has already been defined.\", keyContext)"
+        }
+      ]
+    },
+    {
+      "id": "gotoml-c05",
+      "repos": [
+        "gotoml"
+      ],
+      "commits": {
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "Can a single parsed TOML array contain values of different kinds before the decoder tries to put them into a Go destination?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 246,
+          "last_line": 270,
+          "anchor": "return true, p.typeOfPrimitive(it)"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 409,
+          "last_line": 434,
+          "anchor": "array = append(array, val)"
+        }
+      ]
+    },
+    {
+      "id": "gotoml-a01",
+      "repos": [
+        "gotoml"
+      ],
+      "commits": {
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "Trace the path from `NewDecoder`'s reader through the intermediate document to the call that populates the destination.",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gotoml",
+          "path": "decode.go",
+          "first_line": 120,
+          "last_line": 127,
+          "anchor": "type Decoder struct {"
+        },
+        {
+          "repo": "gotoml",
+          "path": "decode.go",
+          "first_line": 160,
+          "last_line": 181,
+          "anchor": "data, err := io.ReadAll(dec.r)"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 73,
+          "last_line": 89,
+          "anchor": "p = &parser{"
+        }
+      ]
+    },
+    {
+      "id": "gotoml-a02",
+      "repos": [
+        "gotoml"
+      ],
+      "commits": {
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does `PrimitiveDecode` reuse the earlier parse and key context, and how does deferred decoding affect `Undecoded`?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gotoml",
+          "path": "decode.go",
+          "first_line": 183,
+          "last_line": 197,
+          "anchor": "func (md *MetaData) PrimitiveDecode(primValue Primitive, v any) error {"
+        },
+        {
+          "repo": "gotoml",
+          "path": "decode.go",
+          "first_line": 224,
+          "last_line": 237,
+          "anchor": "rv.Set(reflect.ValueOf(Primitive{"
+        },
+        {
+          "repo": "gotoml",
+          "path": "decode.go",
+          "first_line": 326,
+          "last_line": 334,
+          "anchor": "md.decoded[md.context.add(key).String()] = struct{}{}"
+        },
+        {
+          "repo": "gotoml",
+          "path": "meta.go",
+          "first_line": 71,
+          "last_line": 89,
+          "anchor": "func (md *MetaData) Undecoded() []Key {"
+        }
+      ]
+    },
+    {
+      "id": "gotoml-a03",
+      "repos": [
+        "gotoml"
+      ],
+      "commits": {
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does `lexTop` fit into the parser's pull-based path for obtaining items, starting with lexer initialization and ending with dispatch of a top-level item?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gotoml",
+          "path": "lex.go",
+          "first_line": 80,
+          "last_line": 102,
+          "anchor": "func lex(input string, tomlNext bool) *lexer {"
+        },
+        {
+          "repo": "gotoml",
+          "path": "lex.go",
+          "first_line": 294,
+          "last_line": 319,
+          "anchor": "func lexTop(lx *lexer) stateFn {"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 73,
+          "last_line": 89,
+          "anchor": "p = &parser{"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 120,
+          "last_line": 137,
+          "anchor": "func (p *parser) next() item {"
+        }
+      ]
+    },
+    {
+      "id": "gotoml-a04",
+      "repos": [
+        "gotoml"
+      ],
+      "commits": {
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does a caller's TOML-specific decoding method affect the library's record of which nested table keys have been consumed?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "gotoml",
+          "path": "decode.go",
+          "first_line": 199,
+          "last_line": 217,
+          "anchor": "func markDecodedRecursive(md *MetaData, tmap map[string]any) {"
+        },
+        {
+          "repo": "gotoml",
+          "path": "decode.go",
+          "first_line": 239,
+          "last_line": 255,
+          "anchor": "if v, ok := rvi.(Unmarshaler); ok {"
+        },
+        {
+          "repo": "gotoml",
+          "path": "meta.go",
+          "first_line": 82,
+          "last_line": 89,
+          "anchor": "func (md *MetaData) Undecoded() []Key {"
+        }
+      ]
+    },
+    {
+      "id": "gotoml-a05",
+      "repos": [
+        "gotoml"
+      ],
+      "commits": {
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "Inside a table, how does a dotted assignment extend the active namespace temporarily and restore it before processing another statement?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 189,
+          "last_line": 200,
+          "anchor": "outerContext := p.context"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 202,
+          "last_line": 218,
+          "anchor": "p.context = outerContext"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 685,
+          "last_line": 689,
+          "anchor": "func (p *parser) addImplicitContext(key Key) { p.addImplicit(key); p.addContext(key, false) }"
+        }
+      ]
+    },
+    {
+      "id": "gotoml-i01",
+      "repos": [
+        "gotoml"
+      ],
+      "commits": {
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does `unifyStruct` choose between an exact field-name match and a case-insensitive fallback?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gotoml",
+          "path": "decode.go",
+          "first_line": 307,
+          "last_line": 319,
+          "anchor": "if f == nil && strings.EqualFold(ff.name, key) {"
+        }
+      ]
+    },
+    {
+      "id": "gotoml-i02",
+      "repos": [
+        "gotoml"
+      ],
+      "commits": {
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does `valueDatetime` use alternate time layouts, and why does it still check leading zeroes after successful conversion?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 350,
+          "last_line": 364,
+          "anchor": "var dtTypes = []struct {"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 366,
+          "last_line": 389,
+          "anchor": "func (p *parser) valueDatetime(it item) (any, tomlType) {"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 392,
+          "last_line": 407,
+          "anchor": "func missingLeadingZero(d, l string) bool {"
+        }
+      ]
+    },
+    {
+      "id": "gotoml-i03",
+      "repos": [
+        "gotoml"
+      ],
+      "commits": {
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does `ErrorWithPosition` show a range of columns and mark it under the source line, including when that line contains tabs?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gotoml",
+          "path": "error.go",
+          "first_line": 113,
+          "last_line": 123,
+          "anchor": "fmt.Fprintf(b, \"toml: error: %s\\n\\nAt line %d, column %d-%d:\\n\\n\","
+        },
+        {
+          "repo": "gotoml",
+          "path": "error.go",
+          "first_line": 131,
+          "last_line": 141,
+          "anchor": "fmt.Fprintf(b, \"% 10s%s%s\\n\", \"\", strings.Repeat(\" \", pe.Position.Col-1+diff), strings.Repeat(\"^\", pe.Position.Len))"
+        },
+        {
+          "repo": "gotoml",
+          "path": "error.go",
+          "first_line": 162,
+          "last_line": 185,
+          "anchor": "tw := 8 - l%8"
+        }
+      ]
+    },
+    {
+      "id": "gotoml-i04",
+      "repos": [
+        "gotoml"
+      ],
+      "commits": {
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How do the scanning rules handle a comma just before an ordinary array's closing bracket, and what happens if two elements lack a separator?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "gotoml",
+          "path": "lex.go",
+          "first_line": 577,
+          "last_line": 594,
+          "anchor": "func lexArrayValue(lx *lexer) stateFn {"
+        },
+        {
+          "repo": "gotoml",
+          "path": "lex.go",
+          "first_line": 599,
+          "last_line": 613,
+          "anchor": "func lexArrayValueEnd(lx *lexer) stateFn {"
+        }
+      ]
+    },
+    {
+      "id": "gotoml-i05",
+      "repos": [
+        "gotoml"
+      ],
+      "commits": {
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does the decoder decide whether to allocate a slice or reuse the destination's existing backing storage before filling it?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "gotoml",
+          "path": "decode.go",
+          "first_line": 400,
+          "last_line": 424,
+          "anchor": "func (md *MetaData) unifySlice(data any, rv reflect.Value) error {"
+        }
+      ]
+    },
+    {
+      "id": "tomls-x01",
+      "repos": [
+        "tomli",
+        "gotoml"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7",
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Compare Python's `load` and Go's `DecodeFile`. Who opens and closes the file, and where do the bytes become the parser's text input?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 137,
+          "last_line": 146,
+          "anchor": "def load(__fp: IO[bytes], *, parse_float: ParseFloat = float) -> dict[str, Any]:"
+        },
+        {
+          "repo": "gotoml",
+          "path": "decode.go",
+          "first_line": 39,
+          "last_line": 47,
+          "anchor": "func DecodeFile(path string, v any) (MetaData, error) {"
+        },
+        {
+          "repo": "gotoml",
+          "path": "decode.go",
+          "first_line": 160,
+          "last_line": 169,
+          "anchor": "data, err := io.ReadAll(dec.r)"
+        }
+      ]
+    },
+    {
+      "id": "tomls-x02",
+      "repos": [
+        "tomli",
+        "gotoml"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7",
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "How do `parse_array` and Go's array lexer get past comments or blank lines between elements, and who actually accumulates parsed values?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 349,
+          "last_line": 367,
+          "anchor": "def skip_comment(src: str, pos: Pos) -> Pos:"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 502,
+          "last_line": 525,
+          "anchor": "def parse_array("
+        },
+        {
+          "repo": "gotoml",
+          "path": "lex.go",
+          "first_line": 577,
+          "last_line": 594,
+          "anchor": "func lexArrayValue(lx *lexer) stateFn {"
+        },
+        {
+          "repo": "gotoml",
+          "path": "lex.go",
+          "first_line": 599,
+          "last_line": 613,
+          "anchor": "func lexArrayValueEnd(lx *lexer) stateFn {"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 409,
+          "last_line": 434,
+          "anchor": "func (p *parser) valueArray(it item) (any, tomlType) {"
+        }
+      ]
+    },
+    {
+      "id": "tomls-x03",
+      "repos": [
+        "tomli",
+        "gotoml"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7",
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "For decimal literal 9223372036854775808, what does each library produce during parsing, before any conversion to a destination type?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 742,
+          "last_line": 747,
+          "anchor": "number_match = RE_NUMBER.match(src, pos)"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_re.py",
+          "first_line": 36,
+          "last_line": 44,
+          "anchor": "[+-]?(?:0|[1-9](?:_?[0-9])*)         # dec, integer part"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_re.py",
+          "first_line": 116,
+          "last_line": 119,
+          "anchor": "def match_to_number(match: re.Match[str], parse_float: ParseFloat) -> Any:"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 258,
+          "last_line": 259,
+          "anchor": "case itemInteger:"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 283,
+          "last_line": 305,
+          "anchor": "if e, ok := err.(*strconv.NumError); ok && e.Err == strconv.ErrRange {"
+        }
+      ]
+    },
+    {
+      "id": "tomls-x04",
+      "repos": [
+        "tomli",
+        "gotoml"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7",
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "For a bare calendar date or a date and time without an offset, what native types and timezone information do the libraries produce during parsing?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 730,
+          "last_line": 737,
+          "anchor": "datetime_match = RE_DATETIME.match(src, pos)"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_re.py",
+          "first_line": 78,
+          "last_line": 92,
+          "anchor": "year, month, day = int(year_str), int(month_str), int(day_str)"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 271,
+          "last_line": 272,
+          "anchor": "case itemDatetime:"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 350,
+          "last_line": 364,
+          "anchor": "var dtTypes = []struct {"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 366,
+          "last_line": 389,
+          "anchor": "t, err = time.ParseInLocation(dt.fmt, it.val, dt.zone)"
+        },
+        {
+          "repo": "gotoml",
+          "path": "internal/tz.go",
+          "first_line": 31,
+          "last_line": 36,
+          "anchor": "localOffset   = func() int { _, o := time.Now().Zone(); return o }()"
+        }
+      ]
+    },
+    {
+      "id": "tomls-x05",
+      "repos": [
+        "tomli",
+        "gotoml"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7",
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Compare `TOMLDecodeError` with `ParseError`: what unit is used for the offset, and which location fields are available for marking the offending source?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 76,
+          "last_line": 85,
+          "anchor": "class TOMLDecodeError(ValueError):"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 149,
+          "last_line": 159,
+          "anchor": "def loads(__s: str, *, parse_float: ParseFloat = float) -> dict[str, Any]:"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 117,
+          "last_line": 134,
+          "anchor": "lineno = doc.count(\"\\n\", 0, pos) + 1"
+        },
+        {
+          "repo": "gotoml",
+          "path": "error.go",
+          "first_line": 52,
+          "last_line": 65,
+          "anchor": "type ParseError struct {"
+        },
+        {
+          "repo": "gotoml",
+          "path": "error.go",
+          "first_line": 67,
+          "last_line": 91,
+          "anchor": "Start int // Start of error, as byte offset starting at 0."
+        }
+      ]
+    },
+    {
+      "id": "tomls-x06",
+      "repos": [
+        "tomli",
+        "gotoml"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7",
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Following two headings for the same array of tables, where do the libraries place the contents beneath a third heading that names a child table?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 283,
+          "last_line": 298,
+          "anchor": "cont = cont[-1]"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 300,
+          "last_line": 309,
+          "anchor": "list_.append({})"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 370,
+          "last_line": 381,
+          "anchor": "def create_dict_rule(src: str, pos: Pos, out: Output) -> tuple[Pos, Key]:"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 390,
+          "last_line": 404,
+          "anchor": "def create_list_rule(src: str, pos: Pos, out: Output) -> tuple[Pos, Key]:"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 165,
+          "last_line": 187,
+          "anchor": "p.addContext(key, true)"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 571,
+          "last_line": 584,
+          "anchor": "hashContext = t[len(t)-1]"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 586,
+          "last_line": 605,
+          "anchor": "hashContext[k] = append(hash, make(map[string]any))"
+        }
+      ]
+    },
+    {
+      "id": "tomls-x07",
+      "repos": [
+        "tomli",
+        "gotoml"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7",
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Does either library keep a line break immediately following the opening triple quotes of a multiline literal string? Does the choice of Unix or Windows line endings matter?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 149,
+          "last_line": 159,
+          "anchor": "def loads(__s: str, *, parse_float: ParseFloat = float) -> dict[str, Any]:"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 621,
+          "last_line": 636,
+          "anchor": "def parse_multiline_str(src: str, pos: Pos, *, literal: bool) -> tuple[Pos, str]:"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 254,
+          "last_line": 257,
+          "anchor": "return stripFirstNewline(it.val), p.typeOfPrimitive(it)"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 702,
+          "last_line": 710,
+          "anchor": "func stripFirstNewline(s string) string {"
+        }
+      ]
+    },
+    {
+      "id": "tomls-x08",
+      "repos": [
+        "tomli",
+        "gotoml"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7",
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "For an inline table with a line break between entries or a comma immediately before its closing brace, how does Tomli behave, and does setting Go's `BURNTSUSHI_TOML_110` change the result?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 361,
+          "last_line": 367,
+          "anchor": "def skip_comments_and_array_ws(src: str, pos: Pos) -> Pos:"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 535,
+          "last_line": 550,
+          "anchor": "if src.startswith(\"}\", pos):"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 551,
+          "last_line": 559,
+          "anchor": "if src.startswith(\"}\", pos):"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 34,
+          "last_line": 35,
+          "anchor": "_, tomlNext := os.LookupEnv(\"BURNTSUSHI_TOML_110\")"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 73,
+          "last_line": 80,
+          "anchor": "p = &parser{"
+        },
+        {
+          "repo": "gotoml",
+          "path": "lex.go",
+          "first_line": 92,
+          "last_line": 102,
+          "anchor": "func lex(input string, tomlNext bool) *lexer {"
+        },
+        {
+          "repo": "gotoml",
+          "path": "lex.go",
+          "first_line": 626,
+          "last_line": 646,
+          "anchor": "func lexInlineTableValue(lx *lexer) stateFn {"
+        },
+        {
+          "repo": "gotoml",
+          "path": "lex.go",
+          "first_line": 652,
+          "last_line": 679,
+          "anchor": "return lx.errorf(\"trailing comma not allowed in inline tables\")"
+        }
+      ]
+    },
+    {
+      "id": "tomls-x09",
+      "repos": [
+        "tomli",
+        "gotoml"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7",
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "If an otherwise valid document begins with a UTF-8 BOM, where do the two input paths diverge?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 137,
+          "last_line": 159,
+          "anchor": "s = b.decode()"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 49,
+          "last_line": 54,
+          "anchor": "KEY_INITIAL_CHARS: Final = BARE_KEY_CHARS | frozenset(\"\\\"'\")"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 186,
+          "last_line": 201,
+          "anchor": "raise TOMLDecodeError(\"Invalid statement\", src, pos)"
+        },
+        {
+          "repo": "gotoml",
+          "path": "parse.go",
+          "first_line": 48,
+          "last_line": 55,
+          "anchor": "} else if strings.HasPrefix(data, \"\\xef\\xbb\\xbf\") { // UTF-8"
+        }
+      ]
+    },
+    {
+      "id": "tomls-x10",
+      "repos": [
+        "tomli",
+        "gotoml"
+      ],
+      "commits": {
+        "tomli": "920e20b1cf495b63f6d4a6aa3cd5e4ff25f5f5a7",
+        "gotoml": "011fa2bc64cec3bb4ec450d11984f5e87b8e158c"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "A TOML key has no matching member on an ordinary Go destination struct. Where can a caller find that key afterward, and where would the Python result store it?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 217,
+          "last_line": 217,
+          "anchor": "return out.data.dict"
+        },
+        {
+          "repo": "tomli",
+          "path": "src/tomli/_parser.py",
+          "first_line": 434,
+          "last_line": 444,
+          "anchor": "nest[key_stem] = value"
+        },
+        {
+          "repo": "gotoml",
+          "path": "decode.go",
+          "first_line": 172,
+          "last_line": 180,
+          "anchor": "md := MetaData{"
+        },
+        {
+          "repo": "gotoml",
+          "path": "decode.go",
+          "first_line": 307,
+          "last_line": 319,
+          "anchor": "if f == nil && strings.EqualFold(ff.name, key) {"
+        },
+        {
+          "repo": "gotoml",
+          "path": "decode.go",
+          "first_line": 320,
+          "last_line": 338,
+          "anchor": "md.decoded[md.context.add(key).String()] = struct{}{}"
+        },
+        {
+          "repo": "gotoml",
+          "path": "meta.go",
+          "first_line": 71,
+          "last_line": 89,
+          "anchor": "func (md *MetaData) Undecoded() []Key {"
+        }
+      ]
+    },
+    {
+      "id": "humanize-l01",
+      "repos": [
+        "humanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Which file defines `natural_list`?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/lists.py",
+          "first_line": 13,
+          "last_line": 13,
+          "anchor": "def natural_list(items: Iterable[Any]) -> str:"
+        }
+      ]
+    },
+    {
+      "id": "humanize-l02",
+      "repos": [
+        "humanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Where is the private helper `_rounding_by_fmt` implemented?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 686,
+          "last_line": 686,
+          "anchor": "def _rounding_by_fmt(format: str, value: float) -> float | int:"
+        }
+      ]
+    },
+    {
+      "id": "humanize-l03",
+      "repos": [
+        "humanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Find the declaration of the `Unit` enum used for time quantities.",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 33,
+          "last_line": 33,
+          "anchor": "class Unit(Enum):"
+        }
+      ]
+    },
+    {
+      "id": "humanize-l04",
+      "repos": [
+        "humanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Point me to the definition of `_get_default_locale_path`.",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/i18n.py",
+          "first_line": 44,
+          "last_line": 44,
+          "anchor": "def _get_default_locale_path() -> pathlib.Path | None:"
+        }
+      ]
+    },
+    {
+      "id": "humanize-l05",
+      "repos": [
+        "humanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Where can I find the function body for `fractional`?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 342,
+          "last_line": 342,
+          "anchor": "def fractional(value: NumberOrString) -> str:"
+        }
+      ]
+    },
+    {
+      "id": "humanize-c01",
+      "repos": [
+        "humanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "For a finite value equal to the upper limit and within the lower limit, does `clamp` prepend a limit marker?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 515,
+          "last_line": 528,
+          "anchor": "elif ceil is not None and value > ceil:"
+        }
+      ]
+    },
+    {
+      "id": "humanize-c02",
+      "repos": [
+        "humanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "When both style switches to `naturalsize` are enabled, which suffix style and scale does the function use?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/filesize.py",
+          "first_line": 34,
+          "last_line": 34,
+          "anchor": "\"gnu\": \"KMGTPEZYRQ\","
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/filesize.py",
+          "first_line": 71,
+          "last_line": 76,
+          "anchor": "gnu (bool): If `True`, the binary argument is ignored and GNU-style"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/filesize.py",
+          "first_line": 82,
+          "last_line": 89,
+          "anchor": "base = 1024 if (gnu or binary) else 1000"
+        }
+      ]
+    },
+    {
+      "id": "humanize-c03",
+      "repos": [
+        "humanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "In Associated Press style, which integers are spelled out, and what would be displayed for the integers immediately below and above that range?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 66,
+          "last_line": 77,
+          "anchor": "_APNUMBER_WORDS = ("
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 329,
+          "last_line": 339,
+          "anchor": "if not 0 <= value < 10:"
+        }
+      ]
+    },
+    {
+      "id": "humanize-c04",
+      "repos": [
+        "humanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "When does the natural calendar-date display include a year for a date well in the past or the future?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 371,
+          "last_line": 386,
+          "anchor": "delta = _abs_timedelta(value - today)"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 352,
+          "last_line": 363,
+          "anchor": "delta = value - today"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 64,
+          "last_line": 67,
+          "anchor": "if delta.days < 0:"
+        }
+      ]
+    },
+    {
+      "id": "humanize-c05",
+      "repos": [
+        "humanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "Can callers request microsecond wording for a duration under one millisecond, and what is displayed at the default seconds resolution?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 97,
+          "last_line": 101,
+          "anchor": "def naturaldelta("
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 142,
+          "last_line": 146,
+          "anchor": "if tmp not in (Unit.SECONDS, Unit.MILLISECONDS, Unit.MICROSECONDS):"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 175,
+          "last_line": 191,
+          "anchor": "if min_unit == Unit.MICROSECONDS and delta.microseconds < 1000:"
+        }
+      ]
+    },
+    {
+      "id": "humanize-a01",
+      "repos": [
+        "humanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "Trace how `intcomma` uses the active locale's punctuation to read a string and to format its result.",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/__init__.py",
+          "first_line": 17,
+          "last_line": 22,
+          "anchor": "intcomma,"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 11,
+          "last_line": 11,
+          "anchor": "from .i18n import _ngettext, decimal_separator, thousands_separator"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 179,
+          "last_line": 203,
+          "anchor": "thousands_sep = thousands_separator()"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/i18n.py",
+          "first_line": 197,
+          "last_line": 212,
+          "anchor": "return _DECIMAL_SEPARATOR.get(getattr(_CURRENT, \"locale\", None), \".\")"
+        }
+      ]
+    },
+    {
+      "id": "humanize-a02",
+      "repos": [
+        "humanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does `activate` share cached translation catalogs while keeping the choice of current locale local to a thread?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/i18n.py",
+          "first_line": 13,
+          "last_line": 18,
+          "anchor": "_CURRENT = local()"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/i18n.py",
+          "first_line": 55,
+          "last_line": 56,
+          "anchor": "def get_translation() -> gettext_module.NullTranslations:"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/i18n.py",
+          "first_line": 77,
+          "last_line": 94,
+          "anchor": "_TRANSLATIONS[locale] = translation"
+        }
+      ]
+    },
+    {
+      "id": "humanize-a03",
+      "repos": [
+        "humanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does `precisedelta` turn the caller's requested minimum and suppressed units into the effective settings used by time decomposition?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 33,
+          "last_line": 45,
+          "anchor": "class Unit(Enum):"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 452,
+          "last_line": 460,
+          "anchor": "if min_unit in suppress:"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 463,
+          "last_line": 476,
+          "anchor": "def _suppress_lower_units(min_unit: Unit, suppress: Iterable[Unit]) -> set[Unit]:"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 555,
+          "last_line": 565,
+          "anchor": "min_unit = _suitable_minimum_unit(min_unit, suppress_set)"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 592,
+          "last_line": 609,
+          "anchor": "years, days = _quotient_and_remainder("
+        }
+      ]
+    },
+    {
+      "id": "humanize-a04",
+      "repos": [
+        "humanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does the numeric rank formatter select a translated suffix for grammatical gender, from table entries through translation lookup?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 13,
+          "last_line": 14,
+          "anchor": "from .i18n import _pgettext as P_"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 40,
+          "last_line": 65,
+          "anchor": "_ORDINAL_SUFFIXES = {"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 138,
+          "last_line": 140,
+          "anchor": "return f\"{value}{P_(*_ORDINAL_SUFFIXES[gender][digit])}\""
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/i18n.py",
+          "first_line": 55,
+          "last_line": 56,
+          "anchor": "def get_translation() -> gettext_module.NullTranslations:"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/i18n.py",
+          "first_line": 114,
+          "last_line": 127,
+          "anchor": "def _pgettext(msgctxt: str, message: str) -> str:"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/i18n.py",
+          "first_line": 184,
+          "last_line": 194,
+          "anchor": "def _pgettext_noop(msgctxt: str, message: str) -> tuple[str, str]:"
+        }
+      ]
+    },
+    {
+      "id": "humanize-a05",
+      "repos": [
+        "humanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "When formatting a time difference between two timezone-aware datetimes, how does the formatter normalize both datetimes and pick the past or future wording?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 79,
+          "last_line": 94,
+          "anchor": "delta = now - value"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 293,
+          "last_line": 311,
+          "anchor": "future = date > now"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 314,
+          "last_line": 325,
+          "anchor": "value = dt.datetime.fromtimestamp(value.timestamp())  # noqa: DTZ006"
+        }
+      ]
+    },
+    {
+      "id": "humanize-i01",
+      "repos": [
+        "humanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does `fractional` avoid printing a second minus sign when displaying a negative mixed fraction?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 389,
+          "last_line": 394,
+          "anchor": "from fractions import Fraction"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 402,
+          "last_line": 410,
+          "anchor": "return f\"{whole_number:.0f} {abs(numerator):.0f}/{denominator:.0f}\""
+        }
+      ]
+    },
+    {
+      "id": "humanize-i02",
+      "repos": [
+        "humanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does `scientific` convert a signed, zero-padded exponent produced by Python formatting into the displayed superscript?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 25,
+          "last_line": 38,
+          "anchor": "_SUPERSCRIPT_MAP = {"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 452,
+          "last_line": 457,
+          "anchor": "fmt = f\"{{:.{int(precision)}e}}\""
+        }
+      ]
+    },
+    {
+      "id": "humanize-i03",
+      "repos": [
+        "humanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "What rounding carry can change the scale word chosen by `intword`, and how is the carry detected at very large scales?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 206,
+          "last_line": 219,
+          "anchor": "powers = [10**x for x in (3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 100)]"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 273,
+          "last_line": 298,
+          "anchor": "if value < powers[0]:"
+        }
+      ]
+    },
+    {
+      "id": "humanize-i04",
+      "repos": [
+        "humanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "In the default file-size style, what changes in the displayed wording between inputs of -1 and -1.25 bytes?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/filesize.py",
+          "first_line": 38,
+          "last_line": 43,
+          "anchor": "def naturalsize("
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/filesize.py",
+          "first_line": 89,
+          "last_line": 97,
+          "anchor": "if abs_bytes == 1 and not gnu:"
+        },
+        {
+          "repo": "humanize",
+          "path": "tests/test_filesize.py",
+          "first_line": 70,
+          "last_line": 82,
+          "anchor": "([1.123456789], \"1 Bytes\"),"
+        },
+        {
+          "repo": "humanize",
+          "path": "tests/test_filesize.py",
+          "first_line": 94,
+          "last_line": 103,
+          "anchor": "assert humanize.naturalsize(*test_args) == \"-\" + expected"
+        }
+      ]
+    },
+    {
+      "id": "humanize-i05",
+      "repos": [
+        "humanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "While building an exact duration phrase, how can rounded seconds carry into minutes or higher units, and which setting blocks a given promotion?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 611,
+          "last_line": 618,
+          "anchor": "usecs = secs * 1e6 + usecs"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 620,
+          "last_line": 642,
+          "anchor": "if secs >= 60 and MINUTES not in suppress_set:"
+        }
+      ]
+    },
+    {
+      "id": "gohumanize-l01",
+      "repos": [
+        "gohumanize"
+      ],
+      "commits": {
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Which file declares the helper `humanateBytes`?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gohumanize",
+          "path": "bytes.go",
+          "first_line": 78,
+          "last_line": 78,
+          "anchor": "func humanateBytes(s uint64, base float64, minDigits int, sizes []string) string {"
+        }
+      ]
+    },
+    {
+      "id": "gohumanize-l02",
+      "repos": [
+        "gohumanize"
+      ],
+      "commits": {
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Where is the `RelTimeMagnitude` struct defined?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gohumanize",
+          "path": "times.go",
+          "first_line": 41,
+          "last_line": 41,
+          "anchor": "type RelTimeMagnitude struct {"
+        }
+      ]
+    },
+    {
+      "id": "gohumanize-l03",
+      "repos": [
+        "gohumanize"
+      ],
+      "commits": {
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Find the definition of `ParseSI`.",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gohumanize",
+          "path": "si.go",
+          "first_line": 146,
+          "last_line": 146,
+          "anchor": "func ParseSI(input string) (float64, string, error) {"
+        }
+      ]
+    },
+    {
+      "id": "gohumanize-l04",
+      "repos": [
+        "gohumanize"
+      ],
+      "commits": {
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Which file implements the unexported `stripTrailingDigits` helper?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gohumanize",
+          "path": "ftoa.go",
+          "first_line": 26,
+          "last_line": 26,
+          "anchor": "func stripTrailingDigits(s string, digits int) string {"
+        }
+      ]
+    },
+    {
+      "id": "gohumanize-l05",
+      "repos": [
+        "gohumanize"
+      ],
+      "commits": {
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "locate_symbol",
+      "split": "test",
+      "question": "Point me to the function definition for `english.PluralWord`.",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gohumanize",
+          "path": "english/words.go",
+          "first_line": 29,
+          "last_line": 29,
+          "anchor": "func PluralWord(quantity int, singular, plural string) string {"
+        }
+      ]
+    },
+    {
+      "id": "gohumanize-c01",
+      "repos": [
+        "gohumanize"
+      ],
+      "commits": {
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "What does `BytesN` do when the scaled value already has more integer digits than the requested number of digits?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gohumanize",
+          "path": "bytes.go",
+          "first_line": 78,
+          "last_line": 92,
+          "anchor": "digits := minDigits - countDigits(int64(val))"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "bytes.go",
+          "first_line": 105,
+          "last_line": 116,
+          "anchor": "func BytesN(s uint64, n int) string {"
+        }
+      ]
+    },
+    {
+      "id": "gohumanize-c02",
+      "repos": [
+        "gohumanize"
+      ],
+      "commits": {
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "If the quantity is one and the caller supplies both word forms, which word does `PluralWord` return?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gohumanize",
+          "path": "english/words.go",
+          "first_line": 25,
+          "last_line": 38,
+          "anchor": "func PluralWord(quantity int, singular, plural string) string {"
+        }
+      ]
+    },
+    {
+      "id": "gohumanize-c03",
+      "repos": [
+        "gohumanize"
+      ],
+      "commits": {
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "Can the unsigned byte-count parser accept bare digits with no suffix, and what happens if the suffix is unknown?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "gohumanize",
+          "path": "bytes.go",
+          "first_line": 49,
+          "last_line": 56,
+          "anchor": "\"\":   Byte,"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "bytes.go",
+          "first_line": 149,
+          "last_line": 170,
+          "anchor": "func ParseBytes(s string) (uint64, error) {"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "bytes.go",
+          "first_line": 172,
+          "last_line": 185,
+          "anchor": "extra := strings.ToLower(strings.TrimSpace(s[lastDigit:]))"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "bytes.go",
+          "first_line": 186,
+          "last_line": 194,
+          "anchor": "return 0, fmt.Errorf(\"unhandled size name: %v\", extra)"
+        }
+      ]
+    },
+    {
+      "id": "gohumanize-c04",
+      "repos": [
+        "gohumanize"
+      ],
+      "commits": {
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "If both reference times are equal, which phrase does the default relative-time formatter return?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "gohumanize",
+          "path": "times.go",
+          "first_line": 47,
+          "last_line": 50,
+          "anchor": "var defaultMagnitudes = []RelTimeMagnitude{"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "times.go",
+          "first_line": 74,
+          "last_line": 76,
+          "anchor": "func RelTime(a, b time.Time, albl, blbl string) string {"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "times.go",
+          "first_line": 84,
+          "last_line": 100,
+          "anchor": "func CustomRelTime(a, b time.Time, albl, blbl string, magnitudes []RelTimeMagnitude) string {"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "times.go",
+          "first_line": 101,
+          "last_line": 116,
+          "anchor": "args := []interface{}{}"
+        }
+      ]
+    },
+    {
+      "id": "gohumanize-c05",
+      "repos": [
+        "gohumanize"
+      ],
+      "commits": {
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "teach_concept",
+      "split": "test",
+      "question": "In the general numeric-pattern formatter, is a thousands separator used by default when the pattern is empty? What about an explicit pattern containing only digit placeholders?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "gohumanize",
+          "path": "number.go",
+          "first_line": 81,
+          "last_line": 104,
+          "anchor": "precision := 2"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "number.go",
+          "first_line": 163,
+          "last_line": 172,
+          "anchor": "intStr := strconv.FormatFloat(intf, 'f', 0, 64)"
+        }
+      ]
+    },
+    {
+      "id": "gohumanize-a01",
+      "repos": [
+        "gohumanize"
+      ],
+      "commits": {
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "Trace how `SIWithDigits` scales the input, limits displayed decimals, and joins the result to the prefixed unit.",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gohumanize",
+          "path": "si.go",
+          "first_line": 81,
+          "last_line": 99,
+          "anchor": "func ComputeSI(input float64) (float64, string) {"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "si.go",
+          "first_line": 101,
+          "last_line": 114,
+          "anchor": "value := mag / math.Pow(10, exponent)"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "si.go",
+          "first_line": 129,
+          "last_line": 137,
+          "anchor": "func SIWithDigits(input float64, decimals int, unit string) string {"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "ftoa.go",
+          "first_line": 8,
+          "last_line": 24,
+          "anchor": "func stripTrailingZeros(s string) string {"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "ftoa.go",
+          "first_line": 26,
+          "last_line": 38,
+          "anchor": "func stripTrailingDigits(s string, digits int) string {"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "ftoa.go",
+          "first_line": 45,
+          "last_line": 49,
+          "anchor": "func FtoaWithDigits(num float64, digits int) string {"
+        }
+      ]
+    },
+    {
+      "id": "gohumanize-a02",
+      "repos": [
+        "gohumanize"
+      ],
+      "commits": {
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does `BigBytes` coordinate with the shared magnitude helper to select a suffix without modifying the argument?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gohumanize",
+          "path": "bigbytes.go",
+          "first_line": 112,
+          "last_line": 135,
+          "anchor": "func humanateBigBytes(s, base *big.Int, sizes []string) string {"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "big.go",
+          "first_line": 7,
+          "last_line": 19,
+          "anchor": "func oomm(n, b *big.Int, maxmag int) (float64, int) {"
+        }
+      ]
+    },
+    {
+      "id": "gohumanize-a03",
+      "repos": [
+        "gohumanize"
+      ],
+      "commits": {
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does `english.Plural` combine the English word helper with the parent package's number-grouping API?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gohumanize",
+          "path": "english/words.go",
+          "first_line": 1,
+          "last_line": 9,
+          "anchor": "humanize \"github.com/dustin/go-humanize\""
+        },
+        {
+          "repo": "gohumanize",
+          "path": "english/words.go",
+          "first_line": 29,
+          "last_line": 38,
+          "anchor": "func PluralWord(quantity int, singular, plural string) string {"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "english/words.go",
+          "first_line": 62,
+          "last_line": 67,
+          "anchor": "func Plural(quantity int, singular, plural string) string {"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "comma.go",
+          "first_line": 31,
+          "last_line": 53,
+          "anchor": "output[j] = ','"
+        }
+      ]
+    },
+    {
+      "id": "gohumanize-a04",
+      "repos": [
+        "gohumanize"
+      ],
+      "commits": {
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How is the parser for prefixed units built from the same catalog as the formatter, and how does it reconstruct the unscaled quantity and remaining unit?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "gohumanize",
+          "path": "si.go",
+          "first_line": 10,
+          "last_line": 32,
+          "anchor": "var siPrefixTable = map[float64]string{"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "si.go",
+          "first_line": 34,
+          "last_line": 34,
+          "anchor": "var revSIPrefixTable = revfmap(siPrefixTable)"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "si.go",
+          "first_line": 53,
+          "last_line": 72,
+          "anchor": "riParseRegex = regexp.MustCompile(ri)"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "si.go",
+          "first_line": 110,
+          "last_line": 126,
+          "anchor": "prefix := siPrefixTable[exponent]"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "si.go",
+          "first_line": 146,
+          "last_line": 156,
+          "anchor": "mag := revSIPrefixTable[found[2]]"
+        }
+      ]
+    },
+    {
+      "id": "gohumanize-a05",
+      "repos": [
+        "gohumanize"
+      ],
+      "commits": {
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "explain_project_architecture",
+      "split": "test",
+      "question": "How does the integer formatting entry point reuse the general numeric format implementation for custom separator and precision choices?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "gohumanize",
+          "path": "number.go",
+          "first_line": 127,
+          "last_line": 145,
+          "anchor": "if len(formatIndx) == 2 {"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "number.go",
+          "first_line": 160,
+          "last_line": 186,
+          "anchor": "intf, fracf := math.Modf(n + renderFloatPrecisionRounders[precision])"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "number.go",
+          "first_line": 189,
+          "last_line": 193,
+          "anchor": "func FormatInteger(format string, n int) string {"
+        }
+      ]
+    },
+    {
+      "id": "gohumanize-i01",
+      "repos": [
+        "gohumanize"
+      ],
+      "commits": {
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does `Comma` avoid trying to negate the smallest signed 64-bit integer?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gohumanize",
+          "path": "comma.go",
+          "first_line": 15,
+          "last_line": 36,
+          "anchor": "func Comma(v int64) string {"
+        }
+      ]
+    },
+    {
+      "id": "gohumanize-i02",
+      "repos": [
+        "gohumanize"
+      ],
+      "commits": {
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does `ParseBigBytes` turn a decimal size with a recognized suffix into whole bytes without floating-point rounding?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gohumanize",
+          "path": "bigbytes.go",
+          "first_line": 173,
+          "last_line": 185,
+          "anchor": "rv.Div(val.Num(), val.Denom())"
+        }
+      ]
+    },
+    {
+      "id": "gohumanize-i03",
+      "repos": [
+        "gohumanize"
+      ],
+      "commits": {
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does `CustomRelTime` select a threshold when the difference is exactly on a boundary, and what does it do above the largest entry?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "gohumanize",
+          "path": "times.go",
+          "first_line": 26,
+          "last_line": 45,
+          "anchor": "type RelTimeMagnitude struct {"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "times.go",
+          "first_line": 84,
+          "last_line": 100,
+          "anchor": "func CustomRelTime(a, b time.Time, albl, blbl string, magnitudes []RelTimeMagnitude) string {"
+        }
+      ]
+    },
+    {
+      "id": "gohumanize-i04",
+      "repos": [
+        "gohumanize"
+      ],
+      "commits": {
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "How does the unsigned byte-count parser keep a whole-number input above the exact floating-point integer range precise and detect multiplication overflow?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "gohumanize",
+          "path": "bytes.go",
+          "first_line": 167,
+          "last_line": 185,
+          "anchor": "if hi, lo := bits.Mul64(v, m); hi == 0 {"
+        }
+      ]
+    },
+    {
+      "id": "gohumanize-i05",
+      "repos": [
+        "gohumanize"
+      ],
+      "commits": {
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "explain_implementation",
+      "split": "test",
+      "question": "What makes the English word helper add an ending equivalent to 'ies' for some words that end in y but add a plain s for others?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "gohumanize",
+          "path": "english/words.go",
+          "first_line": 18,
+          "last_line": 23,
+          "anchor": "var sibilantEndings = []string{\"s\", \"sh\", \"tch\", \"x\"}"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "english/words.go",
+          "first_line": 29,
+          "last_line": 38,
+          "anchor": "func PluralWord(quantity int, singular, plural string) string {"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "english/words.go",
+          "first_line": 46,
+          "last_line": 59,
+          "anchor": "if l >= 2 && singular[l-1] == 'y' && !isVowel[singular[l-2]] {"
+        }
+      ]
+    },
+    {
+      "id": "readable-x01",
+      "repos": [
+        "humanize",
+        "gohumanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b",
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Compare `naturalsize` with `Bytes` and `IBytes`: how does the caller select decimal or binary units, and which suffix distinguishes the results for a size around a million bytes?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/filesize.py",
+          "first_line": 9,
+          "last_line": 27,
+          "anchor": "suffixes = {"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/filesize.py",
+          "first_line": 38,
+          "last_line": 43,
+          "anchor": "def naturalsize("
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/filesize.py",
+          "first_line": 82,
+          "last_line": 91,
+          "anchor": "suffix = suffixes[\"gnu\"]"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/filesize.py",
+          "first_line": 101,
+          "last_line": 110,
+          "anchor": "exp = int(min(log(abs_bytes, base), len(suffix)))"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "bytes.go",
+          "first_line": 78,
+          "last_line": 92,
+          "anchor": "func humanateBytes(s uint64, base float64, minDigits int, sizes []string) string {"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "bytes.go",
+          "first_line": 100,
+          "last_line": 103,
+          "anchor": "func Bytes(s uint64) string {"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "bytes.go",
+          "first_line": 123,
+          "last_line": 126,
+          "anchor": "func IBytes(s uint64) string {"
+        }
+      ]
+    },
+    {
+      "id": "readable-x02",
+      "repos": [
+        "humanize",
+        "gohumanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b",
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Give the default decimal file-size output for exactly 999999 bytes in each library. Where is the unit chosen relative to rounding?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/filesize.py",
+          "first_line": 9,
+          "last_line": 14,
+          "anchor": "suffixes = {"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/filesize.py",
+          "first_line": 38,
+          "last_line": 47,
+          "anchor": "def naturalsize("
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/filesize.py",
+          "first_line": 89,
+          "last_line": 91,
+          "anchor": "base = 1024 if (gnu or binary) else 1000"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/filesize.py",
+          "first_line": 101,
+          "last_line": 110,
+          "anchor": "if exp < len(suffix) and abs(float(format % (abs_bytes / (base**exp)))) >= base:"
+        },
+        {
+          "repo": "humanize",
+          "path": "tests/test_filesize.py",
+          "first_line": 83,
+          "last_line": 86,
+          "anchor": "([999999], \"1.0 MB\"),"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "bytes.go",
+          "first_line": 78,
+          "last_line": 92,
+          "anchor": "suffix := sizes[int(e)]"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "bytes.go",
+          "first_line": 100,
+          "last_line": 103,
+          "anchor": "func Bytes(s uint64) string {"
+        }
+      ]
+    },
+    {
+      "id": "readable-x03",
+      "repos": [
+        "humanize",
+        "gohumanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b",
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Compare `ordinal` and `Ordinal` for the positive numbers 11, 12, 13 and 21. Which digits do the formatters examine before choosing an English suffix?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 40,
+          "last_line": 52,
+          "anchor": "_ORDINAL_SUFFIXES = {"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 138,
+          "last_line": 140,
+          "anchor": "digit = 0 if value % 100 in (11, 12, 13) else value % 10"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "ordinals.go",
+          "first_line": 8,
+          "last_line": 25,
+          "anchor": "func Ordinal(x int) string {"
+        }
+      ]
+    },
+    {
+      "id": "readable-x04",
+      "repos": [
+        "humanize",
+        "gohumanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b",
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Compare `natural_list` with `OxfordWordSeries` for three items. Can the caller change the conjunction, and is a comma inserted directly before it?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/lists.py",
+          "first_line": 13,
+          "last_line": 16,
+          "anchor": "def natural_list(items: Iterable[Any]) -> str:"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/lists.py",
+          "first_line": 32,
+          "last_line": 40,
+          "anchor": "item_list = [str(item) for item in items]"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "english/words.go",
+          "first_line": 83,
+          "last_line": 98,
+          "anchor": "func OxfordWordSeries(words []string, conjunction string) string {"
+        }
+      ]
+    },
+    {
+      "id": "readable-x05",
+      "repos": [
+        "humanize",
+        "gohumanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b",
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "An event occurred exactly 119 seconds before the reference time. With default formatting, what minute phrase does each implementation choose and how does it get that minute count?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 79,
+          "last_line": 84,
+          "anchor": "delta = now - value"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 199,
+          "last_line": 207,
+          "anchor": "minutes = round(delta.seconds / 60)"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 293,
+          "last_line": 311,
+          "anchor": "value = _convert_aware_datetime(value)"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "times.go",
+          "first_line": 47,
+          "last_line": 55,
+          "anchor": "{2 * time.Minute, \"1 minute %s\", 1},"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "times.go",
+          "first_line": 74,
+          "last_line": 76,
+          "anchor": "func RelTime(a, b time.Time, albl, blbl string) string {"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "times.go",
+          "first_line": 84,
+          "last_line": 100,
+          "anchor": "return magnitudes[i].D > diff"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "times.go",
+          "first_line": 101,
+          "last_line": 116,
+          "anchor": "args = append(args, diff/mag.DivBy)"
+        }
+      ]
+    },
+    {
+      "id": "readable-x06",
+      "repos": [
+        "humanize",
+        "gohumanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b",
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Compare Python's `metric` with Go's `ComputeSI` for 10 to the power of 36. How does each deal with the lack of a prefix at that magnitude?",
+      "names_identifier": true,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 574,
+          "last_line": 589,
+          "anchor": "exponent = math.floor(math.log10(abs(value))) if value != 0 else 0"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 452,
+          "last_line": 457,
+          "anchor": "fmt = f\"{{:.{int(precision)}e}}\""
+        },
+        {
+          "repo": "gohumanize",
+          "path": "si.go",
+          "first_line": 21,
+          "last_line": 32,
+          "anchor": "3:   \"k\", // kilo"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "si.go",
+          "first_line": 40,
+          "last_line": 51,
+          "anchor": "var minSIExponent, maxSIExponent = func() (float64, float64) {"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "si.go",
+          "first_line": 81,
+          "last_line": 99,
+          "anchor": "func ComputeSI(input float64) (float64, string) {"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "si.go",
+          "first_line": 101,
+          "last_line": 114,
+          "anchor": "value := mag / math.Pow(10, exponent)"
+        }
+      ]
+    },
+    {
+      "id": "readable-x07",
+      "repos": [
+        "humanize",
+        "gohumanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b",
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "I want comma decimals and dot grouping. Where is that punctuation selected when using Python's locale-aware digit grouping or Go's general pattern-based numeric formatter?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/i18n.py",
+          "first_line": 21,
+          "last_line": 41,
+          "anchor": "\"de_DE\": \".\","
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/i18n.py",
+          "first_line": 90,
+          "last_line": 94,
+          "anchor": "if locale not in _TRANSLATIONS:"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/i18n.py",
+          "first_line": 197,
+          "last_line": 212,
+          "anchor": "def thousands_separator() -> str:"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 179,
+          "last_line": 203,
+          "anchor": "result = result.translate(str.maketrans(\",.\", thousands_sep + decimal_sep))"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "number.go",
+          "first_line": 121,
+          "last_line": 145,
+          "anchor": "if len(formatIndx) == 2 {"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "number.go",
+          "first_line": 163,
+          "last_line": 186,
+          "anchor": "intStr := strconv.FormatFloat(intf, 'f', 0, 64)"
+        }
+      ]
+    },
+    {
+      "id": "readable-x08",
+      "repos": [
+        "humanize",
+        "gohumanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b",
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "Starting with two distinct datetime values, how can the caller supply the reference time in each library, and how is the past or future direction determined?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 263,
+          "last_line": 269,
+          "anchor": "def naturaltime("
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 293,
+          "last_line": 311,
+          "anchor": "future = date > now"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/time.py",
+          "first_line": 79,
+          "last_line": 94,
+          "anchor": "if not now:"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "times.go",
+          "first_line": 67,
+          "last_line": 91,
+          "anchor": "func RelTime(a, b time.Time, albl, blbl string) string {"
+        }
+      ]
+    },
+    {
+      "id": "readable-x09",
+      "repos": [
+        "humanize",
+        "gohumanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b",
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "How do the locale-aware Python digit-grouping formatter and Go's general pattern-based numeric formatter represent NaN and positive or negative infinity?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 80,
+          "last_line": 90,
+          "anchor": "def _format_not_finite(value: float) -> str:"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 179,
+          "last_line": 195,
+          "anchor": "thousands_sep = thousands_separator()"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "number.go",
+          "first_line": 66,
+          "last_line": 79,
+          "anchor": "func FormatFloat(format string, n float64) string {"
+        }
+      ]
+    },
+    {
+      "id": "readable-x10",
+      "repos": [
+        "humanize",
+        "gohumanize"
+      ],
+      "commits": {
+        "humanize": "a2006eabf832081cc60d8579d9d53789ed8d8d0b",
+        "gohumanize": "1b1d99a68861dff795f33e1e86eba4ef2b12602e"
+      },
+      "task_type": "compare_projects",
+      "split": "test",
+      "question": "For 0.000002 farads, which character denotes micro when each library formats the quantity with a prefixed unit, and where is it placed relative to the number and unit?",
+      "names_identifier": false,
+      "gold": [
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 574,
+          "last_line": 589,
+          "anchor": "exponent = math.floor(math.log10(abs(value))) if value != 0 else 0"
+        },
+        {
+          "repo": "humanize",
+          "path": "src/humanize/number.py",
+          "first_line": 591,
+          "last_line": 603,
+          "anchor": "ordinal_ = \"mμnpfazyrq\"[(-exponent - 1) // 3]"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "si.go",
+          "first_line": 17,
+          "last_line": 21,
+          "anchor": "-6:  \"µ\", // micro"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "si.go",
+          "first_line": 81,
+          "last_line": 99,
+          "anchor": "func ComputeSI(input float64) (float64, string) {"
+        },
+        {
+          "repo": "gohumanize",
+          "path": "si.go",
+          "first_line": 101,
+          "last_line": 126,
+          "anchor": "return Ftoa(value) + \" \" + prefix + unit"
+        }
+      ]
+    }
+  ]
+}
