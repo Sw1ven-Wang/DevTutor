@@ -17,7 +17,7 @@ flowchart LR
     Outbox --> Dispatcher["Dispatcher"]
     Dispatcher --> Broker["Redis broker"]
     Broker --> Worker["Celery worker"]
-    Worker --> Workflow["Durable workflows<br/>Legacy or LangGraph"]
+    Worker --> Workflow["Durable workflows"]
     Workflow -. "LangGraph checkpoints" .-> Checkpoint[("Postgres checkpointer")]
     Workflow --> Retrieval["Bounded retrieval<br/>RRF / rerank"]
     Retrieval --> Draft["Draft answer"]
@@ -29,18 +29,40 @@ flowchart LR
     Workflow -. "local development" .-> SQLite[("SQLite")]
 ```
 
-## Headline results
+## 评估结果
 
-<!-- evaluation tables -->
-| Round-5 dataset | Retrieval N | Hybrid rerank R@5 / MRR | Hybrid p50 / p95 | Offline p50 / p95 | Corruptions detected | Reviewed citation error | Supported retained | Reviewed cited questions |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Fresh holdout | 50 | 49.50% / 0.5633 | 5.88 / 11.19 s | 4.44 / 8.27 s | 564/569 (99.12%) | 1/67 (1.49%) | 66/72 (91.67%) | 37 |
-| V2 continuity | 116 | 58.19% / 0.5618 | 4.23 / 6.69 s | 2.46 / 4.72 s | 1226/1278 (95.93%) | 7/113 (6.19%) | 104/112 (92.86%) | 73 |
+### 迭代效果（V2 测试集，116 题）
 
-| Knowledge freshness | Affected precision / recall | Exact remaps | Review units avoided | Detector p50 / p95 | Live re-verification |
-| --- | --- | --- | --- | --- | --- |
-| 30 descendant commits | 38.64% / 100.00% | 230/232 | 1186/1230 (96.42%) | 22.00 / 60.66 ms | 39 units, USD 0.045316 |
-<!-- evaluation tables -->
+| 指标 | 基线[^v2-baseline] | 最终[^v2-final] |
+| --- | ---: | ---: |
+| 混合检索 Recall@5 | 32.47% | 58.19% |
+| MRR | 0.2874 | 0.5618 |
+| 完整链路 p50/p95 延迟 | 10.55 / 24.27 秒 | 2.46 / 4.72 秒 |
+| 离线错误引用拦截率 | 1065/1278 | 1226/1278 |
+
+检索指标采用混合重排（`hybrid_rerank`），延迟采用离线产品链路（`product_offline`），拦截率按离线校验标记的错误用例计。
+
+[^v2-baseline]: [V2 基线运行](eval/results/2026-12-11-v2-baseline/summary.md)。
+[^v2-final]: [第 5 轮 V2 运行](eval/results/2026-12-11-v5-v2/summary.md)。
+
+### 新仓库留出集（先冻结后测试，50 题）
+
+| 指标 | 结果 |
+| --- | ---: |
+| 混合检索 Recall@5 / MRR | 49.50% / 0.5633 |
+| 审核后引用错误 | 1/67 |
+| 正确引用保留 | 66/72 |
+| 审核后有引用的题 | 37/40 |
+
+### 代码变更感知（30 个真实后续提交，1230 组）
+
+| 策略 | 精确率 | 召回率 | 需复核比例 |
+| --- | ---: | ---: | ---: |
+| 按文件失效 | 3.09% | 100.00% | 550/1230 |
+| 按行号重叠 | 41.46% | 100.00% | 41/1230 |
+| DevTutor 内容感知 | 38.64% | 100.00% | 44/1230 |
+
+内容感知策略无需调用模型即可定位移动后的引文并逐字节验证（精确重映射 230/232）。复核实测约 USD 0.045，全量重建的等效复核估算约 USD 1.34。
 
 - [新仓库留出集](eval/results/2026-12-11-v5-holdout/summary.md)，50 个检索问题，其中 40 个进入实时引用审核。
 - [V2 连续评估](eval/results/2026-12-11-v5-v2/summary.md)，116 个检索问题，其中 92 个进入实时引用审核。第 2 轮之后曾查看这个集合的实时输出，用途是比较迭代连续性。
@@ -63,6 +85,8 @@ flowchart LR
 </details>
 
 ## 快速开始
+
+为兼容现有用法，Python 包和 CLI 命令仍名为 `careerforge`。
 
 使用 Python 3.12 或 3.13。初始化一次后使用同一个状态目录。
 
