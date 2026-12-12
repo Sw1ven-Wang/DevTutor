@@ -1,0 +1,416 @@
+{"event": "opening_budget", "cap_microdollars": 1300000, "round_cap_microdollars": 2000000, "future_reserve_microdollars": 700000, "known_prior_usd": 0, "unreconciled_holdback_usd": 0}
+{"event": "request_reserved", "call": 1, "microdollars": 14083}
+{"event": "usage", "call": 1, "input_tokens": 1231, "cached_input_tokens": 0, "output_tokens": 602}
+{"event": "batch_settled", "batch": 0, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 2, "microdollars": 17217}
+{"event": "usage", "call": 2, "input_tokens": 2490, "cached_input_tokens": 0, "output_tokens": 640}
+{"event": "batch_settled", "batch": 69, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 3, "microdollars": 23172}
+{"event": "usage", "call": 3, "input_tokens": 3855, "cached_input_tokens": 0, "output_tokens": 669}
+{"event": "batch_settled", "batch": 137, "units": 15, "summaries": 15}
+{"event": "projection", "batches": 138, "units": 2207, "projected_usd": 0.9062298999999999}
+{"event": "request_reserved", "call": 4, "microdollars": 15973}
+{"event": "usage", "call": 4, "input_tokens": 1768, "cached_input_tokens": 0, "output_tokens": 595}
+{"event": "batch_settled", "batch": 1, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 5, "microdollars": 16880}
+{"event": "usage", "call": 5, "input_tokens": 1922, "cached_input_tokens": 0, "output_tokens": 548}
+{"event": "batch_settled", "batch": 2, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 6, "microdollars": 17263}
+{"event": "usage", "call": 6, "input_tokens": 2132, "cached_input_tokens": 0, "output_tokens": 555}
+{"event": "batch_settled", "batch": 3, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 7, "microdollars": 17659}
+{"event": "usage", "call": 7, "input_tokens": 2255, "cached_input_tokens": 0, "output_tokens": 638}
+{"event": "batch_settled", "batch": 4, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 8, "microdollars": 17810}
+{"event": "usage", "call": 8, "input_tokens": 2309, "cached_input_tokens": 0, "output_tokens": 589}
+{"event": "batch_settled", "batch": 5, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 9, "microdollars": 18184}
+{"event": "usage", "call": 9, "input_tokens": 2352, "cached_input_tokens": 0, "output_tokens": 632}
+{"event": "batch_settled", "batch": 6, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 10, "microdollars": 18211}
+{"event": "usage", "call": 10, "input_tokens": 2363, "cached_input_tokens": 0, "output_tokens": 587}
+{"event": "batch_settled", "batch": 7, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 11, "microdollars": 18345}
+{"event": "usage", "call": 11, "input_tokens": 2472, "cached_input_tokens": 0, "output_tokens": 604}
+{"event": "batch_settled", "batch": 8, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 12, "microdollars": 18524}
+{"event": "usage", "call": 12, "input_tokens": 2395, "cached_input_tokens": 0, "output_tokens": 617}
+{"event": "batch_settled", "batch": 9, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 13, "microdollars": 18743}
+{"event": "usage", "call": 13, "input_tokens": 2507, "cached_input_tokens": 0, "output_tokens": 584}
+{"event": "batch_settled", "batch": 10, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 14, "microdollars": 18936}
+{"event": "usage", "call": 14, "input_tokens": 2613, "cached_input_tokens": 0, "output_tokens": 671}
+{"event": "batch_settled", "batch": 11, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 15, "microdollars": 19022}
+{"event": "usage", "call": 15, "input_tokens": 2508, "cached_input_tokens": 0, "output_tokens": 569}
+{"event": "batch_settled", "batch": 12, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 16, "microdollars": 19309}
+{"event": "usage", "call": 16, "input_tokens": 2571, "cached_input_tokens": 0, "output_tokens": 563}
+{"event": "batch_settled", "batch": 13, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 17, "microdollars": 19489}
+{"event": "usage", "call": 17, "input_tokens": 2744, "cached_input_tokens": 0, "output_tokens": 615}
+{"event": "batch_settled", "batch": 14, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 18, "microdollars": 19670}
+{"event": "usage", "call": 18, "input_tokens": 2642, "cached_input_tokens": 0, "output_tokens": 598}
+{"event": "batch_settled", "batch": 15, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 19, "microdollars": 19961}
+{"event": "usage", "call": 19, "input_tokens": 2472, "cached_input_tokens": 0, "output_tokens": 696}
+{"event": "batch_settled", "batch": 16, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 20, "microdollars": 20173}
+{"event": "usage", "call": 20, "input_tokens": 2706, "cached_input_tokens": 0, "output_tokens": 559}
+{"event": "batch_settled", "batch": 17, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 21, "microdollars": 20469}
+{"event": "usage", "call": 21, "input_tokens": 2834, "cached_input_tokens": 0, "output_tokens": 509}
+{"event": "batch_settled", "batch": 18, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 22, "microdollars": 20803}
+{"event": "usage", "call": 22, "input_tokens": 2927, "cached_input_tokens": 0, "output_tokens": 568}
+{"event": "batch_settled", "batch": 19, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 23, "microdollars": 21214}
+{"event": "usage", "call": 23, "input_tokens": 3111, "cached_input_tokens": 0, "output_tokens": 674}
+{"event": "batch_settled", "batch": 20, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 24, "microdollars": 21602}
+{"event": "usage", "call": 24, "input_tokens": 3435, "cached_input_tokens": 0, "output_tokens": 614}
+{"event": "batch_settled", "batch": 21, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 25, "microdollars": 21955}
+{"event": "usage", "call": 25, "input_tokens": 3269, "cached_input_tokens": 0, "output_tokens": 585}
+{"event": "batch_settled", "batch": 22, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 26, "microdollars": 22605}
+{"event": "usage", "call": 26, "input_tokens": 3703, "cached_input_tokens": 0, "output_tokens": 605}
+{"event": "batch_settled", "batch": 23, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 27, "microdollars": 23677}
+{"event": "usage", "call": 27, "input_tokens": 4074, "cached_input_tokens": 0, "output_tokens": 672}
+{"event": "batch_settled", "batch": 24, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 28, "microdollars": 18846}
+{"event": "usage", "call": 28, "input_tokens": 3046, "cached_input_tokens": 0, "output_tokens": 573}
+{"event": "batch_settled", "batch": 25, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 29, "microdollars": 15787}
+{"event": "usage", "call": 29, "input_tokens": 2028, "cached_input_tokens": 0, "output_tokens": 538}
+{"event": "batch_settled", "batch": 26, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 30, "microdollars": 16828}
+{"event": "usage", "call": 30, "input_tokens": 2206, "cached_input_tokens": 0, "output_tokens": 555}
+{"event": "batch_settled", "batch": 27, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 31, "microdollars": 18067}
+{"event": "usage", "call": 31, "input_tokens": 2702, "cached_input_tokens": 0, "output_tokens": 602}
+{"event": "batch_settled", "batch": 28, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 32, "microdollars": 19448}
+{"event": "usage", "call": 32, "input_tokens": 2839, "cached_input_tokens": 0, "output_tokens": 579}
+{"event": "batch_settled", "batch": 29, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 33, "microdollars": 20954}
+{"event": "usage", "call": 33, "input_tokens": 2969, "cached_input_tokens": 0, "output_tokens": 621}
+{"event": "batch_settled", "batch": 30, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 34, "microdollars": 19165}
+{"event": "usage", "call": 34, "input_tokens": 2677, "cached_input_tokens": 0, "output_tokens": 531}
+{"event": "batch_settled", "batch": 31, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 35, "microdollars": 15223}
+{"event": "usage", "call": 35, "input_tokens": 2337, "cached_input_tokens": 0, "output_tokens": 586}
+{"event": "batch_settled", "batch": 32, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 36, "microdollars": 15494}
+{"event": "usage", "call": 36, "input_tokens": 2721, "cached_input_tokens": 0, "output_tokens": 656}
+{"event": "batch_settled", "batch": 33, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 37, "microdollars": 17294}
+{"event": "usage", "call": 37, "input_tokens": 2442, "cached_input_tokens": 0, "output_tokens": 546}
+{"event": "batch_settled", "batch": 34, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 38, "microdollars": 19542}
+{"event": "usage", "call": 38, "input_tokens": 3186, "cached_input_tokens": 0, "output_tokens": 696}
+{"event": "batch_settled", "batch": 35, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 39, "microdollars": 21837}
+{"event": "usage", "call": 39, "input_tokens": 3526, "cached_input_tokens": 0, "output_tokens": 589}
+{"event": "batch_settled", "batch": 36, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 40, "microdollars": 13764}
+{"event": "usage", "call": 40, "input_tokens": 1197, "cached_input_tokens": 0, "output_tokens": 578}
+{"event": "batch_settled", "batch": 37, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 41, "microdollars": 16645}
+{"event": "usage", "call": 41, "input_tokens": 2036, "cached_input_tokens": 0, "output_tokens": 649}
+{"event": "batch_settled", "batch": 38, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 42, "microdollars": 17866}
+{"event": "usage", "call": 42, "input_tokens": 2245, "cached_input_tokens": 0, "output_tokens": 558}
+{"event": "batch_settled", "batch": 39, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 43, "microdollars": 18578}
+{"event": "usage", "call": 43, "input_tokens": 2361, "cached_input_tokens": 0, "output_tokens": 549}
+{"event": "batch_settled", "batch": 40, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 44, "microdollars": 19239}
+{"event": "usage", "call": 44, "input_tokens": 2593, "cached_input_tokens": 0, "output_tokens": 531}
+{"event": "batch_settled", "batch": 41, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 45, "microdollars": 20219}
+{"event": "usage", "call": 45, "input_tokens": 2713, "cached_input_tokens": 0, "output_tokens": 479}
+{"event": "batch_settled", "batch": 42, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 46, "microdollars": 21565}
+{"event": "usage", "call": 46, "input_tokens": 3084, "cached_input_tokens": 0, "output_tokens": 597}
+{"event": "batch_settled", "batch": 43, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 47, "microdollars": 23283}
+{"event": "usage", "call": 47, "input_tokens": 3517, "cached_input_tokens": 0, "output_tokens": 583}
+{"event": "batch_settled", "batch": 44, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 48, "microdollars": 16842}
+{"event": "usage", "call": 48, "input_tokens": 2167, "cached_input_tokens": 0, "output_tokens": 572}
+{"event": "batch_settled", "batch": 45, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 49, "microdollars": 17027}
+{"event": "usage", "call": 49, "input_tokens": 2275, "cached_input_tokens": 0, "output_tokens": 513}
+{"event": "batch_settled", "batch": 46, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 50, "microdollars": 17652}
+{"event": "usage", "call": 50, "input_tokens": 2386, "cached_input_tokens": 0, "output_tokens": 594}
+{"event": "batch_settled", "batch": 47, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 51, "microdollars": 19071}
+{"event": "usage", "call": 51, "input_tokens": 2677, "cached_input_tokens": 0, "output_tokens": 517}
+{"event": "batch_settled", "batch": 48, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 52, "microdollars": 21105}
+{"event": "usage", "call": 52, "input_tokens": 3363, "cached_input_tokens": 0, "output_tokens": 547}
+{"event": "batch_settled", "batch": 49, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 53, "microdollars": 14848}
+{"event": "usage", "call": 53, "input_tokens": 1976, "cached_input_tokens": 0, "output_tokens": 614}
+{"event": "batch_settled", "batch": 50, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 54, "microdollars": 15528}
+{"event": "usage", "call": 54, "input_tokens": 2101, "cached_input_tokens": 0, "output_tokens": 603}
+{"event": "batch_settled", "batch": 51, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 55, "microdollars": 15980}
+{"event": "usage", "call": 55, "input_tokens": 2270, "cached_input_tokens": 0, "output_tokens": 659}
+{"event": "batch_settled", "batch": 52, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 56, "microdollars": 16141}
+{"event": "usage", "call": 56, "input_tokens": 2425, "cached_input_tokens": 0, "output_tokens": 598}
+{"event": "batch_settled", "batch": 53, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 57, "microdollars": 16194}
+{"event": "usage", "call": 57, "input_tokens": 2287, "cached_input_tokens": 0, "output_tokens": 562}
+{"event": "batch_settled", "batch": 54, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 58, "microdollars": 16336}
+{"event": "usage", "call": 58, "input_tokens": 2397, "cached_input_tokens": 0, "output_tokens": 610}
+{"event": "batch_settled", "batch": 55, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 59, "microdollars": 16532}
+{"event": "usage", "call": 59, "input_tokens": 2407, "cached_input_tokens": 0, "output_tokens": 622}
+{"event": "batch_settled", "batch": 56, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 60, "microdollars": 16945}
+{"event": "usage", "call": 60, "input_tokens": 2547, "cached_input_tokens": 0, "output_tokens": 631}
+{"event": "batch_settled", "batch": 57, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 61, "microdollars": 17039}
+{"event": "usage", "call": 61, "input_tokens": 2501, "cached_input_tokens": 0, "output_tokens": 609}
+{"event": "batch_settled", "batch": 58, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 62, "microdollars": 17319}
+{"event": "usage", "call": 62, "input_tokens": 2502, "cached_input_tokens": 0, "output_tokens": 634}
+{"event": "batch_settled", "batch": 59, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 63, "microdollars": 17618}
+{"event": "usage", "call": 63, "input_tokens": 2642, "cached_input_tokens": 0, "output_tokens": 593}
+{"event": "batch_settled", "batch": 60, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 64, "microdollars": 17984}
+{"event": "usage", "call": 64, "input_tokens": 2666, "cached_input_tokens": 0, "output_tokens": 612}
+{"event": "batch_settled", "batch": 61, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 65, "microdollars": 18368}
+{"event": "usage", "call": 65, "input_tokens": 2837, "cached_input_tokens": 0, "output_tokens": 577}
+{"event": "batch_settled", "batch": 62, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 66, "microdollars": 19374}
+{"event": "usage", "call": 66, "input_tokens": 2861, "cached_input_tokens": 0, "output_tokens": 584}
+{"event": "batch_settled", "batch": 63, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 67, "microdollars": 15671}
+{"event": "usage", "call": 67, "input_tokens": 1902, "cached_input_tokens": 0, "output_tokens": 625}
+{"event": "batch_settled", "batch": 64, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 68, "microdollars": 15408}
+{"event": "usage", "call": 68, "input_tokens": 1930, "cached_input_tokens": 0, "output_tokens": 562}
+{"event": "batch_settled", "batch": 65, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 69, "microdollars": 16064}
+{"event": "usage", "call": 69, "input_tokens": 2150, "cached_input_tokens": 0, "output_tokens": 535}
+{"event": "batch_settled", "batch": 66, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 70, "microdollars": 16482}
+{"event": "usage", "call": 70, "input_tokens": 2254, "cached_input_tokens": 0, "output_tokens": 568}
+{"event": "batch_settled", "batch": 67, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 71, "microdollars": 17116}
+{"event": "usage", "call": 71, "input_tokens": 2545, "cached_input_tokens": 0, "output_tokens": 609}
+{"event": "batch_settled", "batch": 68, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 72, "microdollars": 17215}
+{"event": "usage", "call": 72, "input_tokens": 2387, "cached_input_tokens": 0, "output_tokens": 678}
+{"event": "batch_settled", "batch": 70, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 73, "microdollars": 17767}
+{"event": "usage", "call": 73, "input_tokens": 2577, "cached_input_tokens": 0, "output_tokens": 655}
+{"event": "batch_settled", "batch": 71, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 74, "microdollars": 17995}
+{"event": "usage", "call": 74, "input_tokens": 2634, "cached_input_tokens": 0, "output_tokens": 646}
+{"event": "batch_settled", "batch": 72, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 75, "microdollars": 18684}
+{"event": "usage", "call": 75, "input_tokens": 2909, "cached_input_tokens": 0, "output_tokens": 565}
+{"event": "batch_settled", "batch": 73, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 76, "microdollars": 20305}
+{"event": "usage", "call": 76, "input_tokens": 3743, "cached_input_tokens": 0, "output_tokens": 687}
+{"event": "batch_settled", "batch": 74, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 77, "microdollars": 21354}
+{"event": "usage", "call": 77, "input_tokens": 4250, "cached_input_tokens": 0, "output_tokens": 533}
+{"event": "batch_settled", "batch": 75, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 78, "microdollars": 20817}
+{"event": "usage", "call": 78, "input_tokens": 3563, "cached_input_tokens": 0, "output_tokens": 614}
+{"event": "batch_settled", "batch": 76, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 79, "microdollars": 22322}
+{"event": "usage", "call": 79, "input_tokens": 4182, "cached_input_tokens": 0, "output_tokens": 610}
+{"event": "batch_settled", "batch": 77, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 80, "microdollars": 25738}
+{"event": "usage", "call": 80, "input_tokens": 5183, "cached_input_tokens": 0, "output_tokens": 604}
+{"event": "batch_settled", "batch": 78, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 81, "microdollars": 12264}
+{"event": "usage", "call": 81, "input_tokens": 735, "cached_input_tokens": 0, "output_tokens": 473}
+{"event": "batch_settled", "batch": 79, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 82, "microdollars": 16178}
+{"event": "usage", "call": 82, "input_tokens": 1679, "cached_input_tokens": 0, "output_tokens": 609}
+{"event": "batch_settled", "batch": 80, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 83, "microdollars": 18063}
+{"event": "usage", "call": 83, "input_tokens": 2156, "cached_input_tokens": 0, "output_tokens": 516}
+{"event": "batch_settled", "batch": 81, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 84, "microdollars": 18968}
+{"event": "usage", "call": 84, "input_tokens": 2406, "cached_input_tokens": 0, "output_tokens": 660}
+{"event": "batch_settled", "batch": 82, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 85, "microdollars": 19615}
+{"event": "usage", "call": 85, "input_tokens": 2520, "cached_input_tokens": 0, "output_tokens": 636}
+{"event": "batch_settled", "batch": 83, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 86, "microdollars": 20432}
+{"event": "usage", "call": 86, "input_tokens": 2577, "cached_input_tokens": 0, "output_tokens": 587}
+{"event": "batch_settled", "batch": 84, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 87, "microdollars": 21365}
+{"event": "usage", "call": 87, "input_tokens": 2683, "cached_input_tokens": 0, "output_tokens": 621}
+{"event": "batch_settled", "batch": 85, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 88, "microdollars": 18689}
+{"event": "usage", "call": 88, "input_tokens": 2153, "cached_input_tokens": 0, "output_tokens": 501}
+{"event": "batch_settled", "batch": 86, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 89, "microdollars": 16171}
+{"event": "usage", "call": 89, "input_tokens": 1679, "cached_input_tokens": 0, "output_tokens": 487}
+{"event": "batch_settled", "batch": 87, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 90, "microdollars": 18240}
+{"event": "usage", "call": 90, "input_tokens": 2153, "cached_input_tokens": 0, "output_tokens": 593}
+{"event": "batch_settled", "batch": 88, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 91, "microdollars": 19069}
+{"event": "usage", "call": 91, "input_tokens": 2264, "cached_input_tokens": 0, "output_tokens": 623}
+{"event": "batch_settled", "batch": 89, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 92, "microdollars": 20099}
+{"event": "usage", "call": 92, "input_tokens": 2576, "cached_input_tokens": 0, "output_tokens": 642}
+{"event": "batch_settled", "batch": 90, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 93, "microdollars": 20812}
+{"event": "usage", "call": 93, "input_tokens": 2780, "cached_input_tokens": 0, "output_tokens": 555}
+{"event": "batch_settled", "batch": 91, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 94, "microdollars": 21514}
+{"event": "usage", "call": 94, "input_tokens": 2805, "cached_input_tokens": 0, "output_tokens": 598}
+{"event": "batch_settled", "batch": 92, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 95, "microdollars": 21063}
+{"event": "usage", "call": 95, "input_tokens": 2824, "cached_input_tokens": 0, "output_tokens": 567}
+{"event": "batch_settled", "batch": 93, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 96, "microdollars": 13770}
+{"event": "usage", "call": 96, "input_tokens": 1101, "cached_input_tokens": 0, "output_tokens": 499}
+{"event": "batch_settled", "batch": 94, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 97, "microdollars": 16448}
+{"event": "usage", "call": 97, "input_tokens": 1787, "cached_input_tokens": 0, "output_tokens": 625}
+{"event": "batch_settled", "batch": 95, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 98, "microdollars": 16825}
+{"event": "usage", "call": 98, "input_tokens": 1796, "cached_input_tokens": 0, "output_tokens": 583}
+{"event": "batch_settled", "batch": 96, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 99, "microdollars": 17249}
+{"event": "usage", "call": 99, "input_tokens": 1882, "cached_input_tokens": 0, "output_tokens": 651}
+{"event": "batch_settled", "batch": 97, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 100, "microdollars": 17644}
+{"event": "usage", "call": 100, "input_tokens": 2057, "cached_input_tokens": 0, "output_tokens": 578}
+{"event": "batch_settled", "batch": 98, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 101, "microdollars": 17946}
+{"event": "usage", "call": 101, "input_tokens": 2050, "cached_input_tokens": 0, "output_tokens": 596}
+{"event": "batch_settled", "batch": 99, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 102, "microdollars": 18373}
+{"event": "usage", "call": 102, "input_tokens": 2027, "cached_input_tokens": 0, "output_tokens": 492}
+{"event": "batch_settled", "batch": 100, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 103, "microdollars": 18595}
+{"event": "usage", "call": 103, "input_tokens": 2190, "cached_input_tokens": 0, "output_tokens": 568}
+{"event": "batch_settled", "batch": 101, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 104, "microdollars": 19010}
+{"event": "usage", "call": 104, "input_tokens": 2261, "cached_input_tokens": 0, "output_tokens": 621}
+{"event": "batch_settled", "batch": 102, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 105, "microdollars": 19220}
+{"event": "usage", "call": 105, "input_tokens": 2399, "cached_input_tokens": 0, "output_tokens": 628}
+{"event": "batch_settled", "batch": 103, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 106, "microdollars": 19769}
+{"event": "usage", "call": 106, "input_tokens": 2549, "cached_input_tokens": 0, "output_tokens": 600}
+{"event": "batch_settled", "batch": 104, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 107, "microdollars": 20963}
+{"event": "usage", "call": 107, "input_tokens": 2837, "cached_input_tokens": 0, "output_tokens": 625}
+{"event": "batch_settled", "batch": 105, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 108, "microdollars": 22605}
+{"event": "usage", "call": 108, "input_tokens": 3343, "cached_input_tokens": 0, "output_tokens": 652}
+{"event": "batch_settled", "batch": 106, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 109, "microdollars": 14455}
+{"event": "usage", "call": 109, "input_tokens": 1471, "cached_input_tokens": 0, "output_tokens": 485}
+{"event": "batch_settled", "batch": 107, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 110, "microdollars": 15327}
+{"event": "usage", "call": 110, "input_tokens": 1706, "cached_input_tokens": 0, "output_tokens": 615}
+{"event": "batch_settled", "batch": 108, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 111, "microdollars": 16200}
+{"event": "usage", "call": 111, "input_tokens": 1918, "cached_input_tokens": 0, "output_tokens": 574}
+{"event": "batch_settled", "batch": 109, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 112, "microdollars": 16758}
+{"event": "usage", "call": 112, "input_tokens": 2096, "cached_input_tokens": 0, "output_tokens": 671}
+{"event": "batch_settled", "batch": 110, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 113, "microdollars": 17339}
+{"event": "usage", "call": 113, "input_tokens": 2254, "cached_input_tokens": 0, "output_tokens": 657}
+{"event": "batch_settled", "batch": 111, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 114, "microdollars": 17777}
+{"event": "usage", "call": 114, "input_tokens": 2494, "cached_input_tokens": 0, "output_tokens": 761}
+{"event": "batch_settled", "batch": 112, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 115, "microdollars": 17945}
+{"event": "usage", "call": 115, "input_tokens": 2327, "cached_input_tokens": 0, "output_tokens": 649}
+{"event": "batch_settled", "batch": 113, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 116, "microdollars": 18342}
+{"event": "usage", "call": 116, "input_tokens": 2548, "cached_input_tokens": 0, "output_tokens": 625}
+{"event": "batch_settled", "batch": 114, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 117, "microdollars": 18722}
+{"event": "usage", "call": 117, "input_tokens": 2550, "cached_input_tokens": 0, "output_tokens": 630}
+{"event": "batch_settled", "batch": 115, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 118, "microdollars": 19623}
+{"event": "usage", "call": 118, "input_tokens": 3085, "cached_input_tokens": 0, "output_tokens": 705}
+{"event": "batch_settled", "batch": 116, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 119, "microdollars": 19469}
+{"event": "usage", "call": 119, "input_tokens": 2758, "cached_input_tokens": 0, "output_tokens": 663}
+{"event": "batch_settled", "batch": 117, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 120, "microdollars": 19838}
+{"event": "usage", "call": 120, "input_tokens": 2784, "cached_input_tokens": 0, "output_tokens": 665}
+{"event": "batch_settled", "batch": 118, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 121, "microdollars": 20523}
+{"event": "usage", "call": 121, "input_tokens": 3045, "cached_input_tokens": 0, "output_tokens": 679}
+{"event": "batch_settled", "batch": 119, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 122, "microdollars": 20621}
+{"event": "usage", "call": 122, "input_tokens": 3096, "cached_input_tokens": 0, "output_tokens": 665}
+{"event": "batch_settled", "batch": 120, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 123, "microdollars": 21303}
+{"event": "usage", "call": 123, "input_tokens": 3334, "cached_input_tokens": 0, "output_tokens": 650}
+{"event": "batch_settled", "batch": 121, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 124, "microdollars": 21911}
+{"event": "usage", "call": 124, "input_tokens": 3063, "cached_input_tokens": 0, "output_tokens": 556}
+{"event": "batch_settled", "batch": 122, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 125, "microdollars": 20787}
+{"event": "usage", "call": 125, "input_tokens": 3284, "cached_input_tokens": 0, "output_tokens": 551}
+{"event": "batch_settled", "batch": 123, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 126, "microdollars": 14537}
+{"event": "usage", "call": 126, "input_tokens": 1736, "cached_input_tokens": 0, "output_tokens": 499}
+{"event": "batch_settled", "batch": 124, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 127, "microdollars": 15269}
+{"event": "usage", "call": 127, "input_tokens": 1962, "cached_input_tokens": 0, "output_tokens": 526}
+{"event": "batch_settled", "batch": 125, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 128, "microdollars": 15339}
+{"event": "usage", "call": 128, "input_tokens": 1819, "cached_input_tokens": 0, "output_tokens": 588}
+{"event": "batch_settled", "batch": 126, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 129, "microdollars": 15446}
+{"event": "usage", "call": 129, "input_tokens": 1844, "cached_input_tokens": 0, "output_tokens": 637}
+{"event": "batch_settled", "batch": 127, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 130, "microdollars": 15835}
+{"event": "usage", "call": 130, "input_tokens": 1940, "cached_input_tokens": 0, "output_tokens": 597}
+{"event": "batch_settled", "batch": 128, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 131, "microdollars": 16122}
+{"event": "usage", "call": 131, "input_tokens": 2008, "cached_input_tokens": 0, "output_tokens": 554}
+{"event": "batch_settled", "batch": 129, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 132, "microdollars": 16616}
+{"event": "usage", "call": 132, "input_tokens": 2200, "cached_input_tokens": 0, "output_tokens": 603}
+{"event": "batch_settled", "batch": 130, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 133, "microdollars": 16612}
+{"event": "usage", "call": 133, "input_tokens": 2112, "cached_input_tokens": 0, "output_tokens": 626}
+{"event": "batch_settled", "batch": 131, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 134, "microdollars": 17156}
+{"event": "usage", "call": 134, "input_tokens": 2244, "cached_input_tokens": 0, "output_tokens": 622}
+{"event": "batch_settled", "batch": 132, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 135, "microdollars": 17410}
+{"event": "usage", "call": 135, "input_tokens": 2352, "cached_input_tokens": 0, "output_tokens": 614}
+{"event": "batch_settled", "batch": 133, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 136, "microdollars": 18133}
+{"event": "usage", "call": 136, "input_tokens": 2588, "cached_input_tokens": 0, "output_tokens": 576}
+{"event": "batch_settled", "batch": 134, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 137, "microdollars": 18593}
+{"event": "usage", "call": 137, "input_tokens": 2557, "cached_input_tokens": 0, "output_tokens": 593}
+{"event": "batch_settled", "batch": 135, "units": 16, "summaries": 16}
+{"event": "request_reserved", "call": 138, "microdollars": 19572}
+{"event": "usage", "call": 138, "input_tokens": 2781, "cached_input_tokens": 0, "output_tokens": 655}
+{"event": "batch_settled", "batch": 136, "units": 16, "summaries": 16}

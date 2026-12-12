@@ -1,0 +1,183 @@
+{
+  "candidate": "167192e29b3f2285faaac1c11e0dffda64156c0b",
+  "baseline": "327c2cce3d3b8b235246570464c0013ecc3fc19f",
+  "datasets": {
+    "eval/datasets/public-source-holdout-v2.json": {
+      "sha256": "863ca406464703168d80eeae1bf193b90baa883f935ec961bc4076ab67035a99",
+      "pins": {
+        "pydotenv": "751f8c148222e58aa173c83c4e5e6cfccb2cc124",
+        "godotenv": "32e64fa834a9f5fcfe7506c2c603d6535da7eb83",
+        "cachetools": "b4c315805a4e98f88ce964537458e7a0c44a4bc0",
+        "golru": "e776d9598a9d91498883d9ccbd73471e2f922ee9",
+        "pysemver": "94debf9d3e714ccb08ca7c0199b5bce96cfd7687",
+        "gosemver": "ebda872fa10e6cc730c5973bbdb512b9511eb65e"
+      },
+      "question_count": 150
+    },
+    "eval/datasets/public-source-v2.json": {
+      "sha256": "47be235fb58826dfea7d470a9fa78f32e271d46af7ebf55f4e51740de53aad45",
+      "pins": {
+        "hooks": "184c9f56a87ede1276a5b33f5024204adb792cd2",
+        "its": "672971d66a2ef9f85151e53283113f33d642dabd",
+        "color": "820c6ebc21b06a3a5328297d556a87f91556e577",
+        "colorable": "8bf39a204f13f0cfcf86ab9b297c3d6e0668e54a"
+      },
+      "question_count": 163
+    },
+    "eval/datasets/public-source-holdout-v1.json": {
+      "sha256": "7c8323b104b258c95d7c068f7e0ce9f446b0b839399e5d938880a490656678aa",
+      "pins": {
+        "colorama": "3de9f013df4b470069d03d250224062e8cf15c49",
+        "termenv": "2e6fa35162bb1c735367736319813b2dc01a77a4"
+      },
+      "question_count": 50
+    }
+  },
+  "test_controls_sha256": "0544a0e2dda08c3257105c8704c27dafa06e766158d5ddce2a0421ea4bc54306",
+  "hardware": {
+    "system": "Linux-6.1.0-31-amd64-x86_64-with-glibc2.36",
+    "cpu_count": 3,
+    "cpu": "Intel(R) Core(TM) i9-14900K"
+  },
+  "models": {
+    "baseline_embedding": "BAAI/bge-small-en-v1.5",
+    "baseline_embedding_revision": "aa8f8b060edb00e03bfdd08813a2949946c8ba55",
+    "embedding": "jinaai/jina-embeddings-v2-base-code",
+    "embedding_revision": "516f4baf13dec4ddddda8631e019b5737c8bc250",
+    "onnx_sha256": "63363fc178428b74620c6f3780cbc7191883fa5c7f84c0945c45eb5c4256733b",
+    "reranker_revision": "a09144355adeed5f58c8ed011d209bf8ee5a1fec",
+    "threads": 1
+  },
+  "settings": {
+    "chunk_lines": 16,
+    "k": 60,
+    "dense_weight": 3,
+    "lexical_weight_concept_architecture": 0.25,
+    "lexical_weight_implementation_comparison": 0,
+    "test_rank_multiplier": 10,
+    "hydration_per_project": 12,
+    "byte_limit": 12000,
+    "local_rerank_depth": 0,
+    "project_queries": true,
+    "summary_policy": "none"
+  },
+  "indexing": [
+    {
+      "load_s": 0.7499698540195823,
+      "first_s": 0.0353011020924896,
+      "query_median_ms": 34.95344100520015,
+      "query_p95_ms": 40.89396400377154,
+      "max_rss_kib": 1001056
+    },
+    {
+      "repo": "pydotenv",
+      "count": 213,
+      "full_index_s": 133.50779604306445
+    },
+    {
+      "repo": "godotenv",
+      "count": 77,
+      "full_index_s": 50.05692540900782
+    },
+    {
+      "repo": "cachetools",
+      "count": 406,
+      "full_index_s": 261.3323649261147
+    },
+    {
+      "repo": "golru",
+      "count": 229,
+      "full_index_s": 241.85356069984846
+    },
+    {
+      "repo": "pysemver",
+      "count": 266,
+      "full_index_s": 406.4517296939157
+    },
+    {
+      "repo": "gosemver",
+      "count": 236,
+      "full_index_s": 592.9449278879911
+    },
+    {
+      "full_index_s": 1686.1480366562027,
+      "max_rss_kib": 1553296
+    },
+    {
+      "unchanged_index_s": 672.9556855838746,
+      "file_bytes": 149630976
+    }
+  ],
+  "incremental_pin_index": {
+    "repo": "godotenv",
+    "alternate_commit": "97a2850142438b3c357c1d3439e325181afdcc1d",
+    "publications": 86,
+    "reused_vectors": 13,
+    "new_vectors": 73,
+    "import_and_fixture_review_seconds": 123.1210938449949,
+    "incremental_index_seconds": 164.71174657414667,
+    "peak_rss_kib": 1115408
+  },
+  "paid_trial": {
+    "calls": 138,
+    "input_tokens": 347806,
+    "cached_input_tokens": 0,
+    "output_tokens": 82573,
+    "cost_usd": 0.760671,
+    "summaries": 2207,
+    "unreconciled_reservations": 0
+  },
+  "window_materialization_probe": {
+    "samples": 50,
+    "sampled_repositories": [
+      "pydotenv",
+      "godotenv"
+    ],
+    "exact_quotes": 50,
+    "min_cost_delta": 0,
+    "max_cost_delta": 0,
+    "source_map_seconds": 0.8332355951424688,
+    "materialization_seconds": 29.79949696897529
+  },
+  "ci": {
+    "312": {
+      "started_at": "2026-12-12T09:01:42.489449+00:00",
+      "status": "timed_out",
+      "exit_code": 124,
+      "source_manifest_sha256": "680facd3fb70005966d2e92b7007b2fcb25a1d9c137a38f7d55609f1686b52b1",
+      "elapsed_seconds": 7201.497,
+      "finished_at": "2026-12-12T11:01:44.088433+00:00",
+      "counts": {
+        "node_outcomes": {
+          "passed": 3203,
+          "skipped": 4
+        },
+        "selected_count": 4252,
+        "completed_count": 3207,
+        "excluded_count": 76,
+        "evidence_complete": false,
+        "problems": [
+          "1045 selected nodes lack a teardown report",
+          "exactly one pytest session-finish event is required",
+          "JUnit unavailable or invalid: FileNotFoundError",
+          "gw0.jsonl: incomplete worker lifecycle or collection mismatch",
+          "gw1.jsonl: incomplete worker lifecycle or collection mismatch"
+        ]
+      }
+    },
+    "312-remaining": {
+      "status": "passed",
+      "elapsed_seconds": 1656.249,
+      "counts": {
+        "node_outcomes": {
+          "passed": 1045
+        },
+        "selected_count": 1045,
+        "completed_count": 1045,
+        "excluded_count": 0,
+        "evidence_complete": true,
+        "problems": []
+      }
+    }
+  }
+}

@@ -325,6 +325,10 @@ ff70c3320108f84a9d5a339cde5439fcf46a4ed9c774680ee0c1097fd89ca6e1  eval/results/2
 ff6242125f6d45f26734439d3e0db31b1796bf2cbe4b9420dae61322dba32230  eval/results/2026-12-11/retrieval.json
 81adc8cb39d5e9ddcd5ba1a44f04cdfaf207fe7b36d2cd51258d4bdbbf5f4ba9  eval/results/2026-12-11/summary.json
 41a484282e94db5d06c6350c925e8eabab0fb81fef07d182745674cda298d05d  eval/results/2026-12-11/summary.md
+e763290125a9166d39d6d30dcf39aa0a21dd562ffe0a6cbe410c521c47dada56  eval/results/2026-12-12-r9-dev/dev-rows.json.gz
+882d03e55846616aa28c194eb50eaf52ad6e992e41e9e1f4d15cfcb35d128741  eval/results/2026-12-12-r9-dev/run-metadata.json
+6b8fb5b57feb3d5abe21e473b3b08ee2d8e18c8be6a31630e16a3580ca47f2c1  eval/results/2026-12-12-r9-dev/summary-usage.jsonl
+44b343d2894f3999c5796fa87a4567a62c063f0d16c3f94ea1dbb477f8bd39cd  eval/results/2026-12-12-r9-dev/summary.md
 422e585c0c9c7af9bc8ad8e6faa0c7936af091e1e06a1126f9d345e46174d1d3  eval/review/human-review-sample.csv
 c54cae3398d0da40064838162e6a5aefd2b610d1f63d05793e1c67edbb6df7ad  eval/review/human-review-sample.md
 e8a130473440e45c466e99d92f18a2575a8c9561497c8b0657e995e13313520b  pyproject.toml
