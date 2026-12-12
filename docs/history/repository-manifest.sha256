@@ -5,7 +5,7 @@
 597371ec7b16a4e5c2db561c53e13d13d6830191fdc6f5d9b6515f94cc404765  .interface-design/system.md
 12fa8cd140e9cf8e34586b282a8219e2f2b8bc8d038c7dfeef5a0eb5500f19dd  LICENSE
 db6e7ba6296519dde9b8ab65af1283378486257bc76b4cd7ea582569e05452b3  MANIFEST.in
-a9c65e38ce71af67f9b0bf28b144c35910baada8711dd710d2ee376aacfd100e  README.md
+12033f29a510b37c87986f743c1ca84d17d3e0542cfbea0edb2db12ba2caab3b  README.md
 05ffac7edaf1aa70daafc21556fe46025778c3dab00bc41806bd2ab0f99a6560  alembic.ini
 6fd8da9a7f822584b18d2f77984f3ebb2beaa6ffd6052a4c061744207b57a2c8  alembic/env.py
 d38920781b4d31ae1c0a71bc09f41c2ade8feab9e5a087e3f30cb4bbf0c1c9d3  alembic/script.py.mako
@@ -334,6 +334,18 @@ e763290125a9166d39d6d30dcf39aa0a21dd562ffe0a6cbe410c521c47dada56  eval/results/2
 882d03e55846616aa28c194eb50eaf52ad6e992e41e9e1f4d15cfcb35d128741  eval/results/2026-12-12-r9-dev/run-metadata.json
 6b8fb5b57feb3d5abe21e473b3b08ee2d8e18c8be6a31630e16a3580ca47f2c1  eval/results/2026-12-12-r9-dev/summary-usage.jsonl
 44b343d2894f3999c5796fa87a4567a62c063f0d16c3f94ea1dbb477f8bd39cd  eval/results/2026-12-12-r9-dev/summary.md
+5804fa185a0df048cc598166b5c8718dbfcd488e6c8d2e65085ca2c7b137d0a8  eval/results/2026-12-12-r9-holdout-v3/citations-base.json.gz
+5804fa185a0df048cc598166b5c8718dbfcd488e6c8d2e65085ca2c7b137d0a8  eval/results/2026-12-12-r9-holdout-v3/citations-candidate.json.gz
+78768f65ebf557bebf1a7367f001316a753eeb6b586e1462364588e0e03fc8ee  eval/results/2026-12-12-r9-holdout-v3/freshness-base.json.gz
+6c639f6be64cc5c144e5c9d1932a34ff0107f1e3edd716f497e6a7b93ffb1116  eval/results/2026-12-12-r9-holdout-v3/freshness-candidate.json.gz
+090676c3dcbc9d3324747b6438670a6c056731cee6765420f2bf8f0506b32ceb  eval/results/2026-12-12-r9-holdout-v3/live-candidate.json.gz
+51827c9d7525f0a53ab3c264f257f1d6808955f2f2416342c8b519e94ca8aab7  eval/results/2026-12-12-r9-holdout-v3/live-usage.jsonl.gz
+eb43056e61b920736858e94d0111fb838da5d7c3c7740e072ae6f5576c543bfd  eval/results/2026-12-12-r9-holdout-v3/quality-base.json.gz
+c0dbdfd7f62795c7f74f49d46f3378be67d615925ea3ad65e5bc951ec8d09fb5  eval/results/2026-12-12-r9-holdout-v3/quality-candidate.json.gz
+9fd1e25068bfc7addde21c7c602be79c9b3c3fabfead5f4a53dc0bbf499095cc  eval/results/2026-12-12-r9-holdout-v3/run-metadata.json
+4bc5bc76f626368d4d72b62deab5474335baef994cd63d31671be5629a399fc8  eval/results/2026-12-12-r9-holdout-v3/summary.md
+f813ded8c83bc2a6e3b0517d418e509b648104e31a96d63a9a09b472a001e57e  eval/results/2026-12-12-r9-holdout-v3/timing-base.json.gz
+b683777bd870d5958303f97a779a482d5f3407792c3d710399d6d324bfc34ffd  eval/results/2026-12-12-r9-holdout-v3/timing-candidate.json.gz
 422e585c0c9c7af9bc8ad8e6faa0c7936af091e1e06a1126f9d345e46174d1d3  eval/review/human-review-sample.csv
 c54cae3398d0da40064838162e6a5aefd2b610d1f63d05793e1c67edbb6df7ad  eval/review/human-review-sample.md
 e8a130473440e45c466e99d92f18a2575a8c9561497c8b0657e995e13313520b  pyproject.toml
