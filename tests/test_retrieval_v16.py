@@ -465,3 +465,47 @@ async def test_comparison_uses_one_normalized_query_for_both_models(env):
     assert len(reranking[0]["documents"]) == 2
     assert result["query_normalization"]["original_query"] == question
     assert result["plan"]["query_variants"][0] == question
+
+
+@pytest.mark.parametrize(
+    "local, available, recipe, enabled",
+    [
+        (True, True, {}, True),
+        (False, True, {}, False),
+        (True, False, {}, False),
+        (True, True, {"rerank_enabled": False}, False),
+        (True, True, {"offline_rrf": True}, False),
+    ],
+)
+def test_implementation_reranking_requires_enabled_local_provider(
+    local, available, recipe, enabled
+):
+    from careerforge.services.retrieval import choose_plan
+
+    spec = task("how does this work?", "source").model_copy(
+        update={"task_type": TaskType.IMPLEMENTATION}
+    )
+    plan = choose_plan(spec, recipe, rerank_available=available, local_reranker=local)
+    assert (plan.rerank == "enabled") == enabled
+
+
+@pytest.mark.asyncio
+async def test_local_implementation_reranks_once_with_funding(env, monkeypatch):
+    from dataclasses import replace
+
+    app, actor, model = env["app"], env["actor"], env["model"]
+    first, _, _ = await publish_fixture(env, "left", "fixtures/left")
+    second, _, _ = await publish_fixture(env, "right", "fixtures/right", "b" * 40)
+    model.supports_reranking = True
+    monkeypatch.setattr(app.db, "settings", replace(app.db.settings, local_retrieval_models=True))
+    question = "How does echo return its output?"
+    spec = task(question, first).model_copy(
+        update={"task_type": TaskType.IMPLEMENTATION, "project_source_ids": [first, second]}
+    )
+    assert (await app.retrieval.retrieve(actor, spec))["plan"]["rerank"] == "disabled"
+    assert not [call for call in model.calls if call["role"] == "reranker"]
+    funded = await app.retrieval.retrieve(actor, spec, active_run(env))
+    reranking = [call["context"] for call in model.calls if call["role"] == "reranker"]
+    assert funded["plan"]["rerank"] == "enabled"
+    assert len(reranking) == 1 and len(reranking[0]["documents"]) == 2
+    assert reranking[0]["query"] == question

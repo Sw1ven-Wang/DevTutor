@@ -133,6 +133,7 @@ SEMANTIC_TASKS = {
     TaskType.CONCEPT,
     TaskType.IMPLEMENTATION,
 }
+SHORT_RERANK_TASKS = {TaskType.CONCEPT, TaskType.IMPLEMENTATION}
 
 
 def named_symbol_leaves(question: str) -> set[str]:
@@ -209,6 +210,8 @@ def choose_plan(
     vector_available: bool = False,
     rerank_available: bool = False,
     version: str = "builtin-1.5",
+    *,
+    local_reranker: bool = False,
 ) -> RetrievalPlan:
     recipe = recipe or {}
     task = spec.task_type
@@ -232,7 +235,11 @@ def choose_plan(
     rerank = (
         rerank_available
         and not offline_rrf
-        and task in {TaskType.ARCHITECTURE, TaskType.COMPARE, TaskType.CONCEPT}
+        and (
+            task in SEMANTIC_TASKS
+            if local_reranker
+            else task in SEMANTIC_TASKS - {TaskType.IMPLEMENTATION}
+        )
         and recipe.get("rerank_enabled", True)
     )
     return RetrievalPlan(
@@ -1172,12 +1179,17 @@ class RetrievalService:
             in {LEGACY_FACT_RETRIEVAL_CONTEXT_CONTRACT, RETRIEVAL_CONTEXT_CONTRACT}
             and spec.max_evidence_tokens == 0
         )
+        local_reranker = (
+            self.db.settings.local_retrieval_models
+            and retrieval_context_contract == RETRIEVAL_CONTEXT_CONTRACT
+        )
         plan = choose_plan(
             spec,
             recipe,
             vector and run is not None and model_retrieval_allowed,
             reranker and run is not None and model_retrieval_allowed,
             recipe_version,
+            local_reranker=local_reranker,
         )
         offline_rrf = (recipe or {}).get("offline_rrf") is True
         weights, rerank_prior = fusion_recipe(
@@ -1469,7 +1481,10 @@ class RetrievalService:
             if plan.rerank == "enabled" and len(ranked) > 1:
                 if run is None:
                     raise DomainError("RETRIEVAL_FUNDING", "模型重排需要明确授权的执行任务。", 403)
-                short = ranked[:30]
+                shortlist_size = (
+                    8 if local_reranker and spec.task_type in SHORT_RERANK_TASKS else 30
+                )
+                short = ranked[:shortlist_size]
                 rerank_classes, rerank_dependencies = self.gateway.policy_egress_inputs(
                     run[0], "reranker", ["learning_state", "private_source"], short
                 )
