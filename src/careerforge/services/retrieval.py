@@ -185,6 +185,24 @@ def comparison_order(ranked: list[str], packs: dict[str, dict]) -> list[str]:
     ]
 
 
+def comparison_model_query(question: str, repositories: list[str]) -> str:
+    keys = list(dict.fromkeys(key.lower() for key in repositories))
+    slugs = [key.rsplit("/", 1)[-1] for key in keys]
+
+    def mention(names: list[str]) -> re.Pattern[str]:
+        alternatives = "|".join(map(re.escape, names))
+        return re.compile(
+            r"(?<![\w./\\-])(?:" + alternatives + r")(?:['’]s)?(?![\w/\\-]|\.[\w.])",
+            re.IGNORECASE,
+        )
+
+    paired = len(keys) > 1 and all(
+        mention([key, slug]).search(question) for key, slug in zip(keys, slugs, strict=True)
+    )
+    names = keys + [slug for slug in slugs if paired and slugs.count(slug) == 1]
+    return " ".join(mention(names).sub("", question).split()) if names else question
+
+
 def choose_plan(
     spec: RetrievalTaskSpec,
     recipe: dict[str, Any] | None = None,
@@ -1104,8 +1122,10 @@ class RetrievalService:
             auth = authorization_revision(s, actor)
             taxonomy = taxonomy_revision(s, actor)
             topics = visible_topics(s, actor)
-            for identifier in spec.project_source_ids:
-                SourceService.get(s, actor, identifier)
+            scoped_repositories = [
+                SourceService.get(s, actor, identifier).repository_key
+                for identifier in spec.project_source_ids
+            ]
             path_request, qualified = resolve_navigation_target(
                 s,
                 actor,
@@ -1354,6 +1374,15 @@ class RetrievalService:
                         lexical, _ = rank_reviewed_facts(packs, lexical, effective_terms)
             channel_rankings = []
             channel_weights = []
+            comparison_query = (
+                comparison_model_query(
+                    spec.user_question,
+                    scoped_repositories or [pack["repository"] for pack in packs.values()],
+                )
+                if spec.task_type == TaskType.COMPARE
+                and retrieval_context_contract == RETRIEVAL_CONTEXT_CONTRACT
+                else None
+            )
             for channel, values, weight_key in (
                 ("postgres_fts", lexical, "lexical_weight"),
                 ("topic_relation", topic_rank, "topic_weight"),
@@ -1378,7 +1407,15 @@ class RetrievalService:
                     step_prefix + "embed:query:" + spec.turn_id,
                     "embedding",
                     "将学习问题编码为检索向量。",
-                    {"texts": [self._embedding_text(" ".join(rewrite["variants"]))]},
+                    {
+                        "texts": [
+                            self._embedding_text(
+                                comparison_query
+                                if comparison_query is not None
+                                else " ".join(rewrite["variants"])
+                            )
+                        ]
+                    },
                     EmbeddingResult,
                     data_classes=query_classes,
                     access_dependencies=query_dependencies,
@@ -1442,7 +1479,9 @@ class RetrievalService:
                     "reranker",
                     "对检索候选排序，不批准事实。",
                     {
-                        "query": spec.user_question,
+                        "query": comparison_query
+                        if comparison_query is not None
+                        else spec.user_question,
                         "documents": [
                             packs[p]["title"] + " " + " ".join(f["text"] for f in packs[p]["facts"])
                             for p in short

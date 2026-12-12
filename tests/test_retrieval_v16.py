@@ -415,3 +415,53 @@ async def test_named_symbol_vote_stays_within_reviewed_pinned_scope(env):
             == []
         )
     assert app.retrieval._symbol_vote([publication], packs, symbols) == [publication]
+
+
+@pytest.mark.parametrize(
+    "question, repositories, expected",
+    [
+        (
+            "Compare Org/Color's terminal check with TOOLS/Colorable’s check.",
+            ["org/color", "tools/colorable"],
+            "Compare terminal check with check.",
+        ),
+        (
+            "Compare color and colorable, including Color.Set, color.go and src/color.",
+            ["org/color", "tools/colorable"],
+            "Compare and , including Color.Set, color.go and src/color.",
+        ),
+        (
+            "Which color does colorful use in tools/colorable.go?",
+            ["org/color", "tools/colorable"],
+            "Which color does colorful use in tools/colorable.go?",
+        ),
+        ("Compare one/lib with two/lib and lib.", ["one/lib", "two/lib"], "Compare with and lib."),
+        ("Compare one/lib with lib.", ["one/lib"], "Compare with lib."),
+    ],
+)
+def test_comparison_model_query_keeps_code_paths_and_unpaired_nouns(
+    question, repositories, expected
+):
+    from careerforge.services.retrieval import comparison_model_query
+
+    assert comparison_model_query(question, repositories) == expected
+
+
+@pytest.mark.asyncio
+async def test_comparison_uses_one_normalized_query_for_both_models(env):
+    app, actor, model = env["app"], env["actor"], env["model"]
+    first, _, _ = await publish_fixture(env, "left", "fixtures/left")
+    second, _, _ = await publish_fixture(env, "right", "fixtures/right", "b" * 40)
+    model.supports_embeddings = model.supports_reranking = True
+    question = "Compare fixtures/left and RIGHT's return value."
+    spec = task(question, first).model_copy(
+        update={"task_type": TaskType.COMPARE, "project_source_ids": [first, second]}
+    )
+    result = await app.retrieval.retrieve(actor, spec, active_run(env))
+    embedding = [call["context"] for call in model.calls if call["role"] == "embedding"]
+    reranking = [call["context"] for call in model.calls if call["role"] == "reranker"]
+    assert embedding == [{"texts": ["Compare and return value."]}]
+    assert len(reranking) == 1 and reranking[0]["query"] == embedding[0]["texts"][0]
+    assert len(reranking[0]["documents"]) == 2
+    assert result["query_normalization"]["original_query"] == question
+    assert result["plan"]["query_variants"][0] == question
