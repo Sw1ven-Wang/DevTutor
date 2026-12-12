@@ -4,6 +4,11 @@ import pytest
 from test_source_navigation_v163 import import_navigation_source
 
 from careerforge.contracts import RetrievalTaskSpec, TaskType
+from careerforge.services.explicit_source_paths import (
+    LOCATE_PATH_GUARD,
+    SOURCE_PATH_CONTRACT,
+    navigation_path_request,
+)
 
 
 def spec_for(source, question, *, task=TaskType.LOCATE):
@@ -14,6 +19,93 @@ def spec_for(source, question, *, task=TaskType.LOCATE):
         focus_revision=1,
         project_source_ids=[source] if source else [],
     )
+
+
+def locate_path_request(question):
+    return navigation_path_request(
+        question, contract=SOURCE_PATH_CONTRACT, guard=LOCATE_PATH_GUARD, locate=True
+    )
+
+
+@pytest.mark.parametrize(
+    "question,path,body,symbol",
+    [
+        (
+            "Which file defines the `parse_variables` function?",
+            "variables.py",
+            "def parse_variables(): pass\n",
+            "parse_variables",
+        ),
+        (
+            "Which file defines the `isLineEnd` predicate?",
+            "parser.go",
+            "package example\nfunc isLineEnd() {}\n",
+            "isLineEnd",
+        ),
+        (
+            "Which file defines `_MethodDescriptor`?",
+            "descriptor.py",
+            "class _MethodDescriptor: pass\n",
+            "_MethodDescriptor",
+        ),
+        (
+            "Which source file declares the internal `LruList` type?",
+            "list.go",
+            "package example\ntype LruList struct {}\n",
+            "LruList",
+        ),
+        (
+            "Which file defines the command handler `cmd_nextver`?",
+            "cli.py",
+            "def cmd_nextver(): pass\n",
+            "cmd_nextver",
+        ),
+        (
+            "Which file implements `comparePrePart`?",
+            "version.go",
+            "package example\nfunc comparePrePart() {}\n",
+            "comparePrePart",
+        ),
+    ],
+)
+@pytest.mark.asyncio
+async def test_definition_question_locates_exact_symbol(env, question, path, body, symbol):
+    assert locate_path_request(question) is None
+    source = import_navigation_source(env, {path: body})
+    result = await env["app"].retrieval.retrieve(env["actor"], spec_for(source, question))
+    assert result["symbols"][0]["symbol"] == symbol
+    assert result["symbols"][0]["path"] == path
+
+
+@pytest.mark.parametrize(
+    "question,status,path",
+    [
+        ("Which file defines `run`? Locate file defines", "exact", "defines"),
+        ("Which file defines `run`? Locate src/a.py", "exact", "src/a.py"),
+        ("Which file defines `run`? Locate src/a.py or src/b.py", "ambiguous", None),
+        ("Which file defines `run`? Do not locate src/a.py", "ambiguous", None),
+        ("Which file defines `run` in src/a.py?", "ambiguous", None),
+    ],
+)
+@pytest.mark.asyncio
+async def test_definition_question_keeps_path_constraints(env, question, status, path):
+    request = locate_path_request(question)
+    assert (request["status"], request.get("path")) == (status, path)
+    source = import_navigation_source(env, {"src/a.py": "def run(): pass\n", "defines": "run\n"})
+    result = await env["app"].retrieval.retrieve(env["actor"], spec_for(source, question))
+    resolution = result["source_path_resolution"]
+    assert resolution["status"] == ("available" if path else "clarification_required")
+    assert resolution.get("path") == path
+    assert {match["path"] for match in result["symbols"]} <= ({path} if path else set())
+
+
+@pytest.mark.asyncio
+async def test_definition_question_keeps_qualified_symbol_resolution(env):
+    question = "Which file implements `Target.run`?"
+    assert locate_path_request(question)["reason"] == "requested_source_target_ambiguous"
+    source = import_navigation_source(env)
+    result = await env["app"].retrieval.retrieve(env["actor"], spec_for(source, question))
+    assert [match["symbol"] for match in result["symbols"]] == ["Target.run"]
 
 
 @pytest.mark.asyncio

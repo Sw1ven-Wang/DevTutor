@@ -45,6 +45,7 @@ _CONTEXT = re.compile(
     re.I,
 )
 _FILE_INTRO = re.compile(r"(?:\b(?:file|path)\s*|文件(?:路径)?\s*|路径\s*)$", re.I)
+_DEFINITION_QUESTION = re.compile(r"\b(?:which|what)\s+(?:source\s+)?file\s+$", re.I)
 _LOCATION_INTRO = re.compile(
     r"(?:\b(?:in|within|from|at)\s+(?:(?:the\s+)?(?:file|path)\s+)?|在\s*)$", re.I
 )
@@ -272,9 +273,13 @@ def navigation_path_request(
             )
             if repository_context:
                 continue
+            file_marker = bool(_FILE_INTRO.search(before)) and not (
+                value.lower() in {"defines", "declares", "implements"}
+                and _DEFINITION_QUESTION.search(before)
+            )
             candidate = (
                 separator
-                or bool(_FILE_INTRO.search(before))
+                or file_marker
                 or (bool(_LOCATION_INTRO.search(before)) and "." in value)
                 or "%" in value
             )
