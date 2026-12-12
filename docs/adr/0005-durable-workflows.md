@@ -1,6 +1,6 @@
 # ADR 0005 · LangGraph 与 Postgres Checkpointer
 
-**状态**：采用，可显式启用
+**已采用，可显式启用**
 
 LangGraph 工作流在受支持的入口保留原生图状态，由独立的 Postgres checkpointer 持久化。任务租约、预算、业务副作用和回执仍由应用的持久运行层管理。
 

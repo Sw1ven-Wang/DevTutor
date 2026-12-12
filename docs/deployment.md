@@ -46,7 +46,7 @@ Desk 在受影响的历史回答中显示复核状态和新旧源码。API 路�
 
 启用 LangGraph 的 Python 环境需要 `.[production,workflows]`。配置 `CAREERFORGE_WORKFLOW_ENGINE=langgraph` 与独立的 `CAREERFORGE_GRAPH_CHECKPOINT_URL`。使用 [checkpoint 初始化工具](../scripts/setup_graph_checkpointer.py) 创建所需表。迁移已运行的工作流前，保留原有检查点和数据库。
 
-沙箱执行由单独的受限工作器处理。先构建 [沙箱镜像](../deploy/Dockerfile.sandbox)，再按项目授权启用；业务 API 所用 Compose 配置不需要挂载 Docker socket。生产和沙箱的验证命令及适用范围见 [归档部署手册](history/DEPLOYMENT.md) 与 [验证记录](history/VALIDATION.md)。
+沙箱执行由单独的受限工作器处理。先构建 [沙箱镜像](../deploy/Dockerfile.sandbox)，再按项目授权启用。业务 API 所用 Compose 配置不需要挂载 Docker socket。生产和沙箱的验证命令及适用范围见 [归档部署手册](history/DEPLOYMENT.md) 与 [验证记录](history/VALIDATION.md)。
 
 ## 验证构建
 

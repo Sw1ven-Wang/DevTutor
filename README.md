@@ -84,7 +84,7 @@ careerforge desk
 
 | 路径 | 内容 |
 | --- | --- |
-| `src/careerforge/` | API、工作流、检索、审核、刷新与 Desk；数据契约与 ORM 按领域分包 |
+| `src/careerforge/` | API、工作流、检索、审核、刷新与 Desk。数据契约与 ORM 按领域分包 |
 | `tests/`、`scripts/` | 行为回归、离线验证、制品与 API 导出 |
 | `eval/` | 固定数据集、复现命令与原始评估结果 |
 | `deploy/`、`alembic/` | 容器、编码工作器、依赖约束与数据库迁移 |
@@ -93,7 +93,7 @@ careerforge desk
 ## 测试
 
 ```bash
-python -m pip install -c deploy/constraints/constraints-langgraph-python312-linux.txt '.[dev,production,workflows]' pytest-cov build
+python -m pip install -c deploy/constraints/constraints-langgraph-python312-linux.txt '.[dev,production,workflows,local-models]' pytest-cov build
 npm ci --prefix deploy/coding-agent --ignore-scripts --no-audit --no-fund
 mkdir -p validation/local
 results_dir=$(mktemp -d validation/local/offline.XXXXXX)
@@ -109,6 +109,6 @@ results_dir=$(mktemp -d validation/local/offline.XXXXXX)
 
 ## 已知边界
 
-基准问题与引用标签由 AI 编写，固定锚点已通过校验，人工复核仍待完成。检索时延取自本地 SQLite；实时引用指标来自单一独立模型评分。源码刷新确认已有证据的变化，新版本仍按知识发布流程进入检索。
+基准问题与引用标签由 AI 编写，固定锚点已通过校验，人工复核仍待完成。检索时延取自本地 SQLite。实时引用指标来自单一独立模型评分。源码刷新确认已有证据的变化，新版本仍按知识发布流程进入检索。
 
 [MIT License](LICENSE)
