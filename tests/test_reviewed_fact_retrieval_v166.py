@@ -26,6 +26,41 @@ EXPECTED_FACTS = [
 ]
 
 
+def test_symbol_vote_takes_two_overlapping_citations_per_receiver_in_rank_order():
+    from careerforge.services.retrieval import RetrievalService, rrf
+
+    def pack(source, path, line):
+        return {
+            "source_id": source,
+            "citations": [{"path": path, "start_line": line, "end_line": line}],
+        }
+
+    def method(receiver, first, last):
+        return {
+            "source_id": "project",
+            "path": "flow.go",
+            "symbol": f"{receiver}.Call",
+            "start_line": first,
+            "end_line": last,
+            "parser": "go",
+        }
+
+    packs = {
+        "other-project": pack("foreign", "flow.go", 3),
+        "call-site": pack("project", "caller.go", 3),
+        "body": pack("project", "flow.go", 3),
+        "other-body": pack("project", "flow.go", 12),
+        "definition": pack("project", "flow.go", 1),
+        "tail": pack("project", "flow.go", 5),
+    }
+    ranked = list(packs)
+    vote = RetrievalService._symbol_vote(
+        ranked, packs, [method("B", 11, 15), method("A", 1, 5), method("A", 1, 5)]
+    )
+    assert vote == ["body", "other-body", "definition"]
+    assert rrf([ranked, vote]) == [*vote, "other-project", "call-site", "tail"]
+
+
 def bounded_whole_packs(packs, ranked, cap=12000):
     selected, used = [], 0
     for publication_id in ranked:

@@ -368,3 +368,50 @@ def test_comparison_orders_both_sides_before_spending_the_rest_of_the_budget():
     ranked = ["a", "b", "c", "x", "y"]
     packs = {pid: {"source_id": "first" if pid in {"a", "b", "c"} else "second"} for pid in ranked}
     assert comparison_order(ranked, packs) == ["a", "x", "b", "y", "c"]
+
+
+@pytest.mark.asyncio
+async def test_named_symbol_vote_stays_within_reviewed_pinned_scope(env):
+    from careerforge.services.retrieval import named_symbol_leaves
+
+    assert named_symbol_leaves("echo x.Echo pkg.echo OTHER _private mixedCase") == {
+        "Echo",
+        "echo",
+        "OTHER",
+        "_private",
+        "mixedCase",
+    }
+    assert named_symbol_leaves("what does echo do") == set()
+    source, publication, _ = await publish_fixture(env)
+    other, _, _ = await publish_fixture(env, "other", "fixtures/other", "b" * 40)
+    app, actor = env["app"], env["actor"]
+    spec = task("How does module.echo work?", source).model_copy(
+        update={
+            "task_type": TaskType.IMPLEMENTATION,
+            "project_source_ids": [source, other],
+            "pinned_publication_ids": [publication],
+        }
+    )
+    with app.db.read() as db:
+        pack = app.knowledge.publication_pack(db, actor, publication)
+        packs = {publication: pack}
+        symbols = app.retrieval._scoped_symbols(
+            db, actor, spec, packs, [], named_leaves=named_symbol_leaves(spec.user_question)
+        )
+        assert [(symbol["source_id"], symbol["symbol"]) for symbol in symbols] == [(source, "echo")]
+        assert (
+            app.retrieval._scoped_symbols(db, actor, spec, packs, [], named_leaves={"ECHO"}) == []
+        )
+        assert (
+            app.retrieval._scoped_symbols(
+                db,
+                actor,
+                spec,
+                packs,
+                [],
+                named_leaves={"echo"},
+                path_resolution={"status": "available", "path": "another.py"},
+            )
+            == []
+        )
+    assert app.retrieval._symbol_vote([publication], packs, symbols) == [publication]

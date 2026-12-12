@@ -127,6 +127,21 @@ def cosine(left: list[float], right: list[float]) -> float:
 
 
 SYMBOL_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*")
+SEMANTIC_TASKS = {
+    TaskType.ARCHITECTURE,
+    TaskType.COMPARE,
+    TaskType.CONCEPT,
+    TaskType.IMPLEMENTATION,
+}
+
+
+def named_symbol_leaves(question: str) -> set[str]:
+    leaves = set()
+    for name in SYMBOL_NAME.findall(question):
+        prefix, _, leaf = name.rpartition(".")
+        if prefix or "_" in leaf or any(char.isupper() for char in leaf):
+            leaves.add(leaf)
+    return leaves
 
 
 def rrf(rankings: list[list[str]], weights: list[float] | None = None, k: int = 60) -> list[str]:
@@ -630,6 +645,16 @@ class RetrievalService:
             )
         ]
 
+    @classmethod
+    def _symbol_vote(
+        cls, ranked: list[str], packs: dict[str, dict[str, Any]], symbols: list[SymbolMatch]
+    ) -> list[str]:
+        ranked_packs = {pid: packs[pid] for pid in ranked}
+        matches = {
+            pid for symbol in symbols for pid in cls._symbol_units(ranked_packs, [symbol])[:2]
+        }
+        return [pid for pid in ranked if pid in matches]
+
     @staticmethod
     def _local_navigation(
         s: Session, actor: str, spec: RetrievalTaskSpec, value: dict[str, Any] | None
@@ -685,6 +710,7 @@ class RetrievalService:
         path_resolution: dict[str, str] | None = None,
         qualified: CodeSymbol | None = None,
         exact_symbols: bool = False,
+        named_leaves: set[str] | None = None,
     ) -> list[SymbolMatch]:
         if path_resolution and path_resolution["status"] != "available":
             return []
@@ -702,6 +728,7 @@ class RetrievalService:
             sources,
             terms,
             exact_path=path_resolution["path"] if path_resolution else None,
+            named_leaves=named_leaves,
             exact_query=(
                 spec.user_question
                 if exact_symbols
@@ -743,6 +770,7 @@ class RetrievalService:
         *,
         exact_query: str | None = None,
         exact_path: str | None = None,
+        named_leaves: set[str] | None = None,
     ) -> list[SymbolMatch]:
         for source_id in source_ids:
             SourceService.get(s, actor, source_id)
@@ -752,7 +780,9 @@ class RetrievalService:
             .where(CodeSymbol.path == exact_path if exact_path is not None else true())
             .order_by(CodeSymbol.source_id, CodeSymbol.path, CodeSymbol.start_line, CodeSymbol.name)
         ).all()
-        if exact_query is None:
+        if named_leaves is not None:
+            matched = [row for row in rows if row.name.rsplit(".", 1)[-1] in named_leaves]
+        elif exact_query is None:
             # Preserve unmarked durable requests' candidate order. Their saved
             # selection and already-paid model requests must not be rewritten.
             matched = [
@@ -820,8 +850,8 @@ class RetrievalService:
                 end_line=row.end_line,
                 parser=row.parser,
             )
-            for row in matched
-        ][:20]
+            for row in (matched if named_leaves is not None else matched[:20])
+        ]
 
     def directory(
         self, actor: str, topic_key: str, cursor: str | None = None, limit: int = 20
@@ -1430,6 +1460,26 @@ class RetrievalService:
                     raise DomainError("RERANK_CONTRACT", "重排结果索引无效。", 422)
                 chosen = [short[r.index] for r in sorted(scores, key=lambda x: -x.score)]
                 ranked = reranked_order(ranked, chosen, rerank_prior)
+            if (
+                ranked
+                and "pgvector" in plan.allowed_channels
+                and spec.task_type in SEMANTIC_TASKS
+                and retrieval_context_contract == RETRIEVAL_CONTEXT_CONTRACT
+                and (leaves := named_symbol_leaves(spec.user_question))
+            ):
+                with self.db.read() as s:
+                    named_symbols = self._scoped_symbols(
+                        s,
+                        actor,
+                        spec,
+                        packs,
+                        [],
+                        path_resolution=path_resolution,
+                        named_leaves=leaves,
+                    )
+                vote = self._symbol_vote(ranked, packs, named_symbols)
+                if vote:
+                    ranked = rrf([ranked, vote])
             grouped: dict[str, list[str]] = defaultdict(list)
             for p in ranked:
                 group = packs[p]["source_id"]
