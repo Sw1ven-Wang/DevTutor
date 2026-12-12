@@ -1,0 +1,178 @@
+[
+  {
+    "id": "r9-test-control-1",
+    "repos": [
+      "pydotenv"
+    ],
+    "commits": {
+      "pydotenv": "751f8c148222e58aa173c83c4e5e6cfccb2cc124"
+    },
+    "task_type": "explain_implementation",
+    "split": "dev",
+    "question": "Which test checks that dotenv can load from a FIFO?",
+    "names_identifier": false,
+    "gold": [
+      {
+        "repo": "pydotenv",
+        "path": "tests/test_fifo_dotenv.py",
+        "first_line": 13,
+        "last_line": 13,
+        "anchor": "def test_load_dotenv_from_fifo(tmp_path: pathlib.Path, monkeypatch):"
+      }
+    ]
+  },
+  {
+    "id": "r9-test-control-2",
+    "repos": [
+      "pydotenv"
+    ],
+    "commits": {
+      "pydotenv": "751f8c148222e58aa173c83c4e5e6cfccb2cc124"
+    },
+    "task_type": "explain_implementation",
+    "split": "dev",
+    "question": "How does `test_parse_variables` assert interpolation behavior?",
+    "names_identifier": true,
+    "gold": [
+      {
+        "repo": "pydotenv",
+        "path": "tests/test_variables.py",
+        "first_line": 6,
+        "last_line": 6,
+        "anchor": "@pytest.mark.parametrize("
+      }
+    ]
+  },
+  {
+    "id": "r9-test-control-3",
+    "repos": [
+      "godotenv"
+    ],
+    "commits": {
+      "godotenv": "32e64fa834a9f5fcfe7506c2c603d6535da7eb83"
+    },
+    "task_type": "explain_implementation",
+    "split": "dev",
+    "question": "Which tests cover overloading the default dotenv file with no arguments?",
+    "names_identifier": false,
+    "gold": [
+      {
+        "repo": "godotenv",
+        "path": "godotenv_test.go",
+        "first_line": 56,
+        "last_line": 56,
+        "anchor": "func TestOverloadWithNoArgsOverloadsDotEnv(t *testing.T) {"
+      }
+    ]
+  },
+  {
+    "id": "r9-test-control-4",
+    "repos": [
+      "godotenv"
+    ],
+    "commits": {
+      "godotenv": "32e64fa834a9f5fcfe7506c2c603d6535da7eb83"
+    },
+    "task_type": "explain_implementation",
+    "split": "dev",
+    "question": "What does `TestLoadWithNoArgsLoadsDotEnv` verify?",
+    "names_identifier": true,
+    "gold": [
+      {
+        "repo": "godotenv",
+        "path": "godotenv_test.go",
+        "first_line": 48,
+        "last_line": 48,
+        "anchor": "func TestLoadWithNoArgsLoadsDotEnv(t *testing.T) {"
+      }
+    ]
+  },
+  {
+    "id": "r9-test-control-5",
+    "repos": [
+      "golru"
+    ],
+    "commits": {
+      "golru": "e776d9598a9d91498883d9ccbd73471e2f922ee9"
+    },
+    "task_type": "explain_implementation",
+    "split": "dev",
+    "question": "In `simplelru/lru_test.go`, which test exercises removing the oldest cached entry?",
+    "names_identifier": true,
+    "gold": [
+      {
+        "repo": "golru",
+        "path": "simplelru/lru_test.go",
+        "first_line": 87,
+        "last_line": 87,
+        "anchor": "func TestLRU_GetOldest_RemoveOldest(t *testing.T) {"
+      }
+    ]
+  },
+  {
+    "id": "r9-test-control-6",
+    "repos": [
+      "pysemver"
+    ],
+    "commits": {
+      "pysemver": "94debf9d3e714ccb08ca7c0199b5bce96cfd7687"
+    },
+    "task_type": "explain_implementation",
+    "split": "dev",
+    "question": "How does `test_compare_with_subclass` exercise version comparison?",
+    "names_identifier": true,
+    "gold": [
+      {
+        "repo": "pysemver",
+        "path": "tests/test_subclass.py",
+        "first_line": 57,
+        "last_line": 57,
+        "anchor": "def test_compare_with_subclass():"
+      }
+    ]
+  },
+  {
+    "id": "r9-test-control-7",
+    "repos": [
+      "gosemver"
+    ],
+    "commits": {
+      "gosemver": "ebda872fa10e6cc730c5973bbdb512b9511eb65e"
+    },
+    "task_type": "explain_implementation",
+    "split": "dev",
+    "question": "Which tests cover strict parsing of version strings?",
+    "names_identifier": false,
+    "gold": [
+      {
+        "repo": "gosemver",
+        "path": "version_test.go",
+        "first_line": 10,
+        "last_line": 10,
+        "anchor": "func TestStrictNewVersion(t *testing.T) {"
+      }
+    ]
+  },
+  {
+    "id": "r9-test-control-8",
+    "repos": [
+      "gosemver"
+    ],
+    "commits": {
+      "gosemver": "ebda872fa10e6cc730c5973bbdb512b9511eb65e"
+    },
+    "task_type": "explain_implementation",
+    "split": "dev",
+    "question": "What cases does `TestParseConstraint` exercise?",
+    "names_identifier": true,
+    "gold": [
+      {
+        "repo": "gosemver",
+        "path": "constraints_test.go",
+        "first_line": 11,
+        "last_line": 11,
+        "anchor": "func TestParseConstraint(t *testing.T) {"
+      }
+    ]
+  }
+]

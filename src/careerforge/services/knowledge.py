@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from typing import Any, TypeVar
 
 from pydantic import ValidationError
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, tuple_
 from sqlalchemy.orm import Session
 
 from ..contracts import AnalysisOutput, ClaimReview, CoverageOutput, ReviewOutput, UnitDraft
@@ -1844,6 +1844,8 @@ class KnowledgeService:
         actor: str,
         source_ids: list[str] | None = None,
         pinned_ids: list[str] | None = None,
+        *,
+        validate_publications: bool = True,
     ) -> list[Publication]:
         result: list[Publication] = []
         if pinned_ids:
@@ -1859,9 +1861,21 @@ class KnowledgeService:
             return result
         visible = {ns.id for ns in accessible_namespaces(db, actor)}
         private = private_namespace(db, actor).id
-        heads = db.scalars(
-            select(SelectionHead).where(SelectionHead.selection_namespace_id.in_(visible))
-        ).all()
+        head_query = select(SelectionHead).where(SelectionHead.selection_namespace_id.in_(visible))
+        if source_ids:
+            scoped_keys = (
+                select(SelectionHead.unit_id, SelectionHead.scope_key)
+                .join(Publication, Publication.id == SelectionHead.publication_id)
+                .join(UnitVersion, UnitVersion.id == Publication.unit_version_id)
+                .where(
+                    SelectionHead.selection_namespace_id.in_(visible),
+                    UnitVersion.source_id.in_(source_ids),
+                )
+            )
+            head_query = head_query.where(
+                tuple_(SelectionHead.unit_id, SelectionHead.scope_key).in_(scoped_keys)
+            )
+        heads = db.scalars(head_query).all()
         chosen: dict[tuple[str, str], SelectionHead] = {}
         for head in sorted(heads, key=lambda h: (h.selection_namespace_id == private, h.id)):
             try:
@@ -1924,11 +1938,12 @@ class KnowledgeService:
                 and project_defaults.get(unit.origin_id) != version.source_id
             ):
                 continue
-            try:
-                check_closure(db, actor, [pub.id])
-                SourceService.get(db, actor, version.source_id)
-            except DomainError:
-                continue
+            if validate_publications:
+                try:
+                    check_closure(db, actor, [pub.id])
+                    SourceService.get(db, actor, version.source_id)
+                except DomainError:
+                    continue
             result.append(pub)
         return result
 

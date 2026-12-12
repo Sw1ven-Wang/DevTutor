@@ -5,7 +5,7 @@ import math
 import re
 import time
 from collections import defaultdict
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager
 from typing import Any, TypedDict
 
@@ -15,7 +15,7 @@ from sqlalchemy.dialects.postgresql import insert as postgres_insert
 from sqlalchemy.dialects.sqlite import Insert as SQLiteInsert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Connection
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 from sqlalchemy.pool import StaticPool
 
 from ..adapters.cache import Cache
@@ -26,11 +26,18 @@ from ..db import Database
 from ..errors import DomainError
 from ..models import (
     AgentRun,
+    ArtifactDependency,
     CodeSymbol,
+    Evidence,
+    FactAtom,
     KnowledgeDocument,
     KnowledgeEmbedding,
+    KnowledgeUnit,
+    ObjectRow,
     Publication,
     SourceSet,
+    Topic,
+    TopicLink,
     UnitVersion,
 )
 from ..util import canonical, fingerprint, tokens, uid
@@ -136,6 +143,38 @@ SEMANTIC_TASKS = {
     TaskType.IMPLEMENTATION,
 }
 SHORT_RERANK_TASKS = {TaskType.CONCEPT, TaskType.IMPLEMENTATION}
+LOCAL_HYDRATION_LIMIT = 12
+TEST_REQUEST = re.compile(
+    r"(?i:\btests?\b|\btesting\b|\btest_\w+|\w+_test\.(?:go|py)\b)|\bTest[A-Z]\w*|测试"
+)
+
+
+def is_test_path(path: str) -> bool:
+    directories, _, name = path.lower().rpartition("/")
+    return (
+        bool({"tests", "test"}.intersection(directories.split("/")))
+        or name.startswith("test_")
+        or name.endswith(("_test.go", "_test.py"))
+    )
+
+
+def apply_test_prior(
+    question: str, ranked: list[str], packs: dict[str, dict[str, Any]]
+) -> list[str]:
+    if TEST_REQUEST.search(question):
+        return ranked
+    test_packs = {
+        pid
+        for pid in ranked
+        if packs[pid]["citations"] and all(is_test_path(c["path"]) for c in packs[pid]["citations"])
+    }
+    return [
+        pid
+        for rank, pid in sorted(
+            enumerate(ranked, 1),
+            key=lambda item: (item[0] * (10 if item[1] in test_packs else 1), item[0]),
+        )
+    ]
 
 
 def named_symbol_leaves(question: str) -> set[str]:
@@ -204,6 +243,17 @@ def comparison_model_query(question: str, repositories: list[str]) -> str:
     )
     names = keys + [slug for slug in slugs if paired and slugs.count(slug) == 1]
     return " ".join(mention(names).sub("", question).split()) if names else question
+
+
+def comparison_side_query(
+    question: str, source_id: str, language: str, owners: dict[str, set[str]]
+) -> str:
+    def omit(match: re.Match[str]) -> str:
+        sources = owners.get(match[1], set())
+        return "" if len(sources) == 1 and source_id not in sources else match[0]
+
+    intent = " ".join(re.sub(r"`([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)`", omit, question).split())
+    return f"{language}: {intent}" if language else intent
 
 
 def choose_plan(
@@ -739,6 +789,157 @@ class RetrievalService:
         }
         return [pid for pid in ranked if pid in matches]
 
+    def _ranking_projections(self, db: Session, publications: list[Publication]) -> dict[str, dict]:
+        ids = [pub.id for pub in publications]
+        packs: dict[str, dict] = {}
+        claim_evidence = aliased(ArtifactDependency)
+        for offset in range(0, len(ids), 400):
+            batch = ids[offset : offset + 400]
+            for pid, source_id, unit_type in db.execute(
+                select(Publication.id, UnitVersion.source_id, KnowledgeUnit.unit_type)
+                .join(UnitVersion, UnitVersion.id == Publication.unit_version_id)
+                .join(KnowledgeUnit, KnowledgeUnit.id == UnitVersion.unit_id)
+                .join(ObjectRow, ObjectRow.id == Publication.id)
+                .where(Publication.id.in_(batch), ObjectRow.state == "active")
+            ):
+                packs[pid] = dict(
+                    source_id=source_id, unit_type=unit_type, facts=[], citations=[], topic_links=[]
+                )
+            fact_query = (
+                select(
+                    ArtifactDependency.dependent_id,
+                    FactAtom.id,
+                    FactAtom.approved_text,
+                    FactAtom.conditions,
+                    FactAtom.claim_id,
+                )
+                .join(FactAtom, FactAtom.id == ArtifactDependency.source_id)
+                .where(
+                    ArtifactDependency.dependent_id.in_(batch),
+                    ArtifactDependency.kind == "requires_fact",
+                )
+                .order_by(FactAtom.id)
+            )
+            for pid, fid, statement, conditions, _ in db.execute(fact_query):
+                if pid in packs:
+                    packs[pid]["facts"].append(
+                        dict(fact_atom_id=fid, text=statement, conditions=conditions)
+                    )
+            for pid, path, start, end in db.execute(
+                select(
+                    ArtifactDependency.dependent_id,
+                    Evidence.path,
+                    Evidence.start_line,
+                    Evidence.end_line,
+                )
+                .join(FactAtom, FactAtom.id == ArtifactDependency.source_id)
+                .join(claim_evidence, claim_evidence.dependent_id == FactAtom.claim_id)
+                .join(Evidence, Evidence.id == claim_evidence.source_id)
+                .where(
+                    ArtifactDependency.dependent_id.in_(batch),
+                    ArtifactDependency.kind == "requires_fact",
+                    claim_evidence.kind == "requires_evidence",
+                )
+                .distinct()
+            ):
+                if pid in packs:
+                    packs[pid]["citations"].append(dict(path=path, start_line=start, end_line=end))
+            for pid, key, relation in db.execute(
+                select(ArtifactDependency.dependent_id, Topic.key, TopicLink.relation)
+                .join(TopicLink, TopicLink.id == ArtifactDependency.source_id)
+                .join(Topic, Topic.id == TopicLink.topic_id)
+                .join(ObjectRow, ObjectRow.id == TopicLink.id)
+                .where(
+                    ArtifactDependency.dependent_id.in_(batch),
+                    ArtifactDependency.kind == "classified_by",
+                    ObjectRow.state == "active",
+                )
+            ):
+                if pid in packs:
+                    packs[pid]["topic_links"].append(dict(topic_key=key, relation=relation))
+        return {pid: packs[pid] for pid in ids if pid in packs}
+
+    def _comparison_queries(
+        self, db: Session, question: str, sources: list[SourceSet]
+    ) -> dict[str, str]:
+        normalized = comparison_model_query(question, [source.repository_key for source in sources])
+        names = set(re.findall(r"`([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)`", normalized))
+        owners: dict[str, set[str]] = defaultdict(set)
+        if names:
+            for name, source_id in db.execute(
+                select(CodeSymbol.name, CodeSymbol.source_id).where(
+                    CodeSymbol.source_id.in_([source.id for source in sources]),
+                    CodeSymbol.name.in_(names | {name.rsplit(".", 1)[-1] for name in names}),
+                )
+            ):
+                owners[name].add(source_id)
+        queries = {}
+        for source in sources:
+            go = sum(path.endswith(".go") for path in source.files)
+            python = sum(path.endswith(".py") for path in source.files)
+            language = "Go" if go > python else "Python" if python > go else ""
+            queries[source.id] = comparison_side_query(normalized, source.id, language, owners)
+        return queries
+
+    def _hydrate_ranked(
+        self,
+        db: Session,
+        actor: str,
+        spec: RetrievalTaskSpec,
+        ranked: list[str],
+        publications: list[Publication],
+        context_options: dict,
+        per_project: int,
+        *,
+        matches_path: Callable[[dict], bool],
+    ) -> tuple[dict[str, dict], dict[str, tuple[dict, dict]]]:
+        selected = {pub.id for pub in publications}
+        current: dict[str, dict] = {}
+        supports: dict[str, tuple[dict, dict]] = {}
+        counts: dict[str, int] = defaultdict(int)
+        candidates = [pid for pid in dict.fromkeys(ranked) if pid in selected]
+        for offset in range(0, len(candidates), LOCAL_HYDRATION_LIMIT):
+            batch = candidates[offset : offset + LOCAL_HYDRATION_LIMIT]
+            sources = dict(
+                db.execute(
+                    select(Publication.id, UnitVersion.source_id)
+                    .join(UnitVersion, UnitVersion.id == Publication.unit_version_id)
+                    .where(Publication.id.in_(batch))
+                ).all()
+            )
+            for pid in batch:
+                sid = sources.get(pid)
+                if (
+                    sid is None
+                    or counts.get(sid, 0) >= per_project
+                    or (sid not in counts and len(counts) >= spec.max_project_samples)
+                ):
+                    continue
+                try:
+                    pack = self.knowledge.publication_pack(db, actor, pid, **context_options)
+                    if not self._matches_spec(pack, spec) or not matches_path(pack):
+                        continue
+                    if spec.task_type != TaskType.LOCATE:
+                        if not standalone_fact_ids(pack):
+                            continue
+                        supports[pid] = fact_support(self.knowledge, db, actor, pack)
+                except DomainError:
+                    if spec.pinned_publication_ids:
+                        raise
+                    continue
+                current[pid] = pack
+                counts[sid] += 1
+            if (
+                counts
+                and all(count >= per_project for count in counts.values())
+                and (
+                    len(counts) >= spec.max_project_samples
+                    or set(spec.project_source_ids) <= counts.keys()
+                )
+            ):
+                break
+        return current, supports
+
     @staticmethod
     def _local_navigation(
         s: Session, actor: str, spec: RetrievalTaskSpec, value: dict[str, Any] | None
@@ -1188,10 +1389,8 @@ class RetrievalService:
             auth = authorization_revision(s, actor)
             taxonomy = taxonomy_revision(s, actor)
             topics = visible_topics(s, actor)
-            scoped_repositories = [
-                SourceService.get(s, actor, identifier).repository_key
-                for identifier in spec.project_source_ids
-            ]
+            scoped_sources = [SourceService.get(s, actor, sid) for sid in spec.project_source_ids]
+            scoped_repositories = [source.repository_key for source in scoped_sources]
             path_request, qualified = resolve_navigation_target(
                 s,
                 actor,
@@ -1250,6 +1449,19 @@ class RetrievalService:
             recipe_version,
             local_reranker=local_reranker,
         )
+        local_code_ranking = (
+            local_reranker
+            and spec.task_type in SEMANTIC_TASKS
+            and "pgvector" in plan.allowed_channels
+        )
+        rank_projections = (
+            (local_code_ranking or (local_reranker and spec.task_type == TaskType.LOCATE))
+            and not paired_topic_keys
+            and not include_all_group_facts
+            and not (question_coverage_contract and needs_coverage_selection(spec.user_question))
+        )
+        if local_code_ranking:
+            plan.rerank = "disabled"
         offline_rrf = (recipe or {}).get("offline_rrf") is True
         weights, rerank_prior = fusion_recipe(
             recipe or {},
@@ -1362,17 +1574,33 @@ class RetrievalService:
             }
             with self.db.read() as s, publication_validation_snapshot(s):
                 pubs = self.knowledge.selected_publications(
-                    s, actor, spec.project_source_ids, spec.pinned_publication_ids
+                    s,
+                    actor,
+                    spec.project_source_ids,
+                    spec.pinned_publication_ids,
+                    validate_publications=not rank_projections,
                 )
-                eligible = []
-                packs = {}
-                for pub in pubs:
-                    pack = self.knowledge.publication_pack(s, actor, pub.id, **context_options)
-                    if not self._matches_spec(pack, spec) or not matches_path(pack):
-                        continue
-                    eligible.append(pub.id)
-                    packs[pub.id] = pack
-                locally_validated = packs
+                if rank_projections:
+                    packs = {
+                        pid: pack
+                        for pid, pack in self._ranking_projections(s, pubs).items()
+                        if self._matches_spec(pack, spec) and matches_path(pack)
+                    }
+                else:
+                    packs = {}
+                    for pub in pubs:
+                        pack = self.knowledge.publication_pack(s, actor, pub.id, **context_options)
+                        if self._matches_spec(pack, spec) and matches_path(pack):
+                            packs[pub.id] = pack
+                    locally_validated = packs
+                eligible = list(packs)
+                side_queries = (
+                    self._comparison_queries(s, spec.user_question, scoped_sources)
+                    if local_code_ranking
+                    and spec.task_type == TaskType.COMPARE
+                    and len(scoped_sources) > 1
+                    else {}
+                )
                 lexical = (
                     self._lexical(s, eligible, query_terms)
                     if "postgres_fts" in plan.allowed_channels
@@ -1415,7 +1643,7 @@ class RetrievalService:
                         qualified,
                         exact_symbols=offline_rrf,
                     )
-            if eligible and not lexical and not initial_symbols:
+            if eligible and not lexical and not initial_symbols and not local_code_ranking:
                 followup_calls = (
                     1
                     + int("pgvector" in plan.allowed_channels)
@@ -1473,32 +1701,41 @@ class RetrievalService:
                     else ["learning_state"],
                     normalization_dependencies,
                 )
+                embedding_question = (
+                    spec.user_question
+                    if self.db.settings.local_retrieval_models
+                    else " ".join(rewrite["variants"])
+                )
+                queries = list(side_queries.values()) or [comparison_query or embedding_question]
                 query_result = await self.gateway.call(
                     *run,
                     step_prefix + "embed:query:" + spec.turn_id,
                     "embedding",
                     "将学习问题编码为检索向量。",
-                    {
-                        "texts": [
-                            self._embedding_text(
-                                comparison_query
-                                if comparison_query is not None
-                                else spec.user_question
-                                if self.db.settings.local_retrieval_models
-                                else " ".join(rewrite["variants"])
-                            )
-                        ]
-                    },
+                    {"texts": [self._embedding_text(query) for query in queries]},
                     EmbeddingResult,
                     data_classes=query_classes,
                     access_dependencies=query_dependencies,
                 )
                 parsed = EmbeddingResult.model_validate(query_result.structured)
-                self._valid_vectors(parsed.vectors, 1)
+                self._valid_vectors(parsed.vectors, len(queries))
+                by_side: dict[str, list[str]] = {}
                 with self.db.read() as s:
-                    vector_ranking = self._vector(
-                        s, eligible, parsed.vectors[0], self.gateway.provider.profile_version
-                    )
+                    if side_queries:
+                        for sid, query in zip(side_queries, parsed.vectors, strict=True):
+                            by_side[sid] = self._vector(
+                                s,
+                                [p for p in eligible if packs[p]["source_id"] == sid],
+                                query,
+                                self.gateway.provider.profile_version,
+                            )
+                        vector_ranking = comparison_order(
+                            [pid for ranking in by_side.values() for pid in ranking], packs
+                        )
+                    else:
+                        vector_ranking = self._vector(
+                            s, eligible, parsed.vectors[0], self.gateway.provider.profile_version
+                        )
                 channel_rankings.append(vector_ranking)
                 channel_weights.append(weights["vector_weight"])
                 rankings_trace["pgvector"] = vector_ranking
@@ -1539,6 +1776,53 @@ class RetrievalService:
                 if plan.fusion == "rrf"
                 else list(dict.fromkeys(p for ranking in channel_rankings for p in ranking))
             )
+            if local_code_ranking:
+                vector_ranking = rankings_trace.get("pgvector", [])
+                active_topics = (
+                    topic_rank
+                    if any(
+                        link["relation"] != "mentions" and link["topic_key"] in spec.topic_hints
+                        for pack in packs.values()
+                        for link in pack["topic_links"]
+                    )
+                    else []
+                )
+                lexical_weight = (
+                    0.0
+                    if spec.task_type in {TaskType.IMPLEMENTATION, TaskType.COMPARE}
+                    else weights["lexical_weight"]
+                )
+
+                def fuse(choices: list[str], dense: list[str]) -> list[str]:
+                    choice_ids = set(choices)
+                    seen = set(dense)
+                    sparse = [pid for pid in lexical if pid in choice_ids]
+                    topics = [pid for pid in active_topics if pid in choice_ids]
+                    if not dense:
+                        return rrf([sparse, [pid for pid in topic_rank if pid in choice_ids]])
+                    primary = rrf(
+                        [
+                            dense,
+                            [pid for pid in sparse if pid in seen] if lexical_weight else [],
+                            [pid for pid in topics if pid in seen],
+                        ],
+                        [weights["vector_weight"], lexical_weight, weights["topic_weight"]],
+                    )
+                    return primary + [pid for pid in rrf([sparse, topics]) if pid not in seen]
+
+                if side_queries and eligible:
+                    ranked = comparison_order(
+                        [
+                            pid
+                            for sid, dense in by_side.items()
+                            for pid in fuse(
+                                [p for p in eligible if packs[p]["source_id"] == sid], dense
+                            )
+                        ],
+                        packs,
+                    )
+                else:
+                    ranked = fuse(eligible, vector_ranking)
             if plan.rerank == "enabled" and len(ranked) > 1:
                 if run is None:
                     raise DomainError("RETRIEVAL_FUNDING", "模型重排需要明确授权的执行任务。", 403)
@@ -1595,6 +1879,17 @@ class RetrievalService:
                 vote = self._symbol_vote(ranked, packs, named_symbols)
                 if vote:
                     ranked = rrf([ranked, vote])
+            if local_code_ranking:
+                ranked = apply_test_prior(spec.user_question, ranked, packs)
+            if rank_projections and spec.task_type == TaskType.LOCATE and not offline_rrf:
+                requested_symbols = set(SYMBOL_NAME.findall(spec.user_question))
+                promoted = [
+                    pid
+                    for symbol in matched_symbols
+                    if qualified is not None or symbol["symbol"] in requested_symbols
+                    for pid in self._symbol_units(packs, [symbol])
+                ]
+                ranked = list(dict.fromkeys([*promoted, *ranked]))
             grouped: dict[str, list[str]] = defaultdict(list)
             for p in ranked:
                 group = packs[p]["source_id"]
@@ -1619,7 +1914,9 @@ class RetrievalService:
             )
             return {
                 "ids": selected,
-                "ranked_ids": ranked if plan.fusion == "rrf" or plan.rerank == "enabled" else [],
+                "ranked_ids": ranked
+                if rank_projections or plan.fusion == "rrf" or plan.rerank == "enabled"
+                else [],
                 "candidate_count": len(eligible),
                 "total_groups": len(grouped),
                 "trace": rankings_trace,
@@ -1694,11 +1991,39 @@ class RetrievalService:
             # Shared cache IDs are ranking hints, never source authority. Only
             # this call's in-process packs can be reused, with a write fence that
             # proves no committed change since the original validation started.
-            current = locally_validated if unchanged and locally_validated is not None else {}
+            current: dict[str, dict] = (
+                locally_validated if unchanged and locally_validated is not None else {}
+            )
             validate_packs = not unchanged or locally_validated is None
+            hydrated_supports: dict[str, tuple[dict, dict]] | None = None
             if validate_packs or bounded:
                 validation.enter_context(publication_validation_snapshot(s))
-            if validate_packs:
+            if rank_projections:
+                cached_ranked = cached.get("ranked_ids")
+                ordered = (
+                    [pid for pid in cached_ranked if isinstance(pid, str)]
+                    if isinstance(cached_ranked, list)
+                    else []
+                )
+                if ordered:
+                    pubs = self.knowledge.selected_publications(
+                        s,
+                        actor,
+                        spec.project_source_ids,
+                        spec.pinned_publication_ids,
+                        validate_publications=False,
+                    )
+                    current, hydrated_supports = self._hydrate_ranked(
+                        s,
+                        actor,
+                        spec,
+                        ordered,
+                        pubs,
+                        context_options,
+                        max(LOCAL_HYDRATION_LIMIT, plan.per_project_limit),
+                        matches_path=matches_path,
+                    )
+            elif validate_packs:
                 for publication in self.knowledge.selected_publications(
                     s, actor, spec.project_source_ids, spec.pinned_publication_ids
                 ):
@@ -1879,7 +2204,9 @@ class RetrievalService:
                     upstream = comparison_order(upstream, current)
                 units, projection = select_bounded_facts(
                     current,
-                    {
+                    hydrated_supports
+                    if hydrated_supports is not None
+                    else {
                         pid: fact_support(self.knowledge, s, actor, pack)
                         for pid, pack in current.items()
                     },
@@ -2075,6 +2402,7 @@ class RetrievalService:
             select(KnowledgeEmbedding).where(
                 KnowledgeEmbedding.publication_id.in_(eligible),
                 KnowledgeEmbedding.model_version == model_version,
+                KnowledgeEmbedding.dimensions == len(query),
             )
         ).all()
         return [
