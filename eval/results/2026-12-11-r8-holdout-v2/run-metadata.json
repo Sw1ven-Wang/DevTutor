@@ -1,43 +1,4 @@
 {
-  "freeze": "155720163ecc7de092b0b4bb2234669c9b11e603",
-  "merge": "8a2413011f20d03fa74df5fb9df0b4db6b732b7a",
-  "revisions": {
-    "base": "f0952973af7d4d65447023fe65af07cc47740480",
-    "candidate": "327c2cce3d3b8b235246570464c0013ecc3fc19f"
-  },
-  "harness": "c63b2df8e314ea7e173482ae8976cbcf76320f74",
-  "dataset_sha256": {
-    "public-source-holdout-v2": "863ca406464703168d80eeae1bf193b90baa883f935ec961bc4076ab67035a99",
-    "freshness-v2": "3168241e03fac9ab8fc032bd8edbbfcc4ddf4899cc2eb52f9570ed5a341b50cc"
-  },
-  "seed": 42,
-  "quality_order": [
-    "candidate",
-    "base"
-  ],
-  "timing_repeats": 0,
-  "freeze_commit_utc": "1797044498",
-  "first_evaluator_invocation_utc": "2026-12-12T04:13:25Z",
-  "quality_attempts": [
-    "2026-12-12T04:14:44Z START quality-candidate-retrieval",
-    "0.15 1.39 3.15 1/443 1791071",
-    "2026-12-12T04:14:47Z END quality-candidate-retrieval exit=1",
-    "2026-12-12T04:14:47Z START candidate-citations",
-    "0.15 1.39 3.15 1/444 1791673",
-    "2026-12-12T04:14:49Z END candidate-citations exit=1",
-    "2026-12-12T04:14:49Z START candidate-freshness",
-    "0.22 1.39 3.14 3/444 1792271",
-    "2026-12-12T04:14:56Z END candidate-freshness exit=0",
-    "2026-12-12T04:14:56Z START quality-base-retrieval",
-    "0.52 1.43 3.14 2/433 1796194",
-    "2026-12-12T04:14:59Z END quality-base-retrieval exit=1",
-    "2026-12-12T04:14:59Z START base-citations",
-    "0.52 1.43 3.14 1/433 1796794",
-    "2026-12-12T04:15:00Z END base-citations exit=1",
-    "2026-12-12T04:15:00Z START base-freshness",
-    "0.56 1.42 3.13 3/433 1797391",
-    "2026-12-12T04:15:08Z END base-freshness exit=0"
-  ],
   "cpu": "Intel Core i9-14900K",
   "logical_cpu_affinity": [
     1
@@ -49,170 +10,320 @@
     "fastembed": "0.9.1",
     "onnxruntime": "1.32.0"
   },
-  "admission": {
-    "base": {
-      "revision": "base",
-      "dataset_sha256": "863ca406464703168d80eeae1bf193b90baa883f935ec961bc4076ab67035a99",
-      "repositories": {
-        "pydotenv": {
-          "license": "BSD-3-Clause",
-          "commit": {
-            "code": "admitted"
+  "freeze": "155720163ecc7de092b0b4bb2234669c9b11e603",
+  "merge": "8a2413011f20d03fa74df5fb9df0b4db6b732b7a",
+  "revisions": {
+    "base": "f0952973af7d4d65447023fe65af07cc47740480",
+    "candidate": "327c2cce3d3b8b235246570464c0013ecc3fc19f"
+  },
+  "dataset_sha256": {
+    "public-source-holdout-v2": "863ca406464703168d80eeae1bf193b90baa883f935ec961bc4076ab67035a99",
+    "freshness-v2": "3168241e03fac9ab8fc032bd8edbbfcc4ddf4899cc2eb52f9570ed5a341b50cc"
+  },
+  "initial_blocked_attempts": {
+    "freeze": "155720163ecc7de092b0b4bb2234669c9b11e603",
+    "merge": "8a2413011f20d03fa74df5fb9df0b4db6b732b7a",
+    "revisions": {
+      "base": "f0952973af7d4d65447023fe65af07cc47740480",
+      "candidate": "327c2cce3d3b8b235246570464c0013ecc3fc19f"
+    },
+    "harness": "c63b2df8e314ea7e173482ae8976cbcf76320f74",
+    "dataset_sha256": {
+      "public-source-holdout-v2": "863ca406464703168d80eeae1bf193b90baa883f935ec961bc4076ab67035a99",
+      "freshness-v2": "3168241e03fac9ab8fc032bd8edbbfcc4ddf4899cc2eb52f9570ed5a341b50cc"
+    },
+    "seed": 42,
+    "quality_order": [
+      "candidate",
+      "base"
+    ],
+    "timing_repeats": 0,
+    "freeze_commit_utc": "1797044498",
+    "first_evaluator_invocation_utc": "2026-12-12T04:13:25Z",
+    "quality_attempts": [
+      "2026-12-12T04:14:44Z START quality-candidate-retrieval",
+      "0.15 1.39 3.15 1/443 1791071",
+      "2026-12-12T04:14:47Z END quality-candidate-retrieval exit=1",
+      "2026-12-12T04:14:47Z START candidate-citations",
+      "0.15 1.39 3.15 1/444 1791673",
+      "2026-12-12T04:14:49Z END candidate-citations exit=1",
+      "2026-12-12T04:14:49Z START candidate-freshness",
+      "0.22 1.39 3.14 3/444 1792271",
+      "2026-12-12T04:14:56Z END candidate-freshness exit=0",
+      "2026-12-12T04:14:56Z START quality-base-retrieval",
+      "0.52 1.43 3.14 2/433 1796194",
+      "2026-12-12T04:14:59Z END quality-base-retrieval exit=1",
+      "2026-12-12T04:14:59Z START base-citations",
+      "0.52 1.43 3.14 1/433 1796794",
+      "2026-12-12T04:15:00Z END base-citations exit=1",
+      "2026-12-12T04:15:00Z START base-freshness",
+      "0.56 1.42 3.13 3/433 1797391",
+      "2026-12-12T04:15:08Z END base-freshness exit=0"
+    ],
+    "cpu": "Intel Core i9-14900K",
+    "logical_cpu_affinity": [
+      1
+    ],
+    "python": "3.12.16",
+    "sqlite": "3.54.1",
+    "dependencies": {
+      "sqlalchemy": "2.1.8",
+      "fastembed": "0.9.1",
+      "onnxruntime": "1.32.0"
+    },
+    "admission": {
+      "base": {
+        "revision": "base",
+        "dataset_sha256": "863ca406464703168d80eeae1bf193b90baa883f935ec961bc4076ab67035a99",
+        "repositories": {
+          "pydotenv": {
+            "license": "BSD-3-Clause",
+            "commit": {
+              "code": "admitted"
+            },
+            "alternate_commit": {
+              "code": "admitted"
+            }
           },
-          "alternate_commit": {
-            "code": "admitted"
+          "godotenv": {
+            "license": "MIT",
+            "commit": {
+              "code": "admitted"
+            },
+            "alternate_commit": {
+              "code": "admitted"
+            }
+          },
+          "cachetools": {
+            "license": "MIT",
+            "commit": {
+              "code": "admitted"
+            },
+            "alternate_commit": {
+              "code": "admitted"
+            }
+          },
+          "golru": {
+            "license": "MPL-2.0",
+            "commit": {
+              "code": "LICENSE_REVIEW"
+            },
+            "alternate_commit": {
+              "code": "LICENSE_REVIEW"
+            }
+          },
+          "pysemver": {
+            "license": "BSD-3-Clause",
+            "commit": {
+              "code": "admitted"
+            },
+            "alternate_commit": {
+              "code": "admitted"
+            }
+          },
+          "gosemver": {
+            "license": "MIT",
+            "commit": {
+              "code": "admitted"
+            },
+            "alternate_commit": {
+              "code": "admitted"
+            }
           }
-        },
-        "godotenv": {
-          "license": "MIT",
-          "commit": {
-            "code": "admitted"
+        }
+      },
+      "candidate": {
+        "revision": "candidate",
+        "dataset_sha256": "863ca406464703168d80eeae1bf193b90baa883f935ec961bc4076ab67035a99",
+        "repositories": {
+          "pydotenv": {
+            "license": "BSD-3-Clause",
+            "commit": {
+              "code": "admitted"
+            },
+            "alternate_commit": {
+              "code": "admitted"
+            }
           },
-          "alternate_commit": {
-            "code": "admitted"
-          }
-        },
-        "cachetools": {
-          "license": "MIT",
-          "commit": {
-            "code": "admitted"
+          "godotenv": {
+            "license": "MIT",
+            "commit": {
+              "code": "admitted"
+            },
+            "alternate_commit": {
+              "code": "admitted"
+            }
           },
-          "alternate_commit": {
-            "code": "admitted"
-          }
-        },
-        "golru": {
-          "license": "MPL-2.0",
-          "commit": {
-            "code": "LICENSE_REVIEW"
+          "cachetools": {
+            "license": "MIT",
+            "commit": {
+              "code": "admitted"
+            },
+            "alternate_commit": {
+              "code": "admitted"
+            }
           },
-          "alternate_commit": {
-            "code": "LICENSE_REVIEW"
-          }
-        },
-        "pysemver": {
-          "license": "BSD-3-Clause",
-          "commit": {
-            "code": "admitted"
+          "golru": {
+            "license": "MPL-2.0",
+            "commit": {
+              "code": "LICENSE_REVIEW"
+            },
+            "alternate_commit": {
+              "code": "LICENSE_REVIEW"
+            }
           },
-          "alternate_commit": {
-            "code": "admitted"
-          }
-        },
-        "gosemver": {
-          "license": "MIT",
-          "commit": {
-            "code": "admitted"
+          "pysemver": {
+            "license": "BSD-3-Clause",
+            "commit": {
+              "code": "admitted"
+            },
+            "alternate_commit": {
+              "code": "admitted"
+            }
           },
-          "alternate_commit": {
-            "code": "admitted"
+          "gosemver": {
+            "license": "MIT",
+            "commit": {
+              "code": "admitted"
+            },
+            "alternate_commit": {
+              "code": "admitted"
+            }
           }
         }
       }
     },
-    "candidate": {
-      "revision": "candidate",
-      "dataset_sha256": "863ca406464703168d80eeae1bf193b90baa883f935ec961bc4076ab67035a99",
-      "repositories": {
-        "pydotenv": {
-          "license": "BSD-3-Clause",
-          "commit": {
-            "code": "admitted"
-          },
-          "alternate_commit": {
-            "code": "admitted"
-          }
-        },
-        "godotenv": {
-          "license": "MIT",
-          "commit": {
-            "code": "admitted"
-          },
-          "alternate_commit": {
-            "code": "admitted"
-          }
-        },
-        "cachetools": {
-          "license": "MIT",
-          "commit": {
-            "code": "admitted"
-          },
-          "alternate_commit": {
-            "code": "admitted"
-          }
-        },
-        "golru": {
-          "license": "MPL-2.0",
-          "commit": {
-            "code": "LICENSE_REVIEW"
-          },
-          "alternate_commit": {
-            "code": "LICENSE_REVIEW"
-          }
-        },
-        "pysemver": {
-          "license": "BSD-3-Clause",
-          "commit": {
-            "code": "admitted"
-          },
-          "alternate_commit": {
-            "code": "admitted"
-          }
-        },
-        "gosemver": {
-          "license": "MIT",
-          "commit": {
-            "code": "admitted"
-          },
-          "alternate_commit": {
-            "code": "admitted"
-          }
-        }
+    "attempts": {
+      "index": {
+        "peak_rss_kib": 389864,
+        "process_wall_seconds": 2.4768452330026776,
+        "error": "LICENSE_REVIEW"
+      },
+      "quality-candidate-retrieval": {
+        "peak_rss_kib": 420564,
+        "process_wall_seconds": 2.56844445085153,
+        "error": "LICENSE_REVIEW"
+      },
+      "candidate-citations": {
+        "peak_rss_kib": 108604,
+        "process_wall_seconds": 1.6420874011237174,
+        "error": "LICENSE_REVIEW"
+      },
+      "candidate-freshness": {
+        "peak_rss_kib": 110080,
+        "process_wall_seconds": 7.247497387928888
+      },
+      "quality-base-retrieval": {
+        "peak_rss_kib": 412792,
+        "process_wall_seconds": 1.967994222883135,
+        "error": "LICENSE_REVIEW"
+      },
+      "base-citations": {
+        "peak_rss_kib": 108476,
+        "process_wall_seconds": 1.6637714800890535,
+        "error": "LICENSE_REVIEW"
+      },
+      "base-freshness": {
+        "peak_rss_kib": 109940,
+        "process_wall_seconds": 7.382107821060345
       }
+    },
+    "index_publications_materialized": 0,
+    "live": {
+      "cap_usd": 2,
+      "calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "total_usd": 0,
+      "unattempted_candidate_questions": 120
     }
   },
-  "attempts": {
-    "index": {
-      "peak_rss_kib": 389864,
-      "process_wall_seconds": 2.4768452330026776,
-      "error": "LICENSE_REVIEW"
-    },
-    "quality-candidate-retrieval": {
-      "peak_rss_kib": 420564,
-      "process_wall_seconds": 2.56844445085153,
-      "error": "LICENSE_REVIEW"
+  "harness": {
+    "single_holdout_cli": "c63b2df8e314ea7e173482ae8976cbcf76320f74",
+    "private_rights_import": "50886cee3d3c8576489d721cf0ec9806fec058df"
+  },
+  "rights_confirmed_repository_keys": [
+    "golru"
+  ],
+  "checkpoint_sha256": {
+    "context.json": "9685cf80adec936325472bb5f2a31f8de0cd8c1fceff2e07a30c457511d61e3b",
+    "eval.db": "73d37668c6b9c1011e826bd5644cc2e24b49bbdd03c54fd3123e9e14e808b981"
+  },
+  "indexed_publications": {
+    "pydotenv": 213,
+    "godotenv": 77,
+    "cachetools": 406,
+    "golru": 229,
+    "pysemver": 266,
+    "gosemver": 236
+  },
+  "quality_order": [
+    "candidate",
+    "base"
+  ],
+  "timing_repetitions_completed": 0,
+  "timing_repetitions_skipped_by_coordinator": true,
+  "live_skipped_by_coordinator": true,
+  "timing_and_live_cancelled_utc": "2026-12-12T08:08:10Z",
+  "holdout_v2_per_question_results_inspected_for_failure_analysis": true,
+  "retired_to_development_on_publication": true,
+  "bootstrap": {
+    "seed": 42,
+    "draws": 10000,
+    "resampling": "questions within task"
+  },
+  "execution": [
+    "context.json: OK",
+    "eval.db: OK",
+    "2026-12-12T04:36:45Z START quality-candidate-retrieval",
+    "0.48 0.91 1.48 1/450 1810255",
+    "2026-12-12T05:43:16Z END quality-candidate-retrieval",
+    "2026-12-12T05:43:16Z START candidate-citations",
+    "1.07 1.10 1.09 1/428 1815637",
+    "2026-12-12T05:43:37Z END candidate-citations",
+    "2026-12-12T05:43:37Z START quality-base-retrieval",
+    "1.11 1.11 1.09 1/423 1816249",
+    "2026-12-12T07:08:12Z END quality-base-retrieval",
+    "2026-12-12T07:08:12Z START base-citations",
+    "1.00 1.06 1.07 1/424 1821018",
+    "2026-12-12T07:08:31Z END base-citations",
+    "2026-12-12T07:08:31Z START timing1-base-retrieval",
+    "1.12 1.09 1.08 2/424 1821629"
+  ],
+  "live_execution": [],
+  "process_measurements": {
+    "base-citations": {
+      "peak_rss_kib": 142884,
+      "process_wall_seconds": 19.584089688025415
     },
     "candidate-citations": {
-      "peak_rss_kib": 108604,
-      "process_wall_seconds": 1.6420874011237174,
-      "error": "LICENSE_REVIEW"
+      "peak_rss_kib": 142876,
+      "process_wall_seconds": 20.451231464976445
     },
-    "candidate-freshness": {
-      "peak_rss_kib": 110080,
-      "process_wall_seconds": 7.247497387928888
+    "index": {
+      "peak_rss_kib": 546068,
+      "process_wall_seconds": 983.5126823540777
+    },
+    "timing1-base-retrieval": {
+      "peak_rss_kib": 465460,
+      "process_wall_seconds": 3594.1764031068888
     },
     "quality-base-retrieval": {
-      "peak_rss_kib": 412792,
-      "process_wall_seconds": 1.967994222883135,
-      "error": "LICENSE_REVIEW"
+      "peak_rss_kib": 1112456,
+      "process_wall_seconds": 5074.582850577077
     },
-    "base-citations": {
-      "peak_rss_kib": 108476,
-      "process_wall_seconds": 1.6637714800890535,
-      "error": "LICENSE_REVIEW"
-    },
-    "base-freshness": {
-      "peak_rss_kib": 109940,
-      "process_wall_seconds": 7.382107821060345
+    "quality-candidate-retrieval": {
+      "peak_rss_kib": 1107620,
+      "process_wall_seconds": 3990.427165518049
     }
   },
-  "index_publications_materialized": 0,
-  "live": {
-    "cap_usd": 2,
-    "calls": 0,
-    "input_tokens": 0,
-    "output_tokens": 0,
-    "total_usd": 0,
-    "unattempted_candidate_questions": 120
-  }
+  "checkpoint_preparation": [
+    "2026-12-12T04:19:24Z START index",
+    "0.06 0.71 2.42 1/475 1803880",
+    "2026-12-12T04:35:47Z END index",
+    "2026-12-12T04:35:47Z START quality-candidate-retrieval",
+    "1.09 1.08 1.57 1/453 1808915"
+  ],
+  "checkpoint_journal_mode": "delete",
+  "reconciled_spend_usd": 0
 }
