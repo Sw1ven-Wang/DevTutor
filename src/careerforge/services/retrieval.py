@@ -1535,7 +1535,12 @@ class RetrievalService:
                     )
                 yield
 
-        with ExitStack() as final_transaction:
+        bounded = (
+            retrieval_context_contract
+            in {LEGACY_FACT_RETRIEVAL_CONTEXT_CONTRACT, RETRIEVAL_CONTEXT_CONTRACT}
+            and spec.task_type != TaskType.LOCATE
+        )
+        with ExitStack() as final_transaction, ExitStack() as validation:
             with ExitStack() as observers:
                 cached = await self.cache.singleflight(
                     cache_layer, key, load, ttl=30, publish_guard=publish_guard
@@ -1575,16 +1580,18 @@ class RetrievalService:
             # this call's in-process packs can be reused, with a write fence that
             # proves no committed change since the original validation started.
             current = locally_validated if unchanged and locally_validated is not None else {}
-            if not unchanged or locally_validated is None:
-                with publication_validation_snapshot(s):
-                    for publication in self.knowledge.selected_publications(
-                        s, actor, spec.project_source_ids, spec.pinned_publication_ids
-                    ):
-                        pack = self.knowledge.publication_pack(
-                            s, actor, publication.id, **context_options
-                        )
-                        if self._matches_spec(pack, spec) and matches_path(pack):
-                            current[publication.id] = pack
+            validate_packs = not unchanged or locally_validated is None
+            if validate_packs or bounded:
+                validation.enter_context(publication_validation_snapshot(s))
+            if validate_packs:
+                for publication in self.knowledge.selected_publications(
+                    s, actor, spec.project_source_ids, spec.pinned_publication_ids
+                ):
+                    pack = self.knowledge.publication_pack(
+                        s, actor, publication.id, **context_options
+                    )
+                    if self._matches_spec(pack, spec) and matches_path(pack):
+                        current[publication.id] = pack
             trace: dict[str, list[str] | list[SymbolMatch]] = {
                 channel: [pid for pid in values if isinstance(pid, str) and pid in current]
                 for channel, values in cached.get("trace", {}).items()
@@ -1696,11 +1703,6 @@ class RetrievalService:
             # Preserve old queued r2/earlier selection exactly. New admissions
             # rank complete facts from freshly authorized packs, not cached
             # projected bodies or a pre-budget publication shortlist.
-            bounded = (
-                retrieval_context_contract
-                in {LEGACY_FACT_RETRIEVAL_CONTEXT_CONTRACT, RETRIEVAL_CONTEXT_CONTRACT}
-                and spec.task_type != TaskType.LOCATE
-            )
             publication_ids = [] if bounded else cached["ids"]
             if (
                 spec.task_type == TaskType.LOCATE
@@ -1791,6 +1793,7 @@ class RetrievalService:
                 selected_ids = [p["publication_id"] for p in units]
                 total_bytes = projection["selected_bytes"]
                 dropped = sorted(pid for pid in current if pid not in selected_ids)
+            validation.close()
             ns = private_namespace(s, actor)
             selection = register(
                 s,

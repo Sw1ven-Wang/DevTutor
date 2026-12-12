@@ -8,13 +8,31 @@ from dataclasses import dataclass
 from hashlib import sha256
 from typing import Any
 
-from sqlalchemy import exists, func, or_, select
+from sqlalchemy import event, exists, func, or_, select
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.selectable import CTE
 
 from ..db import clock
 from ..errors import DomainError
-from ..models import AccessGrant, ArtifactDependency, Impact, Namespace, ObjectRow, Outbox
+from ..models import (
+    AccessGrant,
+    AgentRun,
+    ArtifactDependency,
+    Claim,
+    Evidence,
+    Impact,
+    KnowledgeUnit,
+    Namespace,
+    ObjectRow,
+    Outbox,
+    Principal,
+    Publication,
+    SourceRead,
+    SourceSet,
+    Topic,
+    UnitVersion,
+)
+from ..models.privacy import PrivacyState
 from ..models.workflow_runtime import DependencyFrontier, DependencyInvalidationJob
 from ..util import canonical, fingerprint, uid
 from .security import namespace_access, namespace_admin, principal
@@ -372,6 +390,23 @@ class ClosureSummary:
         ]
 
 
+VALIDATION_ROW_LIMIT = 4096
+VALIDATION_ROW_TYPES = (
+    SourceSet,
+    SourceRead,
+    Evidence,
+    KnowledgeUnit,
+    UnitVersion,
+    Publication,
+    Topic,
+    AgentRun,
+    Claim,
+    Namespace,
+    Principal,
+    PrivacyState,
+)
+
+
 @contextmanager
 def publication_validation_snapshot(db: Session) -> Iterator[None]:
     """Memoize repeated authority checks only inside a stable, read-only scan."""
@@ -388,9 +423,21 @@ def publication_validation_snapshot(db: Session) -> Iterator[None]:
         "identities": {},
         "objects": {},
     }
+    rows: list[Any] = []
+    db.info["publication_rows"] = rows
+
+    def retain(_db: Session, row: Any) -> None:
+        # Clean ORM instances otherwise fall out of the weak identity map
+        # between pack and support validation.
+        if len(rows) < VALIDATION_ROW_LIMIT and isinstance(row, VALIDATION_ROW_TYPES):
+            rows.append(row)
+
+    event.listen(db, "loaded_as_persistent", retain)
     try:
         yield
     finally:
+        event.remove(db, "loaded_as_persistent", retain)
+        db.info.pop("publication_rows")
         db.info.pop("publication_validation")
 
 
@@ -468,7 +515,7 @@ def _check_closure(db: Session, actor: str, roots: list[str]) -> ClosureSummary:
         # SQLAlchemy weakly holds clean loaded objects. Keep a bounded number
         # alive during this read snapshot for subsequent checked object access.
         # require_object still runs its ACL, state and payload checks.
-        if snapshot is not None and len(snapshot["objects"]) < 4096:
+        if snapshot is not None and len(snapshot["objects"]) < VALIDATION_ROW_LIMIT:
             snapshot["objects"][row.id] = row
         digest.update(canonical([row.id, row.revision, row.content_hash]).encode())
         count += 1
