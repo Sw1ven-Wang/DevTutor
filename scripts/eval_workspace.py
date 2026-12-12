@@ -18,7 +18,7 @@ from careerforge.contracts.scoped_review import (
 )
 from careerforge.models import UnitVersion
 from careerforge.services.consumer_context import CONSUMER_CONTEXT_CONTRACT, standalone_fact_ids
-from careerforge.services.sources import READ_MAX_CHARACTERS
+from careerforge.services.sources import LICENSE_ALLOWLIST, READ_MAX_CHARACTERS
 from careerforge.util import fingerprint
 
 WORKER = "public-source-eval"
@@ -72,6 +72,7 @@ def import_snapshots(app, actor, namespace, repositories, snapshots, pin="commit
                 commit_sha=repo[pin],
                 license_id=repo["license"],
                 files=snapshots[name],
+                rights_confirmed=repo["license"] not in LICENSE_ALLOWLIST,
                 source_metadata={"evaluation_snapshot": True},
             ),
         )
