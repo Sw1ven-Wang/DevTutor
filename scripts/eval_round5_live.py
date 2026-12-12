@@ -70,9 +70,14 @@ async def run_rows(settings, provider, transport, loaded, rows, phase):
 
 
 async def measure(args):
-    inputs = {name: load_dataset(path) for name, path in DATASETS.items()}
+    test_paths = {"holdout": args.test_dataset} if args.test_dataset else DATASETS
+    inputs = {
+        name: load_dataset(path)
+        for name, path in {**DATASETS, **test_paths}.items()
+        if name in test_paths or name == "v2"
+    }
     digests = {name: loaded[3] for name, loaded in inputs.items()}
-    test = {name: eligible(loaded[0], "test") for name, loaded in inputs.items()}
+    test = {name: eligible(inputs[name][0], "test") for name in test_paths}
     dev = stratified(eligible(inputs["v2"][0], "dev"), 12)
     out = args.output
     out.mkdir(parents=True, exist_ok=True)
@@ -153,7 +158,9 @@ async def measure(args):
             "selected_questions"
         ]:
             raise ValueError("Held-out selection has changed since projection")
-        outputs = {"holdout": args.holdout_output, "v2": args.v2_output}
+        outputs = {"holdout": args.holdout_output}
+        if not args.test_dataset:
+            outputs["v2"] = args.v2_output
         offline = {
             name: json.loads((path / "citations.json").read_text())
             for name, path in outputs.items()
@@ -203,11 +210,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--holdout-output", type=Path, required=True)
-    parser.add_argument("--v2-output", type=Path, required=True)
+    parser.add_argument("--v2-output", type=Path)
+    parser.add_argument("--test-dataset", type=Path, help="Use one frozen test dataset")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry-only", action="store_true")
     mode.add_argument("--resume", action="store_true")
-    asyncio.run(measure(parser.parse_args()))
+    args = parser.parse_args()
+    if bool(args.test_dataset) == bool(args.v2_output):
+        parser.error("Use --test-dataset for a single holdout or --v2-output for the original pair")
+    asyncio.run(measure(args))
 
 
 if __name__ == "__main__":
