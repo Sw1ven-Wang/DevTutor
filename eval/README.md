@@ -82,7 +82,7 @@ python -m scripts.eval_allocator --baseline-ref 5c07a36 --output alloc-timings.j
 python -m scripts.eval_compare --before eval/results/2026-12-11-v2-baseline --after eval/results/2026-12-11-v2-final
 ```
 
-The CPU path uses FastEmbed 0.9.1 and ONNX Runtime 1.32.0. It pins the BGE-small-en-v1.5 weights to Qdrant revision `aa8f8b060edb00e03bfdd08813a2949946c8ba55` and the MiniLM-L-6-v2 cross-encoder to Xenova revision `a09144355adeed5f58c8ed011d209bf8ee5a1fec`. It downloads and caches the weights outside the checkout. Inference uses the existing model gateway and retrieval index.
+These historical commands use the revision of DevTutor being reproduced. The v2 CPU path used FastEmbed 0.9.1, ONNX Runtime 1.32.0, BGE-small-en-v1.5 at Qdrant revision `aa8f8b060edb00e03bfdd08813a2949946c8ba55` and MiniLM-L-6-v2 at Xenova revision `a09144355adeed5f58c8ed011d209bf8ee5a1fec`.
 
 The baseline product was the unchanged source from `5c07a36` with the expanded dataset committed at `d77645f`. For provider-dependent baseline arms, the pinned models are served over loopback by `python -m scripts.local_retrieval_server`. Use `EMBEDDING_BASE_URL=http://127.0.0.1:18847`, `EMBEDDING_API_KEY=local`, `EMBEDDING_MODEL=BAAI/bge-small-en-v1.5`, `RERANK_URL=http://127.0.0.1:18847/rerank`, `RERANK_API_KEY=local`, and `RERANK_MODEL=Xenova/ms-marco-MiniLM-L-6-v2` with the original product adapter. The baseline product uses the HTTP adapter, while final can call CPU inference in process. Latencies include that transport difference and the shared machine load.
 
@@ -111,6 +111,10 @@ Live citation error rate rose after review.
 Live Terra citation errors were 12/112 (10.71%) before and 11/85 (12.94%) after review, across 92 graded test questions with 0 failures. The 24 LOCATE questions use a direct source navigation path without a Tutor checker stage.
 
 The [v2 baseline](results/2026-12-11-v2-baseline/summary.md) and [v2 final](results/2026-12-11-v2-final/summary.md) contain raw results and per-arm, per-task before/after tables.
+
+### Current local embedding profile
+
+`CAREERFORGE_LOCAL_RETRIEVAL_MODELS=1` uses the CPU ONNX weights for `jinaai/jina-embeddings-v2-base-code` at revision `516f4baf13dec4ddddda8631e019b5737c8bc250`, with normalized 768-dimensional vectors. The model receives the path and exact approved source excerpts. The weights are cached outside the checkout. Rerun the existing retrieval index job for current publications after switching profiles to generate the derived vectors. Publications and citations retain their original identifiers and content.
 
 ## Round 3
 

@@ -4,10 +4,9 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
-EMBEDDING_DIMENSIONS = 384
-EMBEDDING_REPO = "Qdrant/bge-small-en-v1.5-onnx-Q"
-EMBEDDING_REVISION = "aa8f8b060edb00e03bfdd08813a2949946c8ba55"
+EMBEDDING_MODEL = "jinaai/jina-embeddings-v2-base-code"
+EMBEDDING_DIMENSIONS = 768
+EMBEDDING_REVISION = "516f4baf13dec4ddddda8631e019b5737c8bc250"
 RERANK_MODEL = "Xenova/ms-marco-MiniLM-L-6-v2"
 RERANK_REVISION = "a09144355adeed5f58c8ed011d209bf8ee5a1fec"
 
@@ -38,7 +37,7 @@ def embedding():
 
     return TextEmbedding(
         EMBEDDING_MODEL,
-        specific_model_path=snapshot(EMBEDDING_REPO, EMBEDDING_REVISION, "model_optimized.onnx"),
+        specific_model_path=snapshot(EMBEDDING_MODEL, EMBEDDING_REVISION, "onnx/model.onnx"),
         providers=["CPUExecutionProvider"],
         threads=1,
     )

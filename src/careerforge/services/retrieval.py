@@ -30,6 +30,8 @@ from ..models import (
     KnowledgeDocument,
     KnowledgeEmbedding,
     Publication,
+    SourceSet,
+    UnitVersion,
 )
 from ..util import canonical, fingerprint, tokens, uid
 from .bounded_evidence import fact_support, select_bounded_facts
@@ -326,6 +328,48 @@ class RetrievalService:
     def _embedding_text(document: str) -> str:
         return document.encode("utf-8")[:4000].decode("utf-8", "ignore")
 
+    def _document_embedding_text(self, pack: dict[str, Any], document: KnowledgeDocument) -> str:
+        if not self.db.settings.local_retrieval_models:
+            return self._embedding_text(document.search_text)
+        return self._embedding_text(
+            "\n".join(dict.fromkeys(c["path"] + "\n" + c["quote"] for c in pack["citations"]))
+        )
+
+    def _reuse_vector(
+        self,
+        db: Session,
+        actor: str,
+        publication: Publication,
+        repository: str,
+        profile: str,
+        expected: str,
+        body: str,
+    ) -> list[float] | None:
+        vectors = db.scalars(
+            select(KnowledgeEmbedding)
+            .join(Publication, Publication.id == KnowledgeEmbedding.publication_id)
+            .join(UnitVersion, UnitVersion.id == Publication.unit_version_id)
+            .join(SourceSet, SourceSet.id == UnitVersion.source_id)
+            .where(
+                Publication.namespace_id == publication.namespace_id,
+                Publication.id != publication.id,
+                SourceSet.repository_key == repository,
+                KnowledgeEmbedding.model_version == profile,
+                KnowledgeEmbedding.content_hash == expected,
+                KnowledgeEmbedding.dimensions == self.db.settings.embedding_dimensions,
+            )
+            .order_by(Publication.id)
+        )
+        for row in vectors:
+            try:
+                check_closure(db, actor, [row.publication_id])
+                self._valid_vectors([row.vector], 1)
+            except DomainError:
+                continue
+            if row.search_text == body:
+                return row.vector
+        return None
+
     def start_index(self, actor: str, value: IndexJobInput) -> str:
         ids = list(dict.fromkeys(value.publication_ids))
         if math.ceil(len(ids) / value.batch_size) > value.call_cap:
@@ -404,7 +448,7 @@ class RetrievalService:
         ids = list(dict.fromkeys(publication_ids))
         profile = self.gateway.provider.profile_version
         if frozen is None:
-            with self.db.read() as db:
+            with self.db.read() as db, publication_validation_snapshot(db):
                 active = db.get(AgentRun, run[0])
                 public_system = active is not None and is_public_system_run(db, active)
                 frozen = {
@@ -423,12 +467,13 @@ class RetrievalService:
                     else assert_personal_access(db, actor),
                 }
         hashes = {item["publication_id"]: item["pack_hash"] for item in frozen["publications"]}
-        indexed, skipped = [], []
+        indexed: list[str] = []
+        skipped: list[str] = []
         for offset in range(0, len(ids), batch_size):
             batch = ids[offset : offset + batch_size]
             for pid in batch:
                 self.index_lexical(actor, pid, expected_generation=frozen["privacy_generation"])
-            with self.db.read() as db:
+            with self.db.read() as db, publication_validation_snapshot(db):
                 if frozen["privacy_generation"] is not None:
                     assert_personal_access(
                         db, actor, expected_generation=frozen["privacy_generation"]
@@ -439,6 +484,7 @@ class RetrievalService:
                 ):
                     raise DomainError("INDEX_SCOPE_CHANGED", "索引授权视图已改变。")
                 texts, pending, classes = [], [], set()
+                reused: dict[str, tuple[str, list[float]]] = {}
                 access_dependencies: set[str] = set()
                 for pid in batch:
                     pack = self.knowledge.publication_pack(db, actor, pid)
@@ -451,7 +497,7 @@ class RetrievalService:
                     if publication is None:
                         raise DomainError("NOT_FOUND", "知识发布不存在。", 404)
                     ns = namespace_access(db, actor, publication.namespace_id)
-                    body = self._embedding_text(doc.search_text)
+                    body = self._document_embedding_text(pack, doc)
                     existing = db.get(KnowledgeEmbedding, (pid, profile))
                     expected = fingerprint({"text": body, "model": profile})
                     if (
@@ -462,6 +508,13 @@ class RetrievalService:
                     ):
                         skipped.append(pid)
                         continue
+                    if self.db.settings.local_retrieval_models and not rebuild:
+                        vector = self._reuse_vector(
+                            db, actor, publication, pack["repository"], profile, expected, body
+                        )
+                        if vector is not None:
+                            reused[pid] = body, vector
+                            continue
                     texts.append(body)
                     pending.append(pid)
                     access_dependencies.update(self.knowledge.pack_dependencies(pack))
@@ -474,27 +527,33 @@ class RetrievalService:
                         if topic.key in topic_keys
                     )
                     classes.add("public_source" if ns.kind == "shared_public" else "private_source")
-            if not pending:
+            if not pending and not reused:
                 continue
+            requested = pending or list(reused)
             batch_key = (
                 "embed:batch:"
                 + fingerprint(
-                    {"ids": pending, "hashes": [hashes[p] for p in pending], "rebuild": rebuild}
+                    {"ids": requested, "hashes": [hashes[p] for p in requested], "rebuild": rebuild}
                 )[:32]
             )
-            result = await self.gateway.call(
-                *run,
-                batch_key,
-                "embedding",
-                "按顺序批量编码已批准的检索文档。",
-                {"texts": texts},
-                EmbeddingResult,
-                data_classes=sorted(classes),
-                access_dependencies=sorted(access_dependencies),
-            )
-            parsed = EmbeddingResult.model_validate(result.structured)
-            self._valid_vectors(parsed.vectors, len(pending))
-            with self.db.transaction() as db:
+            vectors_to_store = dict(reused)
+            if pending:
+                result = await self.gateway.call(
+                    *run,
+                    batch_key,
+                    "embedding",
+                    "按顺序批量编码已批准的检索文档。",
+                    {"texts": texts},
+                    EmbeddingResult,
+                    data_classes=sorted(classes),
+                    access_dependencies=sorted(access_dependencies),
+                )
+                parsed = EmbeddingResult.model_validate(result.structured)
+                self._valid_vectors(parsed.vectors, len(pending))
+                vectors_to_store.update(
+                    zip(pending, zip(texts, parsed.vectors, strict=True), strict=True)
+                )
+            with self.db.transaction() as db, publication_validation_snapshot(db):
                 active = leased(db, *run)
                 if frozen["privacy_generation"] is not None:
                     assert_personal_access(
@@ -511,7 +570,7 @@ class RetrievalService:
                 # Optional facets/topic links may not be reachable from publication's
                 # blocking graph, but their copied text is still part of this request.
                 check_closure(db, actor, sorted(access_dependencies))
-                for pid, body, vector in zip(pending, texts, parsed.vectors, strict=True):
+                for pid, (body, vector) in vectors_to_store.items():
                     if fingerprint(self.knowledge.publication_pack(db, actor, pid)) != hashes[pid]:
                         raise DomainError("INDEX_CONTENT_CHANGED", "向量返回时知识已改变。")
                     row = db.get(KnowledgeEmbedding, (pid, profile))
@@ -525,12 +584,12 @@ class RetrievalService:
                     active,
                     "index:" + batch_key,
                     {
-                        "publication_ids": pending,
+                        "publication_ids": list(vectors_to_store),
                         "model_profile": profile,
                         "dimensions": self.db.settings.embedding_dimensions,
                     },
                 )
-            indexed.extend(pending)
+            indexed.extend(pid for pid in batch if pid in vectors_to_store)
         return {
             "indexed": indexed,
             "already_current": skipped,
@@ -1424,6 +1483,8 @@ class RetrievalService:
                             self._embedding_text(
                                 comparison_query
                                 if comparison_query is not None
+                                else spec.user_question
+                                if self.db.settings.local_retrieval_models
                                 else " ".join(rewrite["variants"])
                             )
                         ]

@@ -21,7 +21,7 @@ dependencies = [
 Repository = "https://github.com/Sw1ven-Wang/DevTutor"
 
 [project.optional-dependencies]
-local-models = ["fastembed==0.9.1", "onnxruntime==1.32.0"]
+local-models = ["fastembed==0.9.1", "onnxruntime==1.32.0", "huggingface-hub==1.33.0", "tokenizers==0.23.3"]
 desktop = ["pywebview>=5.1,<6"]
 workflows = ["langgraph==1.2.24", "langgraph-checkpoint-postgres==3.2.1", "psycopg[binary,pool]==3.3.8"]
 production = [
